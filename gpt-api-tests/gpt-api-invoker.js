@@ -29,7 +29,7 @@ const queries = [
 
 async function getListOfRelatedConcepts(listOfWords, domain) {
     console.time('getListOfRelatedConcepts-diag');
-    const sys_query = `When a list of words/phrases are provided, treat them as a precursor and list related topics, sub-topics, concepts and other topics that depend on the given word(s) of the domain which is the last element of the list. Results should be lower case comma separated values only.`;
+    const sys_query = `When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, concepts and that depend on the given word(s) of the domain which is the last element of the list. Results should be lower case comma separated values only.`;
     const userInput = [].concat(listOfWords).concat(domain);
 
     const response = await openai.createChatCompletion({
@@ -42,7 +42,7 @@ async function getListOfRelatedConcepts(listOfWords, domain) {
                 "role": 'user',
                 'content': `${userInput}`
         }],
-        temperature: 0.8
+        temperature: 0.7
     })
 
     const content = response.data.choices[0].message.content;
@@ -52,5 +52,5 @@ async function getListOfRelatedConcepts(listOfWords, domain) {
 
 
 (async () => {
-    await getListOfRelatedConcepts(['linear algebra'], 'mathematics')
+    await getListOfRelatedConcepts(['rotational momentum'], 'physics')
 })()
