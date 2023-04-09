@@ -50,7 +50,31 @@ async function getListOfRelatedConcepts(listOfWords, domain) {
     console.timeEnd('getListOfRelatedConcepts-diag');
 }
 
+async function explain(listOfWords, domain, level) {
+    console.time('explain-diag');
+    const sys_query = `Explain or define the given word/phrase related to the domain of ${domain} at the level of ${level}. Include any equations as latex or katex.`;
+    const userInput = [].concat(listOfWords);
+
+    const response = await openai.createChatCompletion({
+        model: "gpt-3.5-turbo",
+        messages: [{
+            "role": 'system',
+            "content": sys_query
+        },
+            {
+                "role": 'user',
+                'content': `${userInput}`
+        }],
+        temperature: 0.7
+    })
+
+    const content = response.data.choices[0].message.content;
+    console.log(content);
+    console.timeEnd('explain-diag');
+}
+
 
 (async () => {
-    await getListOfRelatedConcepts(['rotational momentum'], 'physics')
+    //await getListOfRelatedConcepts(['rotational momentum'], 'physics');
+    await explain('maxwell\'s equations', 'physics', 'a researcher')
 })()
