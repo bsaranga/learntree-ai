@@ -2,18 +2,12 @@ import { Configuration, OpenAIApi } from "openai";
 
 const configuration = new Configuration({
     organization: "org-0trgna6TKUq0XTWAXRQ8i9nu",
-    apiKey: "",
+    apiKey: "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",
 });
 
 const openai = new OpenAIApi(configuration);
-
-console.time('gpt');
-
-const response = await openai.createChatCompletion({
-    model: "gpt-3.5-turbo",
-    messages: [{
-        "role": 'system',
-        "content": `When a list is provided, treat the first element as the concept, and the second element as the field or domain, find many related sub-concepts for the given concept in the given field/domain and return a JSON string with the following schema,
+const queries = [
+    `When a list is provided, treat the first element as the concept, and the second element as the field or domain, find many related sub-concepts for the given concept in the given field/domain and return a JSON string with the following schema,
         {
             nodes: [
                 {
@@ -29,16 +23,34 @@ const response = await openai.createChatCompletion({
                     label: string
                 }
             ]
-        }`
-    },
-        {
-            "role": 'user',
-            'content': '[chlorophyll, physics]'
-    }],
-    temperature: 0.7
-})
+        }`,
+    `When a list of words/phrases are provided, treat them as a precursor and list related sub-topics, concepts and other topics that depend on the given word(s) related to the domain which is the last element of the list as comma separated values only.`
+]
 
-const content = response.data.choices[0].message.content;
-console.log(content)
+async function getListOfRelatedConcepts(listOfWords, domain) {
+    console.time('getListOfRelatedConcepts-diag');
+    const sys_query = `When a list of words/phrases are provided, treat them as a precursor and list related topics, sub-topics, concepts and other topics that depend on the given word(s) of the domain which is the last element of the list. Results should be lower case comma separated values only.`;
+    const userInput = [].concat(listOfWords).concat(domain);
 
-console.timeEnd('gpt')
+    const response = await openai.createChatCompletion({
+        model: "gpt-3.5-turbo",
+        messages: [{
+            "role": 'system',
+            "content": sys_query
+        },
+            {
+                "role": 'user',
+                'content': `${userInput}`
+        }],
+        temperature: 0.8
+    })
+
+    const content = response.data.choices[0].message.content;
+    console.log(content);
+    console.timeEnd('getListOfRelatedConcepts-diag');
+}
+
+
+(async () => {
+    await getListOfRelatedConcepts(['linear algebra'], 'mathematics')
+})()
