@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/learntree-ai-server.csproj",
+                "${workspaceFolder}/learntree-ai-server/learntree-ai-server.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/learntree-ai-server.csproj",
+                "${workspaceFolder}/learntree-ai-server/learntree-ai-server.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/learntree-ai-server.csproj"
+                "${workspaceFolder}/learntree-ai-server/learntree-ai-server.csproj"
             ],
             "problemMatcher": "$msCompile"
         }
