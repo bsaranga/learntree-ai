@@ -17,18 +17,23 @@ export default function App() {
 				setConnectionId(connection.connectionId);
 			})
 			.catch(err => console.error(err));
+
+		connection.on("captureWS", (arg) => {
+			console.log(arg);
+		});
 		
 		return () => {
 			connection.stop();
 		};
 	}, []);
-	
-	connection.on("captureWS", (arg) => {
-		console.log(arg);
-	});
 
 	function testInvoke() {
 		connection.send("testInvoke", `bsaranga@gmail.com with connectionId: ${connectionId}`)
+			.then(() => console.log("Sent to server"));
+	}
+
+	function test_GetRelatedTopics() {
+		connection.send("getRelatedTopics", connectionId, ["momentum"], "physics")
 			.then(() => console.log("Sent to server"));
 	}
 
@@ -38,6 +43,8 @@ export default function App() {
 				Hello world!
 			</h1>
 			<button onClick={testInvoke}>Test Invoke</button>
+			<br />
+			<button onClick={test_GetRelatedTopics}>Test Get Related Topics</button>
 		</>
 	);
 }

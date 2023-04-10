@@ -70,7 +70,6 @@ using(var response = await httpClient.SendAsync(new HttpRequestMessage(HttpMetho
                             Console.WriteLine(readBuffer.Trim());
                             readBuffer = "";
                         }
-                        //Console.Write(objay["content"]);
                     }
                 }
             }
