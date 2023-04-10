@@ -9,6 +9,12 @@
         "plugin:@typescript-eslint/recommended"
     ],
     "overrides": [
+        {
+            "files": ["*.tsx"],
+            "rules": {
+                "react/react-in-jsx-scope": "off"
+            }
+        }
     ],
     "parser": "@typescript-eslint/parser",
     "parserOptions": {
