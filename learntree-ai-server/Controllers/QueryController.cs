@@ -16,5 +16,10 @@ namespace learntree_ai_server.Controllers
         {
             this.logger = logger;
         }
+
+        [HttpGet("test")]
+        public IActionResult TestEndPoint() {
+            return Ok("Works");
+        }
     }
 }
