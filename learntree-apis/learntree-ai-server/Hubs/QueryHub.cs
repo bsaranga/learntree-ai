@@ -1,3 +1,4 @@
+using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Services.QueryService;
 using Microsoft.AspNetCore.SignalR;
 
@@ -12,13 +13,17 @@ namespace learntree_ai_server.Hubs
             this.queryService = queryService;
         }
 
+        public async Task TypedInvoke(ChatRequestModel model) {
+            await Clients.All.SendAsync("captureWS", model);
+        }
+
         public async Task TestInvoke(string username) {
             await Clients.All.SendAsync("captureWS", $"Invoked by {username}");
         }
 
-        public async Task GetRelatedTopics(string connectionId, List<string> topics, string domain) {
+        public async Task GetRelatedTopics(ChatRequestModel chatModel) {
             
-            await queryService.GetRelatedTopics(connectionId, topics, domain, null);
+            await queryService.GetRelatedTopics(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain, null);
         }
     }
 }
