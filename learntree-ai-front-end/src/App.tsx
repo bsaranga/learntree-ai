@@ -56,6 +56,10 @@ export default function App() {
 		setPayload(pl => ({...pl, Domain: (event.target as HTMLInputElement).value}));
 	}
 
+	function clear() {
+		setSubTopics([]);
+	}
+
 	return (
 		<>
 			<div className="flex flex-col max-w-min gap-2">
@@ -63,7 +67,10 @@ export default function App() {
 					<input onKeyUp={setConcept} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type your concept here" />
 					<input onKeyUp={setDomain} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type domain here" />
 				</div>
-				<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={invoke_getRelatedTopics}>Get Related Topics</button>
+				<div className="flex gap-1">
+					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={invoke_getRelatedTopics}>Get Related Topics</button>
+					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={clear}>Clear</button>
+				</div>
 			</div>
 			<div>
 				{
