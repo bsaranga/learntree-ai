@@ -1,16 +1,25 @@
 import * as signalR from "@microsoft/signalr";
 import { useEffect, useState } from "react";
+import IChatRequestModel from "./Models/RequestModels/IChatRequestModel";
 
+const baseUrl = "http://localhost:5023";
 const connection = new signalR.HubConnectionBuilder()
 	.withAutomaticReconnect()
-	.withUrl("http://localhost:5023/hub")
+	.withUrl(`${baseUrl}/hub`)
 	.build();
 		
 export default function App() {
 
 	const [connectionId, setConnectionId] = useState<string|null>(null);
 
+	const data: IChatRequestModel = {
+		ConnectionId: "",
+		Concepts: ["foo", "bar"],
+		Domain: "Computer Science"
+	};
+
 	useEffect(() => {
+
 		connection.start()
 			.then(() => {
 				console.log(connection.connectionId);
@@ -26,6 +35,21 @@ export default function App() {
 			connection.stop();
 		};
 	}, []);
+
+	useEffect(() => {
+		if (connectionId != null) {
+			data.ConnectionId = connectionId;
+			fetch(`${baseUrl}/api/query/chat`, {
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify(data),
+				method: "POST",
+			}).then(x => {
+				x.json().then(res => console.log(res));
+			});
+		}
+	}, [connectionId]);
 
 	function testInvoke() {
 		connection.send("testInvoke", `bsaranga@gmail.com with connectionId: ${connectionId}`)

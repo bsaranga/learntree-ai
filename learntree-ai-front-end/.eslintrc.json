@@ -10,7 +10,7 @@
     ],
     "overrides": [
         {
-            "files": ["*.tsx"],
+            "files": ["*.tsx", "*.ts"],
             "rules": {
                 "react/react-in-jsx-scope": "off"
             }

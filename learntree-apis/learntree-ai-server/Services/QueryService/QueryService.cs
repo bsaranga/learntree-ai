@@ -52,11 +52,10 @@ namespace learntree_ai_server.Services.QueryService
             };
             var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
 
-            using (var response = cancellationToken == null ? await httpClient.SendAsync(httpRequest, httpCompletionOption) 
-                                                            : await httpClient.SendAsync(httpRequest, httpCompletionOption, (CancellationToken) cancellationToken)) 
-            {
-                return await response.Content.ReadAsStreamAsync();   
-            }
+            var response = cancellationToken == null ? await httpClient.SendAsync(httpRequest, httpCompletionOption) 
+                                                            : await httpClient.SendAsync(httpRequest, httpCompletionOption, (CancellationToken) cancellationToken);
+
+            return await response.Content.ReadAsStreamAsync();
         }
     }
 }

@@ -51,6 +51,8 @@ namespace learntree_ai_server.Hubs
                     }
                 } else break;
             }
+
+            await stream.DisposeAsync();
         }
     }
 }
