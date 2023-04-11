@@ -1,5 +1,5 @@
 import * as signalR from "@microsoft/signalr";
-import { useEffect, useState } from "react";
+import { KeyboardEvent, useEffect, useState } from "react";
 import IChatRequestModel from "./Models/RequestModels/IChatRequestModel";
 
 const baseUrl = "http://localhost:5023";
@@ -9,71 +9,62 @@ const connection = new signalR.HubConnectionBuilder()
 	.build();
 		
 export default function App() {
-
-	const [connectionId, setConnectionId] = useState<string|null>(null);
-
-	const data: IChatRequestModel = {
+	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
-		Concepts: ["foo", "bar"],
-		Domain: "Computer Science"
-	};
+		Concepts: [],
+		Domain: ""
+	});
+
+	const [subTopics, setSubTopics] = useState<string[]>([]);
 
 	useEffect(() => {
-
 		connection.start()
 			.then(() => {
-				console.log(connection.connectionId);
-				setConnectionId(connection.connectionId);
+				if (connection.connectionId != null) {
+					setPayload(pl => ({...pl, ConnectionId: connection.connectionId as string}));
+					attachMainListener();
+				}
 			})
 			.catch(err => console.error(err));
-
-		connection.on("captureWS", (arg) => {
-			console.log(arg);
-		});
 		
 		return () => {
 			connection.stop();
 		};
 	}, []);
 
-	useEffect(() => {
-		if (connectionId != null) {
-			data.ConnectionId = connectionId;
-			fetch(`${baseUrl}/api/query/chat`, {
-				headers: {
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify(data),
-				method: "POST",
-			}).then(x => {
-				x.json().then(res => console.log(res));
-			});
-		}
-	}, [connectionId]);
-
-	function testInvoke() {
-		connection.send("testInvoke", `bsaranga@gmail.com with connectionId: ${connectionId}`)
-			.then(() => console.log("Sent to server"));
+	function attachMainListener() {
+		connection.on("captureWS", (arg) => {
+			setSubTopics([...subTopics, arg]);
+		});
 	}
 
 	function typedInvoke() {
-		connection.send("typedInvoke", data)
+		connection.send("typedInvoke", payload)
 			.then(() => console.log("Sent to server"));
 	}
 
-	function test_GetRelatedTopics() {
-		connection.send("getRelatedTopics", data)
+	function invoke_getRelatedTopics() {
+		connection.send("getRelatedTopics", payload)
 			.then(() => console.log("Sent to server"));
+	}
+
+	function setConcept(event: KeyboardEvent) {
+		setPayload(pl => ({...pl, Concepts: [(event.target as HTMLInputElement).value]}));
+	}
+
+	function setDomain(event: KeyboardEvent) {
+		setPayload(pl => ({...pl, Domain: (event.target as HTMLInputElement).value}));
 	}
 
 	return (
 		<>
-			<h1 className="text-3xl font-bold underline">
-				Hello world!
-			</h1>
-			<button onClick={typedInvoke}>Test Invoke</button>
-			<br />
-			<button onClick={test_GetRelatedTopics}>Test Get Related Topics</button>
+			<div className="flex flex-col max-w-min gap-2">
+				<div className="flex gap-1">
+					<input onKeyUp={setConcept} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type your concept here" />
+					<input onKeyUp={setDomain} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type domain here" />
+				</div>
+				<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={invoke_getRelatedTopics}>Get Related Topics</button>
+			</div>
 		</>
 	);
 }
