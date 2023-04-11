@@ -1,4 +1,8 @@
+using System.Text;
+using learntree_ai_server.Hubs;
+using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace learntree_ai_server.Services.QueryService
 {
@@ -9,9 +13,11 @@ namespace learntree_ai_server.Services.QueryService
         private readonly string? Uri;
         private readonly string? ApiKey;
         private HttpClient httpClient;
+        public IHubContext<QueryHub> HubContext;
 
-        public QueryService(IConfiguration configuration)
+        public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
         {
+            this.HubContext = hubContext;
             OrganizationId = configuration["OrganizationId"];
             Model = configuration["Model"];
             Uri = configuration["GptCompletionUri"];
@@ -22,7 +28,7 @@ namespace learntree_ai_server.Services.QueryService
             httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
         }
 
-        public async Task<Stream> GetRelatedTopics(List<string> topics, string domain, CancellationToken? cancellationToken = null) {
+        public async Task GetRelatedTopics(string connectionId, List<string> topics, string domain, CancellationToken? cancellationToken = null) {
             
             string[] sys_queries = new string[] {
                 "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only.",
@@ -52,10 +58,40 @@ namespace learntree_ai_server.Services.QueryService
             };
             var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
 
-            var response = cancellationToken == null ? await httpClient.SendAsync(httpRequest, httpCompletionOption) 
-                                                            : await httpClient.SendAsync(httpRequest, httpCompletionOption, (CancellationToken) cancellationToken);
+            using (var response = cancellationToken == null ? await httpClient.SendAsync(httpRequest, httpCompletionOption) 
+                                                            : await httpClient.SendAsync(httpRequest, httpCompletionOption, (CancellationToken) cancellationToken)) 
+            {
+                var stream = await response.Content.ReadAsStreamAsync();
+                var buffer = new byte[4096];
+                string? readBuffer = "";
 
-            return await response.Content.ReadAsStreamAsync();
+                while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
+                    if (readCount > 0)
+                    {
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        {
+                            var jsonChunk = $"{item?.Substring(6)}";
+                            if (jsonChunk != "[DONE]") {
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                var objay = (JObject) deserialized?.choices[0].delta!;
+                                if (objay.Count > 0) {
+                                    var readChunk = objay["content"]?.ToString();
+                                    if (readChunk != ",") {
+                                        readBuffer += readChunk;
+                                    } else {
+                                        Console.WriteLine(readBuffer.Trim());
+                                        await HubContext.Clients.Client(connectionId).SendAsync("captureWS", readBuffer.Trim());
+                                        readBuffer = "";
+                                    }
+                                }
+                            }
+                        }
+                    } else break;
+                }
+            }
         }
     }
 }

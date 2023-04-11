@@ -14,13 +14,11 @@ namespace learntree_ai_server.Controllers
     public class QueryController : ControllerBase
     {
         private readonly ILogger<QueryController> logger;
-        private IHubContext<QueryHub> HubContext;
         private readonly QueryService queryService;
 
-        public QueryController(ILogger<QueryController> logger, IHubContext<QueryHub> hubContext, QueryService queryService)
+        public QueryController(ILogger<QueryController> logger, QueryService queryService)
         {
             this.queryService = queryService;
-            this.HubContext = hubContext;
             this.logger = logger;
         }
 
