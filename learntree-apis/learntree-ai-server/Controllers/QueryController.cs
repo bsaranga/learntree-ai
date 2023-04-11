@@ -1,11 +1,5 @@
-using System.Text;
-using learntree_ai_server.Hubs;
 using learntree_ai_server.Models.RequestModels;
-using learntree_ai_server.Services.QueryService;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.SignalR;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace learntree_ai_server.Controllers
 {
@@ -14,13 +8,9 @@ namespace learntree_ai_server.Controllers
     public class QueryController : ControllerBase
     {
         private readonly ILogger<QueryController> logger;
-        private IHubContext<QueryHub> HubContext;
-        private readonly QueryService queryService;
 
-        public QueryController(ILogger<QueryController> logger, IHubContext<QueryHub> hubContext, QueryService queryService)
+        public QueryController(ILogger<QueryController> logger)
         {
-            this.queryService = queryService;
-            this.HubContext = hubContext;
             this.logger = logger;
         }
 

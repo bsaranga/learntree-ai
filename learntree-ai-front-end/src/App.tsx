@@ -56,8 +56,13 @@ export default function App() {
 			.then(() => console.log("Sent to server"));
 	}
 
+	function typedInvoke() {
+		connection.send("typedInvoke", data)
+			.then(() => console.log("Sent to server"));
+	}
+
 	function test_GetRelatedTopics() {
-		connection.send("getRelatedTopics", connectionId, ["momentum"], "physics")
+		connection.send("getRelatedTopics", data)
 			.then(() => console.log("Sent to server"));
 	}
 
@@ -66,7 +71,7 @@ export default function App() {
 			<h1 className="text-3xl font-bold underline">
 				Hello world!
 			</h1>
-			<button onClick={testInvoke}>Test Invoke</button>
+			<button onClick={typedInvoke}>Test Invoke</button>
 			<br />
 			<button onClick={test_GetRelatedTopics}>Test Get Related Topics</button>
 		</>
