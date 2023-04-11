@@ -1,12 +1,7 @@
-import * as signalR from "@microsoft/signalr";
 import { KeyboardEvent, useEffect, useState } from "react";
-import IChatRequestModel from "./Models/RequestModels/IChatRequestModel";
-
-const baseUrl = "http://localhost:5023";
-const connection = new signalR.HubConnectionBuilder()
-	.withAutomaticReconnect()
-	.withUrl(`${baseUrl}/hub`)
-	.build();
+import IChatRequestModel from "./models/requestModels/IChatRequestModel";
+import Connection from "./services/signalRService";
+import ForceGraph2D from "react-force-graph-2d";
 		
 export default function App() {
 	const [payload, setPayload] = useState<IChatRequestModel>({
@@ -18,29 +13,29 @@ export default function App() {
 	const [subTopics, setSubTopics] = useState<string[]>([]);
 
 	useEffect(() => {
-		connection.start()
+		Connection.start()
 			.then(() => {
-				if (connection.connectionId != null) {
-					setPayload(pl => ({...pl, ConnectionId: connection.connectionId as string}));
+				if (Connection.connectionId != null) {
+					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 					attachMainListener();
 				}
 			})
 			.catch(err => console.error(err));
 		
 		return () => {
-			connection.stop();
+			Connection.stop();
 		};
 	}, []);
 
 	function attachMainListener() {
-		connection.on("captureWS", (arg) => {
+		Connection.on("captureWS", (arg) => {
 			console.log(arg);
 			setSubTopics(arr => [...arr, arg.word]);
 		});
 	}
 
 	function invoke_getRelatedTopics() {
-		connection.send("getRelatedTopics", payload)
+		Connection.send("getRelatedTopics", payload)
 			.then(() => console.log("Sent to server"));
 	}
 
@@ -73,6 +68,10 @@ export default function App() {
 					subTopics.map((st, i) => <div key={i}>{st}</div>)
 				}
 			</div>
+			<ForceGraph2D graphData={{
+				nodes: [{id: 0}, {id: 1}, {id: 2}],
+				links: [{source: 0, target: 1}, {source: 0, target: 2}]
+			}} />
 		</>
 	);
 }
