@@ -34,13 +34,9 @@ export default function App() {
 
 	function attachMainListener() {
 		connection.on("captureWS", (arg) => {
-			setSubTopics(arr => [...arr, arg]);
+			console.log(arg);
+			setSubTopics(arr => [...arr, arg.word]);
 		});
-	}
-
-	function typedInvoke() {
-		connection.send("typedInvoke", payload)
-			.then(() => console.log("Sent to server"));
 	}
 
 	function invoke_getRelatedTopics() {
