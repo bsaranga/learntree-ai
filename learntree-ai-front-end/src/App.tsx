@@ -34,7 +34,7 @@ export default function App() {
 
 	function attachMainListener() {
 		connection.on("captureWS", (arg) => {
-			setSubTopics([...subTopics, arg]);
+			setSubTopics(arr => [...arr, arg]);
 		});
 	}
 
@@ -64,6 +64,11 @@ export default function App() {
 					<input onKeyUp={setDomain} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type domain here" />
 				</div>
 				<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={invoke_getRelatedTopics}>Get Related Topics</button>
+			</div>
+			<div>
+				{
+					subTopics.map((st, i) => <div key={i}>{st}</div>)
+				}
 			</div>
 		</>
 	);
