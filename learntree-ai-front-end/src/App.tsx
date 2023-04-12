@@ -177,6 +177,7 @@ export default function App() {
 				nodeVal={1.5}
 				onNodeClick={nodeClickHandler}
 				enableZoomInteraction={true}
+				backgroundColor="#f4f4f4"
 				/>
 			}
 		</>
