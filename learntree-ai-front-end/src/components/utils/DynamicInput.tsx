@@ -1,0 +1,39 @@
+import { FocusEvent, KeyboardEvent, useEffect, useRef } from "react";
+
+interface DynamicInputProps {
+	tabIndex?: number,
+	placeholder?: string,
+	autoFocus?: boolean,
+	onKeyUp?: (event: KeyboardEvent) => void,
+	onFocus?: (event: FocusEvent<HTMLInputElement>) => void,
+}
+
+export default function DynamicInput(props: DynamicInputProps) {
+	const context = document.createElement("canvas").getContext("2d");
+	
+	const inputRef = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		const minLength = context?.measureText(props.placeholder as string).width as number;
+		(inputRef.current as HTMLInputElement).style.width = `${minLength * 1.75}px`;
+	}, []);
+
+	function focusHandler(event: FocusEvent<HTMLInputElement>) {
+		dynamicWidthSetter(event);
+		(inputRef.current as HTMLInputElement)?.focus();
+	}
+
+	function keyUpHandler(event: KeyboardEvent) {
+		dynamicWidthSetter(event);
+		if (props.onKeyUp != null) props.onKeyUp(event);
+	}
+
+	function dynamicWidthSetter(event: KeyboardEvent | FocusEvent<HTMLInputElement>) {
+		const minLength = context?.measureText(props.placeholder as string).width as number;
+		const textLength = context?.measureText(`${(event.target as HTMLInputElement).value}`);
+		(event.target as HTMLInputElement).style.width = (textLength?.width as number) > 0 ? `${textLength?.width as number * 1.75}px` : `${minLength * 1.75}px`;
+	}
+
+	return(
+		<input tabIndex={props.tabIndex} ref={inputRef} onFocus={focusHandler} onKeyUp={keyUpHandler} autoFocus={props.autoFocus} className="border-b-red-300 border-b-2 outline-none focus:border-b-red-500 text-lg font-medium text-slate-700" placeholder={props.placeholder} />
+	);
+}

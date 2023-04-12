@@ -32,8 +32,24 @@ namespace learntree_ai_server.Services.QueryService
             
             string[] sys_queries = new string[] {
                 "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only.",
-                "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list."
+                "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list.",
+                @"Given an object with the following JSON schema,
+                {
+                    Phrase: string,
+                    Domain: string
+                }
+                for the given 'Phrase', find a list of constituent concepts and sub-topics related to the given 'Domain', and show them as comma separated values (CSV) ONLY.",
+                "Return only comma separated values (CSV)"
                 };
+
+            string[] user_queries = new string[] {
+                $"[{string.Join(", ", topics)} {domain}]",
+                @$"{{
+                  Phrase: {string.Join(", ", topics)},
+                  Domain: {domain}
+                }}",
+                @$"Find related topics for {string.Join(", ", topics)} in the domain of {domain}."
+            };
 
             var body = new {
                 model = Model,
@@ -44,7 +60,7 @@ namespace learntree_ai_server.Services.QueryService
                     },
                     new {
                         role = "user",
-                        content = $"[{string.Join(", ", topics)} {domain}]"
+                        content = user_queries[0]
                     }
                 },
                 temperature = 0.5,

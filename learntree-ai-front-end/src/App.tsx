@@ -1,11 +1,14 @@
-import { KeyboardEvent, useEffect, useState } from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import Connection from "./services/signalRService";
-import ForceGraph2D, { LinkObject, NodeObject } from "react-force-graph-2d";
+import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
 import { HubConnectionState } from "@microsoft/signalr";
 import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
 import IConceptForm from "./models/forms/conceptForm";
+import DynamicInput from "./components/utils/DynamicInput";
+import {VscSearchFuzzy} from "react-icons/vsc";
+import {MdOutlineClear} from "react-icons/md";
 		
 export default function App() {
 	const [payload, setPayload] = useState<IChatRequestModel>({
@@ -19,6 +22,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -39,6 +43,11 @@ export default function App() {
 	}, []);
 
 	useEffect(() => {
+		const activeNode = graphNodes.find((g) => g.id == rootSource);
+		setTimeout(() => {
+			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
+		}, 1750);
+
 		console.log("PAYLOAD CHANGE DETECTED");
 		console.log(payload);
 		if (payload.Concepts != null && payload.Concepts[0] != null)
@@ -47,6 +56,7 @@ export default function App() {
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
+			const domain_lower = payload.Domain.toLowerCase().replace(" ", "");
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
 				id: nodeHash,
@@ -59,7 +69,7 @@ export default function App() {
 					target: nodeHash
 				};
 				setNodes(arr => {
-					if (!arr.map(n => n.id).includes(node.id)) {
+					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
 						return [...arr, node];
 					}
 					return [...arr];
@@ -135,6 +145,7 @@ export default function App() {
 	}
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
+		event.preventDefault();
 		setPayload(prev => ({...prev, Concepts: [(node as GraphNode).name]}));
 		setRootSource(node.id as string);
 	}
@@ -143,15 +154,14 @@ export default function App() {
 
 	return (
 		<>
-			<div className="flex flex-col max-w-min gap-2">
-				<div className="flex gap-1">
-					<input onKeyUp={setConcept} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type your concept here" />
-					<input onKeyUp={setDomain} className="border-2 border-slate-500 rounded-sm focus:outline-none" type="text" name="concept" id="concept" placeholder="Type domain here" />
-				</div>
-				<div className="flex gap-1">
-					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={updatePayload}>Get Related Topics</button>
-					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={clear}>Clear</button>
-					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={__debug__showStates}>Show States</button>
+			<div className="flex flex-col gap-2">
+				<button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>
+				<div className="flex gap-1 justify-center">
+					<DynamicInput onKeyUp={setConcept} tabIndex={1} autoFocus={true} placeholder="topic"/>
+					<div className="mt-1 mx-2">in the context of</div>
+					<DynamicInput onKeyUp={setDomain} tabIndex={2} autoFocus={false} placeholder="domain"/>
+					<button onClick={updatePayload} className="ml-6 flex items-center gap-2 text-white bg-red-500 hover:bg-red-400 active:bg-red-600 px-2 py-1 rounded-md"><VscSearchFuzzy strokeWidth={.5} style={{color:"white"}}/> Explore</button>
+					<button onClick={clear} className="ml-1 flex items-center gap-2 text-white bg-slate-500 hover:bg-slate-400 active:bg-slate-600 px-2 py-1 rounded-md"><MdOutlineClear strokeWidth={.5} style={{color:"white"}}/> Clear</button>
 				</div>
 			</div>
 			{
@@ -159,6 +169,7 @@ export default function App() {
 					nodes: graphNodes,
 					links: graphLinks
 				}}
+				ref={graphRef}
 				nodeCanvasObject={canvasCustomizer} 
 				linkWidth={2} 
 				linkDirectionalArrowRelPos={1} 
@@ -166,6 +177,7 @@ export default function App() {
 				nodeVal={1.5}
 				onNodeClick={nodeClickHandler}
 				enableZoomInteraction={true}
+				backgroundColor="#f4f4f4"
 				/>
 			}
 		</>
