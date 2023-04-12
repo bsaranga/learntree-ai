@@ -13,9 +13,9 @@ export default function App() {
 		Domain: ""
 	});
 
-	const [subTopics, setSubTopics] = useState<string[]>([]);
-	const [nodes, setNodes] = useState<GraphNode[]>([]);
-	const [links, setLinks] = useState<LinkObject[]>([]);
+	const [rootSource, setRootSource] = useState<string>("");
+	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
+	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -37,8 +37,21 @@ export default function App() {
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
-			console.log(arg);
-			setSubTopics(arr => [...arr, arg.word]);
+			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
+			const node: GraphNode = {
+				id: nodeHash,
+				name: arg
+			};
+
+			setRootSource(src => {
+				const link: LinkObject = {
+					source: src,
+					target: nodeHash
+				};
+				setNodes(arr => [...arr, node]);
+				setLinks(arr => [...arr, link]);
+				return src;
+			});
 		});
 	}
 
@@ -47,8 +60,21 @@ export default function App() {
 	}
 
 	function invoke_getRelatedTopics() {
+		const concept = payload.Concepts[0];
+		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
+		const rootNode: GraphNode = {
+			id: conceptHash,
+			name: concept
+		};
+
+		if (!graphNodes.map(n => n.id).includes(rootNode.id)) {
+			setNodes(arr => [...arr, rootNode]);
+			setRootSource(rootNode.id as string);
+			console.log("ROOT NODE SET");
+		}
+
 		Connection.send("getRelatedTopics", payload)
-			.then(() => console.log("Sent to server"));
+			.catch(err => console.error(err));
 	}
 
 	function setConcept(event: KeyboardEvent) {
@@ -60,8 +86,18 @@ export default function App() {
 	}
 
 	function clear() {
-		setSubTopics([]);
+		setNodes([]);
+		setLinks([]);
+		setRootSource("");
 	}
+
+	function __debug__showStates() {
+		console.log(graphNodes);
+		console.log(graphLinks);
+		console.log(rootSource);
+	}
+
+	console.log("Component Render");
 
 	return (
 		<>
@@ -73,20 +109,23 @@ export default function App() {
 				<div className="flex gap-1">
 					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={invoke_getRelatedTopics}>Get Related Topics</button>
 					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={clear}>Clear</button>
+					<button className="bg-slate-300 px-2 py-1 rounded-sm" onClick={__debug__showStates}>Show States</button>
 				</div>
 			</div>
 			<div>
 				{
-					subTopics.map((st, i) => <div key={i}>{st}</div>)
+					//nodes.map((n, i) => <div key={i}>{n.name}</div>)
 				}
 			</div>
 			{
-				/*
-					<ForceGraph2D graphData={{
-					nodes: newNodes,
-					links: [{source: 0, target: 1}, {source: 0, target: 2}]
-					}} nodeCanvasObject={canvasCustomizer} linkWidth={2} linkDirectionalArrowRelPos={1} linkDirectionalArrowLength={3} />
-				*/
+				<ForceGraph2D graphData={{
+					nodes: graphNodes,
+					links: graphLinks
+				}} 
+				nodeCanvasObject={canvasCustomizer} 
+				linkWidth={2} 
+				linkDirectionalArrowRelPos={1} 
+				linkDirectionalArrowLength={3} />
 			}
 		</>
 	);

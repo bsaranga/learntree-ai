@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using learntree_ai_server.Hubs;
 using Microsoft.AspNetCore.SignalR;
@@ -15,7 +14,6 @@ namespace learntree_ai_server.Services.QueryService
         private readonly string? ApiKey;
         private HttpClient httpClient;
         private IHubContext<QueryHub> HubContext;
-        private SHA256 sha256Hash = SHA256.Create();
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
         {
@@ -84,16 +82,9 @@ namespace learntree_ai_server.Services.QueryService
                                     if (readChunk != ",") {
                                         readBuffer += readChunk;
                                     } else {
-                                        string hashedString = "";
                                         string wordStr = readBuffer.Trim();
-                                        string wordStrLowerCase = wordStr.ToLower().Replace(" ", "");
-                                        byte[] inputBytes = Encoding.UTF8.GetBytes(wordStrLowerCase);
-
-                                        byte[] hashedBytes = sha256Hash.ComputeHash(inputBytes);
-                                        hashedString = Convert.ToBase64String(hashedBytes);
-
-                                        var wordOutput = new { Word = readBuffer.Trim(), Id = hashedString };
-                                        await HubContext.Clients.Client(connectionId).SendAsync("captureWS", wordOutput);
+                                        Console.WriteLine(wordStr);
+                                        await HubContext.Clients.Client(connectionId).SendAsync("captureWS", wordStr);
                                         readBuffer = "";
                                     }
                                 }
@@ -102,8 +93,6 @@ namespace learntree_ai_server.Services.QueryService
                     } else break;
                 }
             }
-
-            sha256Hash.Dispose();
         }
     }
 }
