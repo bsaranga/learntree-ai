@@ -108,15 +108,19 @@ export default function App() {
 
 		if (uptreeconcepts.length > 0) {
 			const subQuery = `${rootNode.name} within the context of ${uptreeconcepts.join(" and ")}`;
+			console.log(subQuery);
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain
 			};
-		}
 
-		Connection.send("getRelatedTopics", payload)
-			.catch(err => console.error(err));
+			Connection.send("getRelatedTopics", transformedPayload)
+				.catch(err => console.error(err));
+		} else {
+			Connection.send("getRelatedTopics", payload)
+				.catch(err => console.error(err));
+		}
 	}
 
 	function setConcept(event: KeyboardEvent) {
@@ -154,6 +158,9 @@ export default function App() {
 
 	return (
 		<>
+			<div className="absolute z-10 bg-white" style={{top: 150, left: 10}}>
+				<div>Menu</div>
+			</div>
 			<div className="flex flex-col gap-2">
 				<button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>
 				<div className="flex gap-1 justify-center">
