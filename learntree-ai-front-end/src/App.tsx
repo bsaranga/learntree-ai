@@ -93,6 +93,18 @@ export default function App() {
 			console.log("ROOT NODE SET");
 		}
 
+		const filtered = graphLinks.filter(g => `${rootNode.id}` == `${(g.target as NodeObject).id}`);
+		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
+
+		if (uptreeconcepts.length > 0) {
+			const subQuery = `${rootNode.name} within the context of ${uptreeconcepts.join(" and ")}`;
+			const transformedPayload : IChatRequestModel = {
+				Concepts: [subQuery],
+				ConnectionId: payload.ConnectionId,
+				Domain: payload.Domain
+			};
+		}
+
 		Connection.send("getRelatedTopics", payload)
 			.catch(err => console.error(err));
 	}
