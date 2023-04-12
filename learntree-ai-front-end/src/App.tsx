@@ -69,6 +69,9 @@ export default function App() {
 
 		if (!graphNodes.map(n => n.id).includes(rootNode.id)) {
 			setNodes(arr => [...arr, rootNode]);
+		}
+
+		if (rootSource != rootNode.id) {
 			setRootSource(rootNode.id as string);
 			console.log("ROOT NODE SET");
 		}
@@ -95,6 +98,16 @@ export default function App() {
 		console.log(graphNodes);
 		console.log(graphLinks);
 		console.log(rootSource);
+		console.log(payload);
+	}
+
+	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
+		if (node.id != rootSource) {
+			console.log((node as GraphNode).name);
+			setPayload(prev => ({...prev, Concepts: [(node as GraphNode).name]}));
+			setRootSource(node.id as string);
+			invoke_getRelatedTopics();
+		}
 	}
 
 	console.log("Component Render");
@@ -125,7 +138,10 @@ export default function App() {
 				nodeCanvasObject={canvasCustomizer} 
 				linkWidth={2} 
 				linkDirectionalArrowRelPos={1} 
-				linkDirectionalArrowLength={3} />
+				linkDirectionalArrowLength={3}
+				nodeVal={2}
+				onNodeClick={nodeClickHandler}
+				/>
 			}
 		</>
 	);
@@ -133,16 +149,15 @@ export default function App() {
 
 function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
 	ctx.imageSmoothingQuality = "high";
-	
 	// Text
-	ctx.font = `${12/(0.75*scale)}px Sans-Serif`;
+	ctx.font = `${10/(Math.sqrt(scale))}px Sans-Serif`;
 	ctx.textAlign = "center";
 	ctx.textBaseline = "ideographic";
 	ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
 	
 	// Circle
 	const circle = new Path2D();
-	circle.arc(node.x as number, node.y as number, 1.5, 0, 2*Math.PI, false);
+	circle.arc(node.x as number, node.y as number, 5/(Math.sqrt(scale)), 0, 2*Math.PI, false);
 	ctx.fillStyle = "#3977d7";
 	ctx.fill(circle);
 	
