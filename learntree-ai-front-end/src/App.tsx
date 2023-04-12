@@ -1,7 +1,7 @@
-import { KeyboardEvent, useEffect, useState } from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import Connection from "./services/signalRService";
-import ForceGraph2D, { LinkObject, NodeObject } from "react-force-graph-2d";
+import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
 import { HubConnectionState } from "@microsoft/signalr";
 import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
@@ -19,6 +19,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -39,6 +40,11 @@ export default function App() {
 	}, []);
 
 	useEffect(() => {
+		const activeNode = graphNodes.find((g) => g.id == rootSource);
+		setTimeout(() => {
+			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
+		}, 2500);
+
 		console.log("PAYLOAD CHANGE DETECTED");
 		console.log(payload);
 		if (payload.Concepts != null && payload.Concepts[0] != null)
@@ -47,6 +53,7 @@ export default function App() {
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
+			const domain_lower = payload.Domain.toLowerCase().replace(" ", "");
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
 				id: nodeHash,
@@ -59,7 +66,7 @@ export default function App() {
 					target: nodeHash
 				};
 				setNodes(arr => {
-					if (!arr.map(n => n.id).includes(node.id)) {
+					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
 						return [...arr, node];
 					}
 					return [...arr];
@@ -135,6 +142,7 @@ export default function App() {
 	}
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
+		event.preventDefault();
 		setPayload(prev => ({...prev, Concepts: [(node as GraphNode).name]}));
 		setRootSource(node.id as string);
 	}
@@ -159,6 +167,7 @@ export default function App() {
 					nodes: graphNodes,
 					links: graphLinks
 				}}
+				ref={graphRef}
 				nodeCanvasObject={canvasCustomizer} 
 				linkWidth={2} 
 				linkDirectionalArrowRelPos={1} 
