@@ -13,7 +13,7 @@ namespace learntree_ai_server.Services.QueryService
         private readonly string? Uri;
         private readonly string? ApiKey;
         private HttpClient httpClient;
-        public IHubContext<QueryHub> HubContext;
+        private IHubContext<QueryHub> HubContext;
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
         {
@@ -32,7 +32,7 @@ namespace learntree_ai_server.Services.QueryService
             
             string[] sys_queries = new string[] {
                 "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only.",
-                "When a list of words/phrases are provided, give related words/key-words or phrases, for a concept map as comma separated values for the given domain which is the last element of the list."
+                "When a list of words/phrases are provided, give constituent concepts for a mind map as comma separated values for the given domain which is the last element of the list."
                 };
 
             var body = new {
@@ -82,8 +82,9 @@ namespace learntree_ai_server.Services.QueryService
                                     if (readChunk != ",") {
                                         readBuffer += readChunk;
                                     } else {
-                                        Console.WriteLine(readBuffer.Trim());
-                                        await HubContext.Clients.Client(connectionId).SendAsync("captureWS", readBuffer.Trim());
+                                        string wordStr = readBuffer.Trim();
+                                        Console.WriteLine(wordStr);
+                                        await HubContext.Clients.Client(connectionId).SendAsync("captureWS", wordStr);
                                         readBuffer = "";
                                     }
                                 }
