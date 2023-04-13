@@ -234,6 +234,7 @@ export default function App() {
 					enableZoomInteraction={true}
 					backgroundColor="#f4f4f4"
 					height={window.innerHeight - 160}
+					onBackgroundClick={() => setContextMenuVisibility(false)}
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
