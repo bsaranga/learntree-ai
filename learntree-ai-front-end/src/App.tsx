@@ -12,6 +12,7 @@ import QueryBar from "./components/QueryBar";
 
 import "katex/dist/katex.min.css";
 import Latex from "react-latex-next";
+import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
 const debug = false;
 		
@@ -61,6 +62,8 @@ export default function App() {
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
+
+	const [strictMode, setStrictMode] = useState<boolean>(false);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -146,8 +149,10 @@ export default function App() {
 		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
 
 		if (uptreeconcepts.length > 0) {
-			const subQuery = `${rootNode.name} within the context of ${uptreeconcepts.join(" and ")}`;
+			const subQuery = `${rootNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			
 			console.log(subQuery);
+			
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
@@ -219,6 +224,9 @@ export default function App() {
 			<QueryBar conceptHandler={setConcept} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup direction="horizontal">
 				<Panel order={1} maxSize={70}>
+					<div className="absolute z-10 bottom-8 left-6">
+						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => setStrictMode(e.target.checked)}/>
+					</div>
 					<ForceGraph2D graphData={{
 						nodes: graphNodes,
 						links: graphLinks
@@ -238,7 +246,7 @@ export default function App() {
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel order={2} maxSize={100}>
+				<Panel defaultSize={32} order={2} maxSize={100}>
 					<div className="bg-slate-200 w-auto h-full px-12 py-6 text-left">
 						<div className="flex items-start gap-1 mb-5">
 							<div className="text-2xl">Maxwell&apos;s Equations</div>
