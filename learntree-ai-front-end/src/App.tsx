@@ -6,11 +6,12 @@ import { HubConnectionState } from "@microsoft/signalr";
 import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
 import IConceptForm from "./models/forms/conceptForm";
-import DynamicInput from "./components/utils/DynamicInput";
-import {VscSearchFuzzy} from "react-icons/vsc";
-import {MdOutlineClear} from "react-icons/md";
 import ContextMenu from "./components/ContextMenu";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import QueryBar from "./components/QueryBar";
+
+import "katex/dist/katex.min.css";
+import Latex from "react-latex-next";
 
 const debug = false;
 		
@@ -20,6 +21,36 @@ export default function App() {
 		Concepts: [],
 		Domain: ""
 	});
+
+	const latexStr = `Maxwell's equations are a set of four partial differential equations that describe the behavior of electric and magnetic fields in space. These equations are named after James Clerk Maxwell, a Scottish physicist who first formulated them in 1861.
+
+	The four equations are:
+	
+		Gauss's Law for Electric Fields:
+	
+	$\\displaystyle \\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\epsilon_0}$
+	
+	where $\\mathbf{E}$ is the electric field, $\\rho$ is the charge density, and $\\epsilon_0$ is the electric constant (also known as the vacuum permittivity).
+	
+		Gauss's Law for Magnetic Fields:
+	
+	$\\displaystyle \\nabla \\cdot \\mathbf{B} = 0$
+	
+	where $\\mathbf{B}$ is the magnetic field.
+	
+		Faraday's Law of Electromagnetic Induction:
+	
+	$\\displaystyle \\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}$
+	
+	where $\\frac{\\partial \\mathbf{B}}{\\partial t}$ is the time derivative of the magnetic field.
+	
+		Ampere's Law with Maxwell's Correction:
+	
+	$\\displaystyle \\nabla \\times \\mathbf{B} = \\mu_0 \\left(\\mathbf{J} + \\epsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}\\right)$
+	
+	where $\\mu_0$ is the magnetic constant (also known as the vacuum permeability) and $\\mathbf{J}$ is the current density.
+	
+	These equations are fundamental to the understanding of electromagnetic phenomena, including the behavior of light, the functioning of electric motors and generators, and the propagation of radio waves.`;
 
 	const [formState, setFormState] = useState<IConceptForm>({});
 
@@ -51,6 +82,7 @@ export default function App() {
 
 	useEffect(() => {
 		const activeNode = graphNodes.find((g) => g.id == rootSource);
+		console.log(activeNode);
 		setTimeout(() => {
 			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
 		}, 1750);
@@ -163,6 +195,7 @@ export default function App() {
 
 	// Context menu handlers
 	function contextMenuHandler(node: NodeObject, event: MouseEvent) {
+		event.preventDefault();
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
 		setContextMenuVisibility(true);
@@ -183,15 +216,7 @@ export default function App() {
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5Handler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<div className="flex flex-col gap-2">
-				<div className="flex gap-1 justify-center">
-					<DynamicInput onKeyUp={setConcept} tabIndex={1} autoFocus={true} placeholder="topic"/>
-					<div className="mt-1 mx-2">in the context of</div>
-					<DynamicInput onKeyUp={setDomain} tabIndex={2} autoFocus={false} placeholder="domain"/>
-					<button onClick={updatePayload} className="ml-6 flex items-center gap-2 text-white bg-red-500 hover:bg-red-400 active:bg-red-600 px-2 py-1 rounded-md"><VscSearchFuzzy strokeWidth={.5} style={{color:"white"}}/> Explore</button>
-					<button onClick={clear} className="ml-1 flex items-center gap-2 text-white bg-slate-500 hover:bg-slate-400 active:bg-slate-600 px-2 py-1 rounded-md"><MdOutlineClear strokeWidth={.5} style={{color:"white"}}/> Clear</button>
-				</div>
-			</div>
+			<QueryBar conceptHandler={setConcept} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup direction="horizontal">
 				<Panel order={1} maxSize={70}>
 					<ForceGraph2D graphData={{
@@ -213,7 +238,13 @@ export default function App() {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel order={2} maxSize={100}>
-					<div className="bg-slate-200 w-auto h-full">Info</div>
+					<div className="bg-slate-200 w-auto h-full px-12 py-6 text-left">
+						<div className="flex items-start gap-1 mb-5">
+							<div className="text-2xl">Maxwell&apos;s Equations</div>
+							<div className="italic text-xs text-blue-800">(Standard Description)</div>
+						</div>
+						<Latex>{latexStr}</Latex>
+					</div>
 				</Panel>
 			</PanelGroup>
 		</div>
