@@ -6,11 +6,9 @@ import { HubConnectionState } from "@microsoft/signalr";
 import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
 import IConceptForm from "./models/forms/conceptForm";
-import DynamicInput from "./components/utils/DynamicInput";
-import {VscSearchFuzzy} from "react-icons/vsc";
-import {MdOutlineClear} from "react-icons/md";
 import ContextMenu from "./components/ContextMenu";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import QueryBar from "./components/QueryBar";
 
 const debug = false;
 		
@@ -163,6 +161,7 @@ export default function App() {
 
 	// Context menu handlers
 	function contextMenuHandler(node: NodeObject, event: MouseEvent) {
+		event.preventDefault();
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
 		setContextMenuVisibility(true);
@@ -183,15 +182,7 @@ export default function App() {
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5Handler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<div className="flex flex-col gap-2">
-				<div className="flex gap-1 justify-center">
-					<DynamicInput onKeyUp={setConcept} tabIndex={1} autoFocus={true} placeholder="topic"/>
-					<div className="mt-1 mx-2">in the context of</div>
-					<DynamicInput onKeyUp={setDomain} tabIndex={2} autoFocus={false} placeholder="domain"/>
-					<button onClick={updatePayload} className="ml-6 flex items-center gap-2 text-white bg-red-500 hover:bg-red-400 active:bg-red-600 px-2 py-1 rounded-md"><VscSearchFuzzy strokeWidth={.5} style={{color:"white"}}/> Explore</button>
-					<button onClick={clear} className="ml-1 flex items-center gap-2 text-white bg-slate-500 hover:bg-slate-400 active:bg-slate-600 px-2 py-1 rounded-md"><MdOutlineClear strokeWidth={.5} style={{color:"white"}}/> Clear</button>
-				</div>
-			</div>
+			<QueryBar conceptHandler={setConcept} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup direction="horizontal">
 				<Panel order={1} maxSize={70}>
 					<ForceGraph2D graphData={{
