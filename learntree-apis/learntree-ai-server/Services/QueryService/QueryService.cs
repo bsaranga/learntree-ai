@@ -38,7 +38,7 @@ namespace learntree_ai_server.Services.QueryService
 
             string[] user_queries = new string[] {
                 $"[{string.Join(", ", topics)} {domain}]",
-                $"For {string.Join(", ", topics)} give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only."
+                $"For {string.Join(", ", topics)} give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."
             };
 
             var body = new {
@@ -91,8 +91,11 @@ namespace learntree_ai_server.Services.QueryService
                                         readBuffer += readChunk;
                                     } else {
                                         string wordStr = readBuffer.Trim();
-                                        Console.WriteLine(wordStr);
-                                        await HubContext.Clients.Client(connectionId).SendAsync("captureWS", wordStr);
+                                        foreach (var str in wordStr.Split(','))
+                                        {
+                                            Console.WriteLine(str);
+                                            await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);   
+                                        }
                                         readBuffer = "";
                                     }
                                 }

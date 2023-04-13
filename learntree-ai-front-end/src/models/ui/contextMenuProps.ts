@@ -1,4 +1,5 @@
-interface ContextMenuProps {
+interface IContextMenuProps {
+    onPointerLeave: () => void,
     visibility: boolean,
     x: number,
     y: number,
@@ -7,4 +8,4 @@ interface ContextMenuProps {
     expert?: () => void
 }
 
-export default ContextMenuProps;
+export default IContextMenuProps;

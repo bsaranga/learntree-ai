@@ -26,6 +26,7 @@ export default function App() {
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
+	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -157,16 +158,22 @@ export default function App() {
 		setRootSource(node.id as string);
 	}
 
+	// Context menu handlers
 	function contextMenuHandler(node: NodeObject, event: MouseEvent) {
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
+		setContextMenuVisibility(true);
+	}
+
+	function contextHandler_onPointerLeave() {
+		setContextMenuVisibility(false);
 	}
 
 	console.log("Component Render");
 
 	return (
 		<>
-			<ContextMenu visibility={true} x={contextMenuPos[0]} y={contextMenuPos[1]} />
+			<ContextMenu onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<div className="flex flex-col gap-2">
 				<button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>
 				<div className="flex gap-1 justify-center">
