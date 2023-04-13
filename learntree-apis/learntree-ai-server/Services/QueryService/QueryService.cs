@@ -15,6 +15,16 @@ namespace learntree_ai_server.Services.QueryService
         private HttpClient httpClient;
         private IHubContext<QueryHub> HubContext;
 
+        private List<string> ExclusionList = new List<string>() {
+            "sub-topics",
+            "subtopics",
+            "constituent-topics",
+            "constituenttopics",
+            "constituents",
+            "constituent",
+            "sub",
+        };
+
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
         {
             this.HubContext = hubContext;
@@ -93,8 +103,10 @@ namespace learntree_ai_server.Services.QueryService
                                         string wordStr = readBuffer.Trim();
                                         foreach (var str in wordStr.Split(','))
                                         {
-                                            Console.WriteLine(str);
-                                            await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);   
+                                            if (!ExclusionList.Contains(str.ToLower().Replace(" ", ""))) {
+                                                Console.WriteLine(str);
+                                                await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);
+                                            }   
                                         }
                                         readBuffer = "";
                                     }
