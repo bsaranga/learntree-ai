@@ -10,6 +10,9 @@ import DynamicInput from "./components/utils/DynamicInput";
 import {VscSearchFuzzy} from "react-icons/vsc";
 import {MdOutlineClear} from "react-icons/md";
 import ContextMenu from "./components/ContextMenu";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+
+const debug = false;
 		
 export default function App() {
 	const [payload, setPayload] = useState<IChatRequestModel>({
@@ -26,6 +29,7 @@ export default function App() {
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
+	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -157,18 +161,29 @@ export default function App() {
 		setRootSource(node.id as string);
 	}
 
+	// Context menu handlers
 	function contextMenuHandler(node: NodeObject, event: MouseEvent) {
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
+		setContextMenuVisibility(true);
+	}
+
+	function contextHandler_onPointerLeave() {
+		setContextMenuVisibility(false);
+	}
+
+	function eli5Handler() {
+		console.log("Explain like I'm 5");
+		setContextMenuVisibility(false);
 	}
 
 	console.log("Component Render");
 
 	return (
-		<>
-			<ContextMenu visibility={true} x={contextMenuPos[0]} y={contextMenuPos[1]} />
+		<div>
+			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
+			<ContextMenu eli5={eli5Handler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<div className="flex flex-col gap-2">
-				<button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>
 				<div className="flex gap-1 justify-center">
 					<DynamicInput onKeyUp={setConcept} tabIndex={1} autoFocus={true} placeholder="topic"/>
 					<div className="mt-1 mx-2">in the context of</div>
@@ -177,24 +192,31 @@ export default function App() {
 					<button onClick={clear} className="ml-1 flex items-center gap-2 text-white bg-slate-500 hover:bg-slate-400 active:bg-slate-600 px-2 py-1 rounded-md"><MdOutlineClear strokeWidth={.5} style={{color:"white"}}/> Clear</button>
 				</div>
 			</div>
-			{
-				<ForceGraph2D graphData={{
-					nodes: graphNodes,
-					links: graphLinks
-				}}
-				ref={graphRef}
-				nodeCanvasObject={canvasCustomizer} 
-				linkWidth={2} 
-				linkDirectionalArrowRelPos={1} 
-				linkDirectionalArrowLength={3}
-				nodeVal={1.5}
-				onNodeClick={nodeClickHandler}
-				onNodeRightClick={contextMenuHandler}
-				enableZoomInteraction={true}
-				backgroundColor="#f4f4f4"
-				/>
-			}
-		</>
+			<PanelGroup direction="horizontal">
+				<Panel order={1} maxSize={70}>
+					<ForceGraph2D graphData={{
+						nodes: graphNodes,
+						links: graphLinks
+					}}
+					ref={graphRef}
+					nodeCanvasObject={canvasCustomizer} 
+					linkWidth={2} 
+					linkDirectionalArrowRelPos={1} 
+					linkDirectionalArrowLength={3}
+					nodeVal={1.5}
+					onNodeClick={nodeClickHandler}
+					onNodeRightClick={contextMenuHandler}
+					enableZoomInteraction={true}
+					backgroundColor="#f4f4f4"
+					height={window.innerHeight - 160}
+					/>
+				</Panel>
+				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
+				<Panel order={2} maxSize={100}>
+					<div className="bg-slate-200 w-auto h-full">Info</div>
+				</Panel>
+			</PanelGroup>
+		</div>
 	);
 }
 
