@@ -93,7 +93,7 @@ export default function App() {
 
 	useEffect(() => {
 		const activeNode = graphNodes.find((g) => g.id == rootSource);
-		console.log(activeNode);
+		
 		setTimeout(() => {
 			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
 		}, 1750);
