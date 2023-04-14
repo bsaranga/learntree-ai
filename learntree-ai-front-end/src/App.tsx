@@ -280,6 +280,23 @@ export default function App() {
 
 	console.log("Component Render");
 
+	function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
+		ctx.imageSmoothingQuality = "high";
+		// Text
+		ctx.font = `${8/(1.2*Math.sqrt(scale))}px Sans-Serif`;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "ideographic";
+		ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
+		
+		// Circle
+		const circle = new Path2D();
+		circle.arc(node.x as number, node.y as number, 3/(Math.sqrt(scale)), 0, 2*Math.PI, false);
+		ctx.fillStyle = "#3977d7";
+		ctx.fill(circle);
+		
+		ctx.fillStyle = "black";
+	}
+
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
@@ -295,11 +312,11 @@ export default function App() {
 						links: graphLinks
 					}}
 					ref={graphRef}
-					nodeCanvasObject={canvasCustomizer} 
+					nodeCanvasObject={canvasCustomizer}
 					linkWidth={2} 
 					linkDirectionalArrowRelPos={1} 
-					linkDirectionalArrowLength={3}
-					nodeVal={1.5}
+					linkDirectionalArrowLength={2}
+					nodeVal={0.1}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
@@ -321,21 +338,4 @@ export default function App() {
 			</PanelGroup>
 		</div>
 	);
-}
-
-function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
-	ctx.imageSmoothingQuality = "high";
-	// Text
-	ctx.font = `${8/(Math.sqrt(scale))}px Sans-Serif`;
-	ctx.textAlign = "center";
-	ctx.textBaseline = "ideographic";
-	ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
-	
-	// Circle
-	const circle = new Path2D();
-	circle.arc(node.x as number, node.y as number, 3/(Math.sqrt(scale)), 0, 2*Math.PI, false);
-	ctx.fillStyle = "#3977d7";
-	ctx.fill(circle);
-	
-	ctx.fillStyle = "black";
 }
