@@ -10,7 +10,7 @@ interface DynamicInputProps {
 
 export default function DynamicInput(props: DynamicInputProps) {
 	const context = document.createElement("canvas").getContext("2d");
-	const factor = 1.8;
+	const factor = 1.7;
 	const inputRef = useRef<HTMLInputElement>(null);
 	useEffect(() => {
 		const minLength = context?.measureText(props.placeholder as string).width as number;
