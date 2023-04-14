@@ -17,6 +17,7 @@ import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 const debug = false;
 		
 export default function App() {
+
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
 		Concepts: [],
@@ -60,10 +61,15 @@ export default function App() {
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
+	const [activeNode, setActiveNode] = useState<GraphNode>();
+
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	const [strictMode, setStrictMode] = useState<boolean>(false);
+
+	const [description, setDescription] = useState<string>("");
+	const [descriptionType, setDescriptionType] = useState<string>("");
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -72,6 +78,7 @@ export default function App() {
 					if (Connection.connectionId != null) {
 						setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 						attachMainListener();
+						attachDescriptionListener();
 					}
 				})
 				.catch(err => console.error(err));
@@ -80,6 +87,7 @@ export default function App() {
 		return () => {
 			Connection.stop();
 			detachMainListener();
+			detachDescriptionListener();
 		};
 	}, []);
 
@@ -126,6 +134,17 @@ export default function App() {
 		Connection.off("captureWS");
 	}
 
+	function attachDescriptionListener() {
+		Connection.on("captureDescription", (arg) => {
+			if (arg != null)
+				setDescription(prev => prev + arg);
+		});
+	}
+
+	function detachDescriptionListener() {
+		Connection.off("captureDescription");
+	}
+
 	function invoke_getRelatedTopics() {
 		const concept = payload.Concepts[0];
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
@@ -167,6 +186,62 @@ export default function App() {
 		}
 	}
 
+	function invoke_explainLikeImFive(selectedNode: GraphNode) {
+		const concept = payload.Concepts[0];
+		
+		console.log(`Requesting for: ${concept}`);
+
+		const filtered = graphLinks.filter(g => `${selectedNode.id}` == `${(g.target as NodeObject).id}`);
+		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
+
+		if (uptreeconcepts.length > 0) {
+			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			
+			console.log(subQuery);
+			
+			const transformedPayload : IChatRequestModel = {
+				Concepts: [subQuery],
+				ConnectionId: payload.ConnectionId,
+				Domain: payload.Domain
+			};
+
+			Connection.send("explainLikeImFive", transformedPayload)
+				.catch(err => console.error(err));
+
+		} else {
+			Connection.send("explainLikeImFive", payload)
+				.catch(err => console.error(err));
+		}
+	}
+
+	function invoke_standardExplanation(selectedNode: GraphNode) {
+		const concept = payload.Concepts[0];
+		
+		console.log(`Requesting for: ${concept}`);
+
+		const filtered = graphLinks.filter(g => `${selectedNode.id}` == `${(g.target as NodeObject).id}`);
+		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
+
+		if (uptreeconcepts.length > 0) {
+			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			
+			console.log(subQuery);
+			
+			const transformedPayload : IChatRequestModel = {
+				Concepts: [subQuery],
+				ConnectionId: payload.ConnectionId,
+				Domain: payload.Domain
+			};
+
+			Connection.send("standardExplanation", transformedPayload)
+				.catch(err => console.error(err));
+
+		} else {
+			Connection.send("standardExplanation", payload)
+				.catch(err => console.error(err));
+		}
+	}
+
 	function setConcept(event: KeyboardEvent) {
 		setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
 	}
@@ -201,6 +276,10 @@ export default function App() {
 	// Context menu handlers
 	function contextMenuHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
+		
+		setActiveNode(graphNodes.filter(n => n.id == node.id)[0]);
+		setDescription("select an explanation option");
+
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
 		setContextMenuVisibility(true);
@@ -210,8 +289,22 @@ export default function App() {
 		setContextMenuVisibility(false);
 	}
 
-	function eli5Handler() {
-		console.log("Explain like I'm 5");
+	function eli5ExplanationHandler() {
+		
+		if (activeNode != null) {
+			setDescription("");
+			setDescriptionType("ELI5 Description");
+			invoke_explainLikeImFive(activeNode);
+		}
+		setContextMenuVisibility(false);
+	}
+
+	function standardExplanationhandler() {
+		if (activeNode != null) {
+			setDescription("");
+			setDescriptionType("Standard Description");
+			invoke_standardExplanation(activeNode);
+		}
 		setContextMenuVisibility(false);
 	}
 
@@ -220,7 +313,7 @@ export default function App() {
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
-			<ContextMenu eli5={eli5Handler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
+			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<QueryBar conceptHandler={setConcept} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup direction="horizontal">
 				<Panel order={1} maxSize={70}>
@@ -247,12 +340,12 @@ export default function App() {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<div className="bg-slate-200 w-auto h-full px-12 py-6 text-left">
+					<div className="bg-slate-200 w-auto h-[50rem] px-12 py-6 text-left overflow-y-scroll">
 						<div className="flex items-start gap-1 mb-5">
-							<div className="text-2xl">Maxwell&apos;s Equations</div>
-							<div className="italic text-xs text-blue-800">(Standard Description)</div>
+							<div className="text-2xl">{activeNode?.name}</div>
+							<div className="italic text-xs text-blue-800">({descriptionType})</div>
 						</div>
-						<Latex>{latexStr}</Latex>
+						<Latex>{description}</Latex>
 					</div>
 				</Panel>
 			</PanelGroup>

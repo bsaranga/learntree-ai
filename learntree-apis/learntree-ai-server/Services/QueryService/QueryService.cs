@@ -29,11 +29,15 @@ namespace learntree_ai_server.Services.QueryService
             {"__sys1__", "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only."},
             {"__sys2__", "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list."},
             {"__sys3__", "When a phrase is provided in a list, give constituent concepts or sub-topics as comma separated values (CSV) only which belongs to the given domain which is the last element of the list."},
+            {"__sys4__", "If there are equations, display as latex wrapped by $$"},
+            {"__sys5__", "If there are lists, format as html lists wrapped by <ol></ol> tags"}
         };
 
         private Dictionary<string, Func<List<string>, string, string>> UserQueries = new Dictionary<string, Func<List<string>, string, string>>() {
             {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
             {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)}give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
+            {"__usr3__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain} as if I am five years old."},
+            {"__usr4__", (List<string> topics, string domain) => $"In 250 words or less explain {string.Join(", ", topics)}within the field of {domain}. If the response is technical in nature include equations as latex wrapped by $$. Structure any lists as HTML lists."},
         };
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
@@ -47,6 +51,119 @@ namespace learntree_ai_server.Services.QueryService
             httpClient = new HttpClient();
             httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ApiKey}");
             httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
+        }
+
+        public async Task StandardExplanation(string connectionId, List<string> topics, string domain) {
+            Console.WriteLine(UserQueries["__usr4__"](topics, domain));
+
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = UserQueries["__usr4__"](topics, domain)
+                    }
+                },
+                temperature = 0.5,
+                stream = true,
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
+
+            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption))
+            {
+                var stream = await response.Content.ReadAsStreamAsync();
+                var buffer = new byte[4096];
+                int characterThresold = 350;
+                string tmpBuffer = "";
+
+                while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
+                    if (readCount > 0)
+                    {
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        {
+                            var jsonChunk = $"{item?.Substring(6)}";
+                            if (jsonChunk != "[DONE]") {
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                var objay = (JObject) deserialized?.choices[0].delta!;
+                                if (objay.Count > 0) {
+                                    var readChunk = objay["content"]?.ToString();
+                                    
+                                    tmpBuffer += readChunk;
+                                    if (readChunk != null && readChunk.Contains('.') && tmpBuffer.Length > characterThresold){
+                                        readChunk += "<br><br>";
+                                        Console.WriteLine("ADDED NEW LINE");
+                                        tmpBuffer = "";
+                                    }
+
+                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
+                                }
+                            }
+                        }
+                    } else break;
+                }
+            }
+        }
+
+        public async Task ExplainLikeImFive(string connectionId, List<string> topics, string domain) {
+            Console.WriteLine(UserQueries["__usr3__"](topics, domain));
+
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = UserQueries["__usr3__"](topics, domain)
+                    }
+                },
+                temperature = 0.5,
+                stream = true,
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
+
+            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption))
+            {
+                var stream = await response.Content.ReadAsStreamAsync();
+                var buffer = new byte[4096];
+
+                while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
+                    if (readCount > 0)
+                    {
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        {
+                            var jsonChunk = $"{item?.Substring(6)}";
+                            if (jsonChunk != "[DONE]") {
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                var objay = (JObject) deserialized?.choices[0].delta!;
+                                if (objay.Count > 0) {
+                                    var readChunk = objay["content"]?.ToString();
+                                    Console.WriteLine($"debug: {readChunk}");
+                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
+                                }
+                            }
+                        }
+                    } else break;
+                }
+            }
         }
 
         public async Task GetRelatedTopics(string connectionId, List<string> topics, string domain, CancellationToken? cancellationToken = null) {
@@ -99,6 +216,7 @@ namespace learntree_ai_server.Services.QueryService
                                 var objay = (JObject) deserialized?.choices[0].delta!;
                                 if (objay.Count > 0) {
                                     var readChunk = objay["content"]?.ToString();
+                                    Console.WriteLine($"debug: {readChunk}");
                                     if (readChunk != ",") {
                                         readBuffer += readChunk;
                                     } else {
