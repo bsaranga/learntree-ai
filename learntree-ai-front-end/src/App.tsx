@@ -188,7 +188,7 @@ export default function App() {
 
 	function invoke_explainLikeImFive(selectedNode: GraphNode) {
 		const concept = payload.Concepts[0];
-		setDescription("");
+		
 		console.log(`Requesting for: ${concept}`);
 
 		const filtered = graphLinks.filter(g => `${selectedNode.id}` == `${(g.target as NodeObject).id}`);
@@ -210,6 +210,34 @@ export default function App() {
 
 		} else {
 			Connection.send("explainLikeImFive", payload)
+				.catch(err => console.error(err));
+		}
+	}
+
+	function invoke_standardExplanation(selectedNode: GraphNode) {
+		const concept = payload.Concepts[0];
+		
+		console.log(`Requesting for: ${concept}`);
+
+		const filtered = graphLinks.filter(g => `${selectedNode.id}` == `${(g.target as NodeObject).id}`);
+		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
+
+		if (uptreeconcepts.length > 0) {
+			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			
+			console.log(subQuery);
+			
+			const transformedPayload : IChatRequestModel = {
+				Concepts: [subQuery],
+				ConnectionId: payload.ConnectionId,
+				Domain: payload.Domain
+			};
+
+			Connection.send("standardExplanation", transformedPayload)
+				.catch(err => console.error(err));
+
+		} else {
+			Connection.send("standardExplanation", payload)
 				.catch(err => console.error(err));
 		}
 	}
@@ -261,11 +289,21 @@ export default function App() {
 		setContextMenuVisibility(false);
 	}
 
-	function eli5Handler() {
+	function eli5ExplanationHandler() {
 		
 		if (activeNode != null) {
-			invoke_explainLikeImFive(activeNode);
+			setDescription("");
 			setDescriptionType("ELI5 Description");
+			invoke_explainLikeImFive(activeNode);
+		}
+		setContextMenuVisibility(false);
+	}
+
+	function standardExplanationhandler() {
+		if (activeNode != null) {
+			setDescription("");
+			setDescriptionType("Standard Description");
+			invoke_standardExplanation(activeNode);
 		}
 		setContextMenuVisibility(false);
 	}
@@ -275,7 +313,7 @@ export default function App() {
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
-			<ContextMenu eli5={eli5Handler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
+			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<QueryBar conceptHandler={setConcept} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup direction="horizontal">
 				<Panel order={1} maxSize={70}>

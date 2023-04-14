@@ -35,6 +35,7 @@ namespace learntree_ai_server.Services.QueryService
             {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
             {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)}give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
             {"__usr3__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain} as if I am five years old."},
+            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}. Include equations (if any) in latex wrapped by $$."},
         };
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
@@ -48,6 +49,58 @@ namespace learntree_ai_server.Services.QueryService
             httpClient = new HttpClient();
             httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ApiKey}");
             httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
+        }
+
+        public async Task StandardExplanation(string connectionId, List<string> topics, string domain) {
+            Console.WriteLine(UserQueries["__usr4__"](topics, domain));
+
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = UserQueries["__usr4__"](topics, domain)
+                    }
+                },
+                temperature = 0.5,
+                stream = true,
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
+
+            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption))
+            {
+                var stream = await response.Content.ReadAsStreamAsync();
+                var buffer = new byte[4096];
+
+                while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
+                    if (readCount > 0)
+                    {
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        {
+                            var jsonChunk = $"{item?.Substring(6)}";
+                            if (jsonChunk != "[DONE]") {
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                var objay = (JObject) deserialized?.choices[0].delta!;
+                                if (objay.Count > 0) {
+                                    var readChunk = objay["content"]?.ToString();
+                                    Console.WriteLine($"debug: {readChunk}");
+                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
+                                }
+                            }
+                        }
+                    } else break;
+                }
+            }
         }
 
         public async Task ExplainLikeImFive(string connectionId, List<string> topics, string domain) {

@@ -27,8 +27,13 @@ namespace learntree_ai_server.Hubs
         }
 
         public async Task ExplainLikeImFive(ChatRequestModel chatModel) {
-            
+
             await queryService.ExplainLikeImFive(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain);
+        }
+
+        public async Task StandardExplanation(ChatRequestModel chatModel) {
+            
+            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain);
         }
     }
 }
