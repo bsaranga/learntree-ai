@@ -10,11 +10,11 @@ interface DynamicInputProps {
 
 export default function DynamicInput(props: DynamicInputProps) {
 	const context = document.createElement("canvas").getContext("2d");
-	
+	const factor = 1.7;
 	const inputRef = useRef<HTMLInputElement>(null);
 	useEffect(() => {
 		const minLength = context?.measureText(props.placeholder as string).width as number;
-		(inputRef.current as HTMLInputElement).style.width = `${minLength * 1.75}px`;
+		(inputRef.current as HTMLInputElement).style.width = `${minLength * factor}px`;
 	}, []);
 
 	function focusHandler(event: FocusEvent<HTMLInputElement>) {
@@ -30,7 +30,7 @@ export default function DynamicInput(props: DynamicInputProps) {
 	function dynamicWidthSetter(event: KeyboardEvent | FocusEvent<HTMLInputElement>) {
 		const minLength = context?.measureText(props.placeholder as string).width as number;
 		const textLength = context?.measureText(`${(event.target as HTMLInputElement).value}`);
-		(event.target as HTMLInputElement).style.width = (textLength?.width as number) > 0 ? `${textLength?.width as number * 1.75}px` : `${minLength * 1.75}px`;
+		(event.target as HTMLInputElement).style.width = (textLength?.width as number) > 0 ? `${textLength?.width as number * factor}px` : `${minLength * factor}px`;
 	}
 
 	return(

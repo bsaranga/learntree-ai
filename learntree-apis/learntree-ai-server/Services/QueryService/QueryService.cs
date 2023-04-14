@@ -25,6 +25,17 @@ namespace learntree_ai_server.Services.QueryService
             "sub",
         };
 
+        private Dictionary<string, string> SystemQueries = new Dictionary<string, string>() {
+            {"__sys1__", "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only."},
+            {"__sys2__", "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list."},
+            {"__sys3__", "When a phrase is provided in a list, give constituent concepts or sub-topics as comma separated values (CSV) only which belongs to the given domain which is the last element of the list."},
+        };
+
+        private Dictionary<string, Func<List<string>, string, string>> UserQueries = new Dictionary<string, Func<List<string>, string, string>>() {
+            {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
+            {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)}give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
+        };
+
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
         {
             this.HubContext = hubContext;
@@ -40,16 +51,7 @@ namespace learntree_ai_server.Services.QueryService
 
         public async Task GetRelatedTopics(string connectionId, List<string> topics, string domain, CancellationToken? cancellationToken = null) {
             
-            string[] sys_queries = new string[] {
-                "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only.",
-                "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list.",
-                "When a phrase is provided in a list, give constituent concepts or sub-topics as comma separated values (CSV) only which belongs to the given domain which is the last element of the list."
-            };
-
-            string[] user_queries = new string[] {
-                $"[{string.Join(", ", topics)} {domain}]",
-                $"For {string.Join(", ", topics)} give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."
-            };
+            Console.WriteLine(UserQueries["__usr2__"](topics, domain));
 
             var body = new {
                 model = Model,
@@ -62,13 +64,13 @@ namespace learntree_ai_server.Services.QueryService
                     */
                     new {
                         role = "user",
-                        content = user_queries[1]
+                        content = UserQueries["__usr2__"](topics, domain)
                     }
                 },
                 temperature = 0.5,
                 stream = true,
             };
-
+            
             var serializedBody = JsonConvert.SerializeObject(body);
             var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
             var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
