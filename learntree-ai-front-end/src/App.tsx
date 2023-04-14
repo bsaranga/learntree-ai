@@ -24,36 +24,6 @@ export default function App() {
 		Domain: ""
 	});
 
-	const latexStr = `Maxwell's equations are a set of four partial differential equations that describe the behavior of electric and magnetic fields in space. These equations are named after James Clerk Maxwell, a Scottish physicist who first formulated them in 1861.
-
-	The four equations are:
-	
-		Gauss's Law for Electric Fields:
-	
-	$\\displaystyle \\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\epsilon_0}$
-	
-	where $\\mathbf{E}$ is the electric field, $\\rho$ is the charge density, and $\\epsilon_0$ is the electric constant (also known as the vacuum permittivity).
-	
-		Gauss's Law for Magnetic Fields:
-	
-	$\\displaystyle \\nabla \\cdot \\mathbf{B} = 0$
-	
-	where $\\mathbf{B}$ is the magnetic field.
-	
-		Faraday's Law of Electromagnetic Induction:
-	
-	$\\displaystyle \\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}$
-	
-	where $\\frac{\\partial \\mathbf{B}}{\\partial t}$ is the time derivative of the magnetic field.
-	
-		Ampere's Law with Maxwell's Correction:
-	
-	$\\displaystyle \\nabla \\times \\mathbf{B} = \\mu_0 \\left(\\mathbf{J} + \\epsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}\\right)$
-	
-	where $\\mu_0$ is the magnetic constant (also known as the vacuum permeability) and $\\mathbf{J}$ is the current density.
-	
-	These equations are fundamental to the understanding of electromagnetic phenomena, including the behavior of light, the functioning of electric motors and generators, and the propagation of radio waves.`;
-
 	const [formState, setFormState] = useState<IConceptForm>({});
 
 	const [rootSource, setRootSource] = useState<string>("");
