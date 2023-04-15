@@ -380,7 +380,17 @@ export default function App() {
 					}}
 					ref={graphRef}
 					nodeCanvasObject={canvasCustomizer}
-					linkWidth={2} 
+					linkWidth={2}
+					linkCurvature={l => {
+						if (((l.target as GraphNode).connections as number) > 1)
+							return 0.2;
+						return 0;
+					}}
+					linkColor={l => {
+						if (((l.target as GraphNode).connections as number) > 1)
+							return "#fca2a2";
+						return "#cccccc";
+					}}
 					linkDirectionalArrowRelPos={1} 
 					linkDirectionalArrowLength={5}
 					nodeVal={1}
