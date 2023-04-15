@@ -1,4 +1,4 @@
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import Connection from "./services/signalRService";
 import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
@@ -10,15 +10,17 @@ import ContextMenu from "./components/ContextMenu";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import QueryBar from "./components/QueryBar";
 
-import "katex/dist/katex.min.css";
-import Latex from "react-latex-next";
 import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
-import { forceLink, forceManyBody } from "d3";
+import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import classify from "./functions/classify";
 import canvasCustomizer from "./functions/canvasCustomizer";
+import { capitalizeFirstLetter } from "./functions/capitalize";
+import DescriptionPanel from "./components/DescriptionPanel";
 
-const debug = false;
+import configuration from "./assets/config.json";
+
+const debug = configuration.debug_mode;
 		
 export default function App() {
 
@@ -29,13 +31,17 @@ export default function App() {
 		IncludeEquations: false
 	});
 
-	const [formState, setFormState] = useState<IConceptForm>({});
+	const [formState, setFormState] = useState<IConceptForm>({
+		concept: "",
+		domain: ""
+	});
 
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
 
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
+	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
 
 	const [activeNode, setActiveNode] = useState<GraphNode>();
 
@@ -113,6 +119,9 @@ export default function App() {
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
+			
+			arg = capitalizeFirstLetter(arg);
+
 			const domain_lower = payload.Domain.toLowerCase().replace(" ", "");
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
@@ -131,13 +140,20 @@ export default function App() {
 					}
 					return [...arr];
 				});
-				setLinks(arr => [...arr, link]);
+				setLinks(arr => {
+					const srcIds = arr.map(l => (l.source as NodeObject).id) as string[];
+					const tgtIds = arr.map(l => (l.target as NodeObject).id) as string[];
+					if (!(srcIds.includes(link.source as string) && tgtIds.includes(link.target as string))) {
+						return [...arr, link];
+					}
+					return [...arr];
+				});
 				return src;
 			});
 
 			if (graphRef.current != null) {
 				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
-					return ((link.target as any).name as string).length * 2.5 + (5*(i/links.length) + 25);
+					return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
 				}));
 
 				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
@@ -260,11 +276,11 @@ export default function App() {
 		}
 	}
 
-	function setConcept(event: KeyboardEvent) {
+	function setConcept(event: ChangeEvent<HTMLInputElement>) {
 		setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
 	}
 
-	function setDomain(event: KeyboardEvent) {
+	function setDomain(event: ChangeEvent<HTMLInputElement>) {
 		setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
 	}
 
@@ -278,6 +294,10 @@ export default function App() {
 		setNodes([]);
 		setLinks([]);
 		setRootSource("");
+		setActiveNode(undefined);
+		setFormState({concept: "", domain: ""});
+		setDescription("");
+		setDescriptionType("");
 	}
 
 	function __debug__showStates() {
@@ -334,9 +354,9 @@ export default function App() {
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<QueryBar conceptHandler={setConcept} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
+			<QueryBar conceptVal={formState.concept as string} conceptHandler={setConcept} domainVal={formState.domain as string} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup direction="horizontal">
-				<Panel order={1} maxSize={70}>
+				<Panel order={1} maxSize={70} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => setStrictMode(e.target.checked)}/>
 					</div>
@@ -355,18 +375,13 @@ export default function App() {
 					enableZoomInteraction={true}
 					backgroundColor="#f4f4f4"
 					height={window.innerHeight - 160}
+					width={canvasWidth}
 					onBackgroundClick={() => setContextMenuVisibility(false)}
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel defaultSize={32} order={2} maxSize={100}>
-					<div className="bg-slate-200 w-auto h-[50rem] px-12 py-6 text-left overflow-y-scroll">
-						<div className="flex items-start gap-1 mb-5">
-							<div className="text-2xl">{activeNode?.name}</div>
-							<div className="italic text-xs text-blue-800">({descriptionType})</div>
-						</div>
-						<Latex>{description}</Latex>
-					</div>
+				<Panel defaultSize={32} order={2} maxSize={100} style={{ height: window.innerHeight - 160 }}>
+					<DescriptionPanel activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
 				</Panel>
 			</PanelGroup>
 		</div>

@@ -1,6 +1,6 @@
 interface IConceptForm {
-    concept?: string,
-    domain?: string
+    concept: string,
+    domain: string
 }
 
 export default IConceptForm;

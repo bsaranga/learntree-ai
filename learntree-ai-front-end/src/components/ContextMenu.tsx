@@ -1,4 +1,4 @@
-import IContextMenuProps from "../models/ui/contextMenuProps";
+import IContextMenuProps from "../models/ui/IContextMenuProps";
 
 export default function ContextMenu(props: IContextMenuProps) {
 	
