@@ -278,6 +278,7 @@ export default function App() {
 		setNodes([]);
 		setLinks([]);
 		setRootSource("");
+		setActiveNode(undefined);
 		setFormState({concept: "", domain: ""});
 		setDescription("");
 		setDescriptionType("");

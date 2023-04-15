@@ -1,4 +1,4 @@
-import { ChangeEvent, FocusEvent, KeyboardEvent, useEffect, useRef } from "react";
+import { ChangeEvent, FocusEvent, useEffect, useRef } from "react";
 
 interface DynamicInputProps {
 	tabIndex?: number,
@@ -10,6 +10,7 @@ interface DynamicInputProps {
 }
 
 export default function DynamicInput(props: DynamicInputProps) {
+	
 	const context = document.createElement("canvas").getContext("2d");
 	const factor = 1.7;
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -24,7 +25,7 @@ export default function DynamicInput(props: DynamicInputProps) {
 		(inputRef.current as HTMLInputElement)?.focus();
 	}
 
-	function keyUpHandler(event: ChangeEvent<HTMLInputElement>) {
+	function changeHandler(event: ChangeEvent<HTMLInputElement>) {
 		dynamicWidthSetter(event);
 		if (props.onKeyUp != null) props.onKeyUp(event);
 	}
@@ -36,6 +37,6 @@ export default function DynamicInput(props: DynamicInputProps) {
 	}
 
 	return(
-		<input value={props.value} tabIndex={props.tabIndex} ref={inputRef} onFocus={focusHandler} onChange={keyUpHandler} autoFocus={props.autoFocus} className="border-b-red-300 border-b-2 outline-none focus:border-b-red-500 text-lg font-medium text-slate-700" placeholder={props.placeholder} />
+		<input value={props.value} tabIndex={props.tabIndex} ref={inputRef} onFocus={focusHandler} onChange={changeHandler} autoFocus={props.autoFocus} className="border-b-red-300 border-b-2 outline-none focus:border-b-red-500 text-lg font-medium text-slate-700" placeholder={props.placeholder} />
 	);
 }
