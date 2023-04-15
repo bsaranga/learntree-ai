@@ -16,6 +16,7 @@ import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
 import { forceLink, forceManyBody } from "d3";
 import classify from "./functions/classify";
+import canvasCustomizer from "./functions/canvasCustomizer";
 
 const debug = false;
 		
@@ -24,7 +25,8 @@ export default function App() {
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
 		Concepts: [],
-		Domain: ""
+		Domain: "",
+		IncludeEquations: false
 	});
 
 	const [formState, setFormState] = useState<IConceptForm>({});
@@ -188,7 +190,8 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain
+				Domain: payload.Domain,
+				IncludeEquations: false
 			};
 
 			Connection.send("getRelatedTopics", transformedPayload)
@@ -215,7 +218,8 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain
+				Domain: payload.Domain,
+				IncludeEquations: false
 			};
 
 			Connection.send("explainLikeImFive", transformedPayload)
@@ -243,7 +247,8 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain
+				Domain: payload.Domain,
+				IncludeEquations: includeEqn
 			};
 
 			Connection.send("standardExplanation", transformedPayload)
@@ -325,23 +330,6 @@ export default function App() {
 
 	console.log("Component Render");
 
-	function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
-		ctx.imageSmoothingQuality = "high";
-		// Text
-		ctx.font = `${8/(1.2*Math.sqrt(scale))}px Sans-Serif`;
-		ctx.textAlign = "center";
-		ctx.textBaseline = "ideographic";
-		ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
-		
-		// Circle
-		const circle = new Path2D();
-		circle.arc(node.x as number, node.y as number, 3/(Math.sqrt(scale)), 0, 2*Math.PI, false);
-		ctx.fillStyle = "#3977d7";
-		ctx.fill(circle);
-		
-		ctx.fillStyle = "black";
-	}
-
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
@@ -361,7 +349,7 @@ export default function App() {
 					linkWidth={2} 
 					linkDirectionalArrowRelPos={1} 
 					linkDirectionalArrowLength={5}
-					nodeVal={0.1}
+					nodeVal={1}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
