@@ -33,7 +33,7 @@ namespace learntree_ai_server.Hubs
 
         public async Task StandardExplanation(ChatRequestModel chatModel) {
             
-            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain);
+            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain, chatModel.IncludeEquations);
         }
     }
 }

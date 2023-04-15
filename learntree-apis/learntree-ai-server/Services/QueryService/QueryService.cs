@@ -1,5 +1,6 @@
 using System.Text;
 using learntree_ai_server.Hubs;
+using learntree_ai_server.Models.ResponseModels.GPT;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -18,6 +19,8 @@ namespace learntree_ai_server.Services.QueryService
         private List<string> ExclusionList = new List<string>() {
             "sub-topics",
             "subtopics",
+            "constituent-concepts",
+            "constituentconcepts",
             "constituent-topics",
             "constituenttopics",
             "constituents",
@@ -35,9 +38,10 @@ namespace learntree_ai_server.Services.QueryService
 
         private Dictionary<string, Func<List<string>, string, string>> UserQueries = new Dictionary<string, Func<List<string>, string, string>>() {
             {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
-            {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)}give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
+            {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)} give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
             {"__usr3__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain} as if I am five years old."},
-            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}. If the response is technical in nature include equations as latex wrapped by $$."},//If the response is technical in nature include equations as latex wrapped by $$.
+            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}."},
+            {"__usr5__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}. Include equations as latex wrapped by $$."},
         };
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
@@ -53,22 +57,23 @@ namespace learntree_ai_server.Services.QueryService
             httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
         }
 
-        public async Task StandardExplanation(string connectionId, List<string> topics, string domain) {
-            Console.WriteLine(UserQueries["__usr4__"](topics, domain));
+        public async Task StandardExplanation(string connectionId, List<string> topics, string domain, bool IncludeEquations) {
+            string query = IncludeEquations ? UserQueries["__usr5__"](topics, domain) : UserQueries["__usr4__"](topics, domain);
+            Console.WriteLine(query);
 
             var body = new {
                 model = Model,
                 messages = new List<dynamic> {
                     new {
                         role = "system",
-                        content = "If you write any kind of list, display it as an HTML list."
+                        content = "Wrap lists in <<>>"
                     },
                     new {
                         role = "user",
-                        content = UserQueries["__usr4__"](topics, domain)
+                        content = query
                     }
                 },
-                temperature = 0.35,
+                temperature = 0.45,
                 stream = true,
             };
 
@@ -105,7 +110,6 @@ namespace learntree_ai_server.Services.QueryService
                                     tmpBuffer += readChunk;
                                     if (readChunk != null && readChunk.Contains('.') && tmpBuffer.Length > characterThresold){
                                         readChunk += "<br><br>";
-                                        Console.WriteLine("ADDED NEW LINE");
                                         tmpBuffer = "";
                                     }
 
@@ -160,7 +164,6 @@ namespace learntree_ai_server.Services.QueryService
                                 var objay = (JObject) deserialized?.choices[0].delta!;
                                 if (objay.Count > 0) {
                                     var readChunk = objay["content"]?.ToString();
-                                    Console.WriteLine($"debug: {readChunk}");
                                     await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
                                 }
                             }
@@ -220,7 +223,6 @@ namespace learntree_ai_server.Services.QueryService
                                 var objay = (JObject) deserialized?.choices[0].delta!;
                                 if (objay.Count > 0) {
                                     var readChunk = objay["content"]?.ToString();
-                                    Console.WriteLine($"debug: {readChunk}");
                                     if (readChunk != ",") {
                                         readBuffer += readChunk;
                                     } else {
@@ -240,6 +242,73 @@ namespace learntree_ai_server.Services.QueryService
                     } else break;
                 }
             }
+        }
+
+        public async Task<ChatCompletion?> TestGPT() {
+            string result;
+            
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = "Hello ChatGPT"
+                    }
+                },
+                temperature = 0.7
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest)) 
+            {
+                result = await response.Content.ReadAsStringAsync();
+            }
+
+            return JsonConvert.DeserializeObject<ChatCompletion>(result);
+        }
+
+        public async Task<bool> Classify(string topic, string domain, string classifiedDomain) {
+            
+            string[] truthy = new string[] {"yes", "y", "1", "true"};
+
+            string booleanStr;
+
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "system",
+                        content = $"You're an assistant that only gives yes/no responses."
+                    },
+                    new {
+                        role = "user",
+                        content = $"Does {topic} in the context of {domain} belong to the field of {classifiedDomain}"
+                    }
+                },
+                temperature = 0.7
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest)) 
+            {
+                var result = await response.Content.ReadAsStringAsync();
+                var deserialized = JsonConvert.DeserializeObject<dynamic>(result);
+                string content = (deserialized?.choices[0]["message"]["content"]!).ToString();
+                booleanStr = content.ToLower().Replace(".", string.Empty);
+                Console.WriteLine(booleanStr);
+            }
+
+            return truthy.Contains(booleanStr);
         }
     }
 }

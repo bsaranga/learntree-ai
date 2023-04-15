@@ -15,6 +15,8 @@ import Latex from "react-latex-next";
 import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
 import { forceLink, forceManyBody } from "d3";
+import classify from "./functions/classify";
+import canvasCustomizer from "./functions/canvasCustomizer";
 
 const debug = false;
 		
@@ -23,7 +25,8 @@ export default function App() {
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
 		Concepts: [],
-		Domain: ""
+		Domain: "",
+		IncludeEquations: false
 	});
 
 	const [formState, setFormState] = useState<IConceptForm>({});
@@ -31,6 +34,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
 	const [activeNode, setActiveNode] = useState<GraphNode>();
@@ -42,12 +46,18 @@ export default function App() {
 
 	const [description, setDescription] = useState<string>("");
 	const [descriptionType, setDescriptionType] = useState<string>("");
+	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
 	const [connectionState, setConnectionState] = useState<HubConnectionState>(Connection.state);
 
 	useEffect(() => {
 		console.log(`Current Connection State: ${connectionState}`);
 	}, [connectionState]);
+
+	useEffect(() => {
+		if (includeEqn) console.log("Equations set");
+		else console.log("Equations not set");
+	}, [includeEqn]);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -95,15 +105,6 @@ export default function App() {
 	}
 
 	useEffect(() => {
-		const activeNode = graphNodes.find((g) => g.id == rootSource);
-		
-		/*
-		setTimeout(() => {
-			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
-		}, 1750);
-		*/
-
-		console.log(payload);
 
 		if (payload.Concepts != null && payload.Concepts[0] != null)
 			invoke_getRelatedTopics();
@@ -139,7 +140,7 @@ export default function App() {
 					return ((link.target as any).name as string).length * 2.5 + (5*(i/links.length) + 25);
 				}));
 
-				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.1));
+				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
 			}
 		});
 	}
@@ -189,7 +190,8 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain
+				Domain: payload.Domain,
+				IncludeEquations: false
 			};
 
 			Connection.send("getRelatedTopics", transformedPayload)
@@ -216,7 +218,8 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain
+				Domain: payload.Domain,
+				IncludeEquations: false
 			};
 
 			Connection.send("explainLikeImFive", transformedPayload)
@@ -244,7 +247,8 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concepts: [subQuery],
 				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain
+				Domain: payload.Domain,
+				IncludeEquations: includeEqn
 			};
 
 			Connection.send("standardExplanation", transformedPayload)
@@ -266,6 +270,8 @@ export default function App() {
 
 	function updatePayload() {
 		setPayload(pl => ({...pl, Concepts: [formState.concept as string], Domain: formState.domain as string}));
+
+		classify(formState.concept as string, formState.domain as string, setIncludeEqn);
 	}
 
 	function clear() {
@@ -324,23 +330,6 @@ export default function App() {
 
 	console.log("Component Render");
 
-	function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
-		ctx.imageSmoothingQuality = "high";
-		// Text
-		ctx.font = `${8/(1.2*Math.sqrt(scale))}px Sans-Serif`;
-		ctx.textAlign = "center";
-		ctx.textBaseline = "ideographic";
-		ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
-		
-		// Circle
-		const circle = new Path2D();
-		circle.arc(node.x as number, node.y as number, 3/(Math.sqrt(scale)), 0, 2*Math.PI, false);
-		ctx.fillStyle = "#3977d7";
-		ctx.fill(circle);
-		
-		ctx.fillStyle = "black";
-	}
-
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
@@ -360,7 +349,7 @@ export default function App() {
 					linkWidth={2} 
 					linkDirectionalArrowRelPos={1} 
 					linkDirectionalArrowLength={5}
-					nodeVal={0.1}
+					nodeVal={1}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
