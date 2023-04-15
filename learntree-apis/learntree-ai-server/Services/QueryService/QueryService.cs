@@ -1,5 +1,6 @@
 using System.Text;
 using learntree_ai_server.Hubs;
+using learntree_ai_server.Models.ResponseModels.GPT;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -18,6 +19,8 @@ namespace learntree_ai_server.Services.QueryService
         private List<string> ExclusionList = new List<string>() {
             "sub-topics",
             "subtopics",
+            "constituent-concepts",
+            "constituentconcepts",
             "constituent-topics",
             "constituenttopics",
             "constituents",
@@ -240,6 +243,73 @@ namespace learntree_ai_server.Services.QueryService
                     } else break;
                 }
             }
+        }
+
+        public async Task<ChatCompletion?> TestGPT() {
+            string result;
+            
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = "Hello ChatGPT"
+                    }
+                },
+                temperature = 0.7
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest)) 
+            {
+                result = await response.Content.ReadAsStringAsync();
+            }
+
+            return JsonConvert.DeserializeObject<ChatCompletion>(result);
+        }
+
+        public async Task<bool> Classify(string topic, string domain, string classifiedDomain) {
+            
+            string[] truthy = new string[] {"yes", "y", "1", "true"};
+
+            string booleanStr;
+
+            var body = new {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "system",
+                        content = $"You're an assistant that only gives yes/no responses."
+                    },
+                    new {
+                        role = "user",
+                        content = $"Does {topic} in the context of {domain} belong to the field of {classifiedDomain}"
+                    }
+                },
+                temperature = 0.7
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest)) 
+            {
+                var result = await response.Content.ReadAsStringAsync();
+                var deserialized = JsonConvert.DeserializeObject<dynamic>(result);
+                string content = (deserialized?.choices[0]["message"]["content"]!).ToString();
+                booleanStr = content.ToLower().Replace(".", string.Empty);
+                Console.WriteLine(booleanStr);
+            }
+
+            return truthy.Contains(booleanStr);
         }
     }
 }

@@ -15,6 +15,7 @@ import Latex from "react-latex-next";
 import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
 import { forceLink, forceManyBody } from "d3";
+import classify from "./functions/classify";
 
 const debug = false;
 		
@@ -31,6 +32,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
 	const [activeNode, setActiveNode] = useState<GraphNode>();
@@ -42,12 +44,18 @@ export default function App() {
 
 	const [description, setDescription] = useState<string>("");
 	const [descriptionType, setDescriptionType] = useState<string>("");
+	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
 	const [connectionState, setConnectionState] = useState<HubConnectionState>(Connection.state);
 
 	useEffect(() => {
 		console.log(`Current Connection State: ${connectionState}`);
 	}, [connectionState]);
+
+	useEffect(() => {
+		if (includeEqn) console.log("Equations set");
+		else console.log("Equations not set");
+	}, [includeEqn]);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -95,15 +103,6 @@ export default function App() {
 	}
 
 	useEffect(() => {
-		const activeNode = graphNodes.find((g) => g.id == rootSource);
-		
-		/*
-		setTimeout(() => {
-			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
-		}, 1750);
-		*/
-
-		console.log(payload);
 
 		if (payload.Concepts != null && payload.Concepts[0] != null)
 			invoke_getRelatedTopics();
@@ -139,7 +138,7 @@ export default function App() {
 					return ((link.target as any).name as string).length * 2.5 + (5*(i/links.length) + 25);
 				}));
 
-				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.1));
+				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
 			}
 		});
 	}
@@ -266,6 +265,8 @@ export default function App() {
 
 	function updatePayload() {
 		setPayload(pl => ({...pl, Concepts: [formState.concept as string], Domain: formState.domain as string}));
+
+		classify(formState.concept as string, formState.domain as string, setIncludeEqn);
 	}
 
 	function clear() {

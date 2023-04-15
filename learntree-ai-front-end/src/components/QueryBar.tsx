@@ -8,6 +8,7 @@ export default function QueryBar(props: IQueryBarProps) {
 	const setDomain = props.domainHandler;
 	const updatePayload = props.payloadUpdateHandler;
 	const clear = props.clearHandler;
+
 	return (
 		<div className="flex flex-col gap-2 mb-5">
 			<div className="flex gap-1 justify-center">
