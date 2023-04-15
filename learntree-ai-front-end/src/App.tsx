@@ -14,6 +14,8 @@ import "katex/dist/katex.min.css";
 import Latex from "react-latex-next";
 import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
+import { forceLink, forceManyBody } from "d3";
+
 const debug = false;
 		
 export default function App() {
@@ -95,14 +97,17 @@ export default function App() {
 	useEffect(() => {
 		const activeNode = graphNodes.find((g) => g.id == rootSource);
 		
+		/*
 		setTimeout(() => {
 			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
 		}, 1750);
+		*/
 
-		console.log("PAYLOAD CHANGE DETECTED");
 		console.log(payload);
+
 		if (payload.Concepts != null && payload.Concepts[0] != null)
 			invoke_getRelatedTopics();
+
 	}, [payload]);
 
 	function attachMainListener() {
@@ -128,6 +133,14 @@ export default function App() {
 				setLinks(arr => [...arr, link]);
 				return src;
 			});
+
+			if (graphRef.current != null) {
+				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
+					return ((link.target as any).name as string).length * 2.5 + (5*(i/links.length) + 25);
+				}));
+
+				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.1));
+			}
 		});
 	}
 
@@ -346,7 +359,7 @@ export default function App() {
 					nodeCanvasObject={canvasCustomizer}
 					linkWidth={2} 
 					linkDirectionalArrowRelPos={1} 
-					linkDirectionalArrowLength={2}
+					linkDirectionalArrowLength={5}
 					nodeVal={0.1}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
