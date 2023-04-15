@@ -1,4 +1,4 @@
-import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import Connection from "./services/signalRService";
 import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
@@ -14,9 +14,10 @@ import "katex/dist/katex.min.css";
 import Latex from "react-latex-next";
 import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
-import { forceLink, forceManyBody } from "d3";
+import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import classify from "./functions/classify";
 import canvasCustomizer from "./functions/canvasCustomizer";
+import { capitalizeFirstLetter } from "./functions/capitalize";
 
 const debug = false;
 		
@@ -116,6 +117,9 @@ export default function App() {
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
+			
+			arg = capitalizeFirstLetter(arg);
+
 			const domain_lower = payload.Domain.toLowerCase().replace(" ", "");
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
@@ -140,7 +144,7 @@ export default function App() {
 
 			if (graphRef.current != null) {
 				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
-					return ((link.target as any).name as string).length * 2.5 + (5*(i/links.length) + 25);
+					return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
 				}));
 
 				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
