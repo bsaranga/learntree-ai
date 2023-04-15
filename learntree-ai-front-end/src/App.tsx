@@ -29,7 +29,10 @@ export default function App() {
 		IncludeEquations: false
 	});
 
-	const [formState, setFormState] = useState<IConceptForm>({});
+	const [formState, setFormState] = useState<IConceptForm>({
+		concept: "",
+		domain: ""
+	});
 
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);

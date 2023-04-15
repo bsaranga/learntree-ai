@@ -5,7 +5,7 @@ interface DynamicInputProps {
 	value: string,
 	placeholder?: string,
 	autoFocus?: boolean,
-	onKeyUp?: (event: ChangeEvent<HTMLInputElement>) => void,
+	onChange?: (event: ChangeEvent<HTMLInputElement>) => void,
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void,
 }
 
@@ -13,12 +13,15 @@ export default function DynamicInput(props: DynamicInputProps) {
 	
 	const context = document.createElement("canvas").getContext("2d");
 	const factor = 1.7;
-	const inputRef = useRef<HTMLInputElement>(null);
+	const inputRef = useRef<HTMLInputElement|null>(null);
 
+	
 	useEffect(() => {
-		const minLength = context?.measureText(props.placeholder as string).width as number;
-		(inputRef.current as HTMLInputElement).style.width = `${minLength * factor}px`;
-	}, []);
+		if (props.value == "") {
+			const minLength = context?.measureText(props.placeholder as string).width as number;
+			(inputRef.current as HTMLInputElement).style.width = `${minLength * factor}px`;
+		}
+	});
 
 	function focusHandler(event: FocusEvent<HTMLInputElement>) {
 		dynamicWidthSetter(event);
@@ -27,7 +30,7 @@ export default function DynamicInput(props: DynamicInputProps) {
 
 	function changeHandler(event: ChangeEvent<HTMLInputElement>) {
 		dynamicWidthSetter(event);
-		if (props.onKeyUp != null) props.onKeyUp(event);
+		if (props.onChange != null) props.onChange(event);
 	}
 
 	function dynamicWidthSetter(event: ChangeEvent<HTMLInputElement> | FocusEvent<HTMLInputElement>) {
@@ -37,6 +40,6 @@ export default function DynamicInput(props: DynamicInputProps) {
 	}
 
 	return(
-		<input value={props.value} tabIndex={props.tabIndex} ref={inputRef} onFocus={focusHandler} onChange={changeHandler} autoFocus={props.autoFocus} className="border-b-red-300 border-b-2 outline-none focus:border-b-red-500 text-lg font-medium text-slate-700" placeholder={props.placeholder} />
+		<input value={props.value} tabIndex={props.tabIndex} ref={inputRef} onFocus={focusHandler} onChange={changeHandler} autoFocus={props.autoFocus} className="border-b-red-300 border-b-2 outline-none focus:border-b-red-500 text-lg font-medium text-slate-700 text-start" placeholder={props.placeholder} />
 	);
 }
