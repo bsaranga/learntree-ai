@@ -158,6 +158,7 @@ export default function App() {
 			});
 
 			if (graphRef.current != null) {
+
 				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
 					return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
 				}));
