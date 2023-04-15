@@ -14,6 +14,8 @@ import "katex/dist/katex.min.css";
 import Latex from "react-latex-next";
 import LabelledCheckbox from "./components/utils/LabelledCheckbox";
 
+import { forceLink, forceManyBody } from "d3";
+
 const debug = false;
 		
 export default function App() {
@@ -23,36 +25,6 @@ export default function App() {
 		Concepts: [],
 		Domain: ""
 	});
-
-	const latexStr = `Maxwell's equations are a set of four partial differential equations that describe the behavior of electric and magnetic fields in space. These equations are named after James Clerk Maxwell, a Scottish physicist who first formulated them in 1861.
-
-	The four equations are:
-	
-		Gauss's Law for Electric Fields:
-	
-	$\\displaystyle \\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\epsilon_0}$
-	
-	where $\\mathbf{E}$ is the electric field, $\\rho$ is the charge density, and $\\epsilon_0$ is the electric constant (also known as the vacuum permittivity).
-	
-		Gauss's Law for Magnetic Fields:
-	
-	$\\displaystyle \\nabla \\cdot \\mathbf{B} = 0$
-	
-	where $\\mathbf{B}$ is the magnetic field.
-	
-		Faraday's Law of Electromagnetic Induction:
-	
-	$\\displaystyle \\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}$
-	
-	where $\\frac{\\partial \\mathbf{B}}{\\partial t}$ is the time derivative of the magnetic field.
-	
-		Ampere's Law with Maxwell's Correction:
-	
-	$\\displaystyle \\nabla \\times \\mathbf{B} = \\mu_0 \\left(\\mathbf{J} + \\epsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t}\\right)$
-	
-	where $\\mu_0$ is the magnetic constant (also known as the vacuum permeability) and $\\mathbf{J}$ is the current density.
-	
-	These equations are fundamental to the understanding of electromagnetic phenomena, including the behavior of light, the functioning of electric motors and generators, and the propagation of radio waves.`;
 
 	const [formState, setFormState] = useState<IConceptForm>({});
 
@@ -71,10 +43,20 @@ export default function App() {
 	const [description, setDescription] = useState<string>("");
 	const [descriptionType, setDescriptionType] = useState<string>("");
 
+	const [connectionState, setConnectionState] = useState<HubConnectionState>(Connection.state);
+
+	useEffect(() => {
+		console.log(`Current Connection State: ${connectionState}`);
+	}, [connectionState]);
+
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
 			Connection.start()
 				.then(() => {
+					disconnectionListener();
+					reconnectingListener();
+					reconnectionListener();
+					setConnectionState(HubConnectionState.Connected);
 					if (Connection.connectionId != null) {
 						setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 						attachMainListener();
@@ -91,17 +73,41 @@ export default function App() {
 		};
 	}, []);
 
+	function reconnectingListener() {
+		Connection.onreconnecting(err => {
+			console.error(err);
+			setConnectionState(HubConnectionState.Reconnecting);
+		});
+	}
+
+	function reconnectionListener() {
+		Connection.onreconnected(connId => {
+			setPayload(pl => ({...pl, ConnectionId: connId as string}));
+			setConnectionState(HubConnectionState.Connected);
+		});
+	}
+
+	function disconnectionListener() {
+		Connection.onclose(err => {
+			console.error(err);
+			setConnectionState(HubConnectionState.Disconnected);
+		});
+	}
+
 	useEffect(() => {
 		const activeNode = graphNodes.find((g) => g.id == rootSource);
-		console.log(activeNode);
+		
+		/*
 		setTimeout(() => {
 			graphRef.current.centerAt(activeNode?.x, activeNode?.y, 1500);
 		}, 1750);
+		*/
 
-		console.log("PAYLOAD CHANGE DETECTED");
 		console.log(payload);
+
 		if (payload.Concepts != null && payload.Concepts[0] != null)
 			invoke_getRelatedTopics();
+
 	}, [payload]);
 
 	function attachMainListener() {
@@ -127,6 +133,14 @@ export default function App() {
 				setLinks(arr => [...arr, link]);
 				return src;
 			});
+
+			if (graphRef.current != null) {
+				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
+					return ((link.target as any).name as string).length * 2.5 + (5*(i/links.length) + 25);
+				}));
+
+				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.1));
+			}
 		});
 	}
 
@@ -310,6 +324,23 @@ export default function App() {
 
 	console.log("Component Render");
 
+	function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
+		ctx.imageSmoothingQuality = "high";
+		// Text
+		ctx.font = `${8/(1.2*Math.sqrt(scale))}px Sans-Serif`;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "ideographic";
+		ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
+		
+		// Circle
+		const circle = new Path2D();
+		circle.arc(node.x as number, node.y as number, 3/(Math.sqrt(scale)), 0, 2*Math.PI, false);
+		ctx.fillStyle = "#3977d7";
+		ctx.fill(circle);
+		
+		ctx.fillStyle = "black";
+	}
+
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
@@ -325,11 +356,11 @@ export default function App() {
 						links: graphLinks
 					}}
 					ref={graphRef}
-					nodeCanvasObject={canvasCustomizer} 
+					nodeCanvasObject={canvasCustomizer}
 					linkWidth={2} 
 					linkDirectionalArrowRelPos={1} 
-					linkDirectionalArrowLength={3}
-					nodeVal={1.5}
+					linkDirectionalArrowLength={5}
+					nodeVal={0.1}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
@@ -351,21 +382,4 @@ export default function App() {
 			</PanelGroup>
 		</div>
 	);
-}
-
-function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
-	ctx.imageSmoothingQuality = "high";
-	// Text
-	ctx.font = `${8/(Math.sqrt(scale))}px Sans-Serif`;
-	ctx.textAlign = "center";
-	ctx.textBaseline = "ideographic";
-	ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
-	
-	// Circle
-	const circle = new Path2D();
-	circle.arc(node.x as number, node.y as number, 3/(Math.sqrt(scale)), 0, 2*Math.PI, false);
-	ctx.fillStyle = "#3977d7";
-	ctx.fill(circle);
-	
-	ctx.fillStyle = "black";
 }

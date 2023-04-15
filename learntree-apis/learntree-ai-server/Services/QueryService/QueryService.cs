@@ -37,7 +37,7 @@ namespace learntree_ai_server.Services.QueryService
             {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
             {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)}give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
             {"__usr3__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain} as if I am five years old."},
-            {"__usr4__", (List<string> topics, string domain) => $"In 250 words or less explain {string.Join(", ", topics)}within the field of {domain}. If the response is technical in nature include equations as latex wrapped by $$. Structure any lists as HTML lists."},
+            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}. If the response is technical in nature include equations as latex wrapped by $$."},//If the response is technical in nature include equations as latex wrapped by $$.
         };
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
@@ -60,11 +60,15 @@ namespace learntree_ai_server.Services.QueryService
                 model = Model,
                 messages = new List<dynamic> {
                     new {
+                        role = "system",
+                        content = "If you write any kind of list, display it as an HTML list."
+                    },
+                    new {
                         role = "user",
                         content = UserQueries["__usr4__"](topics, domain)
                     }
                 },
-                temperature = 0.5,
+                temperature = 0.35,
                 stream = true,
             };
 
@@ -184,7 +188,7 @@ namespace learntree_ai_server.Services.QueryService
                         content = UserQueries["__usr2__"](topics, domain)
                     }
                 },
-                temperature = 0.5,
+                temperature = 0.35,
                 stream = true,
             };
             
