@@ -39,6 +39,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+	const [linkCounter, setLinkCounter] = useState<number>(0);
 
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
@@ -126,24 +127,29 @@ export default function App() {
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
 				id: nodeHash,
-				name: arg
+				name: arg,
+				connections: 0
 			};
 
 			setRootSource(src => {
+
 				const link: LinkObject = {
 					source: src,
 					target: nodeHash
 				};
+
 				setNodes(arr => {
 					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
 						return [...arr, node];
 					}
 					return [...arr];
 				});
+
 				setLinks(arr => {
 					const srcIds = arr.map(l => (l.source as NodeObject).id) as string[];
 					const tgtIds = arr.map(l => (l.target as NodeObject).id) as string[];
-					if (!(srcIds.includes(link.source as string) && tgtIds.includes(link.target as string))) {
+					if (!(srcIds.includes(rootSource) && tgtIds.includes(link.target as string))) {
+						setLinkCounter(val => val + 1);
 						return [...arr, link];
 					}
 					return [...arr];
@@ -160,6 +166,11 @@ export default function App() {
 			}
 		});
 	}
+
+	useEffect(() => {
+		const node = graphNodes.filter(n => n.id == rootSource)[0];
+		if (node != null) (node.connections as number) += 0.25;
+	}, [linkCounter]);
 
 	function detachMainListener() {
 		Connection.off("captureWS");
@@ -179,9 +190,11 @@ export default function App() {
 	function invoke_getRelatedTopics() {
 		const concept = payload.Concepts[0];
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
+		
 		const rootNode: GraphNode = {
 			id: conceptHash,
-			name: concept
+			name: concept,
+			connections: 0
 		};
 
 		console.log(`Requesting for: ${concept}`);
