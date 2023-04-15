@@ -37,7 +37,7 @@ namespace learntree_ai_server.Services.QueryService
             {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
             {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)}give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
             {"__usr3__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain} as if I am five years old."},
-            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}."},//If the response is technical in nature include equations as latex wrapped by $$.
+            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}. If the response is technical in nature include equations as latex wrapped by $$."},//If the response is technical in nature include equations as latex wrapped by $$.
         };
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
