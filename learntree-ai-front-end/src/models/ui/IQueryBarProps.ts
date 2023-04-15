@@ -1,8 +1,10 @@
-import { KeyboardEvent } from "react";
+import { ChangeEvent } from "react";
 
 interface IQueryBarProps {
-    conceptHandler: (event: KeyboardEvent) => void
-    domainHandler: (event: KeyboardEvent) => void
+    conceptVal: string
+    domainVal: string
+    conceptHandler: (event: ChangeEvent<HTMLInputElement>) => void
+    domainHandler: (event: ChangeEvent<HTMLInputElement>) => void
     payloadUpdateHandler: () => void
     clearHandler: () => void
 }
