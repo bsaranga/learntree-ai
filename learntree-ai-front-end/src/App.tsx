@@ -41,10 +41,20 @@ export default function App() {
 	const [description, setDescription] = useState<string>("");
 	const [descriptionType, setDescriptionType] = useState<string>("");
 
+	const [connectionState, setConnectionState] = useState<HubConnectionState>(Connection.state);
+
+	useEffect(() => {
+		console.log(`Current Connection State: ${connectionState}`);
+	}, [connectionState]);
+
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
 			Connection.start()
 				.then(() => {
+					disconnectionListener();
+					reconnectingListener();
+					reconnectionListener();
+					setConnectionState(HubConnectionState.Connected);
 					if (Connection.connectionId != null) {
 						setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 						attachMainListener();
@@ -60,6 +70,27 @@ export default function App() {
 			detachDescriptionListener();
 		};
 	}, []);
+
+	function reconnectingListener() {
+		Connection.onreconnecting(err => {
+			console.error(err);
+			setConnectionState(HubConnectionState.Reconnecting);
+		});
+	}
+
+	function reconnectionListener() {
+		Connection.onreconnected(connId => {
+			setPayload(pl => ({...pl, ConnectionId: connId as string}));
+			setConnectionState(HubConnectionState.Connected);
+		});
+	}
+
+	function disconnectionListener() {
+		Connection.onclose(err => {
+			console.error(err);
+			setConnectionState(HubConnectionState.Disconnected);
+		});
+	}
 
 	useEffect(() => {
 		const activeNode = graphNodes.find((g) => g.id == rootSource);
