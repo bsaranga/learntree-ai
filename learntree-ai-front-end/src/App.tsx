@@ -21,8 +21,12 @@ import DescriptionPanel from "./components/DescriptionPanel";
 import configuration from "./assets/config.json";
 
 const debug = configuration.debug_mode;
+
+interface AppProps {
+	height: number
+}
 		
-export default function App() {
+export default function App(props: AppProps) {
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
@@ -365,11 +369,11 @@ export default function App() {
 	console.log("Component Render");
 
 	return (
-		<div>
+		<div id="app-area" style={{height: `${props.height}rem`}}>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<QueryBar conceptVal={formState.concept as string} conceptHandler={setConcept} domainVal={formState.domain as string} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
-			<PanelGroup direction="horizontal">
+			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
 				<Panel order={1} maxSize={70} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => setStrictMode(e.target.checked)}/>
@@ -398,14 +402,13 @@ export default function App() {
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
 					backgroundColor="#f4f4f4"
-					height={window.innerHeight - 160}
 					width={canvasWidth}
 					onBackgroundClick={() => setContextMenuVisibility(false)}
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel defaultSize={32} order={2} maxSize={100} style={{ height: window.innerHeight - 160 }}>
-					<DescriptionPanel activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
+				<Panel defaultSize={32} order={2} maxSize={100}>
+					<DescriptionPanel height={props.height - 3} activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
 				</Panel>
 			</PanelGroup>
 		</div>
