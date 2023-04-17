@@ -1,5 +1,6 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
+import { useEffect, useRef } from "react";
 import Latex from "react-latex-next";
 
 interface IDescriptionPanelProps {
@@ -12,10 +13,16 @@ interface IDescriptionPanelProps {
 export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const { activeNode } = props;
 	const { descriptionType } = props;
-	const { description } = props; 
+	const { description } = props;
+
+	const descriptionRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		(descriptionRef.current as HTMLDivElement).scrollTop = (descriptionRef.current as HTMLDivElement).scrollHeight;
+	}, [description]);
 
 	return (
-		<div className="bg-slate-200 w-auto px-12 py-6 text-left overflow-y-scroll" style={{height: `${props.height}rem`}}>
+		<div ref={descriptionRef} className="bg-slate-200 w-auto px-12 py-6 text-left overflow-y-scroll" style={{height: `${props.height}rem`}}>
 			<div className="flex items-start gap-1 mb-5">
 				<div className="text-2xl">{activeNode?.name}</div>
 				<div className="italic text-xs text-blue-800">({descriptionType})</div>
