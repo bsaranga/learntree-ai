@@ -14,7 +14,7 @@ export default function QueryBar(props: IQueryBarProps) {
 	const { domainVal } = props;
 
 	return (
-		<div className="flex flex-col gap-2 mb-5">
+		<div id="queryBar" className="flex flex-col gap-2 mb-4 h-8">
 			<div className="flex gap-1 justify-center">
 				<DynamicInput value={conceptVal} onChange={setConcept} tabIndex={1} autoFocus={true} placeholder="topic"/>
 				<div className="mt-1 mx-2">in the context of</div>

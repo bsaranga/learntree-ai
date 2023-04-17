@@ -21,8 +21,12 @@ import DescriptionPanel from "./components/DescriptionPanel";
 import configuration from "./assets/config.json";
 
 const debug = configuration.debug_mode;
+
+interface AppProps {
+	height: number
+}
 		
-export default function App() {
+export default function App(props: AppProps) {
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
@@ -39,6 +43,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+	const [linkCounter, setLinkCounter] = useState<number>(0);
 
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
@@ -126,24 +131,29 @@ export default function App() {
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
 				id: nodeHash,
-				name: arg
+				name: arg,
+				connections: 0
 			};
 
 			setRootSource(src => {
+
 				const link: LinkObject = {
 					source: src,
 					target: nodeHash
 				};
+
 				setNodes(arr => {
 					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
 						return [...arr, node];
 					}
 					return [...arr];
 				});
+
 				setLinks(arr => {
 					const srcIds = arr.map(l => (l.source as NodeObject).id) as string[];
 					const tgtIds = arr.map(l => (l.target as NodeObject).id) as string[];
-					if (!(srcIds.includes(link.source as string) && tgtIds.includes(link.target as string))) {
+					if (!(srcIds.includes(rootSource) && tgtIds.includes(link.target as string))) {
+						setLinkCounter(val => val + 1);
 						return [...arr, link];
 					}
 					return [...arr];
@@ -152,6 +162,7 @@ export default function App() {
 			});
 
 			if (graphRef.current != null) {
+
 				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
 					return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
 				}));
@@ -160,6 +171,11 @@ export default function App() {
 			}
 		});
 	}
+
+	useEffect(() => {
+		const node = graphNodes.filter(n => n.id == rootSource)[0];
+		if (node != null) (node.connections as number) += 0.25;
+	}, [linkCounter]);
 
 	function detachMainListener() {
 		Connection.off("captureWS");
@@ -179,9 +195,11 @@ export default function App() {
 	function invoke_getRelatedTopics() {
 		const concept = payload.Concepts[0];
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
+		
 		const rootNode: GraphNode = {
 			id: conceptHash,
-			name: concept
+			name: concept,
+			connections: 0
 		};
 
 		console.log(`Requesting for: ${concept}`);
@@ -351,11 +369,11 @@ export default function App() {
 	console.log("Component Render");
 
 	return (
-		<div>
+		<div id="app-area" style={{height: `${props.height}rem`}}>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<QueryBar conceptVal={formState.concept as string} conceptHandler={setConcept} domainVal={formState.domain as string} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
-			<PanelGroup direction="horizontal">
+			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
 				<Panel order={1} maxSize={70} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => setStrictMode(e.target.checked)}/>
@@ -366,7 +384,17 @@ export default function App() {
 					}}
 					ref={graphRef}
 					nodeCanvasObject={canvasCustomizer}
-					linkWidth={2} 
+					linkWidth={2}
+					linkCurvature={l => {
+						if (((l.target as GraphNode).connections as number) > 1)
+							return 0.2;
+						return 0;
+					}}
+					linkColor={l => {
+						if (((l.target as GraphNode).connections as number) > 1)
+							return "#fca2a2";
+						return "#cccccc";
+					}}
 					linkDirectionalArrowRelPos={1} 
 					linkDirectionalArrowLength={5}
 					nodeVal={1}
@@ -374,14 +402,13 @@ export default function App() {
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
 					backgroundColor="#f4f4f4"
-					height={window.innerHeight - 160}
 					width={canvasWidth}
 					onBackgroundClick={() => setContextMenuVisibility(false)}
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel defaultSize={32} order={2} maxSize={100} style={{ height: window.innerHeight - 160 }}>
-					<DescriptionPanel activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
+				<Panel defaultSize={32} order={2} maxSize={100}>
+					<DescriptionPanel height={props.height - 3} activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
 				</Panel>
 			</PanelGroup>
 		</div>
