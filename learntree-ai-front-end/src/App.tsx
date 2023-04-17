@@ -59,10 +59,15 @@ export default function App(props: AppProps) {
 	const [descriptionType, setDescriptionType] = useState<string>("");
 	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
-	const [connectionState, setConnectionState] = useState<HubConnectionState>(Connection.state);
+	const [connectionState, setConnectionState] = useState<HubConnectionState>(HubConnectionState.Connecting);
 
 	useEffect(() => {
 		console.log(`Current Connection State: ${connectionState}`);
+		
+		if (connectionState == HubConnectionState.Disconnected) {
+			console.log("LOST CONNECTION. RECONNECTING...");
+			connectToSignalRHub();
+		}
 	}, [connectionState]);
 
 	useEffect(() => {
@@ -71,20 +76,9 @@ export default function App(props: AppProps) {
 	}, [includeEqn]);
 
 	useEffect(() => {
+
 		if (Connection.state == HubConnectionState.Disconnected) {
-			Connection.start()
-				.then(() => {
-					disconnectionListener();
-					reconnectingListener();
-					reconnectionListener();
-					setConnectionState(HubConnectionState.Connected);
-					if (Connection.connectionId != null) {
-						setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
-						attachMainListener();
-						attachDescriptionListener();
-					}
-				})
-				.catch(err => console.error(err));
+			connectToSignalRHub();
 		}
 		
 		return () => {
@@ -93,6 +87,22 @@ export default function App(props: AppProps) {
 			detachDescriptionListener();
 		};
 	}, []);
+
+	function connectToSignalRHub() {
+		Connection.start()
+			.then(() => {
+				disconnectionListener();
+				reconnectingListener();
+				reconnectionListener();
+				setConnectionState(HubConnectionState.Connected);
+				if (Connection.connectionId != null) {
+					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
+					attachMainListener();
+					attachDescriptionListener();
+				}
+			})
+			.catch(err => console.error(err));
+	}
 
 	function reconnectingListener() {
 		Connection.onreconnecting(err => {
@@ -112,6 +122,8 @@ export default function App(props: AppProps) {
 		Connection.onclose(err => {
 			console.error(err);
 			setConnectionState(HubConnectionState.Disconnected);
+			detachMainListener();
+			detachDescriptionListener();
 		});
 	}
 
