@@ -1,5 +1,5 @@
 {
     "server_base_url": "http://localhost:5023",
     "ws_hub": "/hub",
-    "debug_mode": false
+    "debug_mode": true
 }
