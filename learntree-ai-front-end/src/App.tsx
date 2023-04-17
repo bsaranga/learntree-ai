@@ -164,7 +164,10 @@ export default function App(props: AppProps) {
 				setLinks(arr => {
 					const srcIds = arr.map(l => (l.source as NodeObject).id) as string[];
 					const tgtIds = arr.map(l => (l.target as NodeObject).id) as string[];
-					if (!(srcIds.includes(rootSource) && tgtIds.includes(link.target as string))) {
+					const duplicateConnection = srcIds.includes(rootSource) && tgtIds.includes(link.target as string);
+					const selfConnection = link.source == link.target;
+					if (selfConnection) "FOUND SELF CONNECTION";
+					if (!duplicateConnection && !selfConnection) {
 						setLinkCounter(val => val + 1);
 						return [...arr, link];
 					}
@@ -195,8 +198,10 @@ export default function App(props: AppProps) {
 
 	function attachDescriptionListener() {
 		Connection.on("captureDescription", (arg) => {
-			if (arg != null)
+			if (arg != null) {
+				console.log(arg);
 				setDescription(prev => prev + arg);
+			}
 		});
 	}
 
@@ -377,8 +382,6 @@ export default function App(props: AppProps) {
 		}
 		setContextMenuVisibility(false);
 	}
-
-	console.log("Component Render");
 
 	return (
 		<div id="app-area" style={{height: `${props.height}rem`}}>

@@ -20,6 +20,6 @@ export default function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingC
 	const fontSize = (numConnections > 1) ? 10 : 8;
 	ctx.font = `${fontSize/(1.2*Math.sqrt(scale))}px Sans-Serif`;
 	ctx.textAlign = "center";
-	ctx.textBaseline = (numConnections > 1) ? "middle" : "ideographic";
+	ctx.textBaseline = (numConnections > 1) ? "hanging" : "ideographic";
 	ctx.fillText(`${(node as GraphNode).name}`, node.x as number, node.y as number - 2);
 }
