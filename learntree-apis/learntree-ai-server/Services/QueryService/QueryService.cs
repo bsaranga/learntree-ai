@@ -1,5 +1,6 @@
 using System.Text;
 using learntree_ai_server.Hubs;
+using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
@@ -55,6 +56,24 @@ namespace learntree_ai_server.Services.QueryService
             httpClient = new HttpClient();
             httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ApiKey}");
             httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
+        }
+
+        public async Task<ChatCompletion?> Chat(GPTRequestModel gptRequestModel) {
+            
+            string result;
+
+            var serializedBody = JsonConvert.SerializeObject(gptRequestModel);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest)) 
+            {
+                result = await response.Content.ReadAsStringAsync();
+            }
+
+            return JsonConvert.DeserializeObject<ChatCompletion>(result);
         }
 
         public async Task StandardExplanation(string connectionId, List<string> topics, string domain, bool IncludeEquations) {
