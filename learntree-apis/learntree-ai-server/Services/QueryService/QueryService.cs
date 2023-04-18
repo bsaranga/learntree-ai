@@ -92,7 +92,7 @@ namespace learntree_ai_server.Services.QueryService
                         content = query
                     }
                 },
-                temperature = 0.45,
+                temperature = 0.2,
                 stream = true,
             };
 
@@ -210,7 +210,7 @@ namespace learntree_ai_server.Services.QueryService
                         content = UserQueries["__usr2__"](topics, domain)
                     }
                 },
-                temperature = 0.35,
+                temperature = 0.15,
                 stream = true,
             };
             
