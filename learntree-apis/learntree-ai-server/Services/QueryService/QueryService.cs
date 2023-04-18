@@ -1,5 +1,6 @@
 using System.Text;
 using learntree_ai_server.Hubs;
+using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
@@ -57,6 +58,24 @@ namespace learntree_ai_server.Services.QueryService
             httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
         }
 
+        public async Task<ChatCompletion?> Chat(GPTRequestModel gptRequestModel) {
+            
+            string result;
+
+            var serializedBody = JsonConvert.SerializeObject(gptRequestModel);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri) {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest)) 
+            {
+                result = await response.Content.ReadAsStringAsync();
+            }
+
+            return JsonConvert.DeserializeObject<ChatCompletion>(result);
+        }
+
         public async Task StandardExplanation(string connectionId, List<string> topics, string domain, bool IncludeEquations) {
             string query = IncludeEquations ? UserQueries["__usr5__"](topics, domain) : UserQueries["__usr4__"](topics, domain);
             Console.WriteLine(query);
@@ -73,7 +92,7 @@ namespace learntree_ai_server.Services.QueryService
                         content = query
                     }
                 },
-                temperature = 0.45,
+                temperature = 0.2,
                 stream = true,
             };
 
@@ -191,7 +210,7 @@ namespace learntree_ai_server.Services.QueryService
                         content = UserQueries["__usr2__"](topics, domain)
                     }
                 },
-                temperature = 0.35,
+                temperature = 0.15,
                 stream = true,
             };
             

@@ -26,8 +26,8 @@ namespace learntree_ai_server.Controllers
         }
 
         [HttpPost("chat")]
-        public IActionResult Chat([FromBody] ChatRequestModel chatRequestModel) {
-            return Ok(chatRequestModel);
+        public async Task<IActionResult> Chat([FromBody] GPTRequestModel query) {
+            return Ok(await queryService.Chat(query));
         }
 
         [HttpGet("test-gpt")]
