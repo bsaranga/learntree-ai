@@ -10,12 +10,12 @@ import ContextMenu from "./components/ContextMenu";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import QueryBar from "./components/QueryBar";
 
-import LabelledCheckbox from "./components/utils/LabelledCheckbox";
+import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
 
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
-import classify from "./functions/classify";
-import canvasCustomizer from "./functions/canvasCustomizer";
-import { capitalizeFirstLetter } from "./functions/capitalize";
+import classify from "./utilities/classify";
+import canvasCustomizer from "./utilities/canvasCustomizer";
+import { capitalizeFirstLetter } from "./utilities/capitalize";
 import DescriptionPanel from "./components/DescriptionPanel";
 
 import configuration from "./assets/config.json";

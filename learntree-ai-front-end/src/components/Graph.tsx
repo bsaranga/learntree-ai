@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import GraphNode from "../models/graphModels/graphNode";
 import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
-import canvasCustomizer from "../functions/canvasCustomizer";
+import canvasCustomizer from "../utilities/canvasCustomizer";
 import IChatRequestModel from "../models/requestModels/IChatRequestModel";
 import ContextMenu from "./ContextMenu";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
-import LabelledCheckbox from "./utils/LabelledCheckbox";
+import LabelledCheckbox from "./base_components/LabelledCheckbox";
 import IConceptForm from "../models/forms/conceptForm";
 
 interface IGraphStateProps {
