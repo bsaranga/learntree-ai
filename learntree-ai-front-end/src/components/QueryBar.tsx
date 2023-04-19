@@ -1,6 +1,6 @@
 import { IoSearch } from "react-icons/io5";
 import IQueryBarProps from "../models/ui/IQueryBarProps";
-import DynamicInput from "./utils/DynamicInput";
+import DynamicInput from "./base_components/DynamicInput";
 import { CgClose } from "react-icons/cg";
 
 
