@@ -54,8 +54,8 @@ export default function App(props: AppProps) {
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	const [strictMode, setStrictMode] = useState<boolean>(false);
+	const [descriptionDirective, setDescriptionDirective] = useState<string>("");
 
-	const [description, setDescription] = useState<string>("");
 	const [descriptionType, setDescriptionType] = useState<string>("");
 	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
@@ -84,7 +84,6 @@ export default function App(props: AppProps) {
 		return () => {
 			Connection.stop();
 			detachMainListener();
-			detachDescriptionListener();
 		};
 	}, []);
 
@@ -98,7 +97,6 @@ export default function App(props: AppProps) {
 				if (Connection.connectionId != null) {
 					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 					attachMainListener();
-					attachDescriptionListener();
 				}
 			})
 			.catch(err => console.error(err));
@@ -123,7 +121,6 @@ export default function App(props: AppProps) {
 			console.error(err);
 			setConnectionState(HubConnectionState.Disconnected);
 			detachMainListener();
-			detachDescriptionListener();
 		});
 	}
 
@@ -194,19 +191,6 @@ export default function App(props: AppProps) {
 
 	function detachMainListener() {
 		Connection.off("captureWS");
-	}
-
-	function attachDescriptionListener() {
-		Connection.on("captureDescription", (arg) => {
-			if (arg != null) {
-				console.log(arg);
-				setDescription(prev => prev + arg);
-			}
-		});
-	}
-
-	function detachDescriptionListener() {
-		Connection.off("captureDescription");
 	}
 
 	function invoke_getRelatedTopics() {
@@ -331,7 +315,6 @@ export default function App(props: AppProps) {
 		setRootSource("");
 		setActiveNode(undefined);
 		setFormState({concept: "", domain: ""});
-		setDescription("");
 		setDescriptionType("");
 	}
 
@@ -353,7 +336,7 @@ export default function App(props: AppProps) {
 		event.preventDefault();
 		
 		setActiveNode(graphNodes.filter(n => n.id == node.id)[0]);
-		setDescription("select an explanation option");
+		setDescriptionDirective("select an explanation option");
 
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
@@ -367,7 +350,7 @@ export default function App(props: AppProps) {
 	function eli5ExplanationHandler() {
 		
 		if (activeNode != null) {
-			setDescription("");
+			setDescriptionDirective("");
 			setDescriptionType("ELI5 Description");
 			invoke_explainLikeImFive(activeNode);
 		}
@@ -376,7 +359,7 @@ export default function App(props: AppProps) {
 
 	function standardExplanationhandler() {
 		if (activeNode != null) {
-			setDescription("");
+			setDescriptionDirective("");
 			setDescriptionType("Standard Description");
 			invoke_standardExplanation(activeNode);
 		}
@@ -423,7 +406,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<DescriptionPanel height={props.height - 3} activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
+					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
 				</Panel>
 			</PanelGroup>
 		</div>

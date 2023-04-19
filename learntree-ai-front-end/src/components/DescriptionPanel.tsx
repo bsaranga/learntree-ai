@@ -1,20 +1,27 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Latex from "react-latex-next";
 import configuration from "../assets/config.json";
+import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 
 interface IDescriptionPanelProps {
+	connection: HubConnection,
+	connectionState: HubConnectionState,
     activeNode: GraphNode,
+	descriptionDirective: string,
     descriptionType: string,
-    description: string
 	height: number
 }
 
 export default function DescriptionPanel(props: IDescriptionPanelProps) {
+	const Connection = props.connection;
+	const { connectionState } = props;
 	const { activeNode } = props;
 	const { descriptionType } = props;
-	const { description } = props;
+	const { descriptionDirective } = props;
+	
+	const [description, setDescription] = useState<string>("");
 
 	const descriptionRef = useRef<HTMLDivElement>(null);
 	const latexRef = useRef(null);
@@ -24,8 +31,33 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	}
 
 	useEffect(() => {
+		setDescription(descriptionDirective);
+	}, [descriptionDirective]);
+
+	useEffect(() => {
 		(descriptionRef.current as HTMLDivElement).scrollTop = (descriptionRef.current as HTMLDivElement).scrollHeight;
 	}, [description]);
+
+	useEffect(() => {
+		attachDescriptionListener();
+
+		return () => {
+			detachDescriptionListener();
+		};
+	}, [connectionState]);
+
+	function attachDescriptionListener() {
+		Connection.on("captureDescription", (arg) => {
+			if (arg != null) {
+				console.log(arg);
+				setDescription(prev => prev + arg);
+			}
+		});
+	}
+
+	function detachDescriptionListener() {
+		Connection.off("captureDescription");
+	}
 
 	return (
 		<div ref={descriptionRef} className="bg-slate-200 w-auto px-12 py-6 text-left overflow-y-scroll" style={{height: `${props.height}rem`}}>
