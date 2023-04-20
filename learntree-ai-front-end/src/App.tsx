@@ -5,7 +5,6 @@ import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-f
 import { HubConnectionState } from "@microsoft/signalr";
 import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
-import IConceptForm from "./models/forms/conceptForm";
 import ContextMenu from "./components/ContextMenu";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import QueryBar from "./components/QueryBar";
@@ -19,6 +18,8 @@ import { capitalizeFirstLetter } from "./utilities/capitalize";
 import DescriptionPanel from "./components/DescriptionPanel";
 
 import configuration from "./assets/config.json";
+import useGraphStore, { addEdge, addNode } from "./store/slices/GraphStore";
+import useFormStore, { addConcept, addDomain, clearForm } from "./store/slices/FormStateStore";
 
 const debug = configuration.debug_mode;
 
@@ -27,17 +28,19 @@ interface AppProps {
 }
 		
 export default function App(props: AppProps) {
+	
+	// Dispatchers
+	const dispatchGraph = useGraphStore(state => state.dispatch);
+	const distpatchForm = useFormStore(state => state.dispatch);
+
+	// State
+	const formState = useFormStore(state => state);
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
 		Concepts: [],
 		Domain: "",
 		IncludeEquations: false
-	});
-
-	const [formState, setFormState] = useState<IConceptForm>({
-		concept: "",
-		domain: ""
 	});
 
 	const [rootSource, setRootSource] = useState<string>("");
@@ -54,8 +57,8 @@ export default function App(props: AppProps) {
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	const [strictMode, setStrictMode] = useState<boolean>(false);
+	const [descriptionDirective, setDescriptionDirective] = useState<string>("");
 
-	const [description, setDescription] = useState<string>("");
 	const [descriptionType, setDescriptionType] = useState<string>("");
 	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
@@ -84,7 +87,6 @@ export default function App(props: AppProps) {
 		return () => {
 			Connection.stop();
 			detachMainListener();
-			detachDescriptionListener();
 		};
 	}, []);
 
@@ -98,7 +100,6 @@ export default function App(props: AppProps) {
 				if (Connection.connectionId != null) {
 					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 					attachMainListener();
-					attachDescriptionListener();
 				}
 			})
 			.catch(err => console.error(err));
@@ -123,7 +124,6 @@ export default function App(props: AppProps) {
 			console.error(err);
 			setConnectionState(HubConnectionState.Disconnected);
 			detachMainListener();
-			detachDescriptionListener();
 		});
 	}
 
@@ -156,6 +156,10 @@ export default function App(props: AppProps) {
 
 				setNodes(arr => {
 					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
+						dispatchGraph({
+							type: addNode,
+							payload: node
+						});
 						return [...arr, node];
 					}
 					return [...arr];
@@ -169,6 +173,10 @@ export default function App(props: AppProps) {
 					if (selfConnection) "FOUND SELF CONNECTION";
 					if (!duplicateConnection && !selfConnection) {
 						setLinkCounter(val => val + 1);
+						dispatchGraph({
+							type: addEdge,
+							payload: link
+						});
 						return [...arr, link];
 					}
 					return [...arr];
@@ -194,19 +202,6 @@ export default function App(props: AppProps) {
 
 	function detachMainListener() {
 		Connection.off("captureWS");
-	}
-
-	function attachDescriptionListener() {
-		Connection.on("captureDescription", (arg) => {
-			if (arg != null) {
-				console.log(arg);
-				setDescription(prev => prev + arg);
-			}
-		});
-	}
-
-	function detachDescriptionListener() {
-		Connection.off("captureDescription");
 	}
 
 	function invoke_getRelatedTopics() {
@@ -312,11 +307,19 @@ export default function App(props: AppProps) {
 	}
 
 	function setConcept(event: ChangeEvent<HTMLInputElement>) {
-		setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
+		distpatchForm({
+			type: addConcept,
+			payload: (event.target as HTMLInputElement).value
+		});
+		//setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
 	}
 
 	function setDomain(event: ChangeEvent<HTMLInputElement>) {
-		setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
+		distpatchForm({
+			type: addDomain,
+			payload: (event.target as HTMLInputElement).value
+		});
+		//setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
 	}
 
 	function updatePayload() {
@@ -330,8 +333,11 @@ export default function App(props: AppProps) {
 		setLinks([]);
 		setRootSource("");
 		setActiveNode(undefined);
-		setFormState({concept: "", domain: ""});
-		setDescription("");
+		//setFormState({concept: "", domain: ""});
+		distpatchForm({
+			type: clearForm,
+			payload: ""
+		});
 		setDescriptionType("");
 	}
 
@@ -353,7 +359,7 @@ export default function App(props: AppProps) {
 		event.preventDefault();
 		
 		setActiveNode(graphNodes.filter(n => n.id == node.id)[0]);
-		setDescription("select an explanation option");
+		setDescriptionDirective("select an explanation option");
 
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
@@ -367,7 +373,7 @@ export default function App(props: AppProps) {
 	function eli5ExplanationHandler() {
 		
 		if (activeNode != null) {
-			setDescription("");
+			setDescriptionDirective("");
 			setDescriptionType("ELI5 Description");
 			invoke_explainLikeImFive(activeNode);
 		}
@@ -376,7 +382,7 @@ export default function App(props: AppProps) {
 
 	function standardExplanationhandler() {
 		if (activeNode != null) {
-			setDescription("");
+			setDescriptionDirective("");
 			setDescriptionType("Standard Description");
 			invoke_standardExplanation(activeNode);
 		}
@@ -423,7 +429,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<DescriptionPanel height={props.height - 3} activeNode={activeNode as GraphNode} descriptionType={descriptionType} description={description} />
+					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
 				</Panel>
 			</PanelGroup>
 		</div>
