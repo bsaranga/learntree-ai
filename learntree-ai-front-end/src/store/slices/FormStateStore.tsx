@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools, redux } from "zustand/middleware";
 import { ActionPayload } from "../storeUtils";
-import IConceptForm from "../../models/forms/conceptForm";
+import IMainForm from "../interfaces/IMainForm";
 
 export const { addConcept, addDomain, clearForm } = {
 	addConcept: "SET_CONCEPT",
@@ -9,12 +9,12 @@ export const { addConcept, addDomain, clearForm } = {
 	clearForm: "CLEAR"
 };
 
-const initialState: IConceptForm = {
+const initialState: IMainForm = {
 	concept: "",
 	domain: ""
 };
 
-const reducer = (state: IConceptForm, {type, payload}: ActionPayload): IConceptForm => {
+const reducer = (state: IMainForm, {type, payload}: ActionPayload): IMainForm => {
 	switch (type) {
 	case addConcept:
 		return { ...state, concept: payload };
