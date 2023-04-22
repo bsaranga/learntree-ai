@@ -363,7 +363,7 @@ export default function App(props: AppProps) {
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<QueryBar payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
-				<Panel order={1} maxSize={70} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
+				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
 					</div>
@@ -396,7 +396,7 @@ export default function App(props: AppProps) {
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel defaultSize={32} order={2} maxSize={100}>
+				<Panel defaultSize={25} order={2} maxSize={35}>
 					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>
