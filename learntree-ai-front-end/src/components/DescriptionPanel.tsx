@@ -1,27 +1,29 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Latex from "react-latex-next";
 import configuration from "../assets/config.json";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
+
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { addDescription } from "../store/slices/descriptionSlice";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
 	connectionState: HubConnectionState,
     activeNode: GraphNode,
-	descriptionDirective: string,
-    descriptionType: string,
 	height: number
 }
 
 export default function DescriptionPanel(props: IDescriptionPanelProps) {
+
+	const dispatch = useAppDispatch();
+	const description = useAppSelector(s => s.description.description);
+	const descriptionType = useAppSelector(s => s.description.descriptionType);
+
 	const Connection = props.connection;
 	const { connectionState } = props;
 	const { activeNode } = props;
-	const { descriptionType } = props;
-	const { descriptionDirective } = props;
-	
-	const [description, setDescription] = useState<string>("");
 
 	const descriptionRef = useRef<HTMLDivElement>(null);
 	const latexRef = useRef(null);
@@ -29,10 +31,6 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	function __debug__showLatexRef() {
 		console.log(latexRef.current);
 	}
-
-	useEffect(() => {
-		setDescription(descriptionDirective);
-	}, [descriptionDirective]);
 
 	useEffect(() => {
 		(descriptionRef.current as HTMLDivElement).scrollTop = (descriptionRef.current as HTMLDivElement).scrollHeight;
@@ -49,8 +47,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	function attachDescriptionListener() {
 		Connection.on("captureDescription", (arg) => {
 			if (arg != null) {
-				console.log(arg);
-				setDescription(prev => prev + arg);
+				dispatch(addDescription(arg));
 			}
 		});
 	}

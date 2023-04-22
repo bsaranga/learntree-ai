@@ -19,6 +19,7 @@ import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-f
 import { setConnectionId, setQueryState, setEquationState } from "./store/slices/chatContextSlice";
 import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
 import { addConcept, addDomain, setStrictMode } from "./store/slices/mainParamSlice";
+import { addDescription, addDescriptionType, removeDescription } from "./store/slices/descriptionSlice";
 
 
 const debug = configuration.debug_mode;
@@ -47,9 +48,6 @@ export default function App(props: AppProps) {
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
-
-	const [descriptionType, setDescriptionType] = useState<string>("");
-	const [descriptionDirective, setDescriptionDirective] = useState<string>("");
 
 	useEffect(() => {
 
@@ -301,7 +299,8 @@ export default function App(props: AppProps) {
 		setActiveNode(undefined);
 		dispatch(addConcept(""));
 		dispatch(addDomain(""));
-		setDescriptionType("");
+		dispatch(addDescriptionType(null));
+		dispatch(removeDescription());
 	}
 
 	function __debug__showStates() {
@@ -325,7 +324,8 @@ export default function App(props: AppProps) {
 		event.preventDefault();
 		
 		setActiveNode(graphNodes.filter(n => n.id == node.id)[0]);
-		setDescriptionDirective("select an explanation option");
+		dispatch(removeDescription());
+		dispatch(addDescription("Select an explanation option"));
 
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
 		setContextMenuPos([screenPos.x, screenPos.y]);
@@ -339,8 +339,8 @@ export default function App(props: AppProps) {
 	function eli5ExplanationHandler() {
 		
 		if (activeNode != null) {
-			setDescriptionDirective("");
-			setDescriptionType("ELI5 Description");
+			dispatch(addDescriptionType("ELI5"));
+			dispatch(removeDescription());
 			invoke_explainLikeImFive(activeNode);
 		}
 		setContextMenuVisibility(false);
@@ -348,8 +348,8 @@ export default function App(props: AppProps) {
 
 	function standardExplanationhandler() {
 		if (activeNode != null) {
-			setDescriptionDirective("");
-			setDescriptionType("Standard Description");
+			dispatch(addDescriptionType("Standard"));
+			dispatch(removeDescription());
 			invoke_standardExplanation(activeNode);
 		}
 		setContextMenuVisibility(false);
@@ -395,7 +395,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={signalRConnection} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
+					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={signalRConnection} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>
 		</div>
