@@ -5,7 +5,6 @@ import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-f
 import { HubConnectionState } from "@microsoft/signalr";
 import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
-import IConceptForm from "./models/forms/conceptForm";
 import ContextMenu from "./components/ContextMenu";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import QueryBar from "./components/QueryBar";
@@ -19,6 +18,8 @@ import { capitalizeFirstLetter } from "./utilities/capitalize";
 import DescriptionPanel from "./components/DescriptionPanel";
 
 import configuration from "./assets/config.json";
+import useGraphStore, { addEdge, addNode } from "./store/slices/GraphStore";
+import useFormStore, { addConcept, addDomain, clearForm } from "./store/slices/FormStateStore";
 
 const debug = configuration.debug_mode;
 
@@ -27,17 +28,19 @@ interface AppProps {
 }
 		
 export default function App(props: AppProps) {
+	
+	// Dispatchers
+	const dispatchGraph = useGraphStore(state => state.dispatch);
+	const distpatchForm = useFormStore(state => state.dispatch);
+
+	// State
+	const formState = useFormStore(state => state);
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
 		Concept: "",
 		Domain: "",
 		IncludeEquations: false
-	});
-
-	const [formState, setFormState] = useState<IConceptForm>({
-		concept: "",
-		domain: ""
 	});
 
 	const [rootSource, setRootSource] = useState<string>("");
@@ -153,6 +156,10 @@ export default function App(props: AppProps) {
 
 				setNodes(arr => {
 					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
+						dispatchGraph({
+							type: addNode,
+							payload: node
+						});
 						return [...arr, node];
 					}
 					return [...arr];
@@ -166,6 +173,10 @@ export default function App(props: AppProps) {
 					if (selfConnection) "FOUND SELF CONNECTION";
 					if (!duplicateConnection && !selfConnection) {
 						setLinkCounter(val => val + 1);
+						dispatchGraph({
+							type: addEdge,
+							payload: link
+						});
 						return [...arr, link];
 					}
 					return [...arr];
@@ -296,11 +307,19 @@ export default function App(props: AppProps) {
 	}
 
 	function setConcept(event: ChangeEvent<HTMLInputElement>) {
-		setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
+		distpatchForm({
+			type: addConcept,
+			payload: (event.target as HTMLInputElement).value
+		});
+		//setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
 	}
 
 	function setDomain(event: ChangeEvent<HTMLInputElement>) {
-		setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
+		distpatchForm({
+			type: addDomain,
+			payload: (event.target as HTMLInputElement).value
+		});
+		//setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
 	}
 
 	function updatePayload() {
@@ -314,7 +333,11 @@ export default function App(props: AppProps) {
 		setLinks([]);
 		setRootSource("");
 		setActiveNode(undefined);
-		setFormState({concept: "", domain: ""});
+		//setFormState({concept: "", domain: ""});
+		distpatchForm({
+			type: clearForm,
+			payload: ""
+		});
 		setDescriptionType("");
 	}
 
