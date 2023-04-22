@@ -34,8 +34,6 @@ export default function App(props: AppProps) {
 	const signalRConnectionState = useAppSelector(s => s.hubConnectionState.connection);
 	const signalRDispatch = useAppDispatch();
 
-	console.log(signalRConnectionState);
-
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
 		Concept: "",
@@ -67,17 +65,15 @@ export default function App(props: AppProps) {
 	const [descriptionType, setDescriptionType] = useState<string>("");
 	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
-	const [connectionState, setConnectionState] = useState<HubConnectionState>(HubConnectionState.Connecting);
-
 	useEffect(() => {
-		console.log(`Current Connection State: ${connectionState}`);
+		console.log(`Current Connection State: ${signalRConnectionState}`);
 		
-		if (connectionState == HubConnectionState.Disconnected) {
+		if (signalRConnectionState == HubConnectionState.Disconnected) {
 			console.log("LOST CONNECTION. RECONNECTING...");
 			signalRDispatch(disconnected());
 			connectToSignalRHub();
 		}
-	}, [connectionState]);
+	}, [signalRConnectionState]);
 
 	useEffect(() => {
 		if (includeEqn) console.log("Equations set");
@@ -104,7 +100,6 @@ export default function App(props: AppProps) {
 				disconnectionListener();
 				reconnectingListener();
 				reconnectionListener();
-				setConnectionState(HubConnectionState.Connected);
 				if (Connection.connectionId != null) {
 					signalRDispatch(connected());
 					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
@@ -120,7 +115,6 @@ export default function App(props: AppProps) {
 	function reconnectingListener() {
 		Connection.onreconnecting(err => {
 			console.error(err);
-			setConnectionState(HubConnectionState.Reconnecting);
 			signalRDispatch(reconnecting());
 		});
 	}
@@ -128,7 +122,6 @@ export default function App(props: AppProps) {
 	function reconnectionListener() {
 		Connection.onreconnected(connId => {
 			setPayload(pl => ({...pl, ConnectionId: connId as string}));
-			setConnectionState(HubConnectionState.Connected);
 			signalRDispatch(connected());
 		});
 	}
@@ -137,7 +130,6 @@ export default function App(props: AppProps) {
 		Connection.onclose(err => {
 			console.error(err);
 			signalRDispatch(disconnected());
-			setConnectionState(HubConnectionState.Disconnected);
 			detachMainListener();
 		});
 	}
@@ -424,7 +416,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
+					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={signalRConnectionState} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
 				</Panel>
 			</PanelGroup>
 		</div>
