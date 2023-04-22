@@ -23,17 +23,17 @@ namespace learntree_ai_server.Hubs
 
         public async Task GetRelatedTopics(ChatRequestModel chatModel) {
             
-            await queryService.GetRelatedTopics(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain, null);
+            await queryService.GetRelatedTopics(chatModel.ConnectionId, chatModel.Concept, chatModel.Domain, null);
         }
 
         public async Task ExplainLikeImFive(ChatRequestModel chatModel) {
 
-            await queryService.ExplainLikeImFive(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain);
+            await queryService.ExplainLikeImFive(chatModel.ConnectionId, chatModel.Concept, chatModel.Domain);
         }
 
         public async Task StandardExplanation(ChatRequestModel chatModel) {
             
-            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concepts, chatModel.Domain, chatModel.IncludeEquations);
+            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concept, chatModel.Domain, chatModel.IncludeEquations);
         }
     }
 }

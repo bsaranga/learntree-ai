@@ -37,12 +37,12 @@ namespace learntree_ai_server.Services.QueryService
             {"__sys5__", "If there are lists, format as html lists wrapped by <ol></ol> tags"}
         };
 
-        private Dictionary<string, Func<List<string>, string, string>> UserQueries = new Dictionary<string, Func<List<string>, string, string>>() {
-            {"__usr1__", (List<string> topics, string domain) => $"[{string.Join(", ", topics)} {domain}]"},
-            {"__usr2__", (List<string> topics, string domain) => $"For {string.Join(", ", topics)} give constituent concepts and/or sub-topics within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
-            {"__usr3__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain} as if I am five years old."},
-            {"__usr4__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}."},
-            {"__usr5__", (List<string> topics, string domain) => $"Explain {string.Join(", ", topics)}within the field of {domain}. Include equations as latex wrapped by $$."},
+        private Dictionary<string, Func<string, string, string>> UserQueries = new Dictionary<string, Func<string, string, string>>() {
+            {"__usr1__", (string topic, string domain) => $"[{string.Join(", ", topic)} {domain}]"},
+            {"__usr2__", (string topic, string domain) => $"For {string.Join(", ", topic)} give constituent concepts and/or sub-topic within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
+            {"__usr3__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain} as if I am five years old."},
+            {"__usr4__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain}."},
+            {"__usr5__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain}. Include equations as latex wrapped by $$."},
         };
 
         public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
@@ -76,8 +76,8 @@ namespace learntree_ai_server.Services.QueryService
             return JsonConvert.DeserializeObject<ChatCompletion>(result);
         }
 
-        public async Task StandardExplanation(string connectionId, List<string> topics, string domain, bool IncludeEquations) {
-            string query = IncludeEquations ? UserQueries["__usr5__"](topics, domain) : UserQueries["__usr4__"](topics, domain);
+        public async Task StandardExplanation(string connectionId, string topic, string domain, bool IncludeEquations) {
+            string query = IncludeEquations ? UserQueries["__usr5__"](topic, domain) : UserQueries["__usr4__"](topic, domain);
             Console.WriteLine(query);
 
             var body = new {
@@ -141,15 +141,15 @@ namespace learntree_ai_server.Services.QueryService
             }
         }
 
-        public async Task ExplainLikeImFive(string connectionId, List<string> topics, string domain) {
-            Console.WriteLine(UserQueries["__usr3__"](topics, domain));
+        public async Task ExplainLikeImFive(string connectionId, string topic, string domain) {
+            Console.WriteLine(UserQueries["__usr3__"](topic, domain));
 
             var body = new {
                 model = Model,
                 messages = new List<dynamic> {
                     new {
                         role = "user",
-                        content = UserQueries["__usr3__"](topics, domain)
+                        content = UserQueries["__usr3__"](topic, domain)
                     }
                 },
                 temperature = 0.5,
@@ -192,9 +192,9 @@ namespace learntree_ai_server.Services.QueryService
             }
         }
 
-        public async Task GetRelatedTopics(string connectionId, List<string> topics, string domain, CancellationToken? cancellationToken = null) {
+        public async Task GetRelatedTopics(string connectionId, string topic, string domain, CancellationToken? cancellationToken = null) {
             
-            Console.WriteLine(UserQueries["__usr2__"](topics, domain));
+            Console.WriteLine(UserQueries["__usr2__"](topic, domain));
 
             var body = new {
                 model = Model,
@@ -207,7 +207,7 @@ namespace learntree_ai_server.Services.QueryService
                     */
                     new {
                         role = "user",
-                        content = UserQueries["__usr2__"](topics, domain)
+                        content = UserQueries["__usr2__"](topic, domain)
                     }
                 },
                 temperature = 0.15,

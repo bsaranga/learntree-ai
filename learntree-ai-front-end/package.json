@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@microsoft/signalr": "^7.0.4",
+    "@reduxjs/toolkit": "^1.9.5",
     "@types/crypto-js": "^4.1.1",
     "@types/d3": "^7.4.0",
     "@types/node": "^18.15.11",
@@ -20,6 +21,7 @@
     "react-force-graph-2d": "^1.24.1",
     "react-icons": "^4.8.0",
     "react-latex-next": "^2.2.0",
+    "react-redux": "^8.0.5",
     "react-resizable-panels": "^0.0.39"
   },
   "devDependencies": {

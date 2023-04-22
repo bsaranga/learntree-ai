@@ -1,6 +1,6 @@
 interface IChatRequestModel {
     ConnectionId: string,
-    Concepts: string[],
+    Concept: string,
     Domain: string,
     IncludeEquations: boolean
 }

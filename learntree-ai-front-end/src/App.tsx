@@ -30,7 +30,7 @@ export default function App(props: AppProps) {
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
-		Concepts: [],
+		Concept: "",
 		Domain: "",
 		IncludeEquations: false
 	});
@@ -126,7 +126,7 @@ export default function App(props: AppProps) {
 
 	useEffect(() => {
 
-		if (payload.Concepts != null && payload.Concepts[0] != null)
+		if (payload.Concept != "")
 			invoke_getRelatedTopics();
 
 	}, [payload]);
@@ -194,7 +194,7 @@ export default function App(props: AppProps) {
 	}
 
 	function invoke_getRelatedTopics() {
-		const concept = payload.Concepts[0];
+		const concept = payload.Concept;
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
 		
 		const rootNode: GraphNode = {
@@ -223,7 +223,7 @@ export default function App(props: AppProps) {
 			console.log(subQuery);
 			
 			const transformedPayload : IChatRequestModel = {
-				Concepts: [subQuery],
+				Concept: subQuery,
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain,
 				IncludeEquations: false
@@ -238,7 +238,7 @@ export default function App(props: AppProps) {
 	}
 
 	function invoke_explainLikeImFive(selectedNode: GraphNode) {
-		const concept = payload.Concepts[0];
+		const concept = payload.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
 
@@ -251,7 +251,7 @@ export default function App(props: AppProps) {
 			console.log(subQuery);
 			
 			const transformedPayload : IChatRequestModel = {
-				Concepts: [subQuery],
+				Concept: subQuery,
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain,
 				IncludeEquations: false
@@ -267,7 +267,7 @@ export default function App(props: AppProps) {
 	}
 
 	function invoke_standardExplanation(selectedNode: GraphNode) {
-		const concept = payload.Concepts[0];
+		const concept = payload.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
 
@@ -280,7 +280,7 @@ export default function App(props: AppProps) {
 			console.log(subQuery);
 			
 			const transformedPayload : IChatRequestModel = {
-				Concepts: [subQuery],
+				Concept: subQuery,
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain,
 				IncludeEquations: includeEqn
@@ -304,7 +304,7 @@ export default function App(props: AppProps) {
 	}
 
 	function updatePayload() {
-		setPayload(pl => ({...pl, Concepts: [formState.concept as string], Domain: formState.domain as string}));
+		setPayload(pl => ({...pl, Concept: formState.concept as string, Domain: formState.domain as string}));
 
 		classify(formState.concept as string, formState.domain as string, setIncludeEqn);
 	}
@@ -327,7 +327,7 @@ export default function App(props: AppProps) {
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
-		setPayload(prev => ({...prev, Concepts: [(node as GraphNode).name]}));
+		setPayload(prev => ({...prev, Concept: (node as GraphNode).name}));
 		setRootSource(node.id as string);
 	}
 
