@@ -6,10 +6,10 @@ import IChatRequestModel from "../models/requestModels/IChatRequestModel";
 import ContextMenu from "./ContextMenu";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 import LabelledCheckbox from "./base_components/LabelledCheckbox";
-import IConceptForm from "../models/forms/conceptForm";
+import IMainParamters from "../store/interfaces/IMainParams";
 
 interface IGraphStateProps {
-    formState: IConceptForm,
+    formState: IMainParamters,
     includeEqn: boolean,
     connection: HubConnection,
     connectionState: HubConnectionState,

@@ -1,11 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit";
 import hubConnectionState from "./slices/connectionSlice";
 import chatContext from "./slices/chatContextSlice";
+import mainParams from "./slices/mainParamSlice";
 
 const store = configureStore({
 	reducer: {
 		hubConnectionState,
 		chatContext,
+		mainParams
 	}
 });
 

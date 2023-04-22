@@ -1,28 +1,25 @@
-import { ChangeEvent, useEffect, useRef, useState } from "react";
-import IChatRequestModel from "./models/requestModels/IChatRequestModel";
-import Connection from "./services/signalRService";
-import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
-import { HubConnectionState } from "@microsoft/signalr";
-import GraphNode from "./models/graphModels/graphNode";
 import cryptojs from "crypto-js";
-import IConceptForm from "./models/forms/conceptForm";
-import ContextMenu from "./components/ContextMenu";
-import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import QueryBar from "./components/QueryBar";
-
-import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
-
-import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
-import canvasCustomizer from "./utilities/canvasCustomizer";
-import { capitalizeFirstLetter } from "./utilities/capitalize";
-import DescriptionPanel from "./components/DescriptionPanel";
-
-import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
-import { setConnectionId, setQueryState, setEquationState } from "./store/slices/chatContextSlice";
-
 import configuration from "./assets/config.json";
-import { useAppDispatch, useAppSelector } from "./store/hooks";
+import Connection from "./services/signalRService";
+import ContextMenu from "./components/ContextMenu";
 import classifyAsync from "./utilities/classifyAsync";
+import GraphNode from "./models/graphModels/graphNode";
+import { HubConnectionState } from "@microsoft/signalr";
+import canvasCustomizer from "./utilities/canvasCustomizer";
+import DescriptionPanel from "./components/DescriptionPanel";
+import { useAppDispatch, useAppSelector } from "./store/hooks";
+import { capitalizeFirstLetter } from "./utilities/capitalize";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
+import IChatRequestModel from "./models/requestModels/IChatRequestModel";
+import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
+import { setConnectionId, setQueryState, setEquationState } from "./store/slices/chatContextSlice";
+import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
+import { addConcept, addDomain, setStrictMode } from "./store/slices/mainParamSlice";
+
 
 const debug = configuration.debug_mode;
 
@@ -34,13 +31,9 @@ export default function App(props: AppProps) {
 	
 	const signalRConnection = useAppSelector(s => s.hubConnectionState.connection);
 	const chatContext = useAppSelector(s => s.chatContext);
+	const mainParams = useAppSelector(s => s.mainParams);
 
 	const dispatch = useAppDispatch();
-
-	const [formState, setFormState] = useState<IConceptForm>({
-		concept: "",
-		domain: ""
-	});
 
 	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 
@@ -55,7 +48,6 @@ export default function App(props: AppProps) {
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
-	const [strictMode, setStrictMode] = useState<boolean>(false);
 	const [descriptionType, setDescriptionType] = useState<string>("");
 	const [descriptionDirective, setDescriptionDirective] = useState<string>("");
 
@@ -215,7 +207,7 @@ export default function App(props: AppProps) {
 		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
 
 		if (uptreeconcepts.length > 0) {
-			const subQuery = `${rootNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			const subQuery = `${rootNode.name} within the context of ${uptreeconcepts.join(" and ")} ${mainParams.strictMode ? `strictly related to ${mainParams.concept}` : ""}`;
 			
 			console.log(subQuery);
 			
@@ -243,7 +235,7 @@ export default function App(props: AppProps) {
 		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
 
 		if (uptreeconcepts.length > 0) {
-			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${mainParams.strictMode ? `strictly related to ${mainParams.concept}` : ""}`;
 			
 			console.log(subQuery);
 			
@@ -272,7 +264,7 @@ export default function App(props: AppProps) {
 		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
 
 		if (uptreeconcepts.length > 0) {
-			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${strictMode ? `strictly related to ${formState.concept}` : ""}`;
+			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${mainParams.strictMode ? `strictly related to ${mainParams.concept}` : ""}`;
 			
 			console.log(subQuery);
 			
@@ -293,20 +285,22 @@ export default function App(props: AppProps) {
 	}
 
 	function setConcept(event: ChangeEvent<HTMLInputElement>) {
-		setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
+		dispatch(addConcept((event.target as HTMLInputElement).value));
+		//setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
 	}
 
 	function setDomain(event: ChangeEvent<HTMLInputElement>) {
-		setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
+		dispatch(addDomain((event.target as HTMLInputElement).value));
+		//setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
 	}
 
 	async function updatePayload() {
 		dispatch(setQueryState({
-			Concept: formState.concept,
-			Domain: formState.domain
+			Concept: mainParams.concept,
+			Domain: mainParams.domain
 		}));
 
-		const includeEquation = await classifyAsync(formState.concept, formState.domain);
+		const includeEquation = await classifyAsync(mainParams.concept, mainParams.domain);
 		dispatch(setEquationState(includeEquation));
 	}
 
@@ -315,7 +309,8 @@ export default function App(props: AppProps) {
 		setLinks([]);
 		setRootSource("");
 		setActiveNode(undefined);
-		setFormState({concept: "", domain: ""});
+		dispatch(addConcept(""));
+		dispatch(addDomain(""));
 		setDescriptionType("");
 	}
 
@@ -374,11 +369,11 @@ export default function App(props: AppProps) {
 		<div id="app-area" style={{height: `${props.height}rem`}}>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<QueryBar conceptVal={formState.concept as string} conceptHandler={setConcept} domainVal={formState.domain as string} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
+			<QueryBar conceptVal={mainParams.concept as string} conceptHandler={setConcept} domainVal={mainParams.domain as string} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
 				<Panel order={1} maxSize={70} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
-						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => setStrictMode(e.target.checked)}/>
+						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
 					</div>
 					<ForceGraph2D graphData={{
 						nodes: graphNodes,
