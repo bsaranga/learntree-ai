@@ -13,15 +13,16 @@ import QueryBar from "./components/QueryBar";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
 
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
-import classify from "./utilities/classify";
 import canvasCustomizer from "./utilities/canvasCustomizer";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
 import DescriptionPanel from "./components/DescriptionPanel";
 
 import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
+import { setConnectionId, setQueryState, setEquationState } from "./store/slices/chatContextSlice";
 
 import configuration from "./assets/config.json";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
+import classifyAsync from "./utilities/classifyAsync";
 
 const debug = configuration.debug_mode;
 
@@ -32,7 +33,8 @@ interface AppProps {
 export default function App(props: AppProps) {
 	
 	const signalRConnectionState = useAppSelector(s => s.hubConnectionState.connection);
-	const signalRDispatch = useAppDispatch();
+	const chatContext = useAppSelector(s => s.chatContext);
+	const dispatch = useAppDispatch();
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
@@ -63,22 +65,21 @@ export default function App(props: AppProps) {
 	const [descriptionDirective, setDescriptionDirective] = useState<string>("");
 
 	const [descriptionType, setDescriptionType] = useState<string>("");
-	const [includeEqn, setIncludeEqn] = useState<boolean>(false);
 
 	useEffect(() => {
 		console.log(`Current Connection State: ${signalRConnectionState}`);
 		
 		if (signalRConnectionState == HubConnectionState.Disconnected) {
 			console.log("LOST CONNECTION. RECONNECTING...");
-			signalRDispatch(disconnected());
+			dispatch(disconnected());
 			connectToSignalRHub();
 		}
 	}, [signalRConnectionState]);
 
 	useEffect(() => {
-		if (includeEqn) console.log("Equations set");
+		if (chatContext.IncludeEquations) console.log("Equations set");
 		else console.log("Equations not set");
-	}, [includeEqn]);
+	}, [chatContext.IncludeEquations]);
 
 	useEffect(() => {
 
@@ -87,49 +88,51 @@ export default function App(props: AppProps) {
 		}
 		
 		return () => {
-			signalRDispatch(disconnecting());
+			dispatch(disconnecting());
 			Connection.stop();
 			detachMainListener();
 		};
 	}, []);
 
 	function connectToSignalRHub() {
-		signalRDispatch(connecting());
+		dispatch(connecting());
 		Connection.start()
 			.then(() => {
 				disconnectionListener();
 				reconnectingListener();
 				reconnectionListener();
 				if (Connection.connectionId != null) {
-					signalRDispatch(connected());
+					dispatch(connected());
 					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
+					dispatch(setConnectionId(Connection.connectionId));
 					attachMainListener();
 				}
 			})
 			.catch(err => {
 				console.error(err);
-				signalRDispatch(disconnected());
+				dispatch(disconnected());
 			});
 	}
 
 	function reconnectingListener() {
 		Connection.onreconnecting(err => {
 			console.error(err);
-			signalRDispatch(reconnecting());
+			dispatch(reconnecting());
 		});
 	}
 
 	function reconnectionListener() {
 		Connection.onreconnected(connId => {
 			setPayload(pl => ({...pl, ConnectionId: connId as string}));
-			signalRDispatch(connected());
+			dispatch(setConnectionId(connId as string));
+			dispatch(connected());
 		});
 	}
 
 	function disconnectionListener() {
 		Connection.onclose(err => {
 			console.error(err);
-			signalRDispatch(disconnected());
+			dispatch(disconnected());
 			detachMainListener();
 		});
 	}
@@ -293,7 +296,7 @@ export default function App(props: AppProps) {
 				Concept: subQuery,
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain,
-				IncludeEquations: includeEqn
+				IncludeEquations: chatContext.IncludeEquations
 			};
 
 			Connection.send("standardExplanation", transformedPayload)
@@ -313,10 +316,16 @@ export default function App(props: AppProps) {
 		setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
 	}
 
-	function updatePayload() {
+	async function updatePayload() {
 		setPayload(pl => ({...pl, Concept: formState.concept as string, Domain: formState.domain as string}));
+		dispatch(setQueryState({
+			Concept: formState.concept,
+			Domain: formState.domain
+		}));
 
-		classify(formState.concept as string, formState.domain as string, setIncludeEqn);
+		const includeEquation = await classifyAsync(formState.concept, formState.domain);
+		console.log(`INCLUDE EQUATIONS (async): ${includeEquation}`);
+		dispatch(setEquationState(includeEquation));
 	}
 
 	function clear() {
@@ -338,6 +347,10 @@ export default function App(props: AppProps) {
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
 		setPayload(prev => ({...prev, Concept: (node as GraphNode).name}));
+		dispatch(setQueryState({
+			Concept: (node as GraphNode).name,
+			Domain: chatContext.Domain
+		}));
 		setRootSource(node.id as string);
 	}
 
