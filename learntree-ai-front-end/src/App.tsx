@@ -10,7 +10,7 @@ import canvasCustomizer from "./utilities/canvasCustomizer";
 import DescriptionPanel from "./components/DescriptionPanel";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
@@ -284,16 +284,6 @@ export default function App(props: AppProps) {
 		}
 	}
 
-	function setConcept(event: ChangeEvent<HTMLInputElement>) {
-		dispatch(addConcept((event.target as HTMLInputElement).value));
-		//setFormState(s => ({...s, concept: (event.target as HTMLInputElement).value}));
-	}
-
-	function setDomain(event: ChangeEvent<HTMLInputElement>) {
-		dispatch(addDomain((event.target as HTMLInputElement).value));
-		//setFormState(s => ({...s, domain: (event.target as HTMLInputElement).value}));
-	}
-
 	async function updatePayload() {
 		dispatch(setQueryState({
 			Concept: mainParams.concept,
@@ -369,7 +359,7 @@ export default function App(props: AppProps) {
 		<div id="app-area" style={{height: `${props.height}rem`}}>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<QueryBar conceptVal={mainParams.concept as string} conceptHandler={setConcept} domainVal={mainParams.domain as string} domainHandler={setDomain} payloadUpdateHandler={updatePayload} clearHandler={clear} />
+			<QueryBar payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
 				<Panel order={1} maxSize={70} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
