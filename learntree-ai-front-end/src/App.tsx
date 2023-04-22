@@ -52,7 +52,7 @@ export default function App(props: AppProps) {
 
 	useEffect(() => {
 		if (connectionState == HubConnectionState.Disconnected) {
-			console.log("LOST CONNECTION. RECONNECTING...");
+			console.error("Lost connection. Reconnecting...");
 			dispatch(disconnected());
 			connectToSignalRHub();
 		}
@@ -84,14 +84,14 @@ export default function App(props: AppProps) {
 				}
 			})
 			.catch(err => {
-				console.error(err);
+				console.error(err == undefined ? "Connection Error" : err);
 				dispatch(disconnected());
 			});
 	}
 
 	function reconnectingListener() {
 		Connection.onreconnecting(err => {
-			console.error(err);
+			console.error(err == undefined ? "Connection Error" : err);
 			dispatch(reconnecting());
 		});
 	}
@@ -105,7 +105,7 @@ export default function App(props: AppProps) {
 
 	function disconnectionListener() {
 		Connection.onclose(err => {
-			console.error(err);
+			console.error(err == undefined ? "Connection Error" : err);
 			dispatch(disconnected());
 			detachMainListener();
 		});
@@ -113,7 +113,7 @@ export default function App(props: AppProps) {
 
 	useEffect(() => {
 
-		if (chatContext.Concept != "") {
+		if (chatContext.Concept != "" && connectionState == HubConnectionState.Connected) {
 			invoke_getRelatedTopics();
 		}
 
@@ -217,10 +217,10 @@ export default function App(props: AppProps) {
 			};
 
 			Connection.send("getRelatedTopics", transformedPayload)
-				.catch(err => console.error(err));
+				.catch(err => console.error(err == undefined ? "Connection Error" : err));
 		} else {
 			Connection.send("getRelatedTopics", chatContext)
-				.catch(err => console.error(err));
+				.catch(err => console.error(err == undefined ? "Connection Error" : err));
 		}
 	}
 
@@ -245,11 +245,11 @@ export default function App(props: AppProps) {
 			};
 
 			Connection.send("explainLikeImFive", transformedPayload)
-				.catch(err => console.error(err));
+				.catch(err => console.error(err == undefined ? "Connection Error" : err));
 
 		} else {
 			Connection.send("explainLikeImFive", chatContext)
-				.catch(err => console.error(err));
+				.catch(err => console.error(err == undefined ? "Connection Error" : err));
 		}
 	}
 
@@ -274,11 +274,11 @@ export default function App(props: AppProps) {
 			};
 
 			Connection.send("standardExplanation", transformedPayload)
-				.catch(err => console.error(err));
+				.catch(err => console.error(err == undefined ? "Connection Error" : err));
 
 		} else {
 			Connection.send("standardExplanation", chatContext)
-				.catch(err => console.error(err));
+				.catch(err => console.error(err == undefined ? "Connection Error" : err));
 		}
 	}
 
@@ -341,7 +341,8 @@ export default function App(props: AppProps) {
 		if (activeNode != null) {
 			dispatch(addDescriptionType("ELI5"));
 			dispatch(removeDescription());
-			invoke_explainLikeImFive(activeNode);
+			if (connectionState == HubConnectionState.Connected)
+				invoke_explainLikeImFive(activeNode);
 		}
 		setContextMenuVisibility(false);
 	}
@@ -350,7 +351,8 @@ export default function App(props: AppProps) {
 		if (activeNode != null) {
 			dispatch(addDescriptionType("Standard"));
 			dispatch(removeDescription());
-			invoke_standardExplanation(activeNode);
+			if (connectionState == HubConnectionState.Connected)
+				invoke_standardExplanation(activeNode);
 		}
 		setContextMenuVisibility(false);
 	}
