@@ -36,13 +36,6 @@ export default function App(props: AppProps) {
 	const chatContext = useAppSelector(s => s.chatContext);
 	const dispatch = useAppDispatch();
 
-	const [payload, setPayload] = useState<IChatRequestModel>({
-		ConnectionId: "",
-		Concept: "",
-		Domain: "",
-		IncludeEquations: false
-	});
-
 	const [formState, setFormState] = useState<IConceptForm>({
 		concept: "",
 		domain: ""
@@ -103,7 +96,6 @@ export default function App(props: AppProps) {
 				reconnectionListener();
 				if (Connection.connectionId != null) {
 					dispatch(connected());
-					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 					dispatch(setConnectionId(Connection.connectionId));
 					attachMainListener();
 				}
@@ -123,7 +115,6 @@ export default function App(props: AppProps) {
 
 	function reconnectionListener() {
 		Connection.onreconnected(connId => {
-			setPayload(pl => ({...pl, ConnectionId: connId as string}));
 			dispatch(setConnectionId(connId as string));
 			dispatch(connected());
 		});
@@ -139,17 +130,17 @@ export default function App(props: AppProps) {
 
 	useEffect(() => {
 
-		if (payload.Concept != "")
+		if (chatContext.Concept != "")
 			invoke_getRelatedTopics();
 
-	}, [payload]);
+	}, [chatContext.Concept, chatContext.Domain]);
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
 			
 			arg = capitalizeFirstLetter(arg);
 
-			const domain_lower = payload.Domain.toLowerCase().replace(" ", "");
+			const domain_lower = chatContext.Domain.toLowerCase().replace(" ", "");
 			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
 			const node: GraphNode = {
 				id: nodeHash,
@@ -207,7 +198,7 @@ export default function App(props: AppProps) {
 	}
 
 	function invoke_getRelatedTopics() {
-		const concept = payload.Concept;
+		const concept = chatContext.Concept;
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
 		
 		const rootNode: GraphNode = {
@@ -237,21 +228,21 @@ export default function App(props: AppProps) {
 			
 			const transformedPayload : IChatRequestModel = {
 				Concept: subQuery,
-				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain,
+				ConnectionId: chatContext.ConnectionId,
+				Domain: chatContext.Domain,
 				IncludeEquations: false
 			};
 
 			Connection.send("getRelatedTopics", transformedPayload)
 				.catch(err => console.error(err));
 		} else {
-			Connection.send("getRelatedTopics", payload)
+			Connection.send("getRelatedTopics", chatContext)
 				.catch(err => console.error(err));
 		}
 	}
 
 	function invoke_explainLikeImFive(selectedNode: GraphNode) {
-		const concept = payload.Concept;
+		const concept = chatContext.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
 
@@ -265,8 +256,8 @@ export default function App(props: AppProps) {
 			
 			const transformedPayload : IChatRequestModel = {
 				Concept: subQuery,
-				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain,
+				ConnectionId: chatContext.ConnectionId,
+				Domain: chatContext.Domain,
 				IncludeEquations: false
 			};
 
@@ -274,13 +265,13 @@ export default function App(props: AppProps) {
 				.catch(err => console.error(err));
 
 		} else {
-			Connection.send("explainLikeImFive", payload)
+			Connection.send("explainLikeImFive", chatContext)
 				.catch(err => console.error(err));
 		}
 	}
 
 	function invoke_standardExplanation(selectedNode: GraphNode) {
-		const concept = payload.Concept;
+		const concept = chatContext.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
 
@@ -294,8 +285,8 @@ export default function App(props: AppProps) {
 			
 			const transformedPayload : IChatRequestModel = {
 				Concept: subQuery,
-				ConnectionId: payload.ConnectionId,
-				Domain: payload.Domain,
+				ConnectionId: chatContext.ConnectionId,
+				Domain: chatContext.Domain,
 				IncludeEquations: chatContext.IncludeEquations
 			};
 
@@ -303,7 +294,7 @@ export default function App(props: AppProps) {
 				.catch(err => console.error(err));
 
 		} else {
-			Connection.send("standardExplanation", payload)
+			Connection.send("standardExplanation", chatContext)
 				.catch(err => console.error(err));
 		}
 	}
@@ -317,7 +308,6 @@ export default function App(props: AppProps) {
 	}
 
 	async function updatePayload() {
-		setPayload(pl => ({...pl, Concept: formState.concept as string, Domain: formState.domain as string}));
 		dispatch(setQueryState({
 			Concept: formState.concept,
 			Domain: formState.domain
@@ -341,12 +331,11 @@ export default function App(props: AppProps) {
 		console.log(graphNodes);
 		console.log(graphLinks);
 		console.log(rootSource);
-		console.log(payload);
+		console.log(chatContext);
 	}
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
-		setPayload(prev => ({...prev, Concept: (node as GraphNode).name}));
 		dispatch(setQueryState({
 			Concept: (node as GraphNode).name,
 			Domain: chatContext.Domain
