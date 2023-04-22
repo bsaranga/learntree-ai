@@ -32,7 +32,7 @@ interface AppProps {
 		
 export default function App(props: AppProps) {
 	
-	const signalRConnectionState = useAppSelector(s => s.hubConnectionState.connection);
+	const signalRConnection = useAppSelector(s => s.hubConnectionState.connection);
 	const chatContext = useAppSelector(s => s.chatContext);
 	const dispatch = useAppDispatch();
 
@@ -67,14 +67,14 @@ export default function App(props: AppProps) {
 	const [descriptionType, setDescriptionType] = useState<string>("");
 
 	useEffect(() => {
-		console.log(`Current Connection State: ${signalRConnectionState}`);
+		console.log(`Current Connection State: ${signalRConnection}`);
 		
-		if (signalRConnectionState == HubConnectionState.Disconnected) {
+		if (signalRConnection == HubConnectionState.Disconnected) {
 			console.log("LOST CONNECTION. RECONNECTING...");
 			dispatch(disconnected());
 			connectToSignalRHub();
 		}
-	}, [signalRConnectionState]);
+	}, [signalRConnection]);
 
 	useEffect(() => {
 		if (chatContext.IncludeEquations) console.log("Equations set");
@@ -429,7 +429,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={signalRConnectionState} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
+					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={signalRConnection} activeNode={activeNode as GraphNode} descriptionType={descriptionType} descriptionDirective={descriptionDirective} />
 				</Panel>
 			</PanelGroup>
 		</div>
