@@ -1,16 +1,16 @@
 import cryptojs from "crypto-js";
 import QueryBar from "./components/QueryBar";
 import configuration from "./assets/config.json";
-import Connection from "./services/signalRService";
+import HubContext from "./contexts/SignalRHubContext";
 import ContextMenu from "./components/ContextMenu";
 import classifyAsync from "./utilities/classifyAsync";
 import GraphNode from "./models/graphModels/graphNode";
-import { HubConnectionState } from "@microsoft/signalr";
+import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 import canvasCustomizer from "./utilities/canvasCustomizer";
 import DescriptionPanel from "./components/DescriptionPanel";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
@@ -29,10 +29,11 @@ interface AppProps {
 }
 		
 export default function App(props: AppProps) {
-	
-	const signalRConnection = useAppSelector(s => s.hubConnectionState.connection);
-	const chatContext = useAppSelector(s => s.chatContext);
+	const Connection = useContext(HubContext) as HubConnection;
+
 	const mainParams = useAppSelector(s => s.mainParams);
+	const chatContext = useAppSelector(s => s.chatContext);
+	const connectionState = useAppSelector(s => s.hubConnectionState.connection);
 
 	const dispatch = useAppDispatch();
 
@@ -50,13 +51,12 @@ export default function App(props: AppProps) {
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	useEffect(() => {
-
-		if (signalRConnection == HubConnectionState.Disconnected) {
+		if (connectionState == HubConnectionState.Disconnected) {
 			console.log("LOST CONNECTION. RECONNECTING...");
 			dispatch(disconnected());
 			connectToSignalRHub();
 		}
-	}, [signalRConnection]);
+	}, [connectionState]);
 
 	useEffect(() => {
 		if (Connection.state == HubConnectionState.Disconnected) {
@@ -395,7 +395,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={32} order={2} maxSize={100}>
-					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={signalRConnection} activeNode={activeNode as GraphNode} />
+					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>
 		</div>

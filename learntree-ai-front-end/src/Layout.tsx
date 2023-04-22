@@ -1,6 +1,8 @@
 import App from "./App";
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
+import HubContext from "./contexts/SignalRHubContext";
+import Connection from "./services/signalRService";
 
 export default function Layout() {
 
@@ -23,7 +25,9 @@ export default function Layout() {
 	return (
 		<div>
 			<Header/>
-			<App height={(window.innerHeight/16) - 4.5}/>
+			<HubContext.Provider value={Connection}>
+				<App height={(window.innerHeight/16) - 4.5}/>
+			</HubContext.Provider>
 		</div>
 	);
 }
