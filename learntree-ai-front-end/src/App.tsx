@@ -34,6 +34,7 @@ export default function App(props: AppProps) {
 	
 	const signalRConnection = useAppSelector(s => s.hubConnectionState.connection);
 	const chatContext = useAppSelector(s => s.chatContext);
+
 	const dispatch = useAppDispatch();
 
 	const [formState, setFormState] = useState<IConceptForm>({
@@ -41,27 +42,25 @@ export default function App(props: AppProps) {
 		domain: ""
 	});
 
-	const [rootSource, setRootSource] = useState<string>("");
+	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
+
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+	const [activeNode, setActiveNode] = useState<GraphNode>();
+	const [rootSource, setRootSource] = useState<string>("");
 	const [linkCounter, setLinkCounter] = useState<number>(0);
 
-	const graphRef = useRef<ForceGraphMethods>({} as ForceGraphMethods);
 	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
-
-	const [activeNode, setActiveNode] = useState<GraphNode>();
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
 
 	const [strictMode, setStrictMode] = useState<boolean>(false);
+	const [descriptionType, setDescriptionType] = useState<string>("");
 	const [descriptionDirective, setDescriptionDirective] = useState<string>("");
 
-	const [descriptionType, setDescriptionType] = useState<string>("");
-
 	useEffect(() => {
-		console.log(`Current Connection State: ${signalRConnection}`);
-		
+
 		if (signalRConnection == HubConnectionState.Disconnected) {
 			console.log("LOST CONNECTION. RECONNECTING...");
 			dispatch(disconnected());
@@ -70,12 +69,6 @@ export default function App(props: AppProps) {
 	}, [signalRConnection]);
 
 	useEffect(() => {
-		if (chatContext.IncludeEquations) console.log("Equations set");
-		else console.log("Equations not set");
-	}, [chatContext.IncludeEquations]);
-
-	useEffect(() => {
-
 		if (Connection.state == HubConnectionState.Disconnected) {
 			connectToSignalRHub();
 		}
@@ -130,8 +123,9 @@ export default function App(props: AppProps) {
 
 	useEffect(() => {
 
-		if (chatContext.Concept != "")
+		if (chatContext.Concept != "") {
 			invoke_getRelatedTopics();
+		}
 
 	}, [chatContext.Concept, chatContext.Domain]);
 
@@ -215,7 +209,6 @@ export default function App(props: AppProps) {
 
 		if (rootSource != rootNode.id) {
 			setRootSource(rootNode.id as string);
-			console.log("ROOT NODE SET");
 		}
 
 		const filtered = graphLinks.filter(g => `${rootNode.id}` == `${(g.target as NodeObject).id}`);
@@ -314,7 +307,6 @@ export default function App(props: AppProps) {
 		}));
 
 		const includeEquation = await classifyAsync(formState.concept, formState.domain);
-		console.log(`INCLUDE EQUATIONS (async): ${includeEquation}`);
 		dispatch(setEquationState(includeEquation));
 	}
 
@@ -336,11 +328,11 @@ export default function App(props: AppProps) {
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
+		setRootSource(node.id as string);
 		dispatch(setQueryState({
 			Concept: (node as GraphNode).name,
 			Domain: chatContext.Domain
 		}));
-		setRootSource(node.id as string);
 	}
 
 	// Context menu handlers
