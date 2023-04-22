@@ -18,11 +18,17 @@ namespace learntree_ai_server.Services.QueryService
         private IHubContext<QueryHub> HubContext;
 
         private List<string> ExclusionList = new List<string>() {
+            "subtopic",
+            "sub-topic",
             "sub-topics",
             "subtopics",
+            "constituent-concept",
+            "constituentconcept",
             "constituent-concepts",
             "constituentconcepts",
+            "constituent-topic",
             "constituent-topics",
+            "constituenttopic",
             "constituenttopics",
             "constituents",
             "constituent",
