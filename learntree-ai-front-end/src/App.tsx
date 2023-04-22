@@ -18,7 +18,10 @@ import canvasCustomizer from "./utilities/canvasCustomizer";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
 import DescriptionPanel from "./components/DescriptionPanel";
 
+import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
+
 import configuration from "./assets/config.json";
+import { useAppDispatch, useAppSelector } from "./store/hooks";
 
 const debug = configuration.debug_mode;
 
@@ -27,6 +30,11 @@ interface AppProps {
 }
 		
 export default function App(props: AppProps) {
+	
+	const signalRConnectionState = useAppSelector(s => s.hubConnectionState.connection);
+	const signalRDispatch = useAppDispatch();
+
+	console.log(signalRConnectionState);
 
 	const [payload, setPayload] = useState<IChatRequestModel>({
 		ConnectionId: "",
@@ -66,6 +74,7 @@ export default function App(props: AppProps) {
 		
 		if (connectionState == HubConnectionState.Disconnected) {
 			console.log("LOST CONNECTION. RECONNECTING...");
+			signalRDispatch(disconnected());
 			connectToSignalRHub();
 		}
 	}, [connectionState]);
@@ -82,12 +91,14 @@ export default function App(props: AppProps) {
 		}
 		
 		return () => {
+			signalRDispatch(disconnecting());
 			Connection.stop();
 			detachMainListener();
 		};
 	}, []);
 
 	function connectToSignalRHub() {
+		signalRDispatch(connecting());
 		Connection.start()
 			.then(() => {
 				disconnectionListener();
@@ -95,17 +106,22 @@ export default function App(props: AppProps) {
 				reconnectionListener();
 				setConnectionState(HubConnectionState.Connected);
 				if (Connection.connectionId != null) {
+					signalRDispatch(connected());
 					setPayload(pl => ({...pl, ConnectionId: Connection.connectionId as string}));
 					attachMainListener();
 				}
 			})
-			.catch(err => console.error(err));
+			.catch(err => {
+				console.error(err);
+				signalRDispatch(disconnected());
+			});
 	}
 
 	function reconnectingListener() {
 		Connection.onreconnecting(err => {
 			console.error(err);
 			setConnectionState(HubConnectionState.Reconnecting);
+			signalRDispatch(reconnecting());
 		});
 	}
 
@@ -113,12 +129,14 @@ export default function App(props: AppProps) {
 		Connection.onreconnected(connId => {
 			setPayload(pl => ({...pl, ConnectionId: connId as string}));
 			setConnectionState(HubConnectionState.Connected);
+			signalRDispatch(connected());
 		});
 	}
 
 	function disconnectionListener() {
 		Connection.onclose(err => {
 			console.error(err);
+			signalRDispatch(disconnected());
 			setConnectionState(HubConnectionState.Disconnected);
 			detachMainListener();
 		});
