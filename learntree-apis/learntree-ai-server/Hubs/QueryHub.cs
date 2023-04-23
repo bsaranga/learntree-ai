@@ -16,16 +16,6 @@ namespace learntree_ai_server.Hubs
             this.queryService = queryService;
         }
 
-        public async Task TypedInvoke(ChatRequestModel model) {
-            
-            await Clients.All.SendAsync("captureWS", model);
-        }
-
-        public async Task TestInvoke(string username) {
-            
-            await Clients.All.SendAsync("captureWS", $"Invoked by {username}");
-        }
-
         public void StopCorrelatedProcess(string correlationId) {
             correlator.CancelCorrelatedProcess(Guid.Parse(correlationId));
             Console.WriteLine("Stopped Correlated Process");

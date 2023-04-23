@@ -1,7 +1,7 @@
 import cryptojs from "crypto-js";
 import QueryBar from "./components/QueryBar";
 import configuration from "./assets/config.json";
-import HubContext from "./contexts/SignalRHubContext";
+import HubPoolContext from "./contexts/SignalRHubContext";
 import ContextMenu from "./components/ContextMenu";
 import classifyAsync from "./utilities/classifyAsync";
 import GraphNode from "./models/graphModels/graphNode";
@@ -29,7 +29,7 @@ interface AppProps {
 }
 		
 export default function App(props: AppProps) {
-	const Connection = useContext(HubContext) as HubConnection;
+	const Connection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "mainHubConnection")?.connection as HubConnection;
 
 	const mainParams = useAppSelector(s => s.mainParams);
 	const chatContext = useAppSelector(s => s.chatContext);

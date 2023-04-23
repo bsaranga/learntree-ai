@@ -1,6 +1,6 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import Latex from "react-latex-next";
 import configuration from "../assets/config.json";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
@@ -8,6 +8,7 @@ import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { addDescription } from "../store/slices/descriptionSlice";
 import { removeCorrelation, setCorrelatedProcess } from "../store/slices/processCorrelationSlice";
+import HubPoolContext from "../contexts/SignalRHubContext";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
@@ -24,6 +25,21 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const correlatedProcesses = useAppSelector(s => s.processCorrelation.correlations);
 
 	const Connection = props.connection;
+	const SecondaryConnection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "secondaryHubConnection")?.connection as HubConnection;
+
+	useEffect(() => {
+		console.log("Initializing Secondary Connection");
+		if (SecondaryConnection.state == HubConnectionState.Disconnected) {
+			SecondaryConnection.start()
+				.then(() => {
+					console.log("Secondary Connection Started");
+				})
+				.catch(err => {
+					console.error("Secondary Connection Error");
+				});
+		}
+	}, [SecondaryConnection.state]);
+
 	const { connectionState } = props;
 	const { activeNode } = props;
 
@@ -69,7 +85,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 
 	function stopCorrelatedProcess() {
 		const correlationId = correlatedProcesses.filter(p => p.processName == "DescriptionListener")[0].correlationId;
-		Connection.send("stopCorrelatedProcess", correlationId)
+		SecondaryConnection.send("stopCorrelatedProcess", correlationId)
 			.then(() => dispatch(removeCorrelation(correlationId)))
 			.catch(err => console.error(err == undefined ? "Connection Error" : err));
 	}

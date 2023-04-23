@@ -117,9 +117,11 @@ namespace learntree_ai_server.Services.QueryService
                 int characterThresold = 350;
                 string tmpBuffer = "";
 
-                while (true)
+                try
                 {
-                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
+                    while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
                     if (readCount > 0)
                     {
                         var data = Encoding.UTF8.GetString(buffer, 0, readCount);
@@ -138,11 +140,18 @@ namespace learntree_ai_server.Services.QueryService
                                         tmpBuffer = "";
                                     }
 
+                                    Console.WriteLine(readChunk);
+
                                     await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
                                 }
                             }
                         }
                     } else break;
+                }
+                }
+                catch (System.Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
                 }
             }
         }
