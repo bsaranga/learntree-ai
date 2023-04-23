@@ -29,7 +29,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const latexRef = useRef(null);
 
 	function __debug__showLatexRef() {
-		console.log(latexRef.current);
+		console.log((latexRef.current as any).props.children);
 	}
 
 	useEffect(() => {
