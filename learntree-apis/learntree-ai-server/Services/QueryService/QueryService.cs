@@ -2,6 +2,7 @@ using System.Text;
 using learntree_ai_server.Hubs;
 using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
+using learntree_ai_server.Services.CorrelationService;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -50,9 +51,11 @@ namespace learntree_ai_server.Services.QueryService
             {"__usr4__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain}."},
             {"__usr5__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain}. Include equations as latex wrapped by $$."},
         };
+        private readonly HubCorrelation correlator;
 
-        public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext)
+        public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext, HubCorrelation correlator)
         {
+            this.correlator = correlator;
             this.HubContext = hubContext;
             OrganizationId = configuration["OrganizationId"];
             Model = configuration["Model"];
@@ -120,34 +123,37 @@ namespace learntree_ai_server.Services.QueryService
                 try
                 {
                     while (true)
-                {
-                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
-                    if (readCount > 0)
                     {
-                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
-                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        var readCount = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
+                        if (readCount > 0)
                         {
-                            var jsonChunk = $"{item?.Substring(6)}";
-                            if (jsonChunk != "[DONE]") {
-                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
-                                var objay = (JObject) deserialized?.choices[0].delta!;
-                                if (objay.Count > 0) {
-                                    var readChunk = objay["content"]?.ToString();
-                                    
-                                    tmpBuffer += readChunk;
-                                    if (readChunk != null && readChunk.Contains('.') && tmpBuffer.Length > characterThresold){
-                                        readChunk += "<br><br>";
-                                        tmpBuffer = "";
+                            var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                            foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                            {
+                                var jsonChunk = $"{item?.Substring(6)}";
+                                if (jsonChunk != "[DONE]") {
+                                    var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                    var objay = (JObject) deserialized?.choices[0].delta!;
+                                    if (objay.Count > 0) {
+                                        var readChunk = objay["content"]?.ToString();
+                                        
+                                        tmpBuffer += readChunk;
+                                        if (readChunk != null && readChunk.Contains('.') && tmpBuffer.Length > characterThresold){
+                                            readChunk += "<br><br>";
+                                            tmpBuffer = "";
+                                        }
+
+                                        Console.WriteLine(readChunk);
+
+                                        await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
                                     }
-
-                                    Console.WriteLine(readChunk);
-
-                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
                                 }
                             }
-                        }
-                    } else break;
-                }
+                        } else break;
+                    }
+
+                    correlator.RemoveCorrelation(cancellationToken);
+                    correlator.ShowAllCancellationTokens();
                 }
                 catch (System.Exception ex)
                 {

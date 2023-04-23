@@ -34,5 +34,15 @@ namespace learntree_ai_server.Services.CorrelationService
             source.Dispose();
             ProcessCancellationTokenStore.Remove(identifier);
         }
+
+        public void ShowAllCancellationTokens() {
+            ProcessCancellationTokenStore.Keys.ToList().ForEach(l => Console.WriteLine(l));
+        }
+
+        public void RemoveCorrelation(CancellationToken cancellationToken) {
+            var index = ProcessCancellationTokenStore.Values.Where(cs => cs.Token.GetHashCode() == cancellationToken.GetHashCode()).Select((_,i) => i).SingleOrDefault();
+            Console.WriteLine(index);
+            Console.WriteLine(ProcessCancellationTokenStore.ElementAt(index).Key);
+        }
     }
 }
