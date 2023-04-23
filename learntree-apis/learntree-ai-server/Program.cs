@@ -1,4 +1,5 @@
 using learntree_ai_server.Hubs;
+using learntree_ai_server.Services.CorrelationService;
 using learntree_ai_server.Services.QueryService;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddSignalR();
 
 builder.Services.AddTransient<QueryService>();
+builder.Services.AddSingleton<HubCorrelation>();
 
 var app = builder.Build();
 

@@ -82,7 +82,7 @@ namespace learntree_ai_server.Services.QueryService
             return JsonConvert.DeserializeObject<ChatCompletion>(result);
         }
 
-        public async Task StandardExplanation(string connectionId, string topic, string domain, bool IncludeEquations) {
+        public async Task StandardExplanation(string connectionId, string topic, string domain, bool IncludeEquations, CancellationToken cancellationToken) {
             string query = IncludeEquations ? UserQueries["__usr5__"](topic, domain) : UserQueries["__usr4__"](topic, domain);
             Console.WriteLine(query);
 
@@ -110,7 +110,7 @@ namespace learntree_ai_server.Services.QueryService
 
             var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
 
-            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption))
+            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken))
             {
                 var stream = await response.Content.ReadAsStreamAsync();
                 var buffer = new byte[4096];
@@ -138,7 +138,7 @@ namespace learntree_ai_server.Services.QueryService
                                         tmpBuffer = "";
                                     }
 
-                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
+                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
                                 }
                             }
                         }

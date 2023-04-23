@@ -7,6 +7,7 @@ import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { addDescription } from "../store/slices/descriptionSlice";
+import { removeCorrelation, setCorrelatedProcess } from "../store/slices/processCorrelationSlice";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
@@ -20,6 +21,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const dispatch = useAppDispatch();
 	const description = useAppSelector(s => s.description.description);
 	const descriptionType = useAppSelector(s => s.description.descriptionType);
+	const correlatedProcesses = useAppSelector(s => s.processCorrelation.correlations);
 
 	const Connection = props.connection;
 	const { connectionState } = props;
@@ -38,9 +40,11 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 
 	useEffect(() => {
 		attachDescriptionListener();
+		attachCorrelationListener();
 
 		return () => {
 			detachDescriptionListener();
+			detachCorrelationListener();
 		};
 	}, [connectionState]);
 
@@ -52,8 +56,30 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 		});
 	}
 
+	function attachCorrelationListener() {
+		Connection.on("processCorrelation", (correlationId) => {
+			if (correlationId != null || correlationId != "") {
+				dispatch(setCorrelatedProcess({
+					correlationId: correlationId,
+					processName: "DescriptionListener"
+				}));
+			}
+		});
+	}
+
+	function stopCorrelatedProcess() {
+		const correlationId = correlatedProcesses.filter(p => p.processName == "DescriptionListener")[0].correlationId;
+		Connection.send("stopCorrelatedProcess", correlationId)
+			.then(() => dispatch(removeCorrelation(correlationId)))
+			.catch(err => console.error(err == undefined ? "Connection Error" : err));
+	}
+
 	function detachDescriptionListener() {
 		Connection.off("captureDescription");
+	}
+
+	function detachCorrelationListener() {
+		Connection.off("processCorrelation");
 	}
 
 	return (
@@ -61,6 +87,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 			<div className="flex items-start gap-1 mb-5">
 				<div className="text-2xl">{activeNode?.name}</div>
 				<div className="italic text-xs text-blue-800">({descriptionType})</div>
+				<button onClick={stopCorrelatedProcess} className="text-sm bg-red-500 text-white rounded-sm px-1">Cancel</button>
 			</div>
 			<Latex ref={latexRef}>{description}</Latex>
 			{ configuration.debug_mode && <button onClick={__debug__showLatexRef} className="bg-slate-300 px-2 rounded-md">Log Latex Ref</button> }
