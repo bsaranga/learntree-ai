@@ -2,19 +2,15 @@ import App from "./App";
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import HubPoolContext, { IHubConnectionPool } from "./contexts/SignalRHubContext";
-import createHubConnection from "./services/signalRService";
+import ConnectionPool from "./services/connectionPool";
+
+const connections = new ConnectionPool()
+	.addConnection("mainHubConnection")
+	.addConnection("secondaryHubConnection")
+	.connections;
 
 const connectionPool: IHubConnectionPool = {
-	connectionPool: [
-		{
-			name: "mainHubConnection",
-			connection: createHubConnection("mainHubConnection")
-		},
-		{
-			name: "secondaryHubConnection",
-			connection: createHubConnection("secondaryHubConnection")
-		}
-	]
+	connectionPool: connections
 };
 
 export default function Layout() {

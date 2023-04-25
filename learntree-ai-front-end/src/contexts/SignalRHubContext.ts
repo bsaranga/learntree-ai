@@ -1,7 +1,7 @@
 import { HubConnection } from "@microsoft/signalr";
 import { createContext } from "react";
 
-interface IHubConnection {
+export interface IHubConnection {
     name: string,
     connection: HubConnection
 }
