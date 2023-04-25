@@ -73,8 +73,11 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	}
 
 	function attachCorrelationListener() {
-		Connection.on("processCorrelation", (correlationId) => {
-			if (correlationId != null || correlationId != "") {
+		Connection.on("processCorrelation", (correlationId: string) => {
+			if (correlationId.startsWith("REMOVE")) {
+				const id = correlationId.split(":")[1];
+				dispatch(removeCorrelation(id));
+			} else {
 				dispatch(setCorrelatedProcess({
 					correlationId: correlationId,
 					processName: "DescriptionListener"

@@ -152,7 +152,8 @@ namespace learntree_ai_server.Services.QueryService
                         } else break;
                     }
 
-                    correlator.RemoveCorrelation(cancellationToken);
+                    var key = correlator.RemoveCorrelation(cancellationToken);
+                    await HubContext.Clients.Client(connectionId).SendAsync("processCorrelation", $"REMOVE:{key}");
                     correlator.ShowAllCancellationTokens();
                 }
                 catch (System.Exception ex)
