@@ -3,6 +3,7 @@ import { registerConnection } from "../store/slices/connectionPoolSlice";
 import { dispatcher } from "../store/store";
 import createHubConnection from "./signalRService";
 
+const dispatch = dispatcher;
 
 export default class ConnectionPool {
 	#connectionPool: IHubConnection[];
@@ -27,7 +28,7 @@ export default class ConnectionPool {
 
 	initializeAll() {
 		this.#connectionPool.forEach(conn => {
-			dispatcher(registerConnection(conn.name));
+			dispatch(registerConnection(conn.name));
 		});
 		return this.connections;
 	}
