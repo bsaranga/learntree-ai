@@ -4,6 +4,7 @@ import chatContext from "./slices/chatContextSlice";
 import mainParams from "./slices/mainParamSlice";
 import description from "./slices/descriptionSlice";
 import processCorrelation from "./slices/processCorrelationSlice";
+import connectionPoolSlice from "./slices/connectionPoolSlice";
 
 const store = configureStore({
 	reducer: {
@@ -11,10 +12,12 @@ const store = configureStore({
 		chatContext,
 		mainParams,
 		description,
-		processCorrelation
+		processCorrelation,
+		connectionPoolSlice
 	}
 });
 
+export const dispatcher = store.dispatch;
 export type RootState = ReturnType<typeof store.getState>
 export type AppDispatch = typeof store.dispatch
 export default store;

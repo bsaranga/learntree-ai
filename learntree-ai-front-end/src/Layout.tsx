@@ -7,7 +7,7 @@ import ConnectionPool from "./services/connectionPool";
 const connections = new ConnectionPool()
 	.addConnection("mainHubConnection")
 	.addConnection("secondaryHubConnection")
-	.connections;
+	.initializeAll();
 
 const connectionPool: IHubConnectionPool = {
 	connectionPool: connections

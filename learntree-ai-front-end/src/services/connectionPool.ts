@@ -1,5 +1,8 @@
 import { IHubConnection } from "../contexts/SignalRHubContext";
+import { registerConnection } from "../store/slices/connectionPoolSlice";
+import { dispatcher } from "../store/store";
 import createHubConnection from "./signalRService";
+
 
 export default class ConnectionPool {
 	#connectionPool: IHubConnection[];
@@ -24,13 +27,8 @@ export default class ConnectionPool {
 
 	initializeAll() {
 		this.#connectionPool.forEach(conn => {
-			conn.connection.start().then(() => {
-				console.log(`Started ${conn.name}`);
-			}).catch(err => {
-				console.error(err);
-			});
+			dispatcher(registerConnection(conn.name));
 		});
-
 		return this.connections;
 	}
 }
