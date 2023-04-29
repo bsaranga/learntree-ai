@@ -1,4 +1,9 @@
-﻿// Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿const csrfToken = document.getElementsByName("__RequestVerificationToken").item(0).value;
 
-// Write your JavaScript code.
+
+/* fetch('http://localhost:5221',{
+    method: "POST",
+    body: {
+        "message": "Hello World"
+    }
+}) */

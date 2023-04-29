@@ -2,9 +2,15 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Home page";
+    var quote = "The future depends on what you do today. - ";
+    void RenderName(string name)
+    {
+        <p>Name: <strong>@name</strong></p>
+    }
+    RenderName("Mahatma Ghandi");
 }
 
 <div class="">
-    <h1 class="text-2xl">Welcome</h1>
-    <p>Learn about <a href="https://docs.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <h1 class="text-2xl">Welcome and @Model.Greeting</h1>
+    <p class="text-lg">@quote</p>
 </div>
