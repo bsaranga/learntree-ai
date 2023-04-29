@@ -6,5 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>landing_page</RootNamespace>
   </PropertyGroup>
-
+  <Target Name="dotnet-watch-tailwindcss" BeforeTargets="Build">
+    <Exec Command="npm run build" Condition="'$(Configuration)' == 'Debug'"/>
+  </Target>
+  <ItemGroup>
+    <Watch 
+      Include="**\*.cs;**\*.cshtml;**\*.cshtml.cs;**\*.js;**\*.json;**\*.html;**.*.md"
+      Exclude="node_modules\**\*;" 
+    />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "tailwindcss": "^3.3.2"
+  },
+  "scripts": {
+    "build": "./node_modules/tailwindcss/lib/cli.js -i ./tailwind.css -o ./wwwroot/css/app.css",
+    "watch": "./node_modules/tailwindcss/lib/cli.js -i ./tailwind.css -o ./wwwroot/css/app.css --watch",
+    "release": "./node_modules/tailwindcss/lib/cli.js -i ./tailwind.css -o ./wwwroot/css/app.css --minify"
+  }
+}
