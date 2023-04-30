@@ -25,10 +25,10 @@ module.exports = {
 		extend: {
 			colors: {
 				black: "#212b36",
-				dark: "#090E34",
+				dark: "#195c8c",
 				"dark-700": "#090e34b3",
-				primary: "#3056D4",
-				secondary: "#13C296",
+				primary: "#e04852",
+				secondary: "#ffc4c6",
 				"body-color": "#637381",
 				warning: "#FBBF24",
 			},

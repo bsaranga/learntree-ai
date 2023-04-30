@@ -12,7 +12,7 @@ interface DynamicInputProps {
 export default function DynamicInput(props: DynamicInputProps) {
 	
 	const context = document.createElement("canvas").getContext("2d");
-	const factor = 1.7;
+	const factor = 1.95;
 	const inputRef = useRef<HTMLInputElement|null>(null);
 
 	
