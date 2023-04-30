@@ -1,7 +1,7 @@
 const path = require('path');
 
 module.exports = {
-  entry: './Views/Components/index.jsx',
+  entry: './Views/App.tsx',
   mode: "development",
   output: {
     filename: 'main.js',
@@ -10,13 +10,15 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.(?:js|mjs|cjs|jsx)$/,
+        test: /\.(?:ts|tsx)$/,
         exclude: /node_modules/,
         use: {
           loader: 'babel-loader',
           options: {
             presets: [
-              ['@babel/preset-env', { targets: "defaults" }],
+              ["@babel/preset-typescript", {
+                isTsx: true,
+              }],
               ['@babel/preset-react']
             ]
           }
