@@ -18,4 +18,9 @@ public class IndexModel : PageModel
     {
         
     }
+
+    public IActionResult OnPost() {
+        Console.WriteLine("Hello World...");
+        return Page();
+    }
 }
