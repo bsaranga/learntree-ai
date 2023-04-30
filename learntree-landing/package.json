@@ -1,0 +1,16 @@
+{
+  "name": "learntree-landing",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "./node_modules/tailwindcss/lib/cli.js -i ./tailwind.css -o ./wwwroot/css/app.css",
+    "watch": "./node_modules/tailwindcss/lib/cli.js -i ./tailwind.css -o ./wwwroot/css/app.css --watch",
+    "release": "./node_modules/tailwindcss/lib/cli.js -i ./tailwind.css -o ./wwwroot/css/app.css --minify"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "tailwindcss": "^3.3.2"
+  }
+}

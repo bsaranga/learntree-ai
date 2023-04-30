@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>learntree_landing</RootNamespace>
+  </PropertyGroup>
+  <Target Name="dotnet-watch-tailwindcss" BeforeTargets="Build">
+    <Exec Command="npm run build" Condition="'$(Configuration)' == 'Debug'"/>
+  </Target>
+  <ItemGroup>
+    <Watch 
+      Include="**\*.cs;**\*.cshtml;**\*.cshtml.cs;**\*.js;**\*.json;**\*.html;**.*.md"
+      Exclude="node_modules\**\*;" 
+    />
+  </ItemGroup>
+</Project>
