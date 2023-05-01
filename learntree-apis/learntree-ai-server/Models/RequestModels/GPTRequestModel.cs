@@ -1,14 +1,25 @@
+using System.Text.Json.Serialization;
+
 namespace learntree_ai_server.Models.RequestModels
 {
     public class GPTRequestModel
     {
-        public string? model { get; set; }
-        public List<GPTMessage>? messages { get; set; }
-        public double temperature { get; set; }
+        [JsonPropertyName("model")]
+        public string? Model { get; set; }
+        
+        [JsonPropertyName("messages")]
+        public List<GPTMessage>? Messages { get; set; }
+        
+        [JsonPropertyName("temperature")]
+        public double Temperature { get; set; }
     }
 
-    public class GPTMessage {
-        public string? role { get; set; }
-        public string? content { get; set; }
+    public class GPTMessage 
+    {
+        [JsonPropertyName("role")]
+        public string? Role { get; set; }
+
+        [JsonPropertyName("content")]
+        public string? Content { get; set; }
     }
 }

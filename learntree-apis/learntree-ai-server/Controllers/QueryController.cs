@@ -27,20 +27,35 @@ namespace learntree_ai_server.Controllers
 
         [HttpPost("chat")]
         public async Task<IActionResult> Chat([FromBody] GPTRequestModel query) {
-            return Ok(await queryService.Chat(query));
+            try
+            {
+                return Ok(await queryService.Chat(query));
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Chat method failure");
+                return BadRequest();
+            }
         }
 
         [HttpGet("test-gpt")]
         [Produces(typeof(ChatCompletion))]
         public async Task<IActionResult> TestGPT() {
-
             return Ok(await queryService.TestGPT());
         }
 
         [HttpGet("classify")]
         [Produces(typeof(bool))]
         public async Task<IActionResult> Classify([FromQuery] string topic, [FromQuery] string domain, [FromQuery] string classifiedDomain) {
-            return Ok(await queryService.Classify(topic, domain, classifiedDomain));
+            try
+            {
+                return Ok(await queryService.Classify(topic, domain, classifiedDomain));   
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Classify method failure");
+                return BadRequest();
+            }
         }
     }
 }
