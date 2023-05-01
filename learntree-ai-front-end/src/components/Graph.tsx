@@ -176,7 +176,6 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 			}}
 			linkDirectionalArrowRelPos={1} 
 			linkDirectionalArrowLength={5}
-			nodeVal={1}
 			onNodeHover={(n, pn) => {
 				console.log(n);
 				console.log(pn);
