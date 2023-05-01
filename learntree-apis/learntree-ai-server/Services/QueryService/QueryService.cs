@@ -16,6 +16,7 @@ namespace learntree_ai_server.Services.QueryService
         private readonly string? Uri;
         private readonly string? ApiKey;
         private HttpClient httpClient;
+        private readonly ILogger<QueryService> logger;
         private IHubContext<QueryHub> HubContext;
 
         private List<string> ExclusionList = new List<string>() {
@@ -53,9 +54,10 @@ namespace learntree_ai_server.Services.QueryService
         };
         private readonly HubCorrelation correlator;
 
-        public QueryService(IConfiguration configuration, IHubContext<QueryHub> hubContext, HubCorrelation correlator)
+        public QueryService(ILogger<QueryService> logger, IConfiguration configuration, IHubContext<QueryHub> hubContext, HubCorrelation correlator)
         {
             this.correlator = correlator;
+            this.logger = logger;
             this.HubContext = hubContext;
             OrganizationId = configuration["OrganizationId"];
             Model = configuration["Model"];
@@ -117,7 +119,7 @@ namespace learntree_ai_server.Services.QueryService
             {
                 var stream = await response.Content.ReadAsStreamAsync();
                 var buffer = new byte[4096];
-                int characterThresold = 350;
+                int characterThresold = 10;
                 string tmpBuffer = "";
 
                 try
@@ -137,15 +139,16 @@ namespace learntree_ai_server.Services.QueryService
                                     if (objay.Count > 0) {
                                         var readChunk = objay["content"]?.ToString();
                                         
-                                        tmpBuffer += readChunk;
-                                        if (readChunk != null && readChunk.Contains('.') && tmpBuffer.Length > characterThresold){
-                                            readChunk += "<br><br>";
+                                        /* tmpBuffer += readChunk;
+                                        if (tmpBuffer.Length > characterThresold){
+                                            tmpBuffer = tmpBuffer.Replace("\n", "<br>");
+                                            await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", tmpBuffer, cancellationToken);
                                             tmpBuffer = "";
-                                        }
+                                        } */
+                                        readChunk = readChunk?.Replace("\n", "<br>");
+                                        await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
 
                                         Console.WriteLine(readChunk);
-
-                                        await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
                                     }
                                 }
                             }
@@ -156,9 +159,9 @@ namespace learntree_ai_server.Services.QueryService
                     await HubContext.Clients.Client(connectionId).SendAsync("processCorrelation", $"REMOVE:{key}");
                     correlator.ShowAllCancellationTokens();
                 }
-                catch (System.Exception ex)
+                catch (Exception ex)
                 {
-                    Console.WriteLine(ex.Message);
+                    this.logger.LogError(ex, "READ ERROR");
                 }
             }
         }
