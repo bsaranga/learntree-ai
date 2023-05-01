@@ -145,7 +145,7 @@ namespace learntree_ai_server.Services.QueryService
                                             await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", tmpBuffer, cancellationToken);
                                             tmpBuffer = "";
                                         } */
-                                        readChunk = readChunk?.Replace("\n", "<br>");
+                                        //readChunk = readChunk?.Replace("\n", "<br>");
                                         await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
 
                                         Console.WriteLine(readChunk);

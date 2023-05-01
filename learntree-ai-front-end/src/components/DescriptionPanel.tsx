@@ -1,14 +1,15 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Latex from "react-latex-next";
 import configuration from "../assets/config.json";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { addDescription } from "../store/slices/descriptionSlice";
+import { addDescription, addKatex } from "../store/slices/descriptionSlice";
 import { removeCorrelation, setCorrelatedProcess } from "../store/slices/processCorrelationSlice";
 import HubPoolContext from "../contexts/SignalRHubContext";
+import splitAtDelimiters, { KatexData } from "../utilities/splitAtDelimiters";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
@@ -21,6 +22,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 
 	const dispatch = useAppDispatch();
 	const description = useAppSelector(s => s.description.description);
+	const katexData = useAppSelector(s => s.description.katex);
 	const descriptionType = useAppSelector(s => s.description.descriptionType);
 	const correlatedProcesses = useAppSelector(s => s.processCorrelation.correlations);
 
@@ -52,6 +54,13 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 
 	useEffect(() => {
 		(descriptionRef.current as HTMLDivElement).scrollTop = (descriptionRef.current as HTMLDivElement).scrollHeight;
+		const katexBuffer = splitAtDelimiters(description, [
+			{ left: "$$", right: "$$", display: true },
+			{ left: "\\(", right: "\\)", display: false },
+			{ left: "$", right: "$", display: false },
+			{ left: "\\[", right: "\\]", display: true },
+		]);
+		dispatch(addKatex(katexBuffer));
 	}, [description]);
 
 	useEffect(() => {
@@ -108,7 +117,12 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 				<div className="italic text-xs text-blue-800">({descriptionType})</div>
 				<button onClick={stopCorrelatedProcess} className="text-sm bg-red-500 text-white rounded-sm px-1">Cancel</button>
 			</div>
-			<Latex ref={latexRef}>{description}</Latex>
+			{katexData.map((db, i) => {
+				if (db.type == "text")
+					return <span className="hover:bg-red-200 hover:transition-colors hover:duration-500 py-1 rounded-md" style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
+				if (db.type == "math")
+					return <Latex key={i}>{db.rawData}</Latex>;
+			})}
 			{ configuration.debug_mode && <button onClick={__debug__showLatexRef} className="bg-slate-300 px-2 rounded-md">Log Latex Ref</button> }
 		</div>
 	);

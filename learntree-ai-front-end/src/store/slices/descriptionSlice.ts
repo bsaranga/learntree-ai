@@ -1,8 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import IDescription from "../interfaces/IDescription";
+import { KatexData } from "react-latex-next/dist/types";
 
 const initialState: IDescription = {
 	description: "",
+	katex: [],
 	descriptionType: "Standard"
 };
 
@@ -10,6 +12,12 @@ export const descriptionSlice = createSlice({
 	name: "Description",
 	initialState,
 	reducers: {
+		addKatex: (state, action: PayloadAction<KatexData[]>) => {
+			return {...state, katex: action.payload };
+		},
+		removeKatex: (state) => {
+			return {...state, katex: [] };
+		},
 		addDescription: (state, action: PayloadAction<string>) => {
 			return {...state, description: state.description + action.payload};
 		},
@@ -22,5 +30,5 @@ export const descriptionSlice = createSlice({
 	}
 });
 
-export const { addDescription, addDescriptionType, removeDescription } = descriptionSlice.actions;
+export const { addDescription, addDescriptionType, removeDescription, addKatex, removeKatex } = descriptionSlice.actions;
 export default descriptionSlice.reducer;

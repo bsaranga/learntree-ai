@@ -19,7 +19,7 @@ import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-f
 import { setConnectionId, setQueryState, setEquationState } from "./store/slices/chatContextSlice";
 import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
 import { addConcept, addDomain, setStrictMode } from "./store/slices/mainParamSlice";
-import { addDescription, addDescriptionType, removeDescription } from "./store/slices/descriptionSlice";
+import { addDescription, addDescriptionType, removeDescription, removeKatex } from "./store/slices/descriptionSlice";
 
 
 const debug = configuration.debug_mode;
@@ -301,6 +301,7 @@ export default function App(props: AppProps) {
 		dispatch(addDomain(""));
 		dispatch(addDescriptionType(null));
 		dispatch(removeDescription());
+		dispatch(removeKatex());
 	}
 
 	function __debug__showStates() {
@@ -325,6 +326,7 @@ export default function App(props: AppProps) {
 		
 		setActiveNode(graphNodes.filter(n => n.id == node.id)[0]);
 		dispatch(removeDescription());
+		dispatch(removeKatex());
 		dispatch(addDescription("Select an explanation option"));
 
 		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
@@ -341,6 +343,7 @@ export default function App(props: AppProps) {
 		if (activeNode != null) {
 			dispatch(addDescriptionType("ELI5"));
 			dispatch(removeDescription());
+			dispatch(removeKatex());
 			if (connectionState == HubConnectionState.Connected)
 				invoke_explainLikeImFive(activeNode);
 		}
@@ -351,6 +354,7 @@ export default function App(props: AppProps) {
 		if (activeNode != null) {
 			dispatch(addDescriptionType("Standard"));
 			dispatch(removeDescription());
+			dispatch(removeKatex());
 			if (connectionState == HubConnectionState.Connected)
 				invoke_standardExplanation(activeNode);
 		}
