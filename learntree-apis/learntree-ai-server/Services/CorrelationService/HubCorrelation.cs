@@ -6,7 +6,7 @@ namespace learntree_ai_server.Services.CorrelationService
     public class HubCorrelation
     {
         private readonly IHubContext<QueryHub> hubContext;
-        private Dictionary<Guid, CancellationTokenSource> ProcessCancellationTokenStore;
+        private readonly Dictionary<Guid, CancellationTokenSource> ProcessCancellationTokenStore;
         
         public HubCorrelation(IHubContext<QueryHub> hubContext)
         {

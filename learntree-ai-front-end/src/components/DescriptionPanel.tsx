@@ -1,6 +1,6 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef } from "react";
 import Latex from "react-latex-next";
 import configuration from "../assets/config.json";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { addDescription, addKatex } from "../store/slices/descriptionSlice";
 import { removeCorrelation, setCorrelatedProcess } from "../store/slices/processCorrelationSlice";
 import HubPoolContext from "../contexts/SignalRHubContext";
-import splitAtDelimiters, { KatexData } from "../utilities/splitAtDelimiters";
+import splitAtDelimiters from "../utilities/splitAtDelimiters";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
@@ -36,7 +36,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 				.then(() => {
 					console.log("Secondary Connection Started");
 				})
-				.catch(err => {
+				.catch(() => {
 					console.error("Secondary Connection Error");
 				});
 		}
@@ -119,7 +119,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 			</div>
 			{katexData.map((db, i) => {
 				if (db.type == "text")
-					return <span className="hover:bg-red-200 hover:transition-colors hover:duration-500 py-1 rounded-md" style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
+					return <span style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
 				if (db.type == "math")
 					return <Latex key={i}>{db.rawData}</Latex>;
 			})}

@@ -6,6 +6,7 @@ using learntree_ai_server.Services.CorrelationService;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System;
 
 namespace learntree_ai_server.Services.QueryService
 {
@@ -15,11 +16,12 @@ namespace learntree_ai_server.Services.QueryService
         private readonly string? Model;
         private readonly string? Uri;
         private readonly string? ApiKey;
-        private HttpClient httpClient;
+        private readonly HttpClient httpClient;
         private readonly ILogger<QueryService> logger;
-        private IHubContext<QueryHub> HubContext;
+        private readonly IHubContext<QueryHub> HubContext;
 
-        private List<string> ExclusionList = new List<string>() {
+        private readonly List<string> ExclusionList = new()
+        {
             "subtopic",
             "sub-topic",
             "sub-topics",
@@ -37,7 +39,7 @@ namespace learntree_ai_server.Services.QueryService
             "sub",
         };
 
-        private Dictionary<string, string> SystemQueries = new Dictionary<string, string>() {
+        private readonly Dictionary<string, string> SystemQueries = new() {
             {"__sys1__", "When a list of words/phrases are provided, treat them as a precursor and list further sub-topics, constituent topics, key words of the definition of the given word(s)/phrase for the domain which is the last element of the list. Results should be lower case comma separated values only."},
             {"__sys2__", "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list."},
             {"__sys3__", "When a phrase is provided in a list, give constituent concepts or sub-topics as comma separated values (CSV) only which belongs to the given domain which is the last element of the list."},
@@ -45,7 +47,7 @@ namespace learntree_ai_server.Services.QueryService
             {"__sys5__", "If there are lists, format as html lists wrapped by <ol></ol> tags"}
         };
 
-        private Dictionary<string, Func<string, string, string>> UserQueries = new Dictionary<string, Func<string, string, string>>() {
+        private readonly Dictionary<string, Func<string, string, string>> UserQueries = new() {
             {"__usr1__", (string topic, string domain) => $"[{string.Join(", ", topic)} {domain}]"},
             {"__usr2__", (string topic, string domain) => $"For {string.Join(", ", topic)} give constituent concepts and/or sub-topic within the field of {domain} as comma separated values (CSV) only. Do not give long sentences."},
             {"__usr3__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain} as if I am five years old."},
@@ -115,54 +117,44 @@ namespace learntree_ai_server.Services.QueryService
 
             var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
 
-            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken))
+            using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken);
+            var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            var buffer = new byte[4096];
+
+            try
             {
-                var stream = await response.Content.ReadAsStreamAsync();
-                var buffer = new byte[4096];
-                int characterThresold = 10;
-                string tmpBuffer = "";
-
-                try
+                while (true)
                 {
-                    while (true)
+                    var readCount = await stream.ReadAsync(buffer, cancellationToken);
+                    if (readCount > 0)
                     {
-                        var readCount = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
-                        if (readCount > 0)
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
                         {
-                            var data = Encoding.UTF8.GetString(buffer, 0, readCount);
-                            foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                            var jsonChunk = $"{item?[6..]}";
+                            if (jsonChunk != "[DONE]")
                             {
-                                var jsonChunk = $"{item?.Substring(6)}";
-                                if (jsonChunk != "[DONE]") {
-                                    var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
-                                    var objay = (JObject) deserialized?.choices[0].delta!;
-                                    if (objay.Count > 0) {
-                                        var readChunk = objay["content"]?.ToString();
-                                        
-                                        /* tmpBuffer += readChunk;
-                                        if (tmpBuffer.Length > characterThresold){
-                                            tmpBuffer = tmpBuffer.Replace("\n", "<br>");
-                                            await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", tmpBuffer, cancellationToken);
-                                            tmpBuffer = "";
-                                        } */
-                                        //readChunk = readChunk?.Replace("\n", "<br>");
-                                        await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
-
-                                        Console.WriteLine(readChunk);
-                                    }
+                                Console.WriteLine(jsonChunk);
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                var objay = (JObject)deserialized?.choices[0].delta!;
+                                if (objay.Count > 0)
+                                {
+                                    var readChunk = objay["content"]?.ToString();
+                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
                                 }
                             }
-                        } else break;
+                        }
                     }
+                    else break;
+                }
 
-                    var key = correlator.RemoveCorrelation(cancellationToken);
-                    await HubContext.Clients.Client(connectionId).SendAsync("processCorrelation", $"REMOVE:{key}");
-                    correlator.ShowAllCancellationTokens();
-                }
-                catch (Exception ex)
-                {
-                    this.logger.LogError(ex, "READ ERROR");
-                }
+                var key = correlator.RemoveCorrelation(cancellationToken);
+                await HubContext.Clients.Client(connectionId).SendAsync("processCorrelation", $"REMOVE:{key}", cancellationToken: cancellationToken);
+                correlator.ShowAllCancellationTokens();
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "READ ERROR");
             }
         }
 
@@ -189,31 +181,32 @@ namespace learntree_ai_server.Services.QueryService
 
             var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
 
-            using (var response = await httpClient.SendAsync(httpRequest, httpCompletionOption))
-            {
-                var stream = await response.Content.ReadAsStreamAsync();
-                var buffer = new byte[4096];
+            using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption);
+            var stream = await response.Content.ReadAsStreamAsync();
+            var buffer = new byte[4096];
 
-                while (true)
+            while (true)
+            {
+                var readCount = await stream.ReadAsync(buffer);
+                if (readCount > 0)
                 {
-                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
-                    if (readCount > 0)
+                    var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                    foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
                     {
-                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
-                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        var jsonChunk = $"{item?[6..]}";
+                        if (jsonChunk != "[DONE]")
                         {
-                            var jsonChunk = $"{item?.Substring(6)}";
-                            if (jsonChunk != "[DONE]") {
-                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
-                                var objay = (JObject) deserialized?.choices[0].delta!;
-                                if (objay.Count > 0) {
-                                    var readChunk = objay["content"]?.ToString();
-                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
-                                }
+                            var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                            var objay = (JObject)deserialized?.choices[0].delta!;
+                            if (objay.Count > 0)
+                            {
+                                var readChunk = objay["content"]?.ToString();
+                                await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
                             }
                         }
-                    } else break;
+                    }
                 }
+                else break;
             }
         }
 
@@ -246,45 +239,50 @@ namespace learntree_ai_server.Services.QueryService
             };
             var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
 
-            using (var response = cancellationToken == null ? await httpClient.SendAsync(httpRequest, httpCompletionOption) 
-                                                            : await httpClient.SendAsync(httpRequest, httpCompletionOption, (CancellationToken) cancellationToken)) 
-            {
-                var stream = await response.Content.ReadAsStreamAsync();
-                var buffer = new byte[4096];
-                string? readBuffer = "";
+            using var response = cancellationToken == null ? await httpClient.SendAsync(httpRequest, httpCompletionOption)
+                                                            : await httpClient.SendAsync(httpRequest, httpCompletionOption, (CancellationToken)cancellationToken);
+            var stream = await response.Content.ReadAsStreamAsync();
+            var buffer = new byte[4096];
+            string? readBuffer = "";
 
-                while (true)
+            while (true)
+            {
+                var readCount = await stream.ReadAsync(buffer);
+                if (readCount > 0)
                 {
-                    var readCount = await stream.ReadAsync(buffer, 0, buffer.Length);
-                    if (readCount > 0)
+                    var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                    foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
                     {
-                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
-                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        var jsonChunk = $"{item?[6..]}";
+                        if (jsonChunk != "[DONE]")
                         {
-                            var jsonChunk = $"{item?.Substring(6)}";
-                            if (jsonChunk != "[DONE]") {
-                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
-                                var objay = (JObject) deserialized?.choices[0].delta!;
-                                if (objay.Count > 0) {
-                                    var readChunk = objay["content"]?.ToString();
-                                    if (readChunk != ",") {
-                                        readBuffer += readChunk;
-                                    } else {
-                                        string wordStr = readBuffer.Trim();
-                                        foreach (var str in wordStr.Split(','))
+                            var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                            var objay = (JObject)deserialized?.choices[0].delta!;
+                            if (objay.Count > 0)
+                            {
+                                var readChunk = objay["content"]?.ToString();
+                                if (readChunk != ",")
+                                {
+                                    readBuffer += readChunk;
+                                }
+                                else
+                                {
+                                    string wordStr = readBuffer.Trim();
+                                    foreach (var str in wordStr.Split(','))
+                                    {
+                                        if (!ExclusionList.Contains(str.ToLower().Replace(" ", "")))
                                         {
-                                            if (!ExclusionList.Contains(str.ToLower().Replace(" ", ""))) {
-                                                Console.WriteLine(str);
-                                                await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);
-                                            }   
+                                            Console.WriteLine(str);
+                                            await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);
                                         }
-                                        readBuffer = "";
                                     }
+                                    readBuffer = "";
                                 }
                             }
                         }
-                    } else break;
+                    }
                 }
+                else break;
             }
         }
 
