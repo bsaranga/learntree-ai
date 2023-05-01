@@ -75,7 +75,7 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 
 	// WebSocket Hub Invokers
 	function invoke_explainLikeImFive(selectedNode: GraphNode) {
-		const concept = payload.Concepts[0];
+		const concept = payload.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
 
@@ -88,7 +88,7 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 			console.log(subQuery);
 			
 			const transformedPayload : IChatRequestModel = {
-				Concepts: [subQuery],
+				Concept: subQuery,
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain,
 				IncludeEquations: false
@@ -104,7 +104,7 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 	}
 
 	function invoke_standardExplanation(selectedNode: GraphNode) {
-		const concept = payload.Concepts[0];
+		const concept = payload.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
 
@@ -117,7 +117,7 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 			console.log(subQuery);
 			
 			const transformedPayload : IChatRequestModel = {
-				Concepts: [subQuery],
+				Concept: subQuery,
 				ConnectionId: payload.ConnectionId,
 				Domain: payload.Domain,
 				IncludeEquations: includeEqn
@@ -177,6 +177,10 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 			linkDirectionalArrowRelPos={1} 
 			linkDirectionalArrowLength={5}
 			nodeVal={1}
+			onNodeHover={(n, pn) => {
+				console.log(n);
+				console.log(pn);
+			}}
 			onNodeClick={nodeClickHandler}
 			onNodeRightClick={contextMenuHandler}
 			enableZoomInteraction={true}
