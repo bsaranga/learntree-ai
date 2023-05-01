@@ -9,6 +9,7 @@ import { addDescription, addKatex } from "../store/slices/descriptionSlice";
 import { removeCorrelation, setCorrelatedProcess } from "../store/slices/processCorrelationSlice";
 import HubPoolContext from "../contexts/SignalRHubContext";
 import splitAtDelimiters from "../utilities/splitAtDelimiters";
+import Equation from "./base_components/Equation";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
@@ -105,7 +106,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	}
 
 	return (
-		<div ref={descriptionRef} className="bg-slate-200 w-auto px-12 py-6 text-left overflow-y-scroll" style={{height: `${props.height}rem`}}>
+		<div ref={descriptionRef} className="bg-slate-200 w-auto px-12 py-6 overflow-y-scroll" style={{height: `${props.height}rem`}}>
 			<div className="flex items-start gap-1 mb-5">
 				<div className="text-2xl">{activeNode?.name}</div>
 				<div className="italic text-xs text-blue-800">({descriptionType})</div>
@@ -114,8 +115,12 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 			{katexData.map((db, i) => {
 				if (db.type == "text")
 					return <span style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
-				if (db.type == "math")
+				if (db.type == "math") {
+					if (db.display) {
+						return <Equation key={i} latex={db.rawData}/>;
+					}
 					return <Latex key={i}>{db.rawData}</Latex>;
+				}
 			})}
 		</div>
 	);

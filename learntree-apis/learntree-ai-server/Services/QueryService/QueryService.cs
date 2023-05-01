@@ -97,10 +97,6 @@ namespace learntree_ai_server.Services.QueryService
                 model = Model,
                 messages = new List<dynamic> {
                     new {
-                        role = "system",
-                        content = "Wrap lists in <<>>"
-                    },
-                    new {
                         role = "user",
                         content = query
                     }
@@ -217,12 +213,6 @@ namespace learntree_ai_server.Services.QueryService
             var body = new {
                 model = Model,
                 messages = new List<dynamic> {
-                    /*
-                    new {
-                        role = "system",
-                        content = sys_queries[2]
-                    },
-                    */
                     new {
                         role = "user",
                         content = UserQueries["__usr2__"](topic, domain)
@@ -273,7 +263,8 @@ namespace learntree_ai_server.Services.QueryService
                                         if (!ExclusionList.Contains(str.ToLower().Replace(" ", "")))
                                         {
                                             Console.WriteLine(str);
-                                            await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);
+                                            if (!str.Contains(':'))
+                                                await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);
                                         }
                                     }
                                     readBuffer = "";
