@@ -2,7 +2,6 @@ import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
 import { useContext, useEffect, useRef } from "react";
 import Latex from "react-latex-next";
-import configuration from "../assets/config.json";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -46,11 +45,6 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const { activeNode } = props;
 
 	const descriptionRef = useRef<HTMLDivElement>(null);
-	const latexRef = useRef(null);
-
-	function __debug__showLatexRef() {
-		console.log((latexRef.current as any).props.children);
-	}
 
 	useEffect(() => {
 		(descriptionRef.current as HTMLDivElement).scrollTop = (descriptionRef.current as HTMLDivElement).scrollHeight;
@@ -123,7 +117,6 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 				if (db.type == "math")
 					return <Latex key={i}>{db.rawData}</Latex>;
 			})}
-			{ configuration.debug_mode && <button onClick={__debug__showLatexRef} className="bg-slate-300 px-2 rounded-md">Log Latex Ref</button> }
 		</div>
 	);
 }
