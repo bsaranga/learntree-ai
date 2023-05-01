@@ -176,10 +176,6 @@ export default function Graph(stateProps: IGraphStateProps, actionProps: IGraphA
 			}}
 			linkDirectionalArrowRelPos={1} 
 			linkDirectionalArrowLength={5}
-			onNodeHover={(n, pn) => {
-				console.log(n);
-				console.log(pn);
-			}}
 			onNodeClick={nodeClickHandler}
 			onNodeRightClick={contextMenuHandler}
 			enableZoomInteraction={true}
