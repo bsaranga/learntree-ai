@@ -122,72 +122,77 @@ export default function App(props: AppProps) {
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
 			
-			arg = capitalizeFirstLetter(arg);
-
 			const domain_lower = chatContext.Domain.toLowerCase().replace(" ", "");
-			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase().toString()).toString();
-			const node: GraphNode = {
-				id: nodeHash,
-				name: arg,
-				connections: 0,
-				incoming: 0,
-				outgoing: 0,
-			};
+			const concept_lower = chatContext.Concept.toLowerCase().replace(" ", "");
+			const exclusion_list = [domain_lower, concept_lower];
 
-			setRootSource(src => {
+			if (!exclusion_list.includes(arg)) {
+				arg = capitalizeFirstLetter(arg);
 
-				const link: LinkObject = {
-					source: src,
-					target: nodeHash
+				const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase().toString()).toString();
+				const node: GraphNode = {
+					id: nodeHash,
+					name: arg,
+					connections: 0,
+					incoming: 0,
+					outgoing: 0,
 				};
 
-				setNodes(arr => {
-					if (!arr.map(n => n.id).includes(node.id) && node.name.toLowerCase().replace(" ", "") != domain_lower) {
-						return [...arr, node];
-					}
-					return [...arr];
-				});
+				setRootSource(src => {
 
-				setLinks(arr => {
-					
-					const linkProjection = arr.map(e => {
-						return {
-							src: (e.source as NodeObject).id, tgt: (e.target as NodeObject).id
-						};
+					const link: LinkObject = {
+						source: src,
+						target: nodeHash
+					};
+
+					setNodes(arr => {
+						if (!arr.map(n => n.id).includes(node.id)) {
+							return [...arr, node];
+						}
+						return [...arr];
 					});
 
-					const duplicateConnection = linkProjection.includes({src: rootSource, tgt: link.target as string});
-					const selfConnection = link.source == link.target;
-					const reverseConnection = linkProjection.filter(l => l.src == link.target as string && l.tgt == link.source as string).length > 0;
-
-					if (!duplicateConnection && !selfConnection && !reverseConnection) {
-						setLinkCounter(val => val + 1);
-
-						setNodes(nodes => {
-							const sourceNode = nodes.filter(n => n.id == link.source)[0];
-							const targetNode = nodes.filter(n => n.id == link.target)[0];
-							
-							(sourceNode.outgoing as number) += 1;
-							(targetNode.incoming as number) += 1;
-							
-							return nodes;
+					setLinks(arr => {
+					
+						const linkProjection = arr.map(e => {
+							return {
+								src: (e.source as NodeObject).id, tgt: (e.target as NodeObject).id
+							};
 						});
 
-						return [...arr, link];
-					}
-					return arr;
-				});
+						const duplicateConnection = linkProjection.includes({src: rootSource, tgt: link.target as string});
+						const selfConnection = link.source == link.target;
+						const reverseConnection = linkProjection.filter(l => l.src == link.target as string && l.tgt == link.source as string).length > 0;
+
+						if (!duplicateConnection && !selfConnection && !reverseConnection) {
+							setLinkCounter(val => val + 1);
+
+							setNodes(nodes => {
+								const sourceNode = nodes.filter(n => n.id == link.source)[0];
+								const targetNode = nodes.filter(n => n.id == link.target)[0];
+							
+								(sourceNode.outgoing as number) += 1;
+								(targetNode.incoming as number) += 1;
+							
+								return nodes;
+							});
+
+							return [...arr, link];
+						}
+						return arr;
+					});
 				
-				return src;
-			});
+					return src;
+				});
 
-			if (graphRef.current != null) {
+				if (graphRef.current != null) {
 
-				graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
-					return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
-				}));
+					graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
+						return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
+					}));
 
-				graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
+					graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
+				}
 			}
 		});
 	}
