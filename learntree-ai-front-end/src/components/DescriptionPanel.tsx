@@ -116,7 +116,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 				if (db.type == "text")
 					return <span style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
 				if (db.type == "math") {
-					if (db.display) {
+					if (db.display && db.rawData?.includes("=")) {
 						return <Equation key={i} eqnKey={i} latex={db.rawData}/>;
 					}
 					return <Latex key={i}>{db.rawData}</Latex>;

@@ -18,12 +18,12 @@ export default function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingC
 	ctx.fill(circle);
 
 	if (edgeNode) {
-		ctx.fillStyle = "#9673ff";
+		ctx.fillStyle = "#5ed4ff";
 		ctx.fill(circle);
 	}
 	
 	if (convergentNode) {
-		ctx.fillStyle = "#e84a52";
+		ctx.fillStyle = "#5e64ff";
 		ctx.fill(circle);
 	}
 	
