@@ -125,11 +125,13 @@ export default function App(props: AppProps) {
 			arg = capitalizeFirstLetter(arg);
 
 			const domain_lower = chatContext.Domain.toLowerCase().replace(" ", "");
-			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase()).toString();
+			const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase().toString()).toString();
 			const node: GraphNode = {
 				id: nodeHash,
 				name: arg,
-				connections: 0
+				connections: 0,
+				incoming: 0,
+				outgoing: 0,
 			};
 
 			setRootSource(src => {
@@ -147,17 +149,35 @@ export default function App(props: AppProps) {
 				});
 
 				setLinks(arr => {
-					const srcIds = arr.map(l => (l.source as NodeObject).id) as string[];
-					const tgtIds = arr.map(l => (l.target as NodeObject).id) as string[];
-					const duplicateConnection = srcIds.includes(rootSource) && tgtIds.includes(link.target as string);
+					
+					const linkProjection = arr.map(e => {
+						return {
+							src: (e.source as NodeObject).id, tgt: (e.target as NodeObject).id
+						};
+					});
+
+					const duplicateConnection = linkProjection.includes({src: rootSource, tgt: link.target as string});
 					const selfConnection = link.source == link.target;
-					if (selfConnection) "FOUND SELF CONNECTION";
-					if (!duplicateConnection && !selfConnection) {
+					const reverseConnection = linkProjection.filter(l => l.src == link.target as string && l.tgt == link.source as string).length > 0;
+
+					if (!duplicateConnection && !selfConnection && !reverseConnection) {
 						setLinkCounter(val => val + 1);
+
+						setNodes(nodes => {
+							const sourceNode = nodes.filter(n => n.id == link.source)[0];
+							const targetNode = nodes.filter(n => n.id == link.target)[0];
+							
+							(sourceNode.outgoing as number) += 1;
+							(targetNode.incoming as number) += 1;
+							
+							return nodes;
+						});
+
 						return [...arr, link];
 					}
-					return [...arr];
+					return arr;
 				});
+				
 				return src;
 			});
 
@@ -188,7 +208,9 @@ export default function App(props: AppProps) {
 		const rootNode: GraphNode = {
 			id: conceptHash,
 			name: concept,
-			connections: 0
+			connections: 0,
+			incoming: 0,
+			outgoing: 0,
 		};
 
 		console.log(`Requesting for: ${concept}`);
