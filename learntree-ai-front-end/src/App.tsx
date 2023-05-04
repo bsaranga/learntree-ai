@@ -9,7 +9,7 @@ import canvasCustomizer from "./utilities/canvasCustomizer";
 import DescriptionPanel from "./components/DescriptionPanel";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
@@ -17,18 +17,13 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
 import { setConnectionId, setQueryState } from "./store/slices/chatContextSlice";
 import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
-import { addConcept, addDomain, clearParams, setStrictMode } from "./store/slices/mainParamSlice";
+import { clearParams, setStrictMode } from "./store/slices/mainParamSlice";
 import { addDescription, addDescriptionType, removeDescription, removeKatex } from "./store/slices/descriptionSlice";
 import { listener } from "./store/store";
 
-
 const debug = configuration.debug_mode;
-
-interface AppProps {
-	height: number
-}
 		
-export default function App(props: AppProps) {
+export default function App() {
 
 	const Connection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "mainHubConnection")?.connection as HubConnection;
 
@@ -46,10 +41,20 @@ export default function App(props: AppProps) {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [linkCounter, setLinkCounter] = useState<number>(0);
 
-	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
+	const [canvasWidth, setCanvasWidth] = useState<number>();
+	const [canvasHeight, setCanvasHeight] = useState<number>();
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
+
+	useLayoutEffect(() => {
+		const header = document.getElementById("header-area")?.clientHeight as number;
+		const queryBar = document.getElementById("queryBar")?.clientHeight as number;
+		const ch = window.innerHeight - header - queryBar;
+		const cw = 0.70 * window.innerWidth;
+		setCanvasHeight(ch);
+		setCanvasWidth(cw);
+	}, [window.innerHeight])
 
 	useEffect(() => {
 		if (connectionState == HubConnectionState.Disconnected) {
@@ -385,10 +390,10 @@ export default function App(props: AppProps) {
 	}
 
 	return (
-		<div id="app-area" style={{height: `${props.height}rem`}}>
+		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
+			<PanelGroup direction="horizontal">
 				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
@@ -412,18 +417,19 @@ export default function App(props: AppProps) {
 					}}
 					linkDirectionalArrowRelPos={1} 
 					linkDirectionalArrowLength={5}
-					nodeVal={1}
+					nodeVal={5}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
 					backgroundColor="#f4f4f4"
 					width={canvasWidth}
+					height={canvasHeight}
 					onBackgroundClick={() => setContextMenuVisibility(false)}
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel defaultSize={25} order={2} maxSize={35}>
-					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
+				<Panel style={{height: canvasHeight}} defaultSize={25} order={2} maxSize={35}>
+					<DescriptionPanel connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>
 		</div>

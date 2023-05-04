@@ -37,7 +37,7 @@ export default function Layout() {
 			<Header/>
 			<QueryBar />
 			<HubPoolContext.Provider value={connectionPool}>
-				<App height={(window.innerHeight/16) - 4.5}/>
+				<App/>
 			</HubPoolContext.Provider>
 		</>
 	);

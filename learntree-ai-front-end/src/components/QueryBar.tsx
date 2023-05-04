@@ -42,7 +42,7 @@ export default function QueryBar() {
 	}
 
 	return (
-		<div id="queryBar" className="flex flex-col gap-2 mb-4 h-8">
+		<div id="queryBar" className="flex flex-col justify-center h-16">
 			<div className="flex gap-1 justify-center">
 				<DynamicInput value={mainParams.concept} onChange={setConcept} tabIndex={1} autoFocus={true} placeholder="topic"/>
 				<div className="mt-1 mx-2">in the context of</div>
