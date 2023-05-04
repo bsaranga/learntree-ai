@@ -16,10 +16,11 @@ import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
-import { setConnectionId, setQueryState, setEquationState } from "./store/slices/chatContextSlice";
+import { setConnectionId, setQueryState } from "./store/slices/chatContextSlice";
 import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
-import { addConcept, addDomain, setStrictMode } from "./store/slices/mainParamSlice";
+import { addConcept, addDomain, clearParams, setStrictMode } from "./store/slices/mainParamSlice";
 import { addDescription, addDescriptionType, removeDescription, removeKatex } from "./store/slices/descriptionSlice";
+import { listener } from "./store/store";
 
 
 const debug = configuration.debug_mode;
@@ -29,6 +30,7 @@ interface AppProps {
 }
 		
 export default function App(props: AppProps) {
+
 	const Connection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "mainHubConnection")?.connection as HubConnection;
 
 	const mainParams = useAppSelector(s => s.mainParams);
@@ -59,11 +61,20 @@ export default function App(props: AppProps) {
 	}, [connectionState]);
 
 	useEffect(() => {
+
 		if (Connection.state == HubConnectionState.Disconnected) {
 			connectToSignalRHub();
 		}
+
+		const unsubscribe = listener.startListening({
+			actionCreator: clearParams,
+			effect: async () => clearData(),
+		})
 		
 		return () => {
+			unsubscribe({
+				cancelActive: true
+			})
 			dispatch(disconnecting());
 			Connection.stop();
 			detachMainListener();
@@ -309,26 +320,12 @@ export default function App(props: AppProps) {
 		}
 	}
 
-	async function updatePayload() {
-		dispatch(setQueryState({
-			Concept: mainParams.concept,
-			Domain: mainParams.domain
-		}));
-
-		const includeEquation = await classifyAsync(mainParams.concept, mainParams.domain);
-		dispatch(setEquationState(includeEquation));
-	}
-
-	function clear() {
+	function clearData() {
+		console.log('Clearing data...');
 		setNodes([]);
 		setLinks([]);
 		setRootSource("");
 		setActiveNode(undefined);
-		dispatch(addConcept(""));
-		dispatch(addDomain(""));
-		dispatch(addDescriptionType(null));
-		dispatch(removeDescription());
-		dispatch(removeKatex());
 	}
 
 	function __debug__showStates() {
@@ -392,7 +389,6 @@ export default function App(props: AppProps) {
 		<div id="app-area" style={{height: `${props.height}rem`}}>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<QueryBar payloadUpdateHandler={updatePayload} clearHandler={clear} />
 			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
 				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">

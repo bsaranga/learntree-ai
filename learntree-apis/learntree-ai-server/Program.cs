@@ -24,7 +24,7 @@ if (app.Environment.IsDevelopment())
 
 //app.UseHttpsRedirection();
 app.UseCors(cors => {
-    cors.WithOrigins("http://localhost:5173")
+    cors.WithOrigins("http://127.0.0.1:5173")
     .AllowAnyHeader()
     .AllowAnyMethod()
     .AllowCredentials();

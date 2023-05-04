@@ -4,18 +4,34 @@ import DynamicInput from "./base_components/DynamicInput";
 import { CgClose } from "react-icons/cg";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { addConcept, addDomain } from "../store/slices/mainParamSlice";
+import { addConcept, addDomain, clearParams } from "../store/slices/mainParamSlice";
 import { ChangeEvent } from "react";
+import { setEquationState, setQueryState } from "../store/slices/chatContextSlice";
+import classifyAsync from "../utilities/classifyAsync";
+import { addDescriptionType, removeDescription, removeKatex } from "../store/slices/descriptionSlice";
 
 
-export default function QueryBar(props: IQueryBarProps) {
+export default function QueryBar() {
 	
 	const dispatch = useAppDispatch();
 	const mainParams = useAppSelector(s => s.mainParams);
 
+	async function updatePayload() {
+		dispatch(setQueryState({
+			Concept: mainParams.concept,
+			Domain: mainParams.domain
+		}));
 
-	const updatePayload = props.payloadUpdateHandler;
-	const clear = props.clearHandler;
+		const includeEquation = await classifyAsync(mainParams.concept, mainParams.domain);
+		dispatch(setEquationState(includeEquation));
+	}
+
+	function clear() {
+		dispatch(clearParams());
+		dispatch(addDescriptionType(null));
+		dispatch(removeDescription());
+		dispatch(removeKatex());
+	}
 
 	function setConcept(event: ChangeEvent<HTMLInputElement>) {
 		dispatch(addConcept((event.target as HTMLInputElement).value));

@@ -20,8 +20,11 @@ export const mainParamSlice = createSlice({
 		setStrictMode: (state, action: PayloadAction<boolean>) => {
 			return {...state, strictMode: action.payload};
 		},
+		clearParams: (state) => {
+			return {...state, concept: "", domain: ""};
+		}
 	}
 });
 
-export const { addConcept, addDomain, setStrictMode } = mainParamSlice.actions;
+export const { addConcept, addDomain, setStrictMode, clearParams } = mainParamSlice.actions;
 export default mainParamSlice.reducer;

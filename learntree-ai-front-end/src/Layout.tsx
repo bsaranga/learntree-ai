@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import HubPoolContext, { IHubConnectionPool } from "./contexts/SignalRHubContext";
 import ConnectionPool from "./services/connectionPool";
+import QueryBar from "./components/QueryBar";
 
 const connections = new ConnectionPool()
 	.addConnection("mainHubConnection")
@@ -34,6 +35,7 @@ export default function Layout() {
 	return (
 		<div>
 			<Header/>
+			<QueryBar />
 			<HubPoolContext.Provider value={connectionPool}>
 				<App height={(window.innerHeight/16) - 4.5}/>
 			</HubPoolContext.Provider>

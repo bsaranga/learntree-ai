@@ -1,10 +1,12 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, createListenerMiddleware } from "@reduxjs/toolkit";
 import hubConnectionState from "./slices/connectionSlice";
 import chatContext from "./slices/chatContextSlice";
 import mainParams from "./slices/mainParamSlice";
 import description from "./slices/descriptionSlice";
 import processCorrelation from "./slices/processCorrelationSlice";
 import connectionPoolSlice from "./slices/connectionPoolSlice";
+
+export const listener = createListenerMiddleware();
 
 const store = configureStore({
 	reducer: {
@@ -14,7 +16,8 @@ const store = configureStore({
 		description,
 		processCorrelation,
 		connectionPoolSlice
-	}
+	},
+	middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listener.middleware)
 });
 
 export const dispatcher = store.dispatch;
