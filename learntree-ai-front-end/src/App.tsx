@@ -9,7 +9,7 @@ import canvasCustomizer from "./utilities/canvasCustomizer";
 import DescriptionPanel from "./components/DescriptionPanel";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
@@ -17,10 +17,9 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ForceGraph2D, { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
 import { setConnectionId, setQueryState } from "./store/slices/chatContextSlice";
 import { connected, connecting, reconnecting, disconnecting, disconnected } from "./store/slices/connectionSlice";
-import { addConcept, addDomain, clearParams, setStrictMode } from "./store/slices/mainParamSlice";
+import { clearParams, setStrictMode } from "./store/slices/mainParamSlice";
 import { addDescription, addDescriptionType, removeDescription, removeKatex } from "./store/slices/descriptionSlice";
 import { listener } from "./store/store";
-
 
 const debug = configuration.debug_mode;
 		
@@ -43,9 +42,17 @@ export default function App() {
 	const [linkCounter, setLinkCounter] = useState<number>(0);
 
 	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
+	const [canvasHeight, setCanvasHeight] = useState<number>();
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
+
+	useLayoutEffect(() => {
+		const header = document.getElementById("header-area")?.clientHeight as number;
+		const queryBar = document.getElementById("queryBar")?.clientHeight as number;
+		const ch = window.innerHeight - header - queryBar;
+		setCanvasHeight(ch);
+	}, [])
 
 	useEffect(() => {
 		if (connectionState == HubConnectionState.Disconnected) {
@@ -414,6 +421,7 @@ export default function App() {
 					enableZoomInteraction={true}
 					backgroundColor="#f4f4f4"
 					width={canvasWidth}
+					height={canvasHeight}
 					onBackgroundClick={() => setContextMenuVisibility(false)}
 					/>
 				</Panel>
