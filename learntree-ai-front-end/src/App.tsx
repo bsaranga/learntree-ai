@@ -23,12 +23,8 @@ import { listener } from "./store/store";
 
 
 const debug = configuration.debug_mode;
-
-interface AppProps {
-	height: number
-}
 		
-export default function App(props: AppProps) {
+export default function App() {
 
 	const Connection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "mainHubConnection")?.connection as HubConnection;
 
@@ -385,10 +381,10 @@ export default function App(props: AppProps) {
 	}
 
 	return (
-		<div id="app-area" style={{height: `${props.height}rem`}}>
+		<div id="app-area">
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
-			<PanelGroup style={{height: `${props.height - 3}rem`}} direction="horizontal">
+			<PanelGroup direction="horizontal">
 				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
@@ -423,7 +419,7 @@ export default function App(props: AppProps) {
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel defaultSize={25} order={2} maxSize={35}>
-					<DescriptionPanel height={props.height - 3} connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
+					<DescriptionPanel connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>
 		</div>
