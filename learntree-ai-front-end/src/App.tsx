@@ -350,7 +350,6 @@ export default function App() {
 	// Context menu handlers
 	function contextMenuHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
-		
 		setActiveNode(graphNodes.filter(n => n.id == node.id)[0]);
 		dispatch(removeDescription());
 		dispatch(removeKatex());
@@ -388,10 +387,36 @@ export default function App() {
 		setContextMenuVisibility(false);
 	}
 
+	function disconnectable(aNode: GraphNode) {
+		if (aNode != null) {
+			const filteredLinks = graphLinks.filter(l => (l.source as GraphNode).id != aNode.id);
+			console.log(filteredLinks);
+			if (filteredLinks.length > 0) return false;
+		}
+		return true;
+	}
+
+	function disconnectNodeHandler() {
+		if (activeNode != null) {
+			const filteredLinks = graphLinks.filter(l => (l.source as GraphNode).id != activeNode.id);
+			setLinks(filteredLinks);
+		}
+		setContextMenuVisibility(false);
+	}
+
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
-			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
+			<ContextMenu
+				activeNode={activeNode as GraphNode} 
+				eli5={eli5ExplanationHandler} 
+				standard={standardExplanationhandler} 
+				onPointerLeave={contextHandler_onPointerLeave} 
+				visibility={contextMenuVisibility} 
+				x={contextMenuPos[0]} 
+				y={contextMenuPos[1]}
+				disconnectable={disconnectable}
+				disconnect={disconnectNodeHandler} />
 			<PanelGroup direction="horizontal">
 				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
