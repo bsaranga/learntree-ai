@@ -1,5 +1,4 @@
 import cryptojs from "crypto-js";
-import QueryBar from "./components/QueryBar";
 import configuration from "./assets/config.json";
 import HubPoolContext from "./contexts/SignalRHubContext";
 import ContextMenu from "./components/ContextMenu";
@@ -54,7 +53,7 @@ export default function App() {
 		const cw = 0.70 * window.innerWidth;
 		setCanvasHeight(ch);
 		setCanvasWidth(cw);
-	}, [window.innerHeight])
+	}, [window.innerHeight]);
 
 	useEffect(() => {
 		if (connectionState == HubConnectionState.Disconnected) {
@@ -73,12 +72,12 @@ export default function App() {
 		const unsubscribe = listener.startListening({
 			actionCreator: clearParams,
 			effect: async () => clearData(),
-		})
+		});
 		
 		return () => {
 			unsubscribe({
 				cancelActive: true
-			})
+			});
 			dispatch(disconnecting());
 			Connection.stop();
 			detachMainListener();
@@ -325,7 +324,7 @@ export default function App() {
 	}
 
 	function clearData() {
-		console.log('Clearing data...');
+		console.log("Clearing data...");
 		setNodes([]);
 		setLinks([]);
 		setRootSource("");
