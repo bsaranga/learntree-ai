@@ -1,6 +1,6 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import Latex from "react-latex-next";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 
@@ -10,11 +10,12 @@ import { removeCorrelation, setCorrelatedProcess } from "../store/slices/process
 import HubPoolContext from "../contexts/SignalRHubContext";
 import splitAtDelimiters from "../utilities/splitAtDelimiters";
 import Equation from "./base_components/Equation";
+import Expression from "./base_components/Expression";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
 	connectionState: HubConnectionState,
-    activeNode: GraphNode
+    activeNode: GraphNode,
 }
 
 export default function DescriptionPanel(props: IDescriptionPanelProps) {
@@ -47,15 +48,20 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const descriptionRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		(descriptionRef.current as HTMLDivElement).scrollTop = (descriptionRef.current as HTMLDivElement).scrollHeight;
 		const katexBuffer = splitAtDelimiters(description, [
 			{ left: "$$", right: "$$", display: true },
 			{ left: "\\(", right: "\\)", display: false },
 			{ left: "$", right: "$", display: false },
 			{ left: "\\[", right: "\\]", display: true },
 		]);
+		
 		dispatch(addKatex(katexBuffer));
 	}, [description]);
+
+	useLayoutEffect(() => {
+		(descriptionRef.current as HTMLDivElement).scrollTop = Math.round((descriptionRef.current as HTMLDivElement).scrollHeight);
+
+	}, [(descriptionRef.current as HTMLDivElement)?.scrollHeight])
 
 	useEffect(() => {
 		attachDescriptionListener();
@@ -105,22 +111,24 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	}
 
 	return (
-		<div ref={descriptionRef} className="bg-slate-200 w-auto px-12 py-6 overflow-y-scroll">
+		<div ref={descriptionRef} className="bg-slate-200 px-12 py-6 h-full overflow-x-hidden overflow-y-scroll scroll-smooth w-full">
 			<div className="flex items-start gap-1 mb-5">
 				<div className="text-2xl">{activeNode?.name}</div>
 				<div className="italic text-xs text-blue-800">({descriptionType})</div>
 				<button onClick={stopCorrelatedProcess} className="text-sm bg-red-500 text-white rounded-sm px-1">Cancel</button>
 			</div>
-			{katexData.map((db, i) => {
-				if (db.type == "text")
-					return <span style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
-				if (db.type == "math") {
-					if (db.display && db.rawData?.includes("=")) {
-						return <Equation key={i} eqnKey={i} latex={db.rawData}/>;
+			<div>
+				{katexData.map((db, i) => {
+					if (db.type == "text")
+						return <span style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
+					if (db.type == "math") {
+						if (db.display && db.rawData?.includes("=")) {
+							return <Equation key={i} eqnKey={i} latex={db.rawData}/>;
+						}
+						return <Expression key={i} eqnKey={i} latex={db.rawData}/>;
 					}
-					return <Latex key={i}>{db.rawData}</Latex>;
-				}
-			})}
+				})}
+			</div>
 		</div>
 	);
 }

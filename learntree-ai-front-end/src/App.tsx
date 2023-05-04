@@ -41,7 +41,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [linkCounter, setLinkCounter] = useState<number>(0);
 
-	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
+	const [canvasWidth, setCanvasWidth] = useState<number>();
 	const [canvasHeight, setCanvasHeight] = useState<number>();
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
@@ -51,8 +51,10 @@ export default function App() {
 		const header = document.getElementById("header-area")?.clientHeight as number;
 		const queryBar = document.getElementById("queryBar")?.clientHeight as number;
 		const ch = window.innerHeight - header - queryBar;
+		const cw = 0.70 * window.innerWidth;
 		setCanvasHeight(ch);
-	}, [])
+		setCanvasWidth(cw);
+	}, [window.innerHeight])
 
 	useEffect(() => {
 		if (connectionState == HubConnectionState.Disconnected) {
@@ -388,7 +390,7 @@ export default function App() {
 	}
 
 	return (
-		<div id="app-area">
+		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
 			<ContextMenu eli5={eli5ExplanationHandler} standard={standardExplanationhandler} onPointerLeave={contextHandler_onPointerLeave} visibility={contextMenuVisibility} x={contextMenuPos[0]} y={contextMenuPos[1]} />
 			<PanelGroup direction="horizontal">
@@ -415,7 +417,7 @@ export default function App() {
 					}}
 					linkDirectionalArrowRelPos={1} 
 					linkDirectionalArrowLength={5}
-					nodeVal={1}
+					nodeVal={5}
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={contextMenuHandler}
 					enableZoomInteraction={true}
@@ -426,7 +428,7 @@ export default function App() {
 					/>
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel defaultSize={25} order={2} maxSize={35}>
+				<Panel style={{height: canvasHeight}} defaultSize={25} order={2} maxSize={35}>
 					<DescriptionPanel connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>

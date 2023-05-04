@@ -22,6 +22,9 @@ namespace learntree_ai_server.Services.QueryService
 
         private readonly List<string> ExclusionList = new()
         {
+            "i'msorry",
+            "sorry",
+            "iamsorry",
             "subtopic",
             "sub-topic",
             "sub-topics",
