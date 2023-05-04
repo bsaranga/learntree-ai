@@ -3,7 +3,6 @@ import QueryBar from "./components/QueryBar";
 import configuration from "./assets/config.json";
 import HubPoolContext from "./contexts/SignalRHubContext";
 import ContextMenu from "./components/ContextMenu";
-import classifyAsync from "./utilities/classifyAsync";
 import GraphNode from "./models/graphModels/graphNode";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 import canvasCustomizer from "./utilities/canvasCustomizer";

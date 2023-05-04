@@ -33,12 +33,12 @@ export default function Layout() {
 	}, [windowResizeCount]);
 
 	return (
-		<div>
+		<>
 			<Header/>
 			<QueryBar />
 			<HubPoolContext.Provider value={connectionPool}>
 				<App height={(window.innerHeight/16) - 4.5}/>
 			</HubPoolContext.Provider>
-		</div>
+		</>
 	);
 }
