@@ -345,10 +345,15 @@ export default function App() {
 					classification.showCode = true;
 				}
 
-				chatContext.IncludeCode = classification.showCode;
-				chatContext.IncludeEquations = classification.showEquations;
+				const transformedPayload : IChatRequestModel = {
+					Concept: selectedNode.name,
+					ConnectionId: chatContext.ConnectionId,
+					Domain: chatContext.Domain,
+					IncludeEquations: classification.showEquations,
+					IncludeCode: classification.showCode,
+				};
 
-				Connection.send("standardExplanation", chatContext)
+				Connection.send("standardExplanation", transformedPayload)
 					.catch(err => console.error(err == undefined ? "Connection Error" : err));
 			});
 		}
