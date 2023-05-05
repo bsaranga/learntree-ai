@@ -19,6 +19,8 @@ import { connected, connecting, reconnecting, disconnecting, disconnected } from
 import { clearParams, setStrictMode } from "./store/slices/mainParamSlice";
 import { addDescription, addDescriptionType, removeDescription, removeKatex } from "./store/slices/descriptionSlice";
 import { listener } from "./store/store";
+import { IClassification, classify } from "./utilities/classifyAsync";
+import { mathematicalDomains, softwareDomains } from "./utilities/domains";
 
 const debug = configuration.debug_mode;
 		
@@ -195,18 +197,19 @@ export default function App() {
 						}
 						return arr;
 					});
+
+					if (graphRef.current != null) {
+
+						graphRef.current.d3Force("link", forceLink().distance((link) => {
+							
+							return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + ((link.source as GraphNode).radius as number);
+						}));
+	
+						graphRef.current.d3Force("charge", forceManyBody().strength(-100).distanceMin(0.1));
+					}
 				
 					return src;
 				});
-
-				if (graphRef.current != null) {
-
-					graphRef.current.d3Force("link", forceLink().distance((link, i, links) => {
-						return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + (5*(i/links.length) + 25);
-					}));
-
-					graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(0.01));
-				}
 			}
 		});
 	}
@@ -253,8 +256,7 @@ export default function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concept: subQuery,
 				ConnectionId: chatContext.ConnectionId,
-				Domain: chatContext.Domain,
-				IncludeEquations: false
+				Domain: chatContext.Domain
 			};
 
 			Connection.send("getRelatedTopics", transformedPayload)
@@ -282,7 +284,6 @@ export default function App() {
 				Concept: subQuery,
 				ConnectionId: chatContext.ConnectionId,
 				Domain: chatContext.Domain,
-				IncludeEquations: false
 			};
 
 			Connection.send("explainLikeImFive", transformedPayload)
@@ -295,9 +296,11 @@ export default function App() {
 	}
 
 	function invoke_standardExplanation(selectedNode: GraphNode) {
-		const concept = chatContext.Concept;
 		
-		console.log(`Requesting for: ${concept}`);
+		const classification: IClassification = {
+			showCode: false,
+			showEquations: false,
+		};
 
 		const filtered = graphLinks.filter(g => `${selectedNode.id}` == `${(g.target as NodeObject).id}`);
 		const uptreeconcepts = filtered.map(f => f.source).map((f) => (f as GraphNode).name);
@@ -306,20 +309,48 @@ export default function App() {
 			const subQuery = `${selectedNode.name} within the context of ${uptreeconcepts.join(" and ")} ${mainParams.strictMode ? `strictly related to ${mainParams.concept}` : ""}`;
 			
 			console.log(subQuery);
-			
-			const transformedPayload : IChatRequestModel = {
-				Concept: subQuery,
-				ConnectionId: chatContext.ConnectionId,
-				Domain: chatContext.Domain,
-				IncludeEquations: chatContext.IncludeEquations
-			};
 
-			Connection.send("standardExplanation", transformedPayload)
-				.catch(err => console.error(err == undefined ? "Connection Error" : err));
+			classify(subQuery).then(res => {
+				console.log(res);
+
+				if(res.some(t => mathematicalDomains.has(t.toLowerCase().replace(" ", "")))) {
+					classification.showEquations = true;
+				}
+
+				if(res.some(t => softwareDomains.has(t.toLowerCase().replace(" ", "")))) {
+					classification.showCode = true;
+				}
+
+				const transformedPayload : IChatRequestModel = {
+					Concept: subQuery,
+					ConnectionId: chatContext.ConnectionId,
+					Domain: chatContext.Domain,
+					IncludeEquations: classification.showEquations,
+					IncludeCode: classification.showCode,
+				};
+	
+				Connection.send("standardExplanation", transformedPayload)
+					.catch(err => console.error(err == undefined ? "Connection Error" : err));
+			});
 
 		} else {
-			Connection.send("standardExplanation", chatContext)
-				.catch(err => console.error(err == undefined ? "Connection Error" : err));
+
+			classify(`${chatContext.Concept} in the context of ${chatContext.Domain}`).then(res => {
+				
+				if(res.some(t => mathematicalDomains.has(t.toLowerCase().replace(" ", "")))) {
+					classification.showEquations = true;
+				}
+
+				if(res.some(t => softwareDomains.has(t.toLowerCase().replace(" ", "")))) {
+					classification.showCode = true;
+				}
+
+				chatContext.IncludeCode = classification.showCode;
+				chatContext.IncludeEquations = classification.showEquations;
+
+				Connection.send("standardExplanation", chatContext)
+					.catch(err => console.error(err == undefined ? "Connection Error" : err));
+			});
 		}
 	}
 

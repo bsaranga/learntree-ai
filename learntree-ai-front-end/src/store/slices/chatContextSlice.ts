@@ -5,7 +5,8 @@ const initialState: IChatRequestModel = {
 	ConnectionId: "",
 	Concept: "",
 	Domain: "",
-	IncludeEquations: false
+	IncludeEquations: false,
+	IncludeCode: false,
 };
 
 interface IQueryState {
@@ -26,8 +27,11 @@ export const chatContextSlice = createSlice({
 		setEquationState: (state, action: PayloadAction<boolean>) => {
 			return {...state, IncludeEquations: action.payload};
 		},
+		setCodeState: (state, action: PayloadAction<boolean>) => {
+			return {...state, IncludeCode: action.payload};
+		},
 	}
 });
 
-export const { setConnectionId, setQueryState, setEquationState } = chatContextSlice.actions;
+export const { setConnectionId, setQueryState, setEquationState, setCodeState } = chatContextSlice.actions;
 export default chatContextSlice.reducer;

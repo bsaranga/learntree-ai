@@ -1,12 +1,11 @@
 import { IoSearch } from "react-icons/io5";
-import IQueryBarProps from "../models/ui/IQueryBarProps";
 import DynamicInput from "./base_components/DynamicInput";
 import { CgClose } from "react-icons/cg";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { addConcept, addDomain, clearParams } from "../store/slices/mainParamSlice";
 import { ChangeEvent } from "react";
-import { setEquationState, setQueryState } from "../store/slices/chatContextSlice";
+import { setCodeState, setEquationState, setQueryState } from "../store/slices/chatContextSlice";
 import classifyAsync from "../utilities/classifyAsync";
 import { addDescriptionType, removeDescription, removeKatex } from "../store/slices/descriptionSlice";
 
@@ -22,8 +21,9 @@ export default function QueryBar() {
 			Domain: mainParams.domain
 		}));
 
-		const includeEquation = await classifyAsync(mainParams.concept, mainParams.domain);
-		dispatch(setEquationState(includeEquation));
+		/* const classification = await classifyAsync(mainParams.concept, mainParams.domain);
+		dispatch(setEquationState(classification.showEquations));
+		dispatch(setCodeState(classification.showCode)); */
 	}
 
 	function clear() {

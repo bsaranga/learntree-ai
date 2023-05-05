@@ -1,7 +1,6 @@
 import GraphNode from "../models/graphModels/graphNode";
 import "katex/dist/katex.min.css";
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import Latex from "react-latex-next";
 import { HubConnection, HubConnectionState } from "@microsoft/signalr";
 
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -61,7 +60,7 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	useLayoutEffect(() => {
 		(descriptionRef.current as HTMLDivElement).scrollTop = Math.round((descriptionRef.current as HTMLDivElement).scrollHeight);
 
-	}, [(descriptionRef.current as HTMLDivElement)?.scrollHeight])
+	}, [(descriptionRef.current as HTMLDivElement)?.scrollHeight]);
 
 	useEffect(() => {
 		attachDescriptionListener();

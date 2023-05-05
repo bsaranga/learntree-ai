@@ -11,8 +11,11 @@ export default function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingC
 
 	// Circle
 	const circle = new Path2D();
+	const radius = (2.5 + 0.8*outgoing_normalized)/(Math.sqrt(scale));
+	
+	(node as GraphNode).radius = radius;
 
-	circle.arc(node.x as number, node.y as number, (2.5 + 0.8*outgoing_normalized)/(Math.sqrt(scale)), 0, 2*Math.PI, false);
+	circle.arc(node.x as number, node.y as number, radius, 0, 2*Math.PI, false);
 	const percentage = outgoing_normalized / 35;
 	ctx.fillStyle = interpolateColor("#0592f7", "#ffdd19", (percentage > 1) ? 1 : percentage);
 	ctx.fill(circle);

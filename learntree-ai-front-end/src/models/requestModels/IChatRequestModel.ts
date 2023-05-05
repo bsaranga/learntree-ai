@@ -2,7 +2,8 @@ interface IChatRequestModel {
     ConnectionId: string,
     Concept: string,
     Domain: string,
-    IncludeEquations: boolean
+    IncludeEquations?: boolean,
+    IncludeCode?: boolean,
 }
 
 export default IChatRequestModel;

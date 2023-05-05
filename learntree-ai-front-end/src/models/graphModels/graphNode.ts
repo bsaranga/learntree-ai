@@ -5,6 +5,7 @@ interface GraphNode extends NodeObject {
 	connections?: number,
 	incoming?: number,
 	outgoing?: number,
+	radius?: number,
 	name: string,
 }
 
