@@ -103,10 +103,10 @@ namespace learntree_ai_server.Services.QueryService
             string systemQuery = "";
 
             if (IncludeEquations && IncludeCode)
-                systemQuery = $"{SystemQueries["__sys8__"]}.\n${SystemQueries["__sys9__"]}.";
-            if (IncludeEquations)
+                systemQuery = $"{SystemQueries["__sys8__"]}.\n{SystemQueries["__sys9__"]}.";
+            else if (IncludeEquations)
                 systemQuery = $"{SystemQueries["__sys8__"]}.";
-            if (IncludeCode)
+            else if (IncludeCode)
                 systemQuery = $"{SystemQueries["__sys9__"]}.";
 
             userQuery += $" {systemQuery}";

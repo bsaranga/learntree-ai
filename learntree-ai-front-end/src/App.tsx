@@ -310,7 +310,7 @@ export default function App() {
 			
 			console.log(subQuery);
 
-			classifyAsync(subQuery).then(res => {
+			classifyAsync(subQuery + ` related to ${chatContext.Domain}`).then(res => {
 				console.log(res);
 
 				if(res.some(t => mathematicalDomains.has(t.toLowerCase().replace(" ", "")))) {

@@ -62,9 +62,11 @@ export default function splitAtDelimiters(text: string, delimiters: Delimiter[])
 
 	while (condition) {
 		index = text.search(regexLeft);
+
 		if (index === -1) {
 			break;
 		}
+
 		if (index > 0) {
 			data.push({
 				type: "text",
@@ -74,24 +76,47 @@ export default function splitAtDelimiters(text: string, delimiters: Delimiter[])
 		}
 		// ... so this always succeeds:
 		const i = delimiters.findIndex((delim) => text.startsWith(delim.left));
+		
 		index = findEndOfMath(
 			delimiters[i].right,
 			text,
 			delimiters[i].left.length
 		);
+
 		if (index === -1) {
 			break;
 		}
+
 		const rawData = text.slice(0, index + delimiters[i].right.length);
+		
 		const math = amsRegex.test(rawData)
 			? rawData
 			: text.slice(delimiters[i].left.length, index);
-		data.push({
-			type: "math",
-			data: math,
-			rawData,
-			display: delimiters[i].display,
-		});
+
+		if (delimiters[i].left == "```") {
+			data.push({
+				type: "code",
+				data: math,
+				rawData: rawData,
+				display: delimiters[i].display,
+			});
+		}
+		else if (delimiters[i].left == "`") {
+			data.push({
+				type: "mono",
+				data: math,
+				rawData: rawData,
+				display: delimiters[i].display,
+			});
+		} else {
+			data.push({
+				type: "math",
+				data: math,
+				rawData: rawData,
+				display: delimiters[i].display,
+			});
+		}
+
 		text = text.slice(index + delimiters[i].right.length);
 	}
 

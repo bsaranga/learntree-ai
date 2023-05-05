@@ -146,11 +146,17 @@ export const mathematicalDomains = new Set([
 	"Colloid chemistry",
 	"Atmospheric chemistry",
 	"Astrochemistry",
+	"Engineering",
+	"Electrical Engineering",
+	"Signal Processing",
 ].map(x => x.toLowerCase().replace(" ", "")));
 
 export const softwareDomains = new Set([
+	"Data Structures",
+	"Algorithms",
 	"Programming",
 	"Computer Science",
+	"Computer Graphics",
 	"Software Engineering",
 	"Coding",
 	"Web Development",

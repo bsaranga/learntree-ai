@@ -10,6 +10,8 @@ import HubPoolContext from "../contexts/SignalRHubContext";
 import splitAtDelimiters from "../utilities/splitAtDelimiters";
 import Equation from "./base_components/Equation";
 import Expression from "./base_components/Expression";
+import Code from "./base_components/Code";
+import Mono from "./base_components/Mono";
 
 interface IDescriptionPanelProps {
 	connection: HubConnection,
@@ -52,6 +54,8 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 			{ left: "\\(", right: "\\)", display: false },
 			{ left: "$", right: "$", display: false },
 			{ left: "\\[", right: "\\]", display: true },
+			{ left: "```", right: "```", display: true },
+			{ left: "`", right: "`", display: true },
 		]);
 		
 		dispatch(addKatex(katexBuffer));
@@ -119,12 +123,18 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 			<div>
 				{katexData.map((db, i) => {
 					if (db.type == "text")
-						return <span style={{whiteSpace: "pre-wrap"}} key={i}>{db.data}</span>;
+						return <span className="whitespace-pre-wrap" key={i}>{db.data.trim()}</span>;
 					if (db.type == "math") {
 						if (db.display && db.rawData?.includes("=")) {
 							return <Equation key={i} eqnKey={i} latex={db.rawData}/>;
 						}
 						return <Expression key={i} eqnKey={i} latex={db.rawData}/>;
+					}
+					if (db.type == "code") {
+						return <Code key={i} codeKey={i} code={db.data} />;
+					}
+					if (db.type == "mono") {
+						return <Mono key={i} codeKey={i} code={db.data} />;
 					}
 				})}
 			</div>

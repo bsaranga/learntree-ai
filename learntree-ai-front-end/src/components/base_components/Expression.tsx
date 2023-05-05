@@ -8,7 +8,7 @@ interface ExpressionProps {
 export default function Expression(props: ExpressionProps) {
 	const { eqnKey, latex } = props;
 	return (
-		<span key={eqnKey}>
+		<span key={eqnKey} className="mx-2">
 			<Latex key={eqnKey}>{latex}</Latex>
 		</span>
 	);
