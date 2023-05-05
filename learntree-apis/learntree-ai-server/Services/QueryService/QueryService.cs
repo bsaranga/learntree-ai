@@ -47,7 +47,12 @@ namespace learntree_ai_server.Services.QueryService
             {"__sys2__", "When a word or phrase is provided in a list, give constituent concepts, sub-topics for a mind map as comma separated values (CSV) only for the given domain which is the last element of the list."},
             {"__sys3__", "When a phrase is provided in a list, give constituent concepts or sub-topics as comma separated values (CSV) only which belongs to the given domain which is the last element of the list."},
             {"__sys4__", "If there are equations, display as latex wrapped by $$"},
-            {"__sys5__", "If there are lists, format as html lists wrapped by <ol></ol> tags"}
+            {"__sys5__", "If there are lists, format as html lists wrapped by <ol></ol> tags"},
+            {"__sys6__", @"1. If the query is scientific or mathematical in nature, include equations in the response as latex wrapped by $$.
+ 2. If the query is related to computing or code, include programming code in the response." },
+            {"__sys7__", "Classify the query into a list of top-level disciplines. Output as comma-separated values only." },
+            {"__sys8__", "Include equations in latex wrapped by $$" },
+            {"__sys9__", "Include code wrapped by ```" }
         };
 
         private readonly Dictionary<string, Func<string, string, string>> UserQueries = new() {
@@ -92,16 +97,29 @@ namespace learntree_ai_server.Services.QueryService
             return JsonConvert.DeserializeObject<ChatCompletion>(result);
         }
 
-        public async Task StandardExplanation(string connectionId, string topic, string domain, bool IncludeEquations, CancellationToken cancellationToken) {
-            string query = IncludeEquations ? UserQueries["__usr5__"](topic, domain) : UserQueries["__usr4__"](topic, domain);
-            Console.WriteLine(query);
+        public async Task StandardExplanation(string connectionId, string topic, string domain, bool IncludeEquations, bool IncludeCode, CancellationToken cancellationToken) {
+                        
+            string userQuery = UserQueries["__usr4__"](topic, domain);
+            
+            string systemQuery = "";
+
+            if (IncludeEquations && IncludeCode)
+                systemQuery = $"{SystemQueries["__sys8__"]}.\n${SystemQueries["__sys9__"]}.";
+            if (IncludeEquations)
+                systemQuery = $"{SystemQueries["__sys8__"]}.";
+            if (IncludeCode)
+                systemQuery = $"{SystemQueries["__sys9__"]}.";
+
+            userQuery += $" {systemQuery}";
+
+            Console.WriteLine(userQuery);
 
             var body = new {
                 model = Model,
                 messages = new List<dynamic> {
                     new {
                         role = "user",
-                        content = query
+                        content = userQuery
                     }
                 },
                 temperature = 0.2,
@@ -133,7 +151,6 @@ namespace learntree_ai_server.Services.QueryService
                             var jsonChunk = $"{item?[6..]}";
                             if (jsonChunk != "[DONE]")
                             {
-                                Console.WriteLine(jsonChunk);
                                 var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
                                 var objay = (JObject)deserialized?.choices[0].delta!;
                                 if (objay.Count > 0)
@@ -158,6 +175,7 @@ namespace learntree_ai_server.Services.QueryService
         }
 
         public async Task ExplainLikeImFive(string connectionId, string topic, string domain) {
+            
             Console.WriteLine(UserQueries["__usr3__"](topic, domain));
 
             var body = new {
@@ -280,6 +298,41 @@ namespace learntree_ai_server.Services.QueryService
             }
         }
 
+        public async Task<ChatCompletion?> Classifier(string query)
+        {
+            string classification;
+            var body = new
+            {
+                model = Model,
+                messages = new List<dynamic> {
+                    new
+                    {
+                        role = "system",
+                        content = SystemQueries["__sys7__"]
+                    },
+                    new {
+                        role = "user",
+                        content = query
+                    }
+                },
+                temperature = 0.15,
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
+            {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest))
+            {
+                classification = await response.Content.ReadAsStringAsync();
+            }
+
+            return JsonConvert.DeserializeObject<ChatCompletion>(classification);
+        }
+
         public async Task<ChatCompletion?> TestGPT() {
             string result;
             
@@ -326,7 +379,7 @@ namespace learntree_ai_server.Services.QueryService
                         content = $"Does {topic} in the context of {domain} belong to the field of {classifiedDomain}"
                     }
                 },
-                temperature = 0.7
+                temperature = 0.2
             };
 
             var serializedBody = JsonConvert.SerializeObject(body);

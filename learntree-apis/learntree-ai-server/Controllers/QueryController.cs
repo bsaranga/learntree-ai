@@ -57,5 +57,21 @@ namespace learntree_ai_server.Controllers
                 return BadRequest();
             }
         }
+
+        [HttpGet("classifier")]
+        public async Task<IActionResult> Classify([FromQuery] string query)
+        {
+            try
+            {
+                var classification = (await queryService.Classifier(query))?.Choices?.FirstOrDefault()?.Message?.Content;
+                var splitClassifications = classification?.Split(',').Select(c => c.ToLower().Trim().Replace(".", string.Empty));
+                return Ok(splitClassifications);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Classify method failure");
+                return BadRequest();
+            }
+        }
     }
 }

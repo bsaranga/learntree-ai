@@ -33,7 +33,7 @@ namespace learntree_ai_server.Hubs
 
         public async Task StandardExplanation(ChatRequestModel chatModel) {
             var cancellationToken = await correlator.CreateNewCancellationCorrelation(chatModel.ConnectionId);
-            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concept, chatModel.Domain, chatModel.IncludeEquations, cancellationToken);
+            await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concept, chatModel.Domain, chatModel.IncludeEquations, chatModel.IncludeCode, cancellationToken);
         }
     }
 }
