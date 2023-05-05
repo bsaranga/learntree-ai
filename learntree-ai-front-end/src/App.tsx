@@ -418,10 +418,10 @@ export default function App() {
 		setContextMenuVisibility(false);
 	}
 
+	// TODO: Improve this
 	function disconnectable(aNode: GraphNode) {
 		if (aNode != null) {
 			const filteredLinks = graphLinks.filter(l => (l.source as GraphNode).id != aNode.id);
-			console.log(filteredLinks);
 			if (filteredLinks.length > 0) return false;
 		}
 		return true;

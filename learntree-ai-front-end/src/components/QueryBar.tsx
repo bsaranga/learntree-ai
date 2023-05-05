@@ -5,8 +5,7 @@ import { CgClose } from "react-icons/cg";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { addConcept, addDomain, clearParams } from "../store/slices/mainParamSlice";
 import { ChangeEvent } from "react";
-import { setCodeState, setEquationState, setQueryState } from "../store/slices/chatContextSlice";
-import classifyAsync from "../utilities/classifyAsync";
+import { setQueryState } from "../store/slices/chatContextSlice";
 import { addDescriptionType, removeDescription, removeKatex } from "../store/slices/descriptionSlice";
 
 
@@ -20,10 +19,6 @@ export default function QueryBar() {
 			Concept: mainParams.concept,
 			Domain: mainParams.domain
 		}));
-
-		/* const classification = await classifyAsync(mainParams.concept, mainParams.domain);
-		dispatch(setEquationState(classification.showEquations));
-		dispatch(setCodeState(classification.showCode)); */
 	}
 
 	function clear() {
