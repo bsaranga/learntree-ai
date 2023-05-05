@@ -19,7 +19,7 @@ import { connected, connecting, reconnecting, disconnecting, disconnected } from
 import { clearParams, setStrictMode } from "./store/slices/mainParamSlice";
 import { addDescription, addDescriptionType, removeDescription, removeKatex } from "./store/slices/descriptionSlice";
 import { listener } from "./store/store";
-import { IClassification, classify } from "./utilities/classifyAsync";
+import { IClassification, classifyAsync } from "./utilities/classifyAsync";
 import { mathematicalDomains, softwareDomains } from "./utilities/domains";
 
 const debug = configuration.debug_mode;
@@ -310,7 +310,7 @@ export default function App() {
 			
 			console.log(subQuery);
 
-			classify(subQuery).then(res => {
+			classifyAsync(subQuery).then(res => {
 				console.log(res);
 
 				if(res.some(t => mathematicalDomains.has(t.toLowerCase().replace(" ", "")))) {
@@ -335,7 +335,7 @@ export default function App() {
 
 		} else {
 
-			classify(`${chatContext.Concept} in the context of ${chatContext.Domain}`).then(res => {
+			classifyAsync(`${chatContext.Concept} in the context of ${chatContext.Domain}`).then(res => {
 				
 				if(res.some(t => mathematicalDomains.has(t.toLowerCase().replace(" ", "")))) {
 					classification.showEquations = true;

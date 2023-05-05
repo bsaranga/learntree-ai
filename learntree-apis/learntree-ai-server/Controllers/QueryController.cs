@@ -44,20 +44,6 @@ namespace learntree_ai_server.Controllers
             return Ok(await queryService.TestGPT());
         }
 
-        [HttpGet("classify")]
-        [Produces(typeof(bool))]
-        public async Task<IActionResult> Classify([FromQuery] string topic, [FromQuery] string domain, [FromQuery] string classifiedDomain) {
-            try
-            {
-                return Ok(await queryService.Classify(topic, domain, classifiedDomain));   
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Classify method failure");
-                return BadRequest();
-            }
-        }
-
         [HttpGet("classifier")]
         public async Task<IActionResult> Classify([FromQuery] string query)
         {
