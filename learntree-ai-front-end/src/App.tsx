@@ -21,6 +21,7 @@ import { addDescription, addDescriptionType, removeDescription, removeKatex } fr
 import { listener } from "./store/store";
 import { IClassification, classifyAsync } from "./utilities/classifyAsync";
 import { mathematicalDomains, softwareDomains } from "./utilities/domains";
+import signals from "./utilities/webSocketSignals";
 
 const debug = configuration.debug_mode;
 		
@@ -47,6 +48,8 @@ export default function App() {
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
 	const [contextMenuVisibility, setContextMenuVisibility] = useState<boolean>(false);
+
+	const [tempEntities, setTempEntities] = useState<(string)[]>([]);
 
 	useLayoutEffect(() => {
 		const header = document.getElementById("header-area")?.clientHeight as number;
@@ -137,82 +140,95 @@ export default function App() {
 
 	function attachMainListener() {
 		Connection.on("captureWS", (arg) => {
-			
-			const domain_lower = chatContext.Domain.toLowerCase().replace(" ", "");
-			const concept_lower = chatContext.Concept.toLowerCase().replace(" ", "");
-			const exclusion_list = [domain_lower, concept_lower];
+			if (arg != signals.complete) {
+				const domain_lower = chatContext.Domain.toLowerCase().replace(" ", "");
+				const concept_lower = chatContext.Concept.toLowerCase().replace(" ", "");
+				const exclusion_list = [domain_lower, concept_lower];
 
-			if (!exclusion_list.includes(arg)) {
-				arg = capitalizeFirstLetter(arg);
+				if (!exclusion_list.includes(arg)) {
+					arg = capitalizeFirstLetter(arg);
 
-				const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase().toString()).toString();
-				const node: GraphNode = {
-					id: nodeHash,
-					name: arg,
-					connections: 0,
-					incoming: 0,
-					outgoing: 0,
-				};
-
-				setRootSource(src => {
-
-					const link: LinkObject = {
-						source: src,
-						target: nodeHash
+					const nodeHash = cryptojs.MD5((arg as string).replace(" ", "").toLowerCase().toString()).toString();
+					const node: GraphNode = {
+						id: nodeHash,
+						name: arg,
+						connections: 0,
+						incoming: 0,
+						outgoing: 0,
 					};
 
-					setNodes(arr => {
-						if (!arr.map(n => n.id).includes(node.id)) {
-							return [...arr, node];
-						}
-						return [...arr];
-					});
+					setRootSource(src => {
 
-					setLinks(arr => {
-					
-						const linkProjection = arr.map(e => {
-							return {
-								src: (e.source as NodeObject).id, tgt: (e.target as NodeObject).id
-							};
+						const link: LinkObject = {
+							source: src,
+							target: nodeHash
+						};
+
+						setNodes(arr => {
+							if (!arr.map(n => n.id).includes(node.id)) {
+								setTempEntities(arr => [...arr, node.name]);
+								return [...arr, node];
+							}
+							return [...arr];
 						});
 
-						const duplicateConnection = linkProjection.includes({src: rootSource, tgt: link.target as string});
-						const selfConnection = link.source == link.target;
-						const reverseConnection = linkProjection.filter(l => l.src == link.target as string && l.tgt == link.source as string).length > 0;
-
-						if (!duplicateConnection && !selfConnection && !reverseConnection) {
-							setLinkCounter(val => val + 1);
-
-							setNodes(nodes => {
-								const sourceNode = nodes.filter(n => n.id == link.source)[0];
-								const targetNode = nodes.filter(n => n.id == link.target)[0];
-							
-								(sourceNode.outgoing as number) += 1;
-								(targetNode.incoming as number) += 1;
-							
-								return nodes;
+						setLinks(arr => {
+					
+							const linkProjection = arr.map(e => {
+								return {
+									src: (e.source as NodeObject).id, tgt: (e.target as NodeObject).id
+								};
 							});
 
-							return [...arr, link];
-						}
-						return arr;
-					});
+							const duplicateConnection = linkProjection.includes({src: rootSource, tgt: link.target as string});
+							const selfConnection = link.source == link.target;
+							const reverseConnection = linkProjection.filter(l => l.src == link.target as string && l.tgt == link.source as string).length > 0;
 
-					if (graphRef.current != null) {
+							if (!duplicateConnection && !selfConnection && !reverseConnection) {
+								setLinkCounter(val => val + 1);
 
-						graphRef.current.d3Force("link", forceLink().distance((link) => {
+								setNodes(nodes => {
+									const sourceNode = nodes.filter(n => n.id == link.source)[0];
+									const targetNode = nodes.filter(n => n.id == link.target)[0];
 							
-							return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + ((link.source as GraphNode).radius as number);
-						}));
+									(sourceNode.outgoing as number) += 1;
+									(targetNode.incoming as number) += 1;
+							
+									return nodes;
+								});
+
+								return [...arr, link];
+							}
+							return arr;
+						});
+
+						if (graphRef.current != null) {
+
+							graphRef.current.d3Force("link", forceLink().distance((link) => {
+							
+								return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + ((link.source as GraphNode).radius as number);
+							}));
 	
-						graphRef.current.d3Force("charge", forceManyBody().strength(-100).distanceMin(0.1));
-					}
+							graphRef.current.d3Force("charge", forceManyBody().strength(-100).distanceMin(0.1));
+						}
 				
-					return src;
-				});
+						return src;
+					});
+				}
+			} else {
+				setTempEntities(arr => [...arr, "_"]);
 			}
 		});
 	}
+
+	useEffect(() => {
+		if (tempEntities.length > 0) {
+			const entities = tempEntities.slice(0, tempEntities.length - 1);
+			const selectedTopic = (graphNodes.filter(n => n.id == rootSource)[0] as GraphNode).name;
+			const query = `define the entities in the entities list within the context of ${selectedTopic} in 10 words, and output it in JSON. entities: [${entities.join(", ")}]`;
+			console.log(query);
+		}
+	}, [tempEntities[tempEntities.length - 1] === "_"]);
 
 	useEffect(() => {
 		const node = graphNodes.filter(n => n.id == rootSource)[0];
@@ -376,6 +392,7 @@ export default function App() {
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
+		setTempEntities([]);
 		setRootSource(node.id as string);
 		dispatch(setQueryState({
 			Concept: (node as GraphNode).name,

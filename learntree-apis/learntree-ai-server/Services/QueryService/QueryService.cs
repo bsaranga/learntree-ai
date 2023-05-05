@@ -295,6 +295,7 @@ namespace learntree_ai_server.Services.QueryService
                 }
                 else break;
             }
+            await HubContext.Clients.Client(connectionId).SendAsync("captureWS", "__DONE__");
         }
 
         public async Task<ChatCompletion?> Classifier(string query)
