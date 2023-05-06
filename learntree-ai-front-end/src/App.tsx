@@ -55,7 +55,7 @@ export default function App() {
 		const header = document.getElementById("header-area")?.clientHeight as number;
 		const queryBar = document.getElementById("queryBar")?.clientHeight as number;
 		const ch = window.innerHeight - header - queryBar;
-		const cw = 0.70 * window.innerWidth;
+		const cw = (canvasWidth == 0 || canvasWidth == undefined) ? 0.70 * window.innerWidth : (canvasWidth/100) * window.innerWidth;
 		setCanvasHeight(ch);
 		setCanvasWidth(cw);
 	}, [window.innerHeight]);
