@@ -1,4 +1,5 @@
 using System.Text;
+using System.Threading;
 using learntree_ai_server.Hubs;
 using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
@@ -359,6 +360,92 @@ namespace learntree_ai_server.Services.QueryService
             }
 
             return JsonConvert.DeserializeObject<ChatCompletion>(result);
+        }
+
+        public async Task GetDefinitions(string connectionId, string query, CancellationToken cancellationToken)
+        {
+            string aggregatedJson = "";
+
+            var body = new
+            {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = query
+                    }
+                },
+                temperature = 0.1,
+                stream = true
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
+            {
+                Content = httpContent
+            };
+
+            var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
+
+            using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken);
+            var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            var buffer = new byte[4096];
+
+            try
+            {
+                while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer);
+                    var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                    var filtered = data.Split('\n').Where(d => !string.IsNullOrEmpty(d));
+                    foreach (var item in filtered)
+                    {
+                        var jsonChunk = item?[6..];
+                        if (!string.IsNullOrEmpty(jsonChunk) && jsonChunk != "[DONE]")
+                        {
+                            var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk);
+                            if (deserialized != null)
+                            {
+                                var objay = (JObject) deserialized.choices[0].delta;
+                                if (objay.Count > 0)
+                                {
+                                    var readChunk = objay["content"]?.ToString();
+                                    Console.Write(readChunk);
+                                }
+                            }
+                        }
+                    }
+                    if (readCount <= 0) break;
+                }
+/*                while (true)
+                {
+                    var readCount = await stream.ReadAsync(buffer, cancellationToken);
+                    if (readCount > 0)
+                    {
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
+                        {
+                            var jsonChunk = $"{item?[6..]}";
+                            if (jsonChunk != "[DONE]")
+                            {
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
+                                var objay = (JObject)deserialized?.choices[0].delta!;
+                                if (objay.Count > 0)
+                                {
+                                    var readChunk = objay["content"]?.ToString();
+                                    Console.WriteLine(readChunk);
+                                }
+                            }
+                        }
+                    }
+                    else break;
+                }*/
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "READ ERROR");
+            }
         }
     }
 }

@@ -10,12 +10,14 @@ namespace learntree_ai_server.Controllers
     public class QueryController : ControllerBase
     {
         private readonly QueryService queryService;
+        private readonly IConfiguration configuration;
         private readonly ILogger<QueryController> logger;
 
-        public QueryController(ILogger<QueryController> logger, QueryService queryService)
+        public QueryController(ILogger<QueryController> logger, QueryService queryService, IConfiguration configuration)
         {
             this.logger = logger;
             this.queryService = queryService;
+            this.configuration = configuration;
         }
 
         [HttpGet("test")]
@@ -30,6 +32,21 @@ namespace learntree_ai_server.Controllers
             try
             {
                 return Ok(await queryService.Chat(query));
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Chat method failure");
+                return BadRequest();
+            }
+        }
+
+        [HttpGet("definitions")]
+        public IActionResult GetShortDefinitions([FromQuery] string query)
+        {
+            try
+            {
+                var chatResponse = queryService.GetDefinitions("", query, CancellationToken.None);
+                return Ok("Requested");
             }
             catch (Exception ex)
             {
