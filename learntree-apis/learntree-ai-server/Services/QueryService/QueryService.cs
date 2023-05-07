@@ -365,37 +365,42 @@ namespace learntree_ai_server.Services.QueryService
 
         public async Task GetDefinitions(string connectionId, string query, CancellationToken cancellationToken)
         {
-            var parser = new FlatJsonStreamParser();
-            parser.OnValueAdded += (keyVal) => Console.WriteLine($"{ keyVal.First() }:{ keyVal.Last() }");
-
-            var body = new
-            {
-                model = Model,
-                messages = new List<dynamic> {
-                    new {
-                        role = "user",
-                        content = query
-                    }
-                },
-                temperature = 0.1,
-                stream = true
-            };
-
-            var serializedBody = JsonConvert.SerializeObject(body);
-            var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
-            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
-            {
-                Content = httpContent
-            };
-
-            var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
-
-            using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken);
-            var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            var buffer = new byte[4096];
-
             try
             {
+                var parser = new FlatJsonStreamParser();
+
+                parser.OnValueAdded += async (keyVal) =>
+                {
+                    await HubContext.Clients.Client(connectionId).SendAsync("definitionsListener", $"{keyVal.First()}::{keyVal.Last()}");
+                    Console.WriteLine($"{keyVal.First()}::{keyVal.Last()}");
+                };
+
+                var body = new
+                {
+                    model = Model,
+                    messages = new List<dynamic> {
+                        new {
+                            role = "user",
+                            content = query
+                        }
+                    },
+                    temperature = 0.1,
+                    stream = true
+                };
+
+                var serializedBody = JsonConvert.SerializeObject(body);
+                var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
+                {
+                    Content = httpContent
+                };
+
+                var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
+
+                using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken);
+                var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+                var buffer = new byte[4096];
+
                 while (true)
                 {
                     var readCount = await stream.ReadAsync(buffer);

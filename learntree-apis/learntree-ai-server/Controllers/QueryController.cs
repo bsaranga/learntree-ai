@@ -10,14 +10,12 @@ namespace learntree_ai_server.Controllers
     public class QueryController : ControllerBase
     {
         private readonly QueryService queryService;
-        private readonly IConfiguration configuration;
         private readonly ILogger<QueryController> logger;
 
-        public QueryController(ILogger<QueryController> logger, QueryService queryService, IConfiguration configuration)
+        public QueryController(ILogger<QueryController> logger, QueryService queryService)
         {
             this.logger = logger;
             this.queryService = queryService;
-            this.configuration = configuration;
         }
 
         [HttpGet("test")]
@@ -41,11 +39,11 @@ namespace learntree_ai_server.Controllers
         }
 
         [HttpGet("definitions")]
-        public IActionResult GetShortDefinitions([FromQuery] string query)
+        public IActionResult GetShortDefinitions([FromQuery] string query, [FromHeader(Name = "ConnectionId")] string connectionId)
         {
             try
             {
-                var chatResponse = queryService.GetDefinitions("", query, CancellationToken.None);
+                var chatResponse = queryService.GetDefinitions(connectionId, query, CancellationToken.None);
                 return Ok("Requested");
             }
             catch (Exception ex)

@@ -2,7 +2,7 @@
 
 namespace learntree_ai_server.Utilities
 {
-    public delegate void ValueAdded(string[] keyValuePair);
+    public delegate Task ValueAdded(string[] keyValuePair);
     public class FlatJsonStreamParser
     {
         public List<string> Keys { get; } = new List<string>();
@@ -62,7 +62,7 @@ namespace learntree_ai_server.Utilities
                     {
                         valueCaptureStarted = false;
                         Values.Add(cache);
-                        OnValueAdded?.Invoke(new string[] { Keys.Last(), Values.Last() });
+                        InvokeEventHandler();
                         chunk = string.Empty;
                         cache = string.Empty;
                     }
@@ -85,6 +85,11 @@ namespace learntree_ai_server.Utilities
         {
             var regex = new Regex("(?<!\\}.*)\\}$");
             return regex.IsMatch(chunk.TrimEnd());
+        }
+
+        private void InvokeEventHandler()
+        {
+            OnValueAdded?.Invoke(new string[] { Keys.Last(), Values.Last() }).Wait();
         }
     }
 }
