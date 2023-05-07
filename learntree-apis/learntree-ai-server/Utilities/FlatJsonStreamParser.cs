@@ -12,10 +12,13 @@ namespace learntree_ai_server.Utilities
       "Quantum mechanics": "The study of the behavior of particles at the atomic level"
     }
      */
+    public delegate void ValueAdded(string[] keyValuePair);
     public class FlatJsonStreamParser
     {
         public List<string> Keys { get; } = new List<string>();
         public List<string> Values { get; } = new List<string>();
+
+        public event ValueAdded? OnValueAdded;
 
         private bool objectCaptureStarted = false;
 
@@ -67,6 +70,7 @@ namespace learntree_ai_server.Utilities
                 {
                     valueCaptureStarted = false;
                     Values.Add(cache);
+                    OnValueAdded?.Invoke(new string[] { Keys.Last(), Values.Last() });
                     chunk = string.Empty;
                     cache = string.Empty;
                 }

@@ -286,6 +286,9 @@ namespace learntree_tests
         public void ParseChunkedJSON(bool _, string[] chunks)
         {
             var parser = new FlatJsonStreamParser();
+            
+            parser.OnValueAdded += (keyVal) => testOutputHelper.WriteLine($"{keyVal.First()} : {keyVal.Last()}");
+
             foreach (var chunk in chunks)
             {
                 parser.ParseChunk(chunk);
