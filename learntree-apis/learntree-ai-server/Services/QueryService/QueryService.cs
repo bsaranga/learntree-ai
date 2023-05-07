@@ -411,7 +411,7 @@ namespace learntree_ai_server.Services.QueryService
                                 if (objay.Count > 0)
                                 {
                                     var readChunk = objay["content"]?.ToString();
-                                    Console.Write(readChunk);
+                                    Console.WriteLine($"\"{readChunk?.Replace("\n", "\\n").Replace("\"", "\\\"")}\"");
                                 }
                             }
                         }

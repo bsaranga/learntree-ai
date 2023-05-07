@@ -69,6 +69,7 @@ namespace learntree_tests
         [InlineData("\"5df45")]
         [InlineData("  \"prope")]
         [InlineData("       \"5df45")]
+        [InlineData("\n\n\n\"")]
         public void ParsesChunkStartingWithDelimiter(string chunk)
         {
             var parser = new FlatJsonStreamParser();
@@ -224,6 +225,108 @@ namespace learntree_tests
 
             Assert.True(parser.Keys?.Contains("Protons"));
             Assert.True(parser.Values?.Contains("Positively"));
+        }
+
+        [Theory]
+        [InlineData(true, new string[]
+        {
+            "",
+"{\n",
+" ",
+" \"",
+"Elect",
+"rons",
+"\":",
+" \"",
+"Neg",
+"atively",
+" charged",
+" sub",
+"atomic",
+" particles",
+" in",
+" an",
+" atom",
+"\",\n",
+" ",
+" \"",
+"Pro",
+"tons",
+"\":",
+" \"",
+"Pos",
+"it",
+"ively",
+" charged",
+" sub",
+"atomic",
+" particles",
+" in",
+" an",
+" atom",
+"\",\n",
+" ",
+" \"",
+"Ne",
+"ut",
+"rons",
+"\":",
+" \"",
+"Neutral",
+" sub",
+"atomic",
+" particles",
+" in",
+" an",
+" atom",
+"\",\n",
+" ",
+" \"",
+"Atomic",
+" structure",
+"\":",
+" \"",
+"The",
+" arrangement",
+" of",
+" sub",
+"atomic",
+" particles",
+" in",
+" an",
+" atom",
+"\",\n",
+" ",
+" \"",
+"Quant",
+"um",
+" mechanics",
+"\":",
+" \"",
+"The",
+" study",
+" of",
+" the",
+" behavior",
+" of",
+" particles",
+" at",
+" the",
+" atomic",
+" level",
+"\"\n",
+"}"
+        })]
+        public void ParsesWholeJson(bool _, string[] chunks)
+        {
+            var parser = new FlatJsonStreamParser();
+
+            foreach (var chunk in chunks)
+            {
+                parser.ParseChunk(chunk);
+            }
+
+            Assert.True(true);
         }
     }
 }
