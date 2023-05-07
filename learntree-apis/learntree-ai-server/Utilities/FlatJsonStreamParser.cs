@@ -20,54 +20,57 @@ namespace learntree_ai_server.Utilities
 
         public void ParseChunk(string chunk)
         {
-            if (ParseObjectBeginning(chunk))
+            if (chunk != null)
             {
-                if (objectCaptureStarted)
-                    throw new Exception("Parser Error: Nested objects are not allowed.");
-                objectCaptureStarted = true;
-
-                var index = chunk.IndexOf('{');
-                chunk = chunk.Substring(index + 1).TrimStart();
-            }
-
-            if (ParseObjectEnd(chunk))
-                objectCaptureStarted = false;
-
-            if (objectCaptureStarted && !string.IsNullOrWhiteSpace(chunk))
-            {
-                // Parse
-                if (chunk == " \"" && !valueCaptureStarted)
+                if (ParseObjectBeginning(chunk))
                 {
-                    propertyCaptureStarted = true;
-                    chunk = string.Empty;
+                    if (objectCaptureStarted)
+                        throw new Exception("Parser Error: Nested objects are not allowed.");
+                    objectCaptureStarted = true;
+
+                    var index = chunk.IndexOf('{');
+                    chunk = chunk.Substring(index + 1).TrimStart();
                 }
 
-                if (chunk == "\":")
-                {
-                    propertyCaptureStarted = false;
-                    valueCaptureStarted = true;
-                    Keys.Add(cache);
-                    chunk = string.Empty;
-                    cache = string.Empty;
-                }
+                if (ParseObjectEnd(chunk))
+                    objectCaptureStarted = false;
 
-                if (chunk == " \"" && !propertyCaptureStarted)
+                if (objectCaptureStarted && !string.IsNullOrWhiteSpace(chunk))
                 {
-                    chunk = string.Empty;
-                }
+                    // Parse
+                    if (chunk == " \"" && !valueCaptureStarted)
+                    {
+                        propertyCaptureStarted = true;
+                        chunk = string.Empty;
+                    }
 
-                if (chunk == "\",\n" || chunk == "\"\n")
-                {
-                    valueCaptureStarted = false;
-                    Values.Add(cache);
-                    OnValueAdded?.Invoke(new string[] { Keys.Last(), Values.Last() });
-                    chunk = string.Empty;
-                    cache = string.Empty;
-                }
+                    if (chunk == "\":")
+                    {
+                        propertyCaptureStarted = false;
+                        valueCaptureStarted = true;
+                        Keys.Add(cache);
+                        chunk = string.Empty;
+                        cache = string.Empty;
+                    }
 
-                if (propertyCaptureStarted || valueCaptureStarted)
-                {
-                    cache += chunk;
+                    if (chunk == " \"" && !propertyCaptureStarted)
+                    {
+                        chunk = string.Empty;
+                    }
+
+                    if (chunk == "\",\n" || chunk == "\"\n")
+                    {
+                        valueCaptureStarted = false;
+                        Values.Add(cache);
+                        OnValueAdded?.Invoke(new string[] { Keys.Last(), Values.Last() });
+                        chunk = string.Empty;
+                        cache = string.Empty;
+                    }
+
+                    if (propertyCaptureStarted || valueCaptureStarted)
+                    {
+                        cache += chunk;
+                    }
                 }
             }
         }

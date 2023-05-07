@@ -4,6 +4,7 @@ using learntree_ai_server.Hubs;
 using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
 using learntree_ai_server.Services.CorrelationService;
+using learntree_ai_server.Utilities;
 using Microsoft.AspNetCore.SignalR;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -364,7 +365,8 @@ namespace learntree_ai_server.Services.QueryService
 
         public async Task GetDefinitions(string connectionId, string query, CancellationToken cancellationToken)
         {
-            string aggregatedJson = "";
+            var parser = new FlatJsonStreamParser();
+            parser.OnValueAdded += (keyVal) => Console.WriteLine($"{ keyVal.First() }:{ keyVal.Last() }");
 
             var body = new
             {
@@ -411,36 +413,14 @@ namespace learntree_ai_server.Services.QueryService
                                 if (objay.Count > 0)
                                 {
                                     var readChunk = objay["content"]?.ToString();
-                                    Console.WriteLine($"\"{readChunk?.Replace("\n", "\\n").Replace("\"", "\\\"")}\"");
+                                    parser.ParseChunk(readChunk);
                                 }
                             }
                         }
                     }
                     if (readCount <= 0) break;
                 }
-/*                while (true)
-                {
-                    var readCount = await stream.ReadAsync(buffer, cancellationToken);
-                    if (readCount > 0)
-                    {
-                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
-                        foreach (var item in data.Split('\n').Where(d => !string.IsNullOrEmpty(d)))
-                        {
-                            var jsonChunk = $"{item?[6..]}";
-                            if (jsonChunk != "[DONE]")
-                            {
-                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
-                                var objay = (JObject)deserialized?.choices[0].delta!;
-                                if (objay.Count > 0)
-                                {
-                                    var readChunk = objay["content"]?.ToString();
-                                    Console.WriteLine(readChunk);
-                                }
-                            }
-                        }
-                    }
-                    else break;
-                }*/
+                Console.WriteLine("Done");
             }
             catch (Exception ex)
             {
