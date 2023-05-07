@@ -22,6 +22,7 @@ import { listener } from "./store/store";
 import { IClassification, classifyAsync } from "./utilities/classifyAsync";
 import { mathematicalDomains, softwareDomains } from "./utilities/domains";
 import signals from "./utilities/webSocketSignals";
+import IKeyValuePair from "./models/ui/IKeyValue";
 
 const debug = configuration.debug_mode;
 		
@@ -39,6 +40,7 @@ export default function App() {
 
 	const [graphNodes, setNodes] = useState<GraphNode[]>([]);
 	const [graphLinks, setLinks] = useState<LinkObject[]>([]);
+	const [definitions, setDefinitions] = useState<IKeyValuePair[]>([]);
 	const [activeNode, setActiveNode] = useState<GraphNode>();
 	const [rootSource, setRootSource] = useState<string>("");
 	const [linkCounter, setLinkCounter] = useState<number>(0);
@@ -100,11 +102,14 @@ export default function App() {
 					dispatch(connected());
 					dispatch(setConnectionId(Connection.connectionId));
 					attachMainListener();
+					attachDefinitionsListener();
 				}
 			})
 			.catch(err => {
 				console.error(err == undefined ? "Connection Error" : err);
 				dispatch(disconnected());
+				detachMainListener();
+				detachDefinitionsListener();
 			});
 	}
 
@@ -127,6 +132,7 @@ export default function App() {
 			console.error(err == undefined ? "Connection Error" : err);
 			dispatch(disconnected());
 			detachMainListener();
+			detachDefinitionsListener();
 		});
 	}
 
@@ -222,11 +228,20 @@ export default function App() {
 	}
 
 	useEffect(() => {
+		console.log("....Calling use effect....");
 		if (tempEntities.length > 0) {
 			const entities = tempEntities.slice(0, tempEntities.length - 1);
 			const selectedTopic = (graphNodes.filter(n => n.id == rootSource)[0] as GraphNode).name;
 			const query = `define the entities in the entities list within the context of ${selectedTopic} in 10 words, and output it in the following JSON schema: {"entityName": "definition"}. Entities: [${entities.join(", ")}]`;
-			console.log(query);
+
+			fetch(`${configuration.server_base_url}/api/query/definitions?query=${query}`, {
+				headers: new Headers({
+					"ConnectionId": (Connection.connectionId as string),
+				})
+			}).then(res => {
+				res.text().then(r => console.log(r));
+				setTempEntities([]);
+			}).catch(err => console.error(err));
 		}
 	}, [tempEntities[tempEntities.length - 1] === "_"]);
 
@@ -440,6 +455,23 @@ export default function App() {
 		setContextMenuVisibility(false);
 	}
 
+	function attachDefinitionsListener() {
+		Connection.on("definitionsListener", (arg) => {
+			if (arg != null) {
+				const keyValPair = (arg as string).split("::");
+				const definition: IKeyValuePair = {
+					key: keyValPair[0],
+					value: keyValPair[1]
+				};
+				setDefinitions(state => [definition, ...state]);
+			}
+		});
+	}
+
+	function detachDefinitionsListener() {
+		Connection.off("definitionsListener");
+	}
+
 	// TODO: Improve this
 	function disconnectable(aNode: GraphNode) {
 		if (aNode != null) {
@@ -474,6 +506,16 @@ export default function App() {
 				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
+					</div>
+					<div className="absolute z-10 top-36 left-6">
+						{
+							definitions.map((definition, index) => (
+								<div className="bg-white py-2 px-4 w-fit mb-2 rounded-md shadow-md" key={index}>
+									<p className="text-sm font-semibold" key={index + 1}>{definition.key}</p>
+									<p className="text-sm" key={index + 2}>{definition.value}</p>
+								</div>
+							))
+						}
 					</div>
 					<ForceGraph2D graphData={{
 						nodes: graphNodes,
