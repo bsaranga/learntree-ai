@@ -1,17 +1,7 @@
-﻿using System;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace learntree_ai_server.Utilities
 {
-    /*
-    {
-      "Electrons": "Negatively charged subatomic particles in an atom",
-      "Protons": "Positively charged subatomic particles in an atom",
-      "Neutrons": "Neutral subatomic particles in an atom",
-      "Atomic structure": "The arrangement of subatomic particles in an atom",
-      "Quantum mechanics": "The study of the behavior of particles at the atomic level"
-    }
-     */
     public delegate void ValueAdded(string[] keyValuePair);
     public class FlatJsonStreamParser
     {
