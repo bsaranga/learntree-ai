@@ -45,7 +45,7 @@ export default function App() {
 	const [rootSource, setRootSource] = useState<string>("");
 	const [linkCounter, setLinkCounter] = useState<number>(0);
 
-	const [canvasWidth, setCanvasWidth] = useState<number>();
+	const [canvasWidth, setCanvasWidth] = useState<number>(0.70 * window.innerWidth);
 	const [canvasHeight, setCanvasHeight] = useState<number>();
 
 	const [contextMenuPos, setContextMenuPos] = useState<number[]>([]);
@@ -57,9 +57,7 @@ export default function App() {
 		const header = document.getElementById("header-area")?.clientHeight as number;
 		const queryBar = document.getElementById("queryBar")?.clientHeight as number;
 		const ch = window.innerHeight - header - queryBar;
-		const cw = (canvasWidth == 0 || canvasWidth == undefined) ? 0.70 * window.innerWidth : (canvasWidth/100) * window.innerWidth;
 		setCanvasHeight(ch);
-		setCanvasWidth(cw);
 	}, [window.innerHeight]);
 
 	useEffect(() => {
@@ -396,6 +394,7 @@ export default function App() {
 		setLinks([]);
 		setRootSource("");
 		setActiveNode(undefined);
+		setDefinitions([]);
 	}
 
 	function __debug__showStates() {
@@ -457,7 +456,7 @@ export default function App() {
 
 	function attachDefinitionsListener() {
 		Connection.on("definitionsListener", (arg) => {
-			if (arg != null) {
+			if (arg != null && arg != signals.complete) {
 				const keyValPair = (arg as string).split("::");
 				const definition: IKeyValuePair = {
 					key: keyValPair[0],
@@ -507,10 +506,10 @@ export default function App() {
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
 					</div>
-					<div className="absolute z-10 top-36 left-6">
+					<div style={{height: `${(canvasHeight as number) - 76}px`}} className="absolute z-10 top-36 left-6 overflow-y-scroll">
 						{
 							definitions.map((definition, index) => (
-								<div className="bg-white py-2 px-4 w-fit mb-2 rounded-md shadow-md" key={index}>
+								<div className="bg-white py-2 px-4 w-fit mb-4 rounded-md shadow-md" key={index}>
 									<p className="text-sm font-semibold" key={index + 1}>{definition.key}</p>
 									<p className="text-sm" key={index + 2}>{definition.value}</p>
 								</div>
