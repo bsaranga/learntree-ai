@@ -35,5 +35,16 @@ namespace learntree_ai_server.Hubs
             var cancellationToken = await correlator.CreateNewCancellationCorrelation(chatModel.ConnectionId);
             await queryService.StandardExplanation(chatModel.ConnectionId, chatModel.Concept, chatModel.Domain, chatModel.IncludeEquations, chatModel.IncludeCode, cancellationToken);
         }
+
+        public override async Task OnConnectedAsync()
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"user_{Context.ConnectionId}");
+            await base.OnConnectedAsync();
+        }
+
+        public override Task OnDisconnectedAsync(Exception? exception)
+        {
+            return base.OnDisconnectedAsync(exception);
+        }
     }
 }

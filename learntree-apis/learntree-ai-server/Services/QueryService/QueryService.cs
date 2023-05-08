@@ -157,7 +157,7 @@ namespace learntree_ai_server.Services.QueryService
                                 if (objay.Count > 0)
                                 {
                                     var readChunk = objay["content"]?.ToString();
-                                    await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk, cancellationToken);
+                                    await HubContext.Clients.Group($"user_{connectionId}").SendAsync("captureDescription", readChunk, cancellationToken);
                                 }
                             }
                         }
@@ -166,7 +166,7 @@ namespace learntree_ai_server.Services.QueryService
                 }
 
                 var key = correlator.RemoveCorrelation(cancellationToken);
-                await HubContext.Clients.Client(connectionId).SendAsync("processCorrelation", $"REMOVE:{key}", cancellationToken: cancellationToken);
+                await HubContext.Clients.Group($"user_{connectionId}").SendAsync("processCorrelation", $"REMOVE:{key}", cancellationToken: cancellationToken);
                 correlator.ShowAllCancellationTokens();
             }
             catch (Exception ex)
@@ -219,7 +219,7 @@ namespace learntree_ai_server.Services.QueryService
                             if (objay.Count > 0)
                             {
                                 var readChunk = objay["content"]?.ToString();
-                                await HubContext.Clients.Client(connectionId).SendAsync("captureDescription", readChunk);
+                                await HubContext.Clients.Group($"user_{connectionId}").SendAsync("captureDescription", readChunk);
                             }
                         }
                     }
@@ -286,7 +286,7 @@ namespace learntree_ai_server.Services.QueryService
                                         {
                                             Console.WriteLine(str);
                                             if (!str.Contains(':'))
-                                                await HubContext.Clients.Client(connectionId).SendAsync("captureWS", str);
+                                                await HubContext.Clients.Group($"user_{connectionId}").SendAsync("captureWS", str);
                                         }
                                     }
                                     readBuffer = "";
@@ -297,7 +297,7 @@ namespace learntree_ai_server.Services.QueryService
                 }
                 else break;
             }
-            await HubContext.Clients.Client(connectionId).SendAsync("captureWS", "__DONE__");
+            await HubContext.Clients.Group($"user_{connectionId}").SendAsync("captureWS", "__DONE__");
         }
 
         public async Task<ChatCompletion?> Classifier(string query)
@@ -367,69 +367,74 @@ namespace learntree_ai_server.Services.QueryService
         {
             try
             {
-                var parser = new FlatJsonStreamParser();
-
-                parser.OnValueAdded += async (keyVal) =>
+                if (!string.IsNullOrEmpty(connectionId) && !string.IsNullOrEmpty(query))
                 {
-                    await HubContext.Clients.Client(connectionId).SendAsync("definitionsListener", $"{keyVal.First()}::{keyVal.Last()}");
-                    Console.WriteLine($"{keyVal.First()}::{keyVal.Last()}");
-                };
+                    var parser = new FlatJsonStreamParser();
 
-                var body = new
-                {
-                    model = Model,
-                    messages = new List<dynamic> {
+                    parser.OnValueAdded += async (keyVal) =>
+                    {
+                        await HubContext.Clients.Group($"user_{connectionId}").SendAsync("definitionsListener", $"{keyVal.First()}::{keyVal.Last()}");
+                        Console.WriteLine($"{keyVal.First()}::{keyVal.Last()}");
+                    };
+
+                    var body = new
+                    {
+                        model = Model,
+                        messages = new List<dynamic> {
                         new {
                             role = "user",
                             content = query
                         }
                     },
-                    temperature = 0.1,
-                    stream = true
-                };
+                        temperature = 0.1,
+                        stream = true
+                    };
 
-                var serializedBody = JsonConvert.SerializeObject(body);
-                var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
-                var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
-                {
-                    Content = httpContent
-                };
-
-                var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
-
-                using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken);
-                var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-                var buffer = new byte[4096];
-
-                while (true)
-                {
-                    var readCount = await stream.ReadAsync(buffer);
-                    var data = Encoding.UTF8.GetString(buffer, 0, readCount);
-                    var filtered = data.Split('\n').Where(d => !string.IsNullOrEmpty(d));
-                    foreach (var item in filtered)
+                    var serializedBody = JsonConvert.SerializeObject(body);
+                    var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
                     {
-                        var jsonChunk = item?[6..];
-                        if (!string.IsNullOrEmpty(jsonChunk) && jsonChunk != "[DONE]")
+                        Content = httpContent
+                    };
+
+                    var httpCompletionOption = HttpCompletionOption.ResponseHeadersRead;
+
+                    using var response = await httpClient.SendAsync(httpRequest, httpCompletionOption, cancellationToken);
+                    var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+                    var buffer = new byte[4096];
+
+                    while (true)
+                    {
+                        var readCount = await stream.ReadAsync(buffer);
+                        var data = Encoding.UTF8.GetString(buffer, 0, readCount);
+                        var filtered = data.Split('\n').Where(d => !string.IsNullOrEmpty(d));
+                        foreach (var item in filtered)
                         {
-                            var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk);
-                            if (deserialized != null)
+                            var jsonChunk = item?[6..];
+                            if (!string.IsNullOrEmpty(jsonChunk) && jsonChunk != "[DONE]")
                             {
-                                var objay = (JObject) deserialized.choices[0].delta;
-                                if (objay.Count > 0)
+                                var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk);
+                                if (deserialized != null)
                                 {
-                                    var readChunk = objay["content"]?.ToString();
-                                    parser.ParseChunk(readChunk);
+                                    var objay = (JObject)deserialized.choices[0].delta;
+                                    if (objay.Count > 0)
+                                    {
+                                        var readChunk = objay["content"]?.ToString();
+                                        parser.ParseChunk(readChunk);
+                                        Console.Write(readChunk);
+                                    }
                                 }
                             }
                         }
+                        if (readCount <= 0) break;
                     }
-                    if (readCount <= 0) break;
+
+                    Console.WriteLine("Done");
                 }
-                Console.WriteLine("Done");
             }
             catch (Exception ex)
             {
-                this.logger.LogError(ex, "READ ERROR");
+                logger.LogError(ex, "READ ERROR");
             }
         }
     }
