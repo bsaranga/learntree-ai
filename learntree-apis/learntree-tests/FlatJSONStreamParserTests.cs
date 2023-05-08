@@ -287,7 +287,7 @@ namespace learntree_tests
         {
             var parser = new FlatJsonStreamParser();
             
-            parser.OnValueAdded += (keyVal) => testOutputHelper.WriteLine($"{keyVal.First()} : {keyVal.Last()}");
+            parser.OnValueAdded += async (keyVal) => testOutputHelper.WriteLine($"{keyVal.First()} : {keyVal.Last()}");
 
             foreach (var chunk in chunks)
             {
