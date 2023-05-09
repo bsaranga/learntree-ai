@@ -226,8 +226,8 @@ export default function App() {
 	}
 
 	useEffect(() => {
-		console.log("....Calling use effect....");
-		if (tempEntities.length > 0) {
+		if (tempEntities.length > 1) {
+			console.log(tempEntities);
 			const entities = tempEntities.slice(0, tempEntities.length - 1);
 			const selectedTopic = (graphNodes.filter(n => n.id == rootSource)[0] as GraphNode).name;
 			const query = `define the entities in the entities list within the context of ${selectedTopic} in 10 words, and output it in the following JSON schema: {"entityName": "definition"}. Entities: [${entities.join(", ")}]`;
@@ -456,6 +456,7 @@ export default function App() {
 
 	function attachDefinitionsListener() {
 		Connection.on("definitionsListener", (arg) => {
+			console.log(arg);
 			if (arg != null && arg != signals.complete) {
 				const keyValPair = (arg as string).split("::");
 				const definition: IKeyValuePair = {

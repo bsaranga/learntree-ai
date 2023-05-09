@@ -18,12 +18,13 @@ namespace learntree_ai_server.Utilities
 
         private string cache = string.Empty;
 
-        public void ParseChunk(string chunk)
+        public async Task ParseChunk(string chunk)
         {
-            if (chunk != null)
+            if (chunk != null && OnValueAdded != null)
             {
                 if (ParseObjectBeginning(chunk))
                 {
+                    Console.WriteLine("__________Object Beginning");
                     if (objectCaptureStarted)
                         throw new Exception("Parser Error: Nested objects are not allowed.");
                     objectCaptureStarted = true;
@@ -40,12 +41,14 @@ namespace learntree_ai_server.Utilities
                     // Parse
                     if (chunk == " \"" && !valueCaptureStarted)
                     {
+                        Console.WriteLine("__________Property Capture Started");
                         propertyCaptureStarted = true;
                         chunk = string.Empty;
                     }
 
                     if (chunk == "\":")
                     {
+                        Console.WriteLine("__________Property Capture Ended");
                         propertyCaptureStarted = false;
                         valueCaptureStarted = true;
                         Keys.Add(cache);
@@ -56,15 +59,21 @@ namespace learntree_ai_server.Utilities
                     if (chunk == " \"" && !propertyCaptureStarted)
                     {
                         chunk = string.Empty;
+                        Console.WriteLine("___VALUE CAPTURE START TOKEN");
                     }
 
                     if (chunk == "\",\n" || chunk == "\"\n")
                     {
+                        Console.WriteLine("__________Value Capture Ended");
                         valueCaptureStarted = false;
                         Values.Add(cache);
-                        InvokeEventHandler();
+                        await InvokeEventHandler();
+                        Console.WriteLine("____ADDED TO VALUE LIST____");
                         chunk = string.Empty;
                         cache = string.Empty;
+                    } else
+                    {
+                        Console.WriteLine(chunk);
                     }
 
                     if (propertyCaptureStarted || valueCaptureStarted)
@@ -87,9 +96,10 @@ namespace learntree_ai_server.Utilities
             return regex.IsMatch(chunk.TrimEnd());
         }
 
-        private void InvokeEventHandler()
+        private async Task InvokeEventHandler()
         {
-            OnValueAdded?.Invoke(new string[] { Keys.Last(), Values.Last() }).Wait();
+            if (OnValueAdded != null)
+                await OnValueAdded.Invoke(new string[] { Keys.Last(), Values.Last() });
         }
     }
 }

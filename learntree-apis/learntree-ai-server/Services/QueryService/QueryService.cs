@@ -21,6 +21,40 @@ namespace learntree_ai_server.Services.QueryService
         private readonly ILogger<QueryService> logger;
         private readonly IHubContext<QueryHub> HubContext;
 
+        internal string? currentConnectionId;
+
+        private readonly FlatJsonStreamParser parser;
+
+        private readonly HubCorrelation correlator;
+
+        public QueryService(ILogger<QueryService> logger, IConfiguration configuration, IHubContext<QueryHub> hubContext, HubCorrelation correlator)
+        {
+            this.correlator = correlator;
+            this.logger = logger;
+            this.HubContext = hubContext;
+            OrganizationId = configuration["OrganizationId"];
+            Model = configuration["Model"];
+            Uri = configuration["GptCompletionUri"];
+            ApiKey = configuration["APIKey"];
+
+            httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ApiKey}");
+            httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
+
+            parser = new FlatJsonStreamParser();
+            parser.OnValueAdded += async (keyVal) =>
+            {
+                await HubContext.Clients.Group($"user_{currentConnectionId}").SendAsync("definitionsListener", $"{keyVal.First()}::{keyVal.Last()}");
+                Console.WriteLine($"{keyVal.First()}::{keyVal.Last()}");
+            };
+        }
+
+        public QueryService For (string connectionId)
+        {
+            this.currentConnectionId = connectionId;
+            return this;
+        }
+
         private readonly List<string> ExclusionList = new()
         {
             "i'msorry",
@@ -63,22 +97,6 @@ namespace learntree_ai_server.Services.QueryService
             {"__usr4__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain}."},
             {"__usr5__", (string topic, string domain) => $"Explain {string.Join(", ", topic)}within the field of {domain}. Include equations as latex wrapped by $$."},
         };
-        private readonly HubCorrelation correlator;
-
-        public QueryService(ILogger<QueryService> logger, IConfiguration configuration, IHubContext<QueryHub> hubContext, HubCorrelation correlator)
-        {
-            this.correlator = correlator;
-            this.logger = logger;
-            this.HubContext = hubContext;
-            OrganizationId = configuration["OrganizationId"];
-            Model = configuration["Model"];
-            Uri = configuration["GptCompletionUri"];
-            ApiKey = configuration["APIKey"];
-
-            httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ApiKey}");
-            httpClient.DefaultRequestHeaders.Add("OpenAI-Organization", OrganizationId);
-        }
 
         public async Task<ChatCompletion?> Chat(GPTRequestModel gptRequestModel) {
             
@@ -164,6 +182,7 @@ namespace learntree_ai_server.Services.QueryService
                     }
                     else break;
                 }
+                Console.WriteLine("Done");
 
                 var key = correlator.RemoveCorrelation(cancellationToken);
                 await HubContext.Clients.Group($"user_{connectionId}").SendAsync("processCorrelation", $"REMOVE:{key}", cancellationToken: cancellationToken);
@@ -226,6 +245,8 @@ namespace learntree_ai_server.Services.QueryService
                 }
                 else break;
             }
+
+            Console.WriteLine("Done");
         }
 
         public async Task GetRelatedTopics(string connectionId, string topic, string domain, CancellationToken? cancellationToken = null) {
@@ -297,6 +318,7 @@ namespace learntree_ai_server.Services.QueryService
                 }
                 else break;
             }
+            Console.WriteLine("Done");
             await HubContext.Clients.Group($"user_{connectionId}").SendAsync("captureWS", "__DONE__");
         }
 
@@ -365,18 +387,12 @@ namespace learntree_ai_server.Services.QueryService
 
         public async Task GetDefinitions(string connectionId, string query, CancellationToken cancellationToken)
         {
+            Console.WriteLine($"ConnectionId: {connectionId}\nQuery: {query}");
+
             try
             {
                 if (!string.IsNullOrEmpty(connectionId) && !string.IsNullOrEmpty(query))
                 {
-                    var parser = new FlatJsonStreamParser();
-
-                    parser.OnValueAdded += async (keyVal) =>
-                    {
-                        await HubContext.Clients.Group($"user_{connectionId}").SendAsync("definitionsListener", $"{keyVal.First()}::{keyVal.Last()}");
-                        Console.WriteLine($"{keyVal.First()}::{keyVal.Last()}");
-                    };
-
                     var body = new
                     {
                         model = Model,
@@ -420,8 +436,13 @@ namespace learntree_ai_server.Services.QueryService
                                     if (objay.Count > 0)
                                     {
                                         var readChunk = objay["content"]?.ToString();
-                                        parser.ParseChunk(readChunk);
+                                        await parser.ParseChunk(readChunk);
                                         Console.Write(readChunk);
+
+                                        // TODO:
+                                        /*
+                                         * Write all the incoming chunks to a file and use those as input data to run the unit tests of the parser.
+                                         */
                                     }
                                 }
                             }

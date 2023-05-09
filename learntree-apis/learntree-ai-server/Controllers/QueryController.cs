@@ -43,7 +43,7 @@ namespace learntree_ai_server.Controllers
         {
             try
             {
-                var chatResponse = queryService.GetDefinitions(connectionId, query, CancellationToken.None);
+                var chatResponse = queryService.For(connectionId).GetDefinitions(connectionId, query, CancellationToken.None);
                 return Ok("Requested");
             }
             catch (Exception ex)
