@@ -1,0 +1,351 @@
+
+{
+
+ 
+ "
+G
+ly
+c
+eral
+dehyde
+":
+ "
+Simple
+st
+ ald
+ose
+ mon
+os
+ac
+char
+ide
+ with
+ three
+ carbon
+ atoms
+",
+
+ 
+ "
+Gl
+ucose
+":
+ "
+A
+ six
+-car
+bon
+ ald
+oh
+ex
+ose
+ mon
+os
+ac
+char
+ide
+",
+
+ 
+ "
+Fr
+uctose
+":
+ "
+A
+ six
+-car
+bon
+ ket
+oh
+ex
+ose
+ mon
+os
+ac
+char
+ide
+",
+
+ 
+ "
+Gal
+act
+ose
+":
+ "
+A
+ six
+-car
+bon
+ ald
+oh
+ex
+ose
+ mon
+os
+ac
+char
+ide
+",
+
+ 
+ "
+A
+ld
+ose
+":
+ "
+A
+ mon
+os
+ac
+char
+ide
+ with
+ an
+ al
+dehyde
+ functional
+ group
+",
+
+ 
+ "
+K
+et
+ose
+":
+ "
+A
+ mon
+os
+ac
+char
+ide
+ with
+ a
+ ket
+one
+ functional
+ group
+",
+
+ 
+ "
+Is
+omer
+ism
+":
+ "
+The
+ existence
+ of
+ two
+ or
+ more
+ compounds
+ with
+ same
+ formula
+",
+
+ 
+ "
+Ster
+eo
+chemistry
+":
+ "
+The
+ study
+ of
+ the
+ three
+-dimensional
+ arrangement
+ of
+ atoms
+",
+
+ 
+ "
+An
+omers
+":
+ "
+Is
+omers
+ that
+ differ
+ in
+ the
+ configuration
+ at
+ the
+ anom
+eric
+ carbon
+",
+
+ 
+ "
+Ep
+imers
+":
+ "
+Is
+omers
+ that
+ differ
+ in
+ the
+ configuration
+ at
+ one
+ carbon
+",
+
+ 
+ "
+G
+ly
+cos
+id
+ic
+ bond
+":
+ "
+A
+ co
+val
+ent
+ bond
+ between
+ two
+ mon
+os
+ac
+char
+ides
+",
+
+ 
+ "
+Reduc
+ing
+ sugar
+":
+ "
+A
+ sugar
+ that
+ can
+ reduce
+ other
+ compounds
+",
+
+ 
+ "
+Non
+-re
+du
+cing
+ sugar
+":
+ "
+A
+ sugar
+ that
+ cannot
+ reduce
+ other
+ compounds
+",
+
+ 
+ "
+M
+utar
+otation
+":
+ "
+The
+ change
+ in
+ the
+ optical
+ rotation
+ of
+ a
+ sugar
+ solution
+",
+
+ 
+ "
+G
+ly
+cos
+ylation
+":
+ "
+The
+ process
+ of
+ attaching
+ a
+ sugar
+ molecule
+ to
+ a
+ protein
+",
+
+ 
+ "
+G
+ly
+cos
+amin
+og
+ly
+c
+ans
+":
+ "
+Long
+ chains
+ of
+ complex
+ sugars
+ found
+ in
+ connect
+ive
+ tissues
+",
+
+ 
+ "
+G
+ly
+cop
+rote
+ins
+":
+ "
+Pro
+te
+ins
+ with
+ one
+ or
+ more
+ attached
+ sugar
+ molecules
+"
+
+}

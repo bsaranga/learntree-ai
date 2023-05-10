@@ -1,0 +1,148 @@
+
+{
+
+ 
+ "
+F
+atty
+ acids
+":
+ "
+Long
+ chains
+ of
+ hydro
+car
+bons
+ used
+ for
+ energy
+ storage
+.",
+
+ 
+ "
+G
+lycer
+ol
+":
+ "
+A
+ three
+-car
+bon
+ molecule
+ used
+ to
+ make
+ trig
+lycer
+ides
+ and
+ phosph
+ol
+ip
+ids
+.",
+
+ 
+ "
+Ph
+osph
+ol
+ip
+ids
+":
+ "
+L
+ip
+ids
+ with
+ a
+ phosphate
+ group
+,
+ forming
+ cell
+ membranes
+.",
+
+ 
+ "
+Ch
+olesterol
+":
+ "
+A
+ steroid
+ lipid
+ used
+ in
+ cell
+ membranes
+ and
+ hormones
+.",
+
+ 
+ "
+L
+ip
+id
+ metabolism
+":
+ "
+The
+ process
+ of
+ breaking
+ down
+ and
+ synthes
+izing
+ lip
+ids
+.",
+
+ 
+ "
+L
+ip
+id
+ signaling
+":
+ "
+L
+ip
+ids
+ used
+ to
+ transmit
+ signals
+ between
+ cells
+.",
+
+ 
+ "
+L
+ip
+id
+ bil
+ayer
+":
+ "
+A
+ double
+ layer
+ of
+ phosph
+ol
+ip
+ids
+ forming
+ cell
+ membranes
+."
+
+}

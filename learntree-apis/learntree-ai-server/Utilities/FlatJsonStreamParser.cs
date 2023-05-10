@@ -24,7 +24,6 @@ namespace learntree_ai_server.Utilities
             {
                 if (ParseObjectBeginning(chunk))
                 {
-                    Console.WriteLine("__________Object Beginning");
                     if (objectCaptureStarted)
                         throw new Exception("Parser Error: Nested objects are not allowed.");
                     objectCaptureStarted = true;
@@ -41,14 +40,12 @@ namespace learntree_ai_server.Utilities
                     // Parse
                     if (chunk == " \"" && !valueCaptureStarted)
                     {
-                        Console.WriteLine("__________Property Capture Started");
                         propertyCaptureStarted = true;
                         chunk = string.Empty;
                     }
 
                     if (chunk == "\":")
                     {
-                        Console.WriteLine("__________Property Capture Ended");
                         propertyCaptureStarted = false;
                         valueCaptureStarted = true;
                         Keys.Add(cache);
@@ -59,16 +56,17 @@ namespace learntree_ai_server.Utilities
                     if (chunk == " \"" && !propertyCaptureStarted)
                     {
                         chunk = string.Empty;
-                        Console.WriteLine("___VALUE CAPTURE START TOKEN");
                     }
 
-                    if (chunk == "\",\n" || chunk == "\"\n")
+                    if (ValueCaptureEnd(chunk) || chunk == "\",\n" || chunk == "\"\n")
                     {
-                        Console.WriteLine("__________Value Capture Ended");
                         valueCaptureStarted = false;
+                        var index = chunk.IndexOf('"');
+                        cache += chunk.Substring(0, index);
+
                         Values.Add(cache);
                         await InvokeEventHandler();
-                        Console.WriteLine("____ADDED TO VALUE LIST____");
+                        
                         chunk = string.Empty;
                         cache = string.Empty;
                     } else
@@ -100,6 +98,12 @@ namespace learntree_ai_server.Utilities
         {
             if (OnValueAdded != null)
                 await OnValueAdded.Invoke(new string[] { Keys.Last(), Values.Last() });
+        }
+
+        private bool ValueCaptureEnd(string chunk)
+        {
+            var regex = new Regex("[^(\\\"|\\s)]*\\\",?[\\n]?$");
+            return regex.IsMatch(chunk);
         }
     }
 }

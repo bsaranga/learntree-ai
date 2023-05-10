@@ -438,11 +438,6 @@ namespace learntree_ai_server.Services.QueryService
                                         var readChunk = objay["content"]?.ToString();
                                         await parser.ParseChunk(readChunk);
                                         Console.Write(readChunk);
-
-                                        // TODO:
-                                        /*
-                                         * Write all the incoming chunks to a file and use those as input data to run the unit tests of the parser.
-                                         */
                                     }
                                 }
                             }

@@ -1,0 +1,39 @@
+
+{
+
+ 
+ "
+Amy
+lose
+":
+ "
+A
+ linear
+ polymer
+ of
+ glucose
+ molecules
+ in
+ starch
+.",
+
+ 
+ "
+Amy
+lo
+pect
+in
+":
+ "
+A
+ bran
+ched
+ polymer
+ of
+ glucose
+ molecules
+ in
+ starch
+."
+
+}

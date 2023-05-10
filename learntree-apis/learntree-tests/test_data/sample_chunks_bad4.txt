@@ -1,0 +1,120 @@
+
+{
+
+ 
+ "
+G
+ly
+c
+ogenesis
+":
+ "
+The
+ process
+ of
+ converting
+ glucose
+ into
+ glyc
+ogen
+ for
+ storage
+.",
+
+ 
+ "
+P
+ent
+ose
+ phosphate
+ pathway
+":
+ "
+A
+ metabolic
+ pathway
+ that
+ generates
+ N
+AD
+PH
+ and
+ pent
+oses
+.",
+
+ 
+ "
+Car
+bohydr
+ate
+ digestion
+":
+ "
+The
+ breakdown
+ of
+ carbohydrates
+ into
+ smaller
+ molecules
+ for
+ absorption
+.",
+
+ 
+ "
+Car
+bohydr
+ate
+ absorption
+":
+ "
+The
+ process
+ of
+ absorbing
+ carbohydrates
+ into
+ the
+ bloodstream
+.",
+
+ 
+ "
+Car
+bohydr
+ate
+ transport
+":
+ "
+The
+ movement
+ of
+ carbohydrates
+ within
+ the
+ body
+.",
+
+ 
+ "
+Car
+bohydr
+ate
+ storage
+":
+ "
+The
+ storage
+ of
+ excess
+ carbohydrates
+ in
+ the
+ liver
+ and
+ muscles
+."
+
+}

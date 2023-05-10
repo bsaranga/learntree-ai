@@ -296,5 +296,70 @@ namespace learntree_tests
 
             Assert.True(true);
         }
+
+        [Fact]
+        public async Task ParseChunkedJSON_with_data_1()
+        {
+            //".\","
+            var parser = new FlatJsonStreamParser();
+            parser.OnValueAdded += async (s) => testOutputHelper.WriteLine($"{s[0]}:{s[1]}");
+
+            using (var streamReader = new StreamReader("test_data/sample_chunks_bad.txt", System.Text.Encoding.UTF8))
+            {
+                string? line;
+                while ((line = await streamReader.ReadLineAsync()) != null)
+                {
+                    await parser.ParseChunk(line);
+                }
+            }
+
+            Assert.True(parser.Keys.Count.Equals(parser.Values.Count));
+        }
+
+        [Theory]
+        [InlineData("test_data/sample_chunks_bad.txt")]
+        [InlineData("test_data/sample_chunks_bad2.txt")]
+        [InlineData("test_data/sample_chunks_bad3.txt")]
+        [InlineData("test_data/sample_chunks_bad4.txt")]
+        [InlineData("test_data/sample_chunks_bad5.txt")]
+        public async Task ParseChunkedJSON_with_previously_failed_data(string path)
+        {
+            var parser = new FlatJsonStreamParser();
+            parser.OnValueAdded += async (s) => testOutputHelper.WriteLine($"{s[0]}:{s[1]}");
+
+            using (var streamReader = new StreamReader(path, System.Text.Encoding.UTF8))
+            {
+                string? line;
+                while ((line = await streamReader.ReadLineAsync()) != null)
+                {
+                    await parser.ParseChunk(line);
+                }
+            }
+
+            Assert.True(parser.Keys.Count.Equals(parser.Values.Count));
+        }
+
+        [Theory]
+        [InlineData("test_data/sample_chunks_good.txt")]
+        [InlineData("test_data/sample_chunks_good_2.txt")]
+        [InlineData("test_data/sample_chunks_good_3.txt")]
+        [InlineData("test_data/sample_chunks_good_4.txt")]
+        [InlineData("test_data/sample_chunks_good_5.txt")]
+        public async Task ParseChunkedJSON_with_previously_passed_data(string path)
+        {
+            var parser = new FlatJsonStreamParser();
+            parser.OnValueAdded += async (s) => testOutputHelper.WriteLine($"{s[0]}:{s[1]}");
+
+            using (var streamReader = new StreamReader(path, System.Text.Encoding.UTF8))
+            {
+                string? line;
+                while ((line = await streamReader.ReadLineAsync()) != null)
+                {
+                    await parser.ParseChunk(line);
+                }
+            }
+
+            Assert.True(parser.Keys.Count.Equals(parser.Values.Count));
+        }
     }
 }

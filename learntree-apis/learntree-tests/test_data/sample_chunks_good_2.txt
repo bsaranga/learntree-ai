@@ -1,0 +1,198 @@
+
+{
+
+ 
+ "
+Mon
+os
+ac
+char
+ides
+":
+ "
+Simple
+st
+ form
+ of
+ carbohydrates
+,
+ consisting
+ of
+ a
+ single
+ sugar
+ unit
+",
+
+ 
+ "
+Dis
+ac
+char
+ides
+":
+ "
+Car
+bohydr
+ates
+ composed
+ of
+ two
+ mon
+os
+ac
+char
+ide
+ units
+ linked
+ together
+",
+
+ 
+ "
+Pol
+ys
+ac
+char
+ides
+":
+ "
+Complex
+ carbohydrates
+ made
+ up
+ of
+ many
+ mon
+os
+ac
+char
+ide
+ units
+",
+
+ 
+ "
+G
+ly
+col
+ysis
+":
+ "
+Met
+abolic
+ pathway
+ that
+ breaks
+ down
+ glucose
+ to
+ produce
+ energy
+",
+
+ 
+ "
+G
+lu
+cone
+ogenesis
+":
+ "
+Met
+abolic
+ pathway
+ that
+ synthes
+izes
+ glucose
+ from
+ non
+-car
+bohydr
+ate
+ sources
+",
+
+ 
+ "
+G
+ly
+c
+ogen
+ synthesis
+":
+ "
+Process
+ of
+ converting
+ glucose
+ into
+ glyc
+ogen
+ for
+ storage
+",
+
+ 
+ "
+G
+ly
+c
+ogen
+ol
+ysis
+":
+ "
+Process
+ of
+ breaking
+ down
+ glyc
+ogen
+ into
+ glucose
+ for
+ energy
+",
+
+ 
+ "
+Car
+bohydr
+ate
+ metabolism
+":
+ "
+The
+ chemical
+ processes
+ involved
+ in
+ the
+ breakdown
+ and
+ synthesis
+ of
+ carbohydrates
+",
+
+ 
+ "
+Car
+bohydr
+ate
+ structure
+":
+ "
+The
+ arrangement
+ of
+ atoms
+ in
+ a
+ carbohydrate
+ molecule
+"
+
+}

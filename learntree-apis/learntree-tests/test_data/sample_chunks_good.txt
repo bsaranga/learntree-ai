@@ -1,0 +1,166 @@
+
+{
+
+ 
+ "
+Pro
+te
+ins
+":
+ "
+Large
+ biom
+olecules
+ composed
+ of
+ amino
+ acids
+",
+
+ 
+ "
+En
+zym
+es
+":
+ "
+Pro
+te
+ins
+ that
+ catal
+y
+ze
+ chemical
+ reactions
+ in
+ cells
+",
+
+ 
+ "
+Car
+bohydr
+ates
+":
+ "
+M
+olecules
+ made
+ up
+ of
+ sugars
+ and
+ used
+ for
+ energy
+",
+
+ 
+ "
+L
+ip
+ids
+":
+ "
+F
+atty
+ acids
+ and
+ their
+ derivatives
+ used
+ for
+ energy
+ storage
+",
+
+ 
+ "
+N
+ucle
+ic
+ acids
+":
+ "
+M
+olecules
+ that
+ carry
+ genetic
+ information
+ in
+ cells
+",
+
+ 
+ "
+Met
+abol
+ism
+":
+ "
+The
+ chemical
+ processes
+ that
+ occur
+ within
+ a
+ living
+ organism
+",
+
+ 
+ "
+Sign
+aling
+ pathways
+":
+ "
+Communication
+ systems
+ within
+ cells
+ that
+ regulate
+ cellular
+ activities
+",
+
+ 
+ "
+Gene
+ expression
+":
+ "
+The
+ process
+ by
+ which
+ genetic
+ information
+ is
+ used
+ to
+ create
+ proteins
+",
+
+ 
+ "
+Mem
+brane
+ transport
+":
+ "
+The
+ movement
+ of
+ molecules
+ across
+ cell
+ membranes
+"
+
+}
