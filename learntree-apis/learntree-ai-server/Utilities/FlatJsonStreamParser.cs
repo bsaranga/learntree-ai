@@ -96,7 +96,7 @@ namespace learntree_ai_server.Utilities
 
         private async Task InvokeEventHandler()
         {
-            if (OnValueAdded != null)
+            if (OnValueAdded != null && Keys.Any() && Values.Any())
                 await OnValueAdded.Invoke(new string[] { Keys.Last(), Values.Last() });
         }
 

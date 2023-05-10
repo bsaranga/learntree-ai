@@ -68,11 +68,15 @@ export default function App() {
 		}
 	}, [connectionState]);
 
-	useEffect(() => {
+	console.log("Rendered...");
 
-		if (Connection.state == HubConnectionState.Disconnected) {
-			connectToSignalRHub();
-		}
+	// TODO: TAKE THIS TO THE STATE CONTAINER OR MAYBE TRY USING A REF?
+	const globalIntervalTimer = globalInterval(() => {
+		const toBeRemoved = definitions.filter(d => Math.floor((Date.now() - d.timestamp)/1000) > 4);
+		if (toBeRemoved.length > 0) console.log(toBeRemoved);
+	}, 500);
+
+	useEffect(() => {
 
 		const unsubscribe = listener.startListening({
 			actionCreator: clearParams,
@@ -80,6 +84,7 @@ export default function App() {
 		});
 		
 		return () => {
+			clearInterval(globalIntervalTimer);
 			unsubscribe({
 				cancelActive: true
 			});
@@ -227,7 +232,6 @@ export default function App() {
 
 	useEffect(() => {
 		if (tempEntities.length > 1) {
-			console.log(tempEntities);
 			const entities = tempEntities.slice(0, tempEntities.length - 1);
 			const selectedTopic = (graphNodes.filter(n => n.id == rootSource)[0] as GraphNode).name;
 			const query = `define the entities in the entities list within the context of ${selectedTopic} in 10 words, and output it in the following JSON schema: {"entityName": "definition"}. Entities: [${entities.join(", ")}]`;
@@ -461,11 +465,18 @@ export default function App() {
 				const keyValPair = (arg as string).split("::");
 				const definition: IKeyValuePair = {
 					key: keyValPair[0],
-					value: keyValPair[1]
+					value: keyValPair[1],
+					timestamp: Date.now()
 				};
 				setDefinitions(state => [definition, ...state]);
 			}
 		});
+	}
+
+	function globalInterval(callback: () => void, duration: number) {
+		return setInterval(() => {
+			callback();
+		}, duration);
 	}
 
 	function detachDefinitionsListener() {
