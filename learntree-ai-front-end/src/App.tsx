@@ -71,6 +71,7 @@ export default function App() {
 	console.log("Rendered...");
 
 	// TODO: TAKE THIS TO THE STATE CONTAINER OR MAYBE TRY USING A REF?
+	/*
 	const globalIntervalTimer = globalInterval(() => {
 		const toBeRemoved = definitions.filter(d => Math.floor((Date.now() - d.timestamp)/1000) > 4);
 		if (toBeRemoved.length > 0) {
@@ -79,6 +80,7 @@ export default function App() {
 			clearInterval(globalIntervalTimer);
 		}
 	}, 4000);
+	*/
 
 	useEffect(() => {
 
@@ -88,7 +90,7 @@ export default function App() {
 		});
 		
 		return () => {
-			clearInterval(globalIntervalTimer);
+			//clearInterval(globalIntervalTimer);
 			unsubscribe({
 				cancelActive: true
 			});
