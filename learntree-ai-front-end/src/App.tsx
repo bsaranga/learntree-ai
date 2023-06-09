@@ -70,18 +70,6 @@ export default function App() {
 
 	console.log("Rendered...");
 
-	// TODO: TAKE THIS TO THE STATE CONTAINER OR MAYBE TRY USING A REF?
-	/*
-	const globalIntervalTimer = globalInterval(() => {
-		const toBeRemoved = definitions.filter(d => Math.floor((Date.now() - d.timestamp)/1000) > 4);
-		if (toBeRemoved.length > 0) {
-			console.log(toBeRemoved);
-			setDefinitions(definitions.filter(def => !toBeRemoved.includes(def)));
-			clearInterval(globalIntervalTimer);
-		}
-	}, 4000);
-	*/
-
 	useEffect(() => {
 
 		const unsubscribe = listener.startListening({
@@ -90,7 +78,6 @@ export default function App() {
 		});
 		
 		return () => {
-			//clearInterval(globalIntervalTimer);
 			unsubscribe({
 				cancelActive: true
 			});
@@ -477,13 +464,6 @@ export default function App() {
 				setDefinitions(state => [definition, ...state]);
 			}
 		});
-	}
-
-	function globalInterval(callback: () => void, duration: number) {
-		console.log("initialized timer...");
-		return setInterval(() => {
-			callback();
-		}, duration);
 	}
 
 	function detachDefinitionsListener() {
