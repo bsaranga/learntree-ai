@@ -62,8 +62,6 @@ export default function App() {
 
 	useEffect(() => {
 		if (connectionState == HubConnectionState.Disconnected) {
-			console.error("Lost connection. Reconnecting...");
-			dispatch(disconnected());
 			connectToSignalRHub();
 		}
 	}, [connectionState]);
@@ -487,6 +485,12 @@ export default function App() {
 		setContextMenuVisibility(false);
 	}
 
+	function setPanelHorizontalWidth(initialWidth: number) {
+		if (connectionState == HubConnectionState.Connected) {
+			setCanvasWidth((initialWidth/100) * window.innerWidth);
+		}
+	}
+
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
@@ -501,7 +505,7 @@ export default function App() {
 				disconnectable={disconnectable}
 				disconnect={disconnectNodeHandler} />
 			<PanelGroup direction="horizontal">
-				<Panel order={1} minSize={65} maxSize={75} onResize={w => setCanvasWidth((w/100) * window.innerWidth)}>
+				<Panel order={1} maxSize={70} onResize={setPanelHorizontalWidth}>
 					<div className="absolute z-10 bottom-8 left-6">
 						<LabelledCheckbox label="Strict" tooltip="Strict mode stays relevant to the initial topic" onCheck={(e) => dispatch(setStrictMode(e.target.checked as boolean))}/>
 					</div>
@@ -515,34 +519,37 @@ export default function App() {
 							))
 						}
 					</div>
-					<ForceGraph2D graphData={{
-						nodes: graphNodes,
-						links: graphLinks
-					}}
-					ref={graphRef}
-					nodeCanvasObject={canvasCustomizer}
-					linkWidth={2}
-					linkCurvature={l => {
-						if (((l.target as GraphNode).connections as number) > 1)
-							return 0.2;
-						return 0;
-					}}
-					linkColor={l => {
-						if (((l.target as GraphNode).connections as number) > 1)
-							return "#fca2a2";
-						return "#cccccc";
-					}}
-					linkDirectionalArrowRelPos={1} 
-					linkDirectionalArrowLength={5}
-					nodeVal={5}
-					onNodeClick={nodeClickHandler}
-					onNodeRightClick={contextMenuHandler}
-					enableZoomInteraction={true}
-					backgroundColor="#f4f4f4"
-					width={canvasWidth}
-					height={canvasHeight}
-					onBackgroundClick={() => setContextMenuVisibility(false)}
-					/>
+					{
+						canvasHeight != null &&
+						<ForceGraph2D graphData={{
+							nodes: graphNodes,
+							links: graphLinks
+						}}
+						ref={graphRef}
+						nodeCanvasObject={canvasCustomizer}
+						linkWidth={2}
+						linkCurvature={l => {
+							if (((l.target as GraphNode).connections as number) > 1)
+								return 0.2;
+							return 0;
+						}}
+						linkColor={l => {
+							if (((l.target as GraphNode).connections as number) > 1)
+								return "#fca2a2";
+							return "#cccccc";
+						}}
+						linkDirectionalArrowRelPos={1} 
+						linkDirectionalArrowLength={5}
+						nodeVal={5}
+						onNodeClick={nodeClickHandler}
+						onNodeRightClick={contextMenuHandler}
+						enableZoomInteraction={true}
+						backgroundColor="#f4f4f4"
+						width={canvasWidth}
+						height={canvasHeight}
+						onBackgroundClick={() => setContextMenuVisibility(false)}
+						/>
+					}
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
 				<Panel style={{height: canvasHeight}} defaultSize={25} order={2} maxSize={35}>

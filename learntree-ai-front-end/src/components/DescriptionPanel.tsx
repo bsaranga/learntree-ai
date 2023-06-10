@@ -28,23 +28,25 @@ export default function DescriptionPanel(props: IDescriptionPanelProps) {
 	const correlatedProcesses = useAppSelector(s => s.processCorrelation.correlations);
 
 	const Connection = props.connection;
+	const { connectionState } = props;
+	const { activeNode } = props;
+	
 	const SecondaryConnection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "secondaryHubConnection")?.connection as HubConnection;
 
 	useEffect(() => {
-		console.log("Initializing Secondary Connection");
-		if (SecondaryConnection.state == HubConnectionState.Disconnected) {
-			SecondaryConnection.start()
-				.then(() => {
-					console.log("Secondary Connection Started");
-				})
-				.catch(() => {
-					console.error("Secondary Connection Error");
-				});
+		if (connectionState == HubConnectionState.Connected) {
+			console.log("Initializing Secondary Connection");
+			if (SecondaryConnection.state == HubConnectionState.Disconnected) {
+				SecondaryConnection.start()
+					.then(() => {
+						console.log("Secondary Connection Started");
+					})
+					.catch(() => {
+						console.error("Secondary Connection Error");
+					});
+			}
 		}
-	}, [SecondaryConnection.state]);
-
-	const { connectionState } = props;
-	const { activeNode } = props;
+	}, [connectionState, SecondaryConnection.state]);
 
 	const descriptionRef = useRef<HTMLDivElement>(null);
 
