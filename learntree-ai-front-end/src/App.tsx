@@ -23,14 +23,15 @@ import { IClassification, classifyAsync } from "./utilities/classifyAsync";
 import { mathematicalDomains, softwareDomains } from "./utilities/domains";
 import signals from "./utilities/webSocketSignals";
 import IKeyValuePair from "./models/ui/IKeyValue";
+import { useStore } from "react-redux";
+import IMainParameters from "./store/interfaces/IMainParams";
 
 const debug = configuration.debug_mode;
 		
 export default function App() {
 
 	const Connection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "mainHubConnection")?.connection as HubConnection;
-
-	const mainParams = useAppSelector(s => s.mainParams);
+	const ltStore = useStore();
 	const chatContext = useAppSelector(s => s.chatContext);
 	const connectionState = useAppSelector(s => s.hubConnectionState.connection);
 
@@ -248,6 +249,7 @@ export default function App() {
 	}
 
 	function invoke_getRelatedTopics() {
+		const { mainParams }: {mainParams:IMainParameters} = (ltStore.getState() as any);
 		const concept = chatContext.Concept;
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
 		
@@ -292,6 +294,8 @@ export default function App() {
 	}
 
 	function invoke_explainLikeImFive(selectedNode: GraphNode) {
+		const { mainParams }: {mainParams:IMainParameters} = (ltStore.getState() as any);
+
 		const concept = chatContext.Concept;
 		
 		console.log(`Requesting for: ${concept}`);
@@ -320,6 +324,7 @@ export default function App() {
 	}
 
 	function invoke_standardExplanation(selectedNode: GraphNode) {
+		const { mainParams }: {mainParams:IMainParameters} = (ltStore.getState() as any);
 		
 		const classification: IClassification = {
 			showCode: false,
@@ -494,16 +499,19 @@ export default function App() {
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
-			<ContextMenu
-				activeNode={activeNode as GraphNode} 
-				eli5={eli5ExplanationHandler} 
-				standard={standardExplanationhandler} 
-				onPointerLeave={contextHandler_onPointerLeave} 
-				visibility={contextMenuVisibility} 
-				x={contextMenuPos[0]} 
-				y={contextMenuPos[1]}
-				disconnectable={disconnectable}
-				disconnect={disconnectNodeHandler} />
+			{
+				contextMenuVisibility &&
+				<ContextMenu
+					activeNode={activeNode as GraphNode} 
+					eli5={eli5ExplanationHandler} 
+					standard={standardExplanationhandler} 
+					onPointerLeave={contextHandler_onPointerLeave} 
+					visibility={contextMenuVisibility} 
+					x={contextMenuPos[0]} 
+					y={contextMenuPos[1]}
+					disconnectable={disconnectable}
+					disconnect={disconnectNodeHandler} />
+			}
 			<PanelGroup direction="horizontal">
 				<Panel order={1} maxSize={70} onResize={setPanelHorizontalWidth}>
 					<div className="absolute z-10 bottom-8 left-6">

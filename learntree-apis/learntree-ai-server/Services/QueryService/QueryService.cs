@@ -269,7 +269,7 @@ namespace learntree_ai_server.Services.QueryService
                 };
 
                 var serializedBody = JsonConvert.SerializeObject(body);
-                var httpContent = new StringContent(serializedBody, System.Text.Encoding.UTF8, "application/json");
+                var httpContent = new StringContent(serializedBody, Encoding.UTF8, "application/json");
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
                 {
                     Content = httpContent
@@ -295,10 +295,10 @@ namespace learntree_ai_server.Services.QueryService
                             if (jsonChunk != "[DONE]")
                             {
                                 var deserialized = JsonConvert.DeserializeObject<dynamic>(jsonChunk)!;
-                                var objay = (JObject)deserialized?.choices[0].delta!;
-                                if (objay.Count > 0)
+                                JObject? objectJson = deserialized?.choices[0].delta;
+                                if (objectJson != null && objectJson.ContainsKey("content"))
                                 {
-                                    var readChunk = objay["content"]?.ToString();
+                                    var readChunk = objectJson["content"]?.ToString();
                                     if (readChunk != ",")
                                     {
                                         readBuffer += readChunk;

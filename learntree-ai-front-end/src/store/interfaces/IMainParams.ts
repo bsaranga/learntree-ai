@@ -1,7 +1,7 @@
-interface IMainParamters {
+interface IMainParameters {
     concept: string,
     domain: string,
     strictMode?: boolean
 }
 
-export default IMainParamters;
+export default IMainParameters;

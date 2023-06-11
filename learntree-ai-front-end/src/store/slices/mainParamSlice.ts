@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import IMainParamters from "../interfaces/IMainParams";
+import IMainParameters from "../interfaces/IMainParams";
 
-const initialState: IMainParamters = {
+const initialState: IMainParameters = {
 	concept: "",
 	domain: "",
 	strictMode: false
