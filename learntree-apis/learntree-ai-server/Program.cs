@@ -2,11 +2,15 @@ using learntree_ai_server.Cache;
 using learntree_ai_server.Hubs;
 using learntree_ai_server.Services.CorrelationService;
 using learntree_ai_server.Services.QueryService;
-using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddLogging(loggingBuilder =>
+{
+    loggingBuilder.AddSeq(builder.Configuration.GetSection("Seq"));
+});
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
