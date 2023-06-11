@@ -8,7 +8,7 @@ import canvasCustomizer from "./utilities/canvasCustomizer";
 import DescriptionPanel from "./components/DescriptionPanel";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
@@ -25,10 +25,12 @@ import signals from "./utilities/webSocketSignals";
 import IKeyValuePair from "./models/ui/IKeyValue";
 import { useStore } from "react-redux";
 import IMainParameters from "./store/interfaces/IMainParams";
+import { attachActiveNode, setContextDisplay, setScreenPos } from "./store/slices/contextMenuSlice";
+import { cloneDeep } from "lodash";
 
 const debug = configuration.debug_mode;
 		
-export default function App() {
+const App = memo(function App() {
 
 	const Connection = useContext(HubPoolContext)?.connectionPool.find(c => c.name == "mainHubConnection")?.connection as HubConnection;
 	const ltStore = useStore();
@@ -167,7 +169,7 @@ export default function App() {
 
 						setNodes(arr => {
 							if (!arr.map(n => n.id).includes(node.id)) {
-								setTempEntities(arr => [...arr, node.name]);
+								//setTempEntities(arr => [...arr, node.name]);
 								return [...arr, node];
 							}
 							return [...arr];
@@ -204,7 +206,7 @@ export default function App() {
 						});
 
 						if (graphRef.current != null) {
-
+							
 							graphRef.current.d3Force("link", forceLink().distance((link) => {
 							
 								return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + ((link.source as GraphNode).radius as number);
@@ -496,6 +498,19 @@ export default function App() {
 		}
 	}
 
+	function contextShow(node: NodeObject, event: MouseEvent) {
+		event.preventDefault();
+		const activeNode = cloneDeep(graphNodes.filter(n => n.id == node.id)[0]);
+		const screenPos = graphRef.current.graph2ScreenCoords(node.x as number, node.y as number);
+		dispatch(attachActiveNode(activeNode));
+		dispatch(setContextDisplay(true));
+		dispatch(setScreenPos([screenPos.x, screenPos.y]));
+	}
+
+	function contextHide() {
+		dispatch(setContextDisplay(false));
+	}
+
 	return (
 		<div>
 			{debug && <button tabIndex={-1} className="bg-slate-300" onClick={__debug__showStates}>Show States</button>}
@@ -507,7 +522,7 @@ export default function App() {
 					standard={standardExplanationhandler} 
 					onPointerLeave={contextHandler_onPointerLeave} 
 					visibility={contextMenuVisibility} 
-					x={contextMenuPos[0]} 
+					x={contextMenuPos[0]}
 					y={contextMenuPos[1]}
 					disconnectable={disconnectable}
 					disconnect={disconnectNodeHandler} />
@@ -550,12 +565,13 @@ export default function App() {
 						linkDirectionalArrowLength={5}
 						nodeVal={5}
 						onNodeClick={nodeClickHandler}
-						onNodeRightClick={contextMenuHandler}
+						onNodeRightClick={contextShow}
 						enableZoomInteraction={true}
 						backgroundColor="#f4f4f4"
+						autoPauseRedraw={true}
 						width={canvasWidth}
 						height={canvasHeight}
-						onBackgroundClick={() => setContextMenuVisibility(false)}
+						onBackgroundClick={contextHide}
 						/>
 					}
 				</Panel>
@@ -566,4 +582,6 @@ export default function App() {
 			</PanelGroup>
 		</div>
 	);
-}
+});
+
+export default App;

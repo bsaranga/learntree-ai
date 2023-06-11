@@ -5,6 +5,7 @@ import mainParams from "./slices/mainParamSlice";
 import description from "./slices/descriptionSlice";
 import processCorrelation from "./slices/processCorrelationSlice";
 import connectionPoolSlice from "./slices/connectionPoolSlice";
+import contextMenuSlice from "./slices/contextMenuSlice";
 
 export const listener = createListenerMiddleware();
 
@@ -15,7 +16,8 @@ const store = configureStore({
 		mainParams,
 		description,
 		processCorrelation,
-		connectionPoolSlice
+		connectionPoolSlice,
+		contextMenuSlice
 	},
 	middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listener.middleware)
 });
