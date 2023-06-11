@@ -2,6 +2,7 @@ using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
 using learntree_ai_server.Services.QueryService;
 using Microsoft.AspNetCore.Mvc;
+using NRedisStack.Search;
 
 namespace learntree_ai_server.Controllers
 {
@@ -71,6 +72,23 @@ namespace learntree_ai_server.Controllers
             catch (Exception ex)
             {
                 logger.LogError(ex, "Classify method failure");
+                return BadRequest();
+            }
+        }
+
+        [HttpGet("pos")]
+        public async Task<IActionResult> GetPartsOfSpeech([FromQuery] string text)
+        {
+            try
+            {
+                var partsOfSpeech = (await queryService.GetPartsOfSpeech(text))?.Choices?.FirstOrDefault()?.Message?.Content;
+                var splitPOS = partsOfSpeech?.Split(',').Select(c => c.ToLower().Trim().Replace(".", string.Empty));
+                return Ok(splitPOS);
+            }
+            catch (Exception ex)
+            {
+
+                logger.LogError(ex, "POS method failure");
                 return BadRequest();
             }
         }

@@ -1,5 +1,4 @@
 using System.Text;
-using System.Threading;
 using learntree_ai_server.Hubs;
 using learntree_ai_server.Models.RequestModels;
 using learntree_ai_server.Models.ResponseModels.GPT;
@@ -472,6 +471,35 @@ namespace learntree_ai_server.Services.QueryService
             {
                 logger.LogError(ex, "READ ERROR");
             }
+        }
+        public async Task<ChatCompletion?> GetPartsOfSpeech(string text)
+        {
+            string result;
+            var body = new
+            {
+                model = Model,
+                messages = new List<dynamic> {
+                    new {
+                        role = "user",
+                        content = $"List parts of speech in order for the following text:\n\"{text}\""
+                    }
+                },
+                temperature = 0.7
+            };
+
+            var serializedBody = JsonConvert.SerializeObject(body);
+            var httpContent = new StringContent(serializedBody, Encoding.UTF8, "application/json");
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, Uri)
+            {
+                Content = httpContent
+            };
+
+            using (var response = await httpClient.SendAsync(httpRequest))
+            {
+                result = await response.Content.ReadAsStringAsync();
+            }
+
+            return JsonConvert.DeserializeObject<ChatCompletion>(result);
         }
     }
 }
