@@ -479,9 +479,19 @@ namespace learntree_ai_server.Services.QueryService
             {
                 model = Model,
                 messages = new List<dynamic> {
+                    new
+                    {
+                        role = "system",
+                        content = "Provide output only as comma seperated values"
+                    },
+                    new
+                    {
+                        role = "system",
+                        content = "Use the following parts of speech for the classification:\nadjective,adverb,noun,verb,proper-noun,interjection,conjunction,preposition,determiner,pronoun,punctuation,symbol,auxilary-verb"
+                    },
                     new {
                         role = "user",
-                        content = $"List parts of speech in order for the following text:\n\"{text}\""
+                        content = $"List parts of speech as CSV in order for the following text:\n\"{text}\""
                     }
                 },
                 temperature = 0.7

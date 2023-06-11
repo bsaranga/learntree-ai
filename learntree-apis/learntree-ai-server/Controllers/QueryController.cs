@@ -82,7 +82,8 @@ namespace learntree_ai_server.Controllers
             try
             {
                 var partsOfSpeech = (await queryService.GetPartsOfSpeech(text))?.Choices?.FirstOrDefault()?.Message?.Content;
-                var splitPOS = partsOfSpeech?.Split(',').Select(c => c.ToLower().Trim().Replace(".", string.Empty));
+                var preFilter = partsOfSpeech?.Replace(" ", string.Empty).Replace('\n', ',');
+                var splitPOS = preFilter?.Split(',').Select(c => c.ToLower().Trim().Replace(".", string.Empty));
                 return Ok(splitPOS);
             }
             catch (Exception ex)
