@@ -8,7 +8,7 @@ import canvasCustomizer from "./utilities/canvasCustomizer";
 import DescriptionPanel from "./components/DescriptionPanel";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { capitalizeFirstLetter } from "./utilities/capitalize";
-import { memo, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SimulationNodeDatum, forceLink, forceManyBody } from "d3";
 import IChatRequestModel from "./models/requestModels/IChatRequestModel";
 import LabelledCheckbox from "./components/base_components/LabelledCheckbox";
@@ -27,6 +27,7 @@ import { useStore } from "react-redux";
 import IMainParameters from "./store/interfaces/IMainParams";
 import { attachActiveNode, setContextDisplay, setScreenPos } from "./store/slices/contextMenuSlice";
 import { cloneDeep } from "lodash";
+import { setRootNode } from "./store/slices/graphSlice";
 
 const debug = configuration.debug_mode;
 		
@@ -410,6 +411,7 @@ const App = memo(function App() {
 		event.preventDefault();
 		setTempEntities([]);
 		setRootSource(node.id as string);
+		dispatch(setRootNode(node.id as string)); // new external state, continue this process
 		dispatch(setQueryState({
 			Concept: (node as GraphNode).name,
 			Domain: chatContext.Domain

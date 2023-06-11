@@ -6,6 +6,7 @@ import description from "./slices/descriptionSlice";
 import processCorrelation from "./slices/processCorrelationSlice";
 import connectionPoolSlice from "./slices/connectionPoolSlice";
 import contextMenuSlice from "./slices/contextMenuSlice";
+import graphSlice from "./slices/graphSlice";
 
 export const listener = createListenerMiddleware();
 
@@ -17,7 +18,8 @@ const store = configureStore({
 		description,
 		processCorrelation,
 		connectionPoolSlice,
-		contextMenuSlice
+		contextMenuSlice,
+		graphSlice
 	},
 	middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listener.middleware)
 });
