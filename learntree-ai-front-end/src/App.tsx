@@ -28,6 +28,7 @@ import IMainParameters from "./store/interfaces/IMainParams";
 import { attachActiveNode, setContextDisplay, setScreenPos } from "./store/slices/contextMenuSlice";
 import { cloneDeep } from "lodash";
 import { setRootNode } from "./store/slices/graphSlice";
+import LTForceGraph from "./components/Graph";
 
 const debug = configuration.debug_mode;
 		
@@ -213,14 +214,14 @@ const App = memo(function App() {
 								return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + ((link.source as GraphNode).radius as number);
 							}));
 	
-							graphRef.current.d3Force("charge", forceManyBody().strength(-100).distanceMin(0.1));
+							graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(1));
 						}
 				
 						return src;
 					});
 				}
 			} else {
-				setTempEntities(arr => [...arr, "_"]);
+				//setTempEntities(arr => [...arr, "_"]);
 			}
 		});
 	}
@@ -546,6 +547,17 @@ const App = memo(function App() {
 					</div>
 					{
 						canvasHeight != null &&
+						<LTForceGraph 
+							nodes={graphNodes} 
+							links={graphLinks} 
+							ref={graphRef} 
+							canvasWidth={canvasWidth} 
+							canvasHeight={canvasHeight}
+							onClick={nodeClickHandler}
+							onRightClick={contextShow}
+							onBackgroundClick={contextHide}
+						/>
+						/*
 						<ForceGraph2D graphData={{
 							nodes: graphNodes,
 							links: graphLinks
@@ -575,6 +587,7 @@ const App = memo(function App() {
 						height={canvasHeight}
 						onBackgroundClick={contextHide}
 						/>
+						*/
 					}
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>

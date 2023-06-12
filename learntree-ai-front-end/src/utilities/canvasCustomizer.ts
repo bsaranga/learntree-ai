@@ -4,6 +4,11 @@ import interpolateColor from "./gradientColor";
 
 export default function canvasCustomizer(node: NodeObject, ctx: CanvasRenderingContext2D, scale: number) {
 	
+	/*
+	node.vx = (node.vx as number)/1000;
+	node.vy = (node.vy as number)/1000;
+	*/
+
 	ctx.imageSmoothingQuality = "high";
 	const outgoing_normalized = (node as GraphNode).outgoing as number + 1;
 	const edgeNode = (node as GraphNode).incoming == 1 && (node as GraphNode).outgoing == 0;
