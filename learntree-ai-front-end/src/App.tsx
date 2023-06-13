@@ -138,7 +138,7 @@ const App = memo(function App() {
 	useEffect(() => {
 
 		if (chatContext.Concept != "" && connectionState == HubConnectionState.Connected) {
-			invoke_getRelatedTopics();
+			invoke_getRelatedTopics(chatContext.Concept, chatContext.Domain);
 		}
 
 	}, [chatContext.Concept, chatContext.Domain]);
@@ -171,14 +171,14 @@ const App = memo(function App() {
 
 						setNodes(arr => {
 							if (!arr.map(n => n.id).includes(node.id)) {
-								//setTempEntities(arr => [...arr, node.name]);
+							//setTempEntities(arr => [...arr, node.name]);
 								return [...arr, node];
 							}
 							return [...arr];
 						});
 
 						setLinks(arr => {
-					
+				
 							const linkProjection = arr.map(e => {
 								return {
 									src: (e.source as NodeObject).id, tgt: (e.target as NodeObject).id
@@ -195,10 +195,10 @@ const App = memo(function App() {
 								setNodes(nodes => {
 									const sourceNode = nodes.filter(n => n.id == link.source)[0];
 									const targetNode = nodes.filter(n => n.id == link.target)[0];
-							
+						
 									(sourceNode.outgoing as number) += 1;
 									(targetNode.incoming as number) += 1;
-							
+						
 									return nodes;
 								});
 
@@ -208,12 +208,12 @@ const App = memo(function App() {
 						});
 
 						if (graphRef.current != null) {
-							
+						
 							graphRef.current.d3Force("link", forceLink().distance((link) => {
-							
+						
 								return ((link.target as (SimulationNodeDatum & GraphNode)).name as string).length * 2.5 + ((link.source as GraphNode).radius as number);
 							}));
-	
+
 							graphRef.current.d3Force("charge", forceManyBody().strength(-50).distanceMin(1));
 						}
 				
@@ -252,9 +252,10 @@ const App = memo(function App() {
 		Connection.off("captureWS");
 	}
 
-	function invoke_getRelatedTopics() {
+	function invoke_getRelatedTopics(concept: string, domain: string) {
+		
+		//setTempEntities([]);
 		const { mainParams }: {mainParams:IMainParameters} = (ltStore.getState() as any);
-		const concept = chatContext.Concept;
 		const conceptHash = cryptojs.MD5(concept.replace(" ", "").toLowerCase()).toString();
 		
 		const rootNode: GraphNode = {
@@ -286,7 +287,7 @@ const App = memo(function App() {
 			const transformedPayload : IChatRequestModel = {
 				Concept: subQuery,
 				ConnectionId: chatContext.ConnectionId,
-				Domain: chatContext.Domain
+				Domain: domain
 			};
 
 			Connection.send("getRelatedTopics", transformedPayload)
@@ -410,13 +411,7 @@ const App = memo(function App() {
 
 	function nodeClickHandler(node: NodeObject, event: MouseEvent) {
 		event.preventDefault();
-		setTempEntities([]);
-		setRootSource(node.id as string);
-		dispatch(setRootNode(node.id as string)); // new external state, continue this process
-		dispatch(setQueryState({
-			Concept: (node as GraphNode).name,
-			Domain: chatContext.Domain
-		}));
+		invoke_getRelatedTopics((node as GraphNode).name, chatContext.Domain);
 	}
 
 	// Context menu handlers
@@ -591,7 +586,7 @@ const App = memo(function App() {
 					}
 				</Panel>
 				<PanelResizeHandle tagName={"div"}><div className="w-1 bg-slate-100 hover:bg-slate-300 active:bg-slate-400 h-full"></div></PanelResizeHandle>
-				<Panel style={{height: canvasHeight}} defaultSize={25} order={2} maxSize={35}>
+				<Panel style={{height: canvasHeight}} defaultSize={30} order={2} maxSize={35}>
 					<DescriptionPanel connection={Connection} connectionState={connectionState} activeNode={activeNode as GraphNode} />
 				</Panel>
 			</PanelGroup>

@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface IGraphState {
+export interface IGraphState {
 	rootNode?: string
 }
 
