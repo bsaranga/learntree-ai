@@ -34,8 +34,9 @@ function __forceGraph (props: IGraphProps, ref: any) {
 		return "#cccccc";
 	}}
 	linkDirectionalArrowRelPos={1} 
-	linkDirectionalArrowLength={5}
-	nodeVal={5}
+	linkDirectionalArrowLength={4}
+	nodeVal={10}
+	nodeRelSize={0.5}
 	onNodeClick={onClick}
 	onNodeRightClick={onRightClick}
 	enableZoomInteraction={true}
@@ -44,7 +45,15 @@ function __forceGraph (props: IGraphProps, ref: any) {
 	width={canvasWidth}
 	height={canvasHeight}
 	onBackgroundClick={onBackgroundClick}
-	cooldownTime={8000}
+	cooldownTime={10000}
+	onEngineTick={() => console.log("Tick")}
+	onNodeHover={(node, prev) => console.log(node)}
+	linkLineDash={(l) => {
+		if ((l.target as GraphNode).outgoing == 0 && (l.target as GraphNode).incoming as number > 1) {
+			return [0.5,0.5];
+		}
+		return [];
+	}}
 	/>;
 }
 
