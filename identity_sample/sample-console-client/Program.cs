@@ -1,4 +1,7 @@
-﻿namespace sample_console_client
+﻿using System.ComponentModel.DataAnnotations;
+using System.Net;
+
+namespace sample_console_client
 {
     internal class Program
     {
