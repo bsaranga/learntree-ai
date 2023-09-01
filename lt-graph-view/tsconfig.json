@@ -7,7 +7,8 @@
 		"skipLibCheck": true,
 
 		/* Bundler mode */
-		"moduleResolution": "Node",
+		"moduleResolution": "Bundler",
+		"allowSyntheticDefaultImports": true,
 		"allowImportingTsExtensions": true,
 		"resolveJsonModule": true,
 		"isolatedModules": true,
@@ -22,6 +23,5 @@
 		"forceConsistentCasingInFileNames": true,
 		"types": ["@testing-library/jest-dom"]
 	},
-	"include": ["src"],
-	"references": [{ "path": "./tsconfig.node.json" }]
+	"include": ["src"]
 }
