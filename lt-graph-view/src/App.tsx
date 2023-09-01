@@ -1,7 +1,7 @@
 function App() {
 	return (
 		<>
-			<div>Vite + React</div>
+			<div>React Force Graph Tests</div>
 		</>
 	);
 }
