@@ -7,6 +7,7 @@ module.exports = {
 		"plugin:react-hooks/recommended",
 		"react-app",
 		"react-app/jest",
+		"prettier"
 	],
 	ignorePatterns: ["dist", ".eslintrc.cjs"],
 	parser: "@typescript-eslint/parser",
