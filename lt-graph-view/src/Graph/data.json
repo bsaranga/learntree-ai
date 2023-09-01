@@ -1,0 +1,16 @@
+{
+    "nodes":[
+        {
+            "id": "abc"
+        },
+        {
+            "id": "def"
+        }
+    ],
+    "links":[
+        {
+            "source": "abc",
+            "target": "def"
+        }
+    ]
+}
