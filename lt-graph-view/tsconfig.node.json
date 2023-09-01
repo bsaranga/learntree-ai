@@ -6,7 +6,8 @@
 		"moduleResolution": "Node",
 		"allowSyntheticDefaultImports": true,
 		"forceConsistentCasingInFileNames": true,
-		"strict": true
+		"strict": true,
+		"types": ["@testing-library/jest-dom"]
 	},
 	"include": ["vite.config.ts"]
 }
