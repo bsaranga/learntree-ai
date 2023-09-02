@@ -46,7 +46,6 @@ function __forceGraph (props: IGraphProps, ref: any) {
 	height={canvasHeight}
 	onBackgroundClick={onBackgroundClick}
 	cooldownTime={10000}
-	onEngineTick={() => console.log("Tick")}
 	onNodeHover={(node, prev) => console.log(node)}
 	linkLineDash={(l) => {
 		if ((l.target as GraphNode).outgoing == 0 && (l.target as GraphNode).incoming as number > 1) {
