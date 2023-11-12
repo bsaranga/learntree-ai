@@ -1,5 +1,5 @@
-﻿using lt_application.Interfaces;
-using NetMQ.Sockets;
+﻿using NetMQ.Sockets;
+using lt_application.Interfaces;
 
 namespace lt_application.Services;
 
@@ -9,8 +9,9 @@ public class ZeroMqRequestSocketService : IZeroMqSocketService, IDisposable
     private bool _disposed = false;
 
     private RequestSocket? _requestSocket;
+    private SubscriberSocket? _subscriberSocket;
     
-    public RequestSocket GetRequestSocket()
+    public RequestSocket GetRequestSocket(string address)
     {
         lock (_lock)
         {
@@ -19,7 +20,20 @@ public class ZeroMqRequestSocketService : IZeroMqSocketService, IDisposable
                 throw new ObjectDisposedException(nameof(ZeroMqRequestSocketService));
             }
 
-            return _requestSocket ??= new RequestSocket(">tcp://localhost:5555");
+            return _requestSocket ??= new RequestSocket(address);
+        }
+    }
+
+    public SubscriberSocket GetSubscriberSocket(string address)
+    {
+        lock (_lock)
+        {
+            if (_disposed)
+            {
+                throw new ObjectDisposedException(nameof(ZeroMqRequestSocketService));
+            }
+
+            return _subscriberSocket ??= new SubscriberSocket(address);
         }
     }
 
