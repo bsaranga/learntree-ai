@@ -2,6 +2,9 @@ import threading
 import zmq
 import os
 import signal
+from dotenv import load_dotenv
+
+load_dotenv()
 
 signal.signal(signal.SIGINT, 0)
 
