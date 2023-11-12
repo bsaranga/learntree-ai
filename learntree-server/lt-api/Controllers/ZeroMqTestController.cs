@@ -20,19 +20,24 @@ namespace lt_api.Controllers
         [HttpGet]
         public IActionResult GetStreamingResponse()
         {
-            var subscriber = zeroMqSocketService.GetSubscriberSocket(">tcp://localhost:5555");
-            subscriber.Subscribe("");
+            _logger.LogInformation("Sending request...");
+
+            var requestSocket = zeroMqSocketService.GetRequestSocket(">tcp://localhost:5556");
+            
+            requestSocket.SendFrame("requesting stream...");
 
             while (true)
             {
-                _logger.LogDebug("...");
+                var response = requestSocket.ReceiveFrameString();
+                _logger.LogInformation(response);
 
-                var response = subscriber.ReceiveFrameString();
-                if (response == "<end>")
+                if (!string.IsNullOrEmpty(response))
+                {
                     break;
-                else _logger.LogInformation(response);
+                }
             }
-            return Ok("Executed streaming response...");
+
+            return Ok("Requested...");
         }
     }
 }
