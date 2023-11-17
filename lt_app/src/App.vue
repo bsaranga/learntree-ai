@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from '@vue/reactivity';
-import type Topic from './models/topic';
 import topicParser from './parsers/TopicParser';
+import type Topic from './models/topic';
 
 const topic = ref<string>('electron');
 const field = ref<string>('physics');
