@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import { ref } from '@vue/reactivity';
-import { RemoteRunnable } from 'langchain/runnables/remote'
 import type Topic from './models/topic';
 
 const topic = ref<string>('electron');
 const field = ref<string>('physics');
 
 const list = ref<Topic>({ topics: ['abc', 'def', 'ghi'] });
-
-const chat = new RemoteRunnable({
-  url: "http://localhost:8000/topics"
-});
 
 async function prompt2() {
   const response = await fetch('http://localhost:8000/topics/stream', {
@@ -42,30 +37,6 @@ async function prompt2() {
   
   reader.releaseLock();
   console.log('Lock released...')
-}
-
-async function prompt() {
-  console.log('Prompting...')
-  const result = await chat.stream({"topic": topic.value, "field": field.value});
-  const reader = result.getReader();
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done)
-        break;
-      else {
-        list.value = value as Topic
-        console.log(value)
-      }
-    }
-  } catch (error) {
-    console.error(error)
-    list.value.topics.pop()
-  } finally {
-    reader.releaseLock();
-    console.log('lock released')
-  }
 }
 
 </script>
