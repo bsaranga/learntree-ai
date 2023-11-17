@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from '@vue/reactivity';
 import type Topic from './models/topic';
+import topicParser from './parsers/TopicParser';
 
 const topic = ref<string>('electron');
 const field = ref<string>('physics');
@@ -19,20 +20,9 @@ async function prompt2() {
 
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
 
-  while (true) {
-    const {value, done} = await reader.read()
-    if (done) break;
-    const rawData = value.split('\n')[1]
-    if (rawData != '' && rawData != '\n') {
-      const jsonStr = rawData.split('data: ')[1]
-      if (jsonStr != undefined) {
-        const jsonData = JSON.parse(jsonStr);
-        console.log(jsonData)
-        if (Object.keys(jsonData).includes('topics')) {
-          list.value = jsonData;
-        }
-      }
-    }
+  for await (const topic of topicParser(reader)) {
+    console.log(topic)
+    list.value = topic
   }
   
   reader.releaseLock();
