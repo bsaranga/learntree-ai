@@ -1,14 +1,12 @@
 export async function getUserInfo() {
-    const result = await fetch('http://localhost:5000/manage/info', {
-        mode: "cors"
-    });
+    const result = await fetch('/id/manage/info');
     
     return result.status === 401 ? false : result.json();
 }
 
 
 export async function login(username: string, password: string) {
-    const result = await fetch("http://localhost:5000/login?useCookies=true", {
+    const result = await fetch("/id/login?useCookies=true", {
         method: "POST",
         headers: {
             'Content-Type': 'application/json'
