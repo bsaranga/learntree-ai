@@ -13,12 +13,20 @@ getUserInfo().then(res => {
   } else loggedIn.value = true;
 });
 
+function postLogInCheck() {
+  getUserInfo().then(res => {
+    if (res == false) {
+      loggedIn.value = false;
+    } else loggedIn.value = true;
+  });
+}
+
 </script>
 
 <template>
   <div class="flex flex-col gap-3 justify-center items-center h-screen bg-slate-200">
     <TodoApp v-if="loggedIn"/>
-    <Login v-else />
+    <Login @logged-in="postLogInCheck()" v-else />
   </div>
   <!--<PlayingAround />-->
 </template>
