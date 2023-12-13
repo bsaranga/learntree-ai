@@ -12,5 +12,15 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  server: {
+    proxy: {
+      "/id": {
+        target: "http://localhost:5000",
+        changeOrigin: true,
+        secure: false,
+        ws: true
+      }
+    }
   }
 })
