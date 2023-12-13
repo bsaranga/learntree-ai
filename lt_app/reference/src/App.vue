@@ -2,11 +2,10 @@
 import { ref, type Ref } from '@vue/reactivity';
 import PlayingAround from './components/PlayingAround.vue'
 import TodoApp from './components/TodoApp.vue';
-import { getUserInfo, login } from './services/AuthService';
+import Login from './components/todoAppComponents/Login.vue'
+import { getUserInfo } from './services/AuthService';
 
 const loggedIn: Ref<boolean> = ref(false);
-
-login("bsaranga@gmail.com", "Complexnumbers&123")
 
 getUserInfo().then(res => {
   if (res == false) {
@@ -17,9 +16,9 @@ getUserInfo().then(res => {
 </script>
 
 <template>
-  <!--<PlayingAround />-->
-  <TodoApp v-if="loggedIn"/>
-  <div v-else>
-    Not logged in...
+  <div class="flex flex-col gap-3 justify-center items-center h-screen bg-slate-200">
+    <TodoApp v-if="loggedIn"/>
+    <Login v-else />
   </div>
+  <!--<PlayingAround />-->
 </template>

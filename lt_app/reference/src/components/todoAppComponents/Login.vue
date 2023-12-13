@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { login } from '@/services/AuthService';
+import { ref, type Ref } from '@vue/reactivity';
+import Button from '../UtilityComponents/Button.vue'
+
+
+const email: Ref<string|null> = ref(null);
+const password: Ref<string|null> = ref(null);
+
+function loginClick() {
+    if (email.value != null && password.value != null) {
+        login(email.value, password.value).then(res => {
+            if (res.status == 200) {
+                console.log("Logged in...");
+            }
+        })
+
+        resetForm();
+    } else throw new Error("Empty credentials");
+}
+
+function resetForm() {
+    email.value = '';
+    password.value = '';
+}
+
+</script>
+
+<template>
+    <input v-model="email" class="w-[18rem] p-1 rounded-sm outline-1 outline-blue-500" type="text" placeholder="Email">
+    <input v-model="password" class="w-[18rem] p-1 rounded-sm outline-1 outline-blue-500" type="password" placeholder="Password">
+    <Button @click="loginClick()">Login</Button>
+</template>
