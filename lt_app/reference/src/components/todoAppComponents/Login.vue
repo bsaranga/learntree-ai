@@ -3,8 +3,10 @@ import { login } from '@/services/AuthService';
 import { ref, type Ref } from '@vue/reactivity';
 import Button from '../UtilityComponents/Button.vue'
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/authState';
 
 const router = useRouter();
+const authState = useAuthStore();
 const email: Ref<string|null> = ref(null);
 const password: Ref<string|null> = ref(null);
 
@@ -13,6 +15,7 @@ function loginClick() {
         login(email.value, password.value).then(res => {
             if (res.status == 200) {
                 console.log("Logged in...");
+                authState.setAuthenticationState(true);
                 router.push("/")
             }
         })

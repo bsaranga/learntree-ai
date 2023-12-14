@@ -21,11 +21,6 @@ function setCurrentTaskId(type?: 'increment') {
 }
 
 onMounted(async () => {
-    getUserInfo().then(res => {
-        if (res == false)
-            router.push('/login')
-    });
-
     tasks.value.push(...await fetchTodoItems())
     setCurrentTaskId();
 })
