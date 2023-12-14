@@ -31,26 +31,18 @@ app.mount('#app');
 router.beforeEach(async (to, from) => {
 
     const internalAuthState = useAuthStore();
-    
-    console.log(to);
-    console.log(from);
-    console.log(internalAuthState.isAuthenticated)
 
-    if (to.fullPath != '/login' && !internalAuthState.isAuthenticated) {
+    if (!internalAuthState.isAuthenticated) {
         const userInfo = await getUserInfo();
         
         if (userInfo != false)
             internalAuthState.setAuthenticationState(true);
-        else return { name: 'login' }
-    }
 
-    if (to.fullPath == "/login") {
-        const userInfo = await getUserInfo();
-        
-        if (userInfo != false) {
-          return { name: 'home' }
+        if (to.fullPath == "/login") {
+            if (internalAuthState.isAuthenticated) {
+                return { name: 'home' }
+            }
+            return true;
         }
-
-        return true;
     }
 })
