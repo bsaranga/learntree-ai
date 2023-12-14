@@ -2,8 +2,9 @@
 import { login } from '@/services/AuthService';
 import { ref, type Ref } from '@vue/reactivity';
 import Button from '../UtilityComponents/Button.vue'
+import { useRouter } from 'vue-router';
 
-const emit = defineEmits<{(e: 'loggedIn'): void}>()
+const router = useRouter();
 const email: Ref<string|null> = ref(null);
 const password: Ref<string|null> = ref(null);
 
@@ -12,7 +13,7 @@ function loginClick() {
         login(email.value, password.value).then(res => {
             if (res.status == 200) {
                 console.log("Logged in...");
-                emit('loggedIn');
+                router.push("/")
             }
         })
 

@@ -1,11 +1,11 @@
-export async function getUserInfo() {
+export async function getUserInfo(): Promise<boolean|any> {
     const result = await fetch('/id/manage/info');
     
     return result.status === 401 ? false : result.json();
 }
 
 
-export async function login(username: string, password: string) {
+export async function login(username: string, password: string): Promise<Response> {
     const result = await fetch("/id/login?useCookies=true", {
         method: "POST",
         headers: {

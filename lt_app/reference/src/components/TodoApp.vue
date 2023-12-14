@@ -4,9 +4,13 @@ import { onMounted, ref, type Ref } from 'vue';
 import TaskItem from './todoAppComponents/TaskItem.vue'
 import TaskAdder from './todoAppComponents/TaskAdder.vue';
 import fetchTodoItems from '@/services/TodoService';
+import { useRouter } from 'vue-router';
+import { getUserInfo } from '@/services/AuthService';
 
 const currentTaskId: Ref<number> = ref(1);
 const tasks: Ref<Task[]> = ref<Task[]>([]);
+
+const router = useRouter();
 
 function setCurrentTaskId(type?: 'increment') {
     if (type && type == 'increment')
@@ -17,6 +21,11 @@ function setCurrentTaskId(type?: 'increment') {
 }
 
 onMounted(async () => {
+    getUserInfo().then(res => {
+        if (res == false)
+            router.push('/login')
+    });
+
     tasks.value.push(...await fetchTodoItems())
     setCurrentTaskId();
 })
