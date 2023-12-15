@@ -14,6 +14,12 @@ namespace lt_api.Controllers
             this.logger = logger;
         }
 
+        [HttpGet("test")]
+        public IActionResult Test()
+        {
+            return Ok("Works!");
+        }
+
         [HttpGet("sse")]
         public async Task GetSse()
         {

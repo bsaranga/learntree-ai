@@ -29,6 +29,9 @@ namespace lt_bff
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Services.AddReverseProxy()
+                            .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -43,6 +46,8 @@ namespace lt_bff
             app.MapGroup("/id").MapIdentityApi<IdentityUser>();
 
             app.MapControllers();
+
+            app.MapReverseProxy();
 
             app.Run();
         }

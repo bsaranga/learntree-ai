@@ -39,7 +39,7 @@ async function* Parser(reader: ReadableStreamDefaultReader<string>): AsyncGenera
 async function sseCall() {
     console.log('calling api')
 
-    const response = await fetch('http://localhost:5006/api/stream/sse', {
+    const response = await fetch('/api/stream/sse', {
         method: "GET",
     })
 
@@ -54,7 +54,9 @@ async function sseCall() {
 }
 
 async function getCall() {
-    console.log('calling api')
+    const response = await fetch('/api/stream/test')
+
+    response.json().then(res => console.log(res))
 }
 
 </script>
