@@ -5,14 +5,14 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using identityapi;
+using lt_bff;
 
 #nullable disable
 
-namespace identityapi.Migrations
+namespace lt_bff.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20231213025301_Initialization")]
+    [Migration("20231215064206_Initialization")]
     partial class Initialization
     {
         /// <inheritdoc />
