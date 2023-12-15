@@ -6,7 +6,7 @@ module.exports = {
   ],
   theme: {
     fontFamily: {
-      "archivo": ['Archivo', 'sans-serif']
+      "learntree": ['Inter', 'sans-serif']
     },
     extend: { },
   },
