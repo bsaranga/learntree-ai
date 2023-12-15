@@ -39,8 +39,17 @@ function pwKeyUp($event: KeyboardEvent) {
 
 <template>
     <div class="flex flex-col gap-2 justify-center self-center h-screen">
+        <div>
+            <img src="../../assets/logo.png" class="h-20">
+        </div>
         <input v-model="email" class="w-[18rem] p-1 rounded-sm outline-1 outline-blue-500" type="text" placeholder="Email">
         <input v-model="password" @keyup="pwKeyUp($event)" class="w-[18rem] p-1 rounded-sm outline-1 outline-blue-500" type="password" placeholder="Password">
-        <Button class="mt-2" @click="handleLogin()">Login</Button>
+        <div class="flex gap-2">
+            <Button class="mt-2 w-40" @click="handleLogin()">Login</Button>
+            <label for="remember-me">
+                <input name="remember-me" type="checkbox">
+                <span class="ml-1 text-sm">Remember me</span>
+            </label>
+        </div>
     </div>
 </template>

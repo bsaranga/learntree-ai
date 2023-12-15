@@ -4,13 +4,10 @@ import { onMounted, ref, type Ref } from 'vue';
 import TaskItem from './todoAppComponents/TaskItem.vue'
 import TaskAdder from './todoAppComponents/TaskAdder.vue';
 import fetchTodoItems from '@/services/TodoService';
-import { useRouter } from 'vue-router';
-import { getUserInfo } from '@/services/AuthService';
+import Button from './UtilityComponents/Button.vue';
 
 const currentTaskId: Ref<number> = ref(1);
 const tasks: Ref<Task[]> = ref<Task[]>([]);
-
-const router = useRouter();
 
 function setCurrentTaskId(type?: 'increment') {
     if (type && type == 'increment')
@@ -30,6 +27,10 @@ function taskAddedEventListener(incomingTask: Task) {
     setCurrentTaskId('increment');
     tasks.value.push(incomingTask)
 }
+
+function apiCall() {
+    console.log('calling api')
+}
 </script>
 
 <template>
@@ -39,5 +40,6 @@ function taskAddedEventListener(incomingTask: Task) {
             <TaskItem :task="task" v-for="task in tasks" />
         </div>
         <TaskAdder @task-added="taskAddedEventListener" />
+        <Button class="mt-6" @click="apiCall()">API Call</Button>
     </div>
 </template>
