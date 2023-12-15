@@ -37,6 +37,9 @@ router.beforeEach(async (to, from) => {
         
         if (userInfo != false)
             internalAuthState.setAuthenticationState(true);
+        else if (to.fullPath != '/login') {
+            return { name: 'login' }
+        }
 
         if (to.fullPath == "/login") {
             if (internalAuthState.isAuthenticated) {

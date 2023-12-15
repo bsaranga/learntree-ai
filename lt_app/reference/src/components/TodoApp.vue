@@ -33,9 +33,11 @@ function taskAddedEventListener(incomingTask: Task) {
 </script>
 
 <template>
-    <h1 class="text-xl">Todo App</h1>
-    <div class="flex flex-col justify-start gap-1">
-        <TaskItem :task="task" v-for="task in tasks" />
+    <div class="self-center">
+        <h1 class="text-xl">Todo App</h1>
+        <div class="flex flex-col gap-1">
+            <TaskItem :task="task" v-for="task in tasks" />
+        </div>
+        <TaskAdder @task-added="taskAddedEventListener" />
     </div>
-    <TaskAdder @task-added="taskAddedEventListener" />
 </template>

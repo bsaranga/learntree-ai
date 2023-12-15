@@ -16,3 +16,13 @@ export async function login(username: string, password: string): Promise<Respons
 
     return result;
 }
+
+export function logout() {
+    return fetch('/id/logout').then(res => {
+        if (res.status == 200) 
+            return true;
+        else return false;
+    }).catch(err => {
+        console.error(err);
+    })
+}
