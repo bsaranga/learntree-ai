@@ -5,7 +5,10 @@ module.exports = {
     "./src/**/*.{vue,js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    fontFamily: {
+      "archivo": ['Archivo', 'sans-serif']
+    },
+    extend: { },
   },
   plugins: [],
 }

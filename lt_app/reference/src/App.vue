@@ -24,7 +24,10 @@ function logoutHandler() {
   <!--<PlayingAround />-->
   <div class="flex flex-col gap-3 h-screen bg-slate-200">
     <div class="flex justify-between px-6 max-h-fit w-screen bg-white py-1 shadow-md">
-      <div>LearnTree</div>
+      <div class="flex">
+        <img class="h-8" src="./assets/favicons/android-chrome-512x512.png">
+        <div class="font-archivo font-normal text-[1.48rem] ml-1 text-[#ff5050] self-center">LearnTree</div>
+      </div>
       <Button v-if="authState.isAuthenticated" class="w-[6rem]" @click="logoutHandler">Logout</Button>
     </div>
     <RouterView></RouterView>
