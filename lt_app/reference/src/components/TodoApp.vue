@@ -36,7 +36,7 @@ async function* Parser(reader: ReadableStreamDefaultReader<string>): AsyncGenera
 	}
 }
 
-async function apiCall() {
+async function sseCall() {
     console.log('calling api')
 
     const response = await fetch('http://localhost:5006/api/stream/sse', {
@@ -52,6 +52,11 @@ async function apiCall() {
     reader.releaseLock();
     console.log('Lock released...')
 }
+
+async function getCall() {
+    console.log('calling api')
+}
+
 </script>
 
 <template>
@@ -61,6 +66,9 @@ async function apiCall() {
             <TaskItem :task="task" v-for="task in tasks" />
         </div>
         <TaskAdder @task-added="taskAddedEventListener" />
-        <Button class="mt-6" @click="apiCall()">API Call</Button>
+        <Button class="mt-6" @click="sseCall()">SSE Call</Button>
+        <div>
+            <Button class="mt-6" @click="getCall()">GET Call</Button>
+        </div>
     </div>
 </template>

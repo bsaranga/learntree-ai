@@ -43,6 +43,7 @@ namespace lt_api.Controllers
             finally
             {
                 Response.Body.Close();
+                await Response.CompleteAsync();
             }
         }
     }
