@@ -38,9 +38,9 @@ function pwKeyUp($event: KeyboardEvent) {
 </script>
 
 <template>
-    <div class="self-center">
+    <div class="flex flex-col gap-2 justify-center self-center h-screen">
         <input v-model="email" class="w-[18rem] p-1 rounded-sm outline-1 outline-blue-500" type="text" placeholder="Email">
         <input v-model="password" @keyup="pwKeyUp($event)" class="w-[18rem] p-1 rounded-sm outline-1 outline-blue-500" type="password" placeholder="Password">
-        <Button @click="handleLogin()">Login</Button>
+        <Button class="mt-2" @click="handleLogin()">Login</Button>
     </div>
 </template>
