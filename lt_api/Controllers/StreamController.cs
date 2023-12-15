@@ -17,7 +17,14 @@ namespace lt_api.Controllers
         [HttpGet("test")]
         public IActionResult Test()
         {
-            return Ok("Works!");
+            var user = User;
+            var context = HttpContext;
+            var request = Request;
+
+            return Ok(new
+            {
+                Message = "Works"
+            });
         }
 
         [HttpGet("sse")]
