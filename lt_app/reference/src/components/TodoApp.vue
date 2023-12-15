@@ -28,8 +28,29 @@ function taskAddedEventListener(incomingTask: Task) {
     tasks.value.push(incomingTask)
 }
 
-function apiCall() {
+async function* Parser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
+	while (true) {
+		const { value, done } = await reader.read();
+		if (done) break;
+		yield value;
+	}
+}
+
+async function apiCall() {
     console.log('calling api')
+
+    const response = await fetch('http://localhost:5006/api/stream/sse', {
+        method: "GET",
+    })
+
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
+
+    for await (const topic of Parser(reader)) {
+        console.log(topic)
+    }
+    
+    reader.releaseLock();
+    console.log('Lock released...')
 }
 </script>
 

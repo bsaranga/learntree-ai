@@ -23,6 +23,13 @@ namespace lt_api
                 app.UseSwaggerUI();
             }
 
+            app.UseCors(options =>
+            {
+                options.AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            });
+
             app.UseAuthorization();
 
             app.MapControllers();
