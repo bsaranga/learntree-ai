@@ -7,10 +7,12 @@ import TodoAppVue from './components/TodoApp.vue';
 import { createPinia } from 'pinia';
 import { useAuthStore } from './stores/authState';
 import { getUserInfo } from './services/AuthService';
+import StyleGuideVue from './pages/StyleGuide.vue';
 
 const routes: RouteRecordRaw[] = [
     { name: 'home', path: "/" , component: TodoAppVue },
     { name: 'login', path: "/login", component: LoginVue },
+    { name: 'style-guide', path: "/style-guide", component: StyleGuideVue }
 ];
 
 const router = createRouter({
