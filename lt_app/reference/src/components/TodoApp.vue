@@ -68,9 +68,9 @@ async function getCall() {
             <TaskItem :task="task" v-for="task in tasks" />
         </div>
         <TaskAdder @task-added="taskAddedEventListener" />
-        <Button class="mt-6" @click="sseCall()">SSE Call</Button>
+        <Button size="small" class="mt-6" @click="sseCall()">SSE Call</Button>
         <div>
-            <Button class="mt-6" @click="getCall()">GET Call</Button>
+            <Button size="small" class="mt-6" @click="getCall()">GET Call</Button>
         </div>
     </div>
 </template>

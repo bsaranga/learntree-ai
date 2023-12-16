@@ -25,6 +25,6 @@ function logoutHandler() {
             <img class="h-10 self-center" src="../assets/favicons/android-chrome-512x512.png">
             <div class="font-learntree font-medium text-[1.5rem] ml-1 text-[#ff5050] self-center">LearnTree</div>
         </div>
-        <Button v-if="authState.isAuthenticated" class="w-[6rem]" @click="logoutHandler">Logout</Button>
+        <Button size="small" v-if="authState.isAuthenticated" class="w-[6rem]" @click="logoutHandler">Logout</Button>
     </div>
 </template>
