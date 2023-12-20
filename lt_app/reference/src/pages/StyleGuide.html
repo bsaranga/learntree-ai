@@ -2,7 +2,8 @@
     <div class="px-6 py-4">
         <p class="font-learntree font-medium text-2xl">Buttons</p>
         <div class="mt-2">
-            <custom-button size="small">Default</custom-button>
+            <custom-button size="small" @click="increment">Increment</custom-button>
+            <div>{{ count }}</div>
         </div>
     </div>
 </div>
