@@ -4,7 +4,7 @@ import { onMounted, ref, type Ref } from 'vue';
 import TaskItem from './todoAppComponents/TaskItem.vue'
 import TaskAdder from './todoAppComponents/TaskAdder.vue';
 import fetchTodoItems from '@/services/TodoService';
-import Button from './UtilityComponents/Button.vue';
+import Button from './UtilityComponents/CustomButton.vue';
 
 const currentTaskId: Ref<number> = ref(1);
 const tasks: Ref<Task[]> = ref<Task[]>([]);

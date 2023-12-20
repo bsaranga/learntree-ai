@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { login } from '@/services/AuthService';
 import { ref, type Ref } from '@vue/reactivity';
-import Button from '../UtilityComponents/Button.vue'
+import Button from '../UtilityComponents/CustomButton.vue'
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authState';
 

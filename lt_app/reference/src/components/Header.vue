@@ -2,7 +2,7 @@
 import { logout } from '@/services/AuthService';
 import { useAuthStore } from '@/stores/authState';
 import { useRouter } from 'vue-router';
-import Button from './UtilityComponents/Button.vue';
+import Button from './UtilityComponents/CustomButton.vue';
 
 const router = useRouter();
 const authState = useAuthStore();
