@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import {Button} from 'ant-design-vue';
+import { Subject } from 'rxjs';
 
+const streamingSubject = new Subject();
+streamingSubject.subscribe(res => console.log(res));
 
 async function* Parser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
 	while (true) {
@@ -17,14 +20,13 @@ async function sseCall() {
         method: "GET",
     })
 
-    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
 
     for await (const topic of Parser(reader)) {
-        console.log(topic)
+        streamingSubject.next(topic);
     }
     
     reader.releaseLock();
-    console.log('Lock released...')
 }
 
 async function getCall() {
