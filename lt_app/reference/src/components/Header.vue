@@ -2,7 +2,7 @@
 import { logout } from '@/services/AuthService';
 import { useAuthStore } from '@/stores/authState';
 import { useRouter } from 'vue-router';
-import Button from './UtilityComponents/CustomButton.vue';
+import { Button } from 'ant-design-vue'
 
 const router = useRouter();
 const authState = useAuthStore();
@@ -25,6 +25,6 @@ function logoutHandler() {
             <img class="h-10 self-center" src="../assets/favicons/android-chrome-512x512.png">
             <div class="font-learntree font-medium text-[1.5rem] ml-1 text-[#ff5050] self-center">LearnTree</div>
         </div>
-        <Button size="small" v-if="authState.isAuthenticated" class="w-[6rem]" @click="logoutHandler">Logout</Button>
+        <Button type="primary" size="large" v-if="authState.isAuthenticated" class="w-[6rem]" @click="logoutHandler">Logout</Button>
     </div>
 </template>

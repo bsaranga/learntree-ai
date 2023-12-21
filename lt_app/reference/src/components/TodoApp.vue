@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from './UtilityComponents/CustomButton.vue';
+import {Button} from 'ant-design-vue';
 
 
 async function* Parser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
@@ -37,7 +37,7 @@ async function getCall() {
 
 <template>
     <div class="self-center">
-        <Button size="small" class="mt-6" @click="sseCall()">SSE Call</Button>
-        <Button size="small" class="mt-6" @click="getCall()">GET Call</Button>
+        <Button type="primary" class="mt-6" @click="sseCall()">SSE Call</Button>
+        <Button type="primary" class="mt-6" @click="getCall()">GET Call</Button>
     </div>
 </template>
