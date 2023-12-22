@@ -8,6 +8,7 @@ import { createPinia } from 'pinia';
 import { useAuthStore } from './stores/authState';
 import { getUserInfo } from './services/AuthService';
 import StyleGuideVue from './pages/StyleGuide.vue';
+import { useThemeStore } from './stores/themeStore';
 
 const routes: RouteRecordRaw[] = [
     { name: 'home', path: "/" , component: TodoAppVue },
@@ -29,6 +30,21 @@ app.use(router);
 app.use(pinia);
 
 app.mount('#app');
+
+const themeStore = useThemeStore();
+
+themeStore.$onAction(({name, args, after, onError}) => {
+    console.log(name)
+    console.log(args)
+
+    after(result => {
+        console.log(result);
+    })
+
+    onError(result => {
+        console.log(result);
+    })
+})
 
 router.beforeEach(async (to, from) => {
 

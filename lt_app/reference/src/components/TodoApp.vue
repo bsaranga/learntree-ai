@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 const streamingSubject = new Subject();
 streamingSubject.subscribe(res => console.log(res));
 
-async function* Parser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
+async function* TextStreamReader(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
 	while (true) {
 		const { value, done } = await reader.read();
 		if (done) break;
@@ -19,10 +19,10 @@ async function sseCall() {
     const response = await fetch('/api/stream/sse', {
         method: "GET",
     })
-
+    
     const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
 
-    for await (const topic of Parser(reader)) {
+    for await (const topic of TextStreamReader(reader)) {
         streamingSubject.next(topic);
     }
     

@@ -10,5 +10,5 @@ export const useAuthStore = defineStore('authStore', {
         setAuthenticationState(state: boolean) {
             this.isAuthenticated = state;
         }
-    }
+    },
 })
