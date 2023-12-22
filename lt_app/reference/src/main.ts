@@ -9,6 +9,7 @@ import { useAuthStore } from './stores/authState';
 import { getUserInfo } from './services/AuthService';
 import StyleGuideVue from './pages/StyleGuide.vue';
 import { useThemeStore } from './stores/themeStore';
+import { toggleDarkMode } from './services/AppConfigurationService';
 
 const routes: RouteRecordRaw[] = [
     { name: 'home', path: "/" , component: TodoAppVue },
@@ -33,16 +34,18 @@ app.mount('#app');
 
 const themeStore = useThemeStore();
 
-themeStore.$onAction(({name, args, after, onError}) => {
-    console.log(name)
-    console.log(args)
+if (themeStore.darkMode == true) {
+    toggleDarkMode(true);
+}
 
-    after(result => {
-        console.log(result);
-    })
+themeStore.$onAction(({name, args, onError}) => {
+
+    if (name === 'setDarkMode') {
+        args[0] ? toggleDarkMode(true) : toggleDarkMode(false);
+    }
 
     onError(result => {
-        console.log(result);
+        console.error(result);
     })
 })
 
