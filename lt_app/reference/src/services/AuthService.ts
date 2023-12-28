@@ -4,6 +4,10 @@ export async function getUserInfo(): Promise<boolean|any> {
     return result.status === 401 ? false : result.json();
 }
 
+export async function getUserClaims() {
+    return (await fetch('/id/userInfo')).json();
+}
+
 export async function login(username: string, password: string): Promise<Response> {
     const result = await fetch("/id/login?useCookies=true", {
         method: "POST",

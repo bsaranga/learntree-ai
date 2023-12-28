@@ -23,7 +23,7 @@ function logoutHandler() {
 </script>
 
 <template>
-    <Popover :placement="'bottomRight'" :trigger="'hover'" :color="'white'" v-if="authState.isAuthenticated">
+    <Popover :placement="'bottomRight'" :trigger="'hover'" v-if="authState.isAuthenticated">
         <template #content>
           <div class="w-32 flex flex-col">
             <Button class="text-sm" type="link">Profile</Button>

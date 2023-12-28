@@ -33,14 +33,14 @@ namespace lt_bff.Controllers
         }
 
         [HttpPost("claims")]
-        public async Task<IActionResult> AddUsernameClaim([FromQuery] string username)
+        public async Task<IActionResult> AddCustomClaim([FromQuery] string claimKey, [FromQuery] string claimValue)
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
                 var currentUser = await userManager.GetUserAsync(User);
                 
                 if (currentUser != null)
-                    await userManager.AddClaimAsync(currentUser, new Claim("username", username));
+                    await userManager.AddClaimAsync(currentUser, new Claim(claimKey, claimValue));
                 else return BadRequest();
 
                 return Ok();
@@ -50,7 +50,7 @@ namespace lt_bff.Controllers
         }
 
         [HttpGet("userinfo")]
-        public async Task<IActionResult> GetUserInfo()
+        public IActionResult GetUserInfo()
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
