@@ -1,8 +1,8 @@
 <script setup lang="ts">
-
-import { Button } from 'ant-design-vue'
 import Avatar from '@/components/Avatar.vue';
+import { useAuthStore } from '@/stores/authState';
 
+const authState = useAuthStore();
 </script>
 
 <template>
