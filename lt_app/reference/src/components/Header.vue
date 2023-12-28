@@ -2,7 +2,8 @@
 import { logout } from '@/services/AuthService';
 import { useAuthStore } from '@/stores/authState';
 import { useRouter } from 'vue-router';
-import { Button } from 'ant-design-vue'
+import { Space, Avatar, Button } from 'ant-design-vue'
+import { UserOutlined } from '@ant-design/icons-vue';
 
 const router = useRouter();
 const authState = useAuthStore();
@@ -21,7 +22,7 @@ function logoutHandler() {
 
 <template>
     <div class="flex justify-between px-6 max-h-fit w-screen bg-white py-1 shadow-md">
-        <div class="flex h-10">
+        <div class="flex">
             <img class="h-10 self-center" src="../assets/favicons/android-chrome-512x512.png">
             <div class="font-learntree font-medium text-[1.5rem] ml-1 text-[#ff5050] self-center">LearnTree</div>
         </div>

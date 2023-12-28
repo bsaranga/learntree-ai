@@ -2,7 +2,7 @@ import './style.css'
 import { createApp } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import App from './App.vue'
-import LoginVue from './components/todoAppComponents/Login.vue';
+import LoginVue from './components/AuthComponents/Login.vue';
 import TodoAppVue from './components/TodoApp.vue';
 import { createPinia } from 'pinia';
 import { useAuthStore } from './stores/authState';
