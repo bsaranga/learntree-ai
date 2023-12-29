@@ -25,8 +25,12 @@ const themeStore = useThemeStore();
     </div>
     <div class="p-3 mt-2 flex flex-col">
       <div class="text-2xl font-medium">Colors</div>
-      <div class="ml-2 mt-2">
-        <ColorSwatch color="bg-slate-600" swatch-name="bg-slate-600" />
+      <div class="ml-2 mt-2 flex space-x-6">
+        <ColorSwatch color="bg-coral-pink" swatch-name="Coral Pink" />
+        <ColorSwatch color="bg-bittersweet" swatch-name="Bitter Sweet" />
+        <ColorSwatch color="bg-folly" swatch-name="Folly" />
+        <ColorSwatch color="bg-amaranth-purple" swatch-name="Amaranth Purple" />
+        <ColorSwatch color="bg-violet" swatch-name="Violet" />
       </div>
     </div>
   </div>
