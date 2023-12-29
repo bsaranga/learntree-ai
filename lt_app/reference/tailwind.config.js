@@ -9,10 +9,10 @@ module.exports = {
     "./src/**/*.{vue,js,ts,jsx,tsx}",
   ],
   theme: {
-    fontFamily: {
-      "learntree": ['Inter', 'sans-serif']
-    },
     extend: {
+      fontFamily: {
+        "learntree": ['Inter', 'sans-serif']
+      },
       colors: {
         "coral-pink": '#E7937D',
         "bittersweet": "#F26466",

@@ -10,7 +10,6 @@ const { darkAlgorithm } = theme;
 const themeConfig: ThemeConfig = {
   algorithm: [],
   token: {
-    colorPrimary: '#00b96b',
     fontFamily: 'Noto Sans',
     fontSize: 12
   }
