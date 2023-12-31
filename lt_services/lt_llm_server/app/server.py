@@ -14,7 +14,6 @@ load_dotenv()
 
 class TopicStreamParser(BaseCumulativeTransformOutputParser):
     def parse(self, text: str) -> str:
-        
         buffer = ''
         output = []
 
