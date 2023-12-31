@@ -14,9 +14,9 @@ import NotFoundVue from './pages/NotFound.vue';
 
 const routes: RouteRecordRaw[] = [
     { name: 'home', path: "/", children: [
-        { name: '1', path: 'explore', component: HomeVue }, 
-        { name: '2', path: 'lpath', component: HomeVue }, 
-        { name: '3', path: 'mmap', component: HomeVue } ],
+        { name: '1', path: 'explore', component: HomeVue, meta: { title: 'Explore' } }, 
+        { name: '2', path: 'lpath', component: HomeVue, meta: { title: 'Learning Path' } }, 
+        { name: '3', path: 'mmap', component: HomeVue, meta: { title: 'Mind Map' } } ],
         redirect: '/explore'
     },
     { name: 'login', path: "/login", component: LoginVue },
@@ -57,7 +57,6 @@ themeStore.$onAction(({name, args, onError}) => {
 })
 
 router.beforeEach(async (to, from, next) => {
-
     const internalAuthState = useAuthStore();
 
     if (!internalAuthState.isAuthenticated) {
@@ -77,5 +76,11 @@ router.beforeEach(async (to, from, next) => {
         }
     }
 
+    document.title = `LearnTree : ${(to.meta.title)}`
     next();
+})
+
+router.onError(async (error, result) => {
+    console.error(error);
+    console.log(result);
 })
