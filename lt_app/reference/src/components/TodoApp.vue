@@ -37,7 +37,7 @@ async function getCall() {
 }
 
 async function prompt2() {
-  const response = await fetch('http://localhost:8000/topics/stream', {
+  const response = await fetch('/gpt/topics/stream', {
     method: "POST",
     body: JSON.stringify({
     "input": {
