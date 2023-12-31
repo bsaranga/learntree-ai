@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import topicParser from '../parsers/topicParser';
 import { ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
+import Explore from '../modules/explore/Explore.vue';
 
 const route = useRoute();
 const tabActiveKey = ref(route.name?.toString() ?? '1');
@@ -64,15 +65,16 @@ async function prompt2() {
 
 <template>
   <div class="h-screen mb-2 mx-2 flex flex-col">
+    <div>
+      <Button type="primary" @click="sseCall()">SSE Call</Button>
+      <Button type="primary" @click="getCall()">GET Call</Button>
+      <Button type="primary" @click="prompt2()">OpenAI Call</Button>
+    </div>
     <div class="bg-white flex-1 rounded-md">
       <Tabs v-model:active-key="tabActiveKey" centered>
         <TabPane key="1">
           <template #tab><RouterLink to="/explore">Explore</RouterLink></template>
-          <div>
-            <Button type="primary" @click="sseCall()">SSE Call</Button>
-            <Button type="primary" @click="getCall()">GET Call</Button>
-            <Button type="primary" @click="prompt2()">OpenAI Call</Button>
-          </div>
+          <Explore/>
         </TabPane>
         <TabPane key="2">
           <template #tab><RouterLink to="/lpath">Learning Path</RouterLink></template>
