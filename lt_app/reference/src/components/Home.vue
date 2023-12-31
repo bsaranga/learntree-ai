@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import {Button} from 'ant-design-vue';
+import { Button, Tabs, TabPane } from 'ant-design-vue';
 import { Subject } from 'rxjs';
 import topicParser from '../parsers/topicParser';
+import { ref } from 'vue';
+import { useRoute, RouterLink } from 'vue-router';
+import Explore from '../modules/explore/Explore.vue';
+
+const route = useRoute();
+const tabActiveKey = ref(route.name?.toString() ?? '1');
 
 const streamingSubject = new Subject();
 streamingSubject.subscribe(res => console.log(res));
@@ -58,9 +64,27 @@ async function prompt2() {
 </script>
 
 <template>
-    <div class="self-center">
-        <Button type="primary" class="mt-6" @click="sseCall()">SSE Call</Button>
-        <Button type="primary" class="mt-6" @click="getCall()">GET Call</Button>
-        <Button type="primary" class="mt-6" @click="prompt2()">OpenAI Call</Button>
+  <div class="h-screen mb-2 mx-2 flex flex-col">
+    <div>
+      <Button type="primary" @click="sseCall()">SSE Call</Button>
+      <Button type="primary" @click="getCall()">GET Call</Button>
+      <Button type="primary" @click="prompt2()">OpenAI Call</Button>
     </div>
-</template>../parsers/topicParser
+    <div class="bg-white flex-1 rounded-md">
+      <Tabs v-model:active-key="tabActiveKey" centered>
+        <TabPane key="1">
+          <template #tab><RouterLink to="/explore">Explore</RouterLink></template>
+          <Explore/>
+        </TabPane>
+        <TabPane key="2">
+          <template #tab><RouterLink to="/lpath">Learning Path</RouterLink></template>
+          Learning path content
+        </TabPane>
+        <TabPane key="3">
+          <template #tab><RouterLink to="/mmap">Mind Map</RouterLink></template>
+          Mind map content
+        </TabPane>
+      </Tabs>
+    </div>
+  </div>
+</template>

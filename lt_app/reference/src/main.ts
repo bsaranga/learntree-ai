@@ -3,18 +3,25 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import App from './App.vue'
 import LoginVue from './components/AuthComponents/Login.vue';
-import TodoAppVue from './components/TodoApp.vue';
+import HomeVue from './components/Home.vue';
 import { createPinia } from 'pinia';
 import { useAuthStore } from './stores/authState';
 import { getUserInfo } from './services/AuthService';
 import StyleGuideVue from './pages/StyleGuide.vue';
 import { useThemeStore } from './stores/themeStore';
 import { toggleDarkMode } from './services/AppConfigurationService';
+import NotFoundVue from './pages/NotFound.vue';
 
 const routes: RouteRecordRaw[] = [
-    { name: 'home', path: "/" , component: TodoAppVue },
+    { name: 'home', path: "/", children: [
+        { name: '1', path: 'explore', component: HomeVue, meta: { title: 'Explore' } }, 
+        { name: '2', path: 'lpath', component: HomeVue, meta: { title: 'Learning Path' } }, 
+        { name: '3', path: 'mmap', component: HomeVue, meta: { title: 'Mind Map' } } ],
+        redirect: '/explore'
+    },
     { name: 'login', path: "/login", component: LoginVue },
-    { name: 'style-guide', path: "/style-guide", component: StyleGuideVue }
+    { name: 'style-guide', path: "/style-guide", component: StyleGuideVue },
+    { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundVue }
 ];
 
 const router = createRouter({
@@ -49,8 +56,7 @@ themeStore.$onAction(({name, args, onError}) => {
     })
 })
 
-router.beforeEach(async (to, from) => {
-
+router.beforeEach(async (to, from, next) => {
     const internalAuthState = useAuthStore();
 
     if (!internalAuthState.isAuthenticated) {
@@ -69,4 +75,12 @@ router.beforeEach(async (to, from) => {
             return true;
         }
     }
+
+    document.title = `LearnTree : ${(to.meta.title)}`
+    next();
+})
+
+router.onError(async (error, result) => {
+    console.error(error);
+    console.log(result);
 })
