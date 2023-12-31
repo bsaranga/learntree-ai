@@ -1,7 +1,22 @@
 <script setup lang="ts">
-import {Button} from 'ant-design-vue';
+import { Button, Tabs, TabPane } from 'ant-design-vue';
 import { Subject } from 'rxjs';
 import topicParser from '../parsers/topicParser';
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+const router = useRouter();
+const route = useRoute();
+const tabActiveKey = ref(route.name?.toString() ?? '1');
+
+function tabRouteChange(key: string|number) {
+  if (key === '1')
+    router.push('/explore');
+  if (key === '2')
+    router.push('/lpath');
+  if (key === '3')
+    router.push('/mmap');
+}
 
 const streamingSubject = new Subject();
 streamingSubject.subscribe(res => console.log(res));
@@ -58,9 +73,19 @@ async function prompt2() {
 </script>
 
 <template>
-    <div class="self-center">
-        <Button type="primary" class="mt-6" @click="sseCall()">SSE Call</Button>
-        <Button type="primary" class="mt-6" @click="getCall()">GET Call</Button>
-        <Button type="primary" class="mt-6" @click="prompt2()">OpenAI Call</Button>
+  <div class="h-screen mb-2 mx-2 flex flex-col">
+    <div class="bg-white flex-1 rounded-md">
+      <Tabs v-model:active-key="tabActiveKey" @change="ev => tabRouteChange(ev)" centered>
+        <TabPane key="1" tab="Explore">
+          <div>
+            <Button type="primary" @click="sseCall()">SSE Call</Button>
+            <Button type="primary" @click="getCall()">GET Call</Button>
+            <Button type="primary" @click="prompt2()">OpenAI Call</Button>
+          </div>
+        </TabPane>
+        <TabPane key="2" tab="Learning Path">Learning path content</TabPane>
+        <TabPane key="3" tab="Mind Map">Mind map content</TabPane>
+      </Tabs>
     </div>
-</template>../parsers/topicParser
+  </div>
+</template>
