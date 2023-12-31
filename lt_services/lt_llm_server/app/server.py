@@ -49,7 +49,7 @@ prompt = ChatPromptTemplate.from_messages([system_message, human_message])
 
 model = ChatOpenAI(model='gpt-4-0613')
 
-add_routes(app, prompt | model | TopicStreamParser(), path="/topics")
+add_routes(app, prompt | model | TopicStreamParser(), path="/gpt/topics")
 
 if __name__ == "__main__":
     import uvicorn
