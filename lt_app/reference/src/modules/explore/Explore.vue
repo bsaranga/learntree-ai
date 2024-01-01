@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as vNG from 'v-network-graph';
 import { ForceLayout, type ForceNodeDatum, type ForceEdgeDatum } from 'v-network-graph/lib/force-layout'
-import topicParser from '@/parsers/topicParser';
+import { stringArrayParser } from '@/parsers/topicParser';
 import { Input, Button } from 'ant-design-vue';
 import { reactive, ref } from 'vue';
 import { VNetworkGraph } from 'v-network-graph';
@@ -16,22 +16,27 @@ async function explore() {
     addCentralNode();
     setActiveNode('root');
   }
+  
+  getTopics(topic.value, field.value);
+}
+
+async function getTopics(topic: string, field: string) {
   const response = await fetch('/gpt/topics/stream', {
     method: "POST",
     body: JSON.stringify({
     "input": {
-      "topic": topic.value,
-      "field": field.value
+      "topic": topic,
+      "field": field
     }})
   })
 
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
 
-  for await (const topic of topicParser(reader)) {
-    const topics: any[] = topic.topics;
-    console.log(topics.map(t => {
-      return {[uuidv4()]: t}
-    }))
+  for await (const topic of stringArrayParser(reader)) {
+    console.log(topic)
+    const key = uuidv4();
+    nodes[key] = { name: topic }
+    edges[`edge_${key}`] = { source: activeNode.value!, target: key}
   }
   
   reader.releaseLock();
@@ -39,32 +44,34 @@ async function explore() {
 }
 
 function initialized() {
-  return Object.keys(nodes.value).includes('root');
+  return Object.keys(nodes).includes('root');
 }
 
 function addCentralNode() {
-  nodes.value['root'] = { name: topic.value }
+  nodes['root'] = { name: topic.value }
 }
 
 function setActiveNode(nodeKey: string) {
   activeNode.value = nodeKey;
 }
 
-const nodes = ref<vNG.Nodes>({
-  node1: { name: "Node 1" },
-  node2: { name: "Node 2" },
-  node3: { name: "Node 3" },
-  node4: { name: "Node 4" },
-})
+const nodes = reactive<vNG.Nodes>({})
 
-const edges = ref({
-  edge1: { source: "node1", target: "node2" },
-  edge2: { source: "node2", target: "node3" },
-  edge3: { source: "node3", target: "node4" },
-})
+const edges = reactive<vNG.Edges>({})
+
+const eventHandlers: vNG.EventHandlers = {
+  "node:click": ({node}) => {
+    const topic = nodes[node].name;
+    setActiveNode(node);
+    if (topic != null) {
+      getTopics(topic, field.value)
+    } else throw new Error("Topic is null.")
+  }
+}
 
 const graphConfig = reactive(vNG.defineConfigs({
   view: {
+    scalingObjects: true,
     layoutHandler: new ForceLayout({
       positionFixedByDrag: false,
       positionFixedByClickWithAltKey: true,
@@ -72,14 +79,30 @@ const graphConfig = reactive(vNG.defineConfigs({
         const forceLink = d3.forceLink<ForceNodeDatum, ForceEdgeDatum>(edges).id((d: any) => d.id);
         return d3
           .forceSimulation(nodes)
+          .alphaDecay(0.03)
           .force("edge", forceLink.distance(40).strength(0.5))
-          .force("charge", d3.forceManyBody().strength(-800))
-          .force("center", d3.forceCenter().strength(0.05))
-          .alphaMin(0.001);
-      }
+          .force("charge", d3.forceManyBody().strength(-1000))
+          //.force("center", d3.forceCenter().strength(0.01))
+          .alphaMin(0.0001);
+      },
     })
+  },
+  node: {
+    normal: {
+      radius: 7
+    }
   }
 }))
+
+function getNodeCount() {
+  const count = Object.keys(nodes).length;
+  console.log(`Node count: ${count}`);
+}
+
+function getEdgeCount() {
+  const count = Object.keys(edges).length;
+  console.log(`Edge count: ${count}`);
+}
 </script>
 
 <template>
@@ -90,10 +113,13 @@ const graphConfig = reactive(vNG.defineConfigs({
             <Button type="primary" @click="explore" :disabled="initialized()">Explore</Button>
         </div>
         <VNetworkGraph
-          class="border-2 w-[800px] h-[600px] rounded-md"
+          class="border-2 w-full h-[600px] rounded-md"
           :nodes="nodes"
           :edges="edges"
           :configs="graphConfig"
+          :event-handlers="eventHandlers"
         />
+        <Button type="primary" @click="getNodeCount">Get Node Count</Button>
+        <Button type="primary" @click="getEdgeCount">Get Edge Count</Button>
     </div>
 </template>
