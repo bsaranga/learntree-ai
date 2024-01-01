@@ -16,12 +16,17 @@ async function explore() {
     addCentralNode();
     setActiveNode('root');
   }
+  
+  getTopics(topic.value, field.value);
+}
+
+async function getTopics(topic: string, field: string) {
   const response = await fetch('/gpt/topics/stream', {
     method: "POST",
     body: JSON.stringify({
     "input": {
-      "topic": topic.value,
-      "field": field.value
+      "topic": topic,
+      "field": field
     }})
   })
 
@@ -54,6 +59,16 @@ const nodes = ref<vNG.Nodes>({})
 
 const edges = ref<vNG.Edges>({})
 
+const eventHandlers: vNG.EventHandlers = {
+  "node:click": ({node}) => {
+    const topic = nodes.value[node].name;
+    setActiveNode(node);
+    if (topic != null) {
+      getTopics(topic, field.value)
+    } else throw new Error("Topic is null.")
+  }
+}
+
 const graphConfig = reactive(vNG.defineConfigs({
   view: {
     layoutHandler: new ForceLayout({
@@ -63,12 +78,19 @@ const graphConfig = reactive(vNG.defineConfigs({
         const forceLink = d3.forceLink<ForceNodeDatum, ForceEdgeDatum>(edges).id((d: any) => d.id);
         return d3
           .forceSimulation(nodes)
+          .alphaDecay(0.03)
+          .velocityDecay(.1)
           .force("edge", forceLink.distance(40).strength(0.5))
-          .force("charge", d3.forceManyBody().strength(-800))
-          .force("center", d3.forceCenter().strength(0.05))
-          .alphaMin(0.001);
+          .force("charge", d3.forceManyBody().strength(-1000))
+          .force("center", d3.forceCenter().strength(0.01))
+          .alphaMin(0.0001);
       }
     })
+  },
+  node: {
+    normal: {
+      radius: 7
+    }
   }
 }))
 </script>
@@ -81,10 +103,12 @@ const graphConfig = reactive(vNG.defineConfigs({
             <Button type="primary" @click="explore" :disabled="initialized()">Explore</Button>
         </div>
         <VNetworkGraph
-          class="border-2 w-[800px] h-[600px] rounded-md"
+          class="border-2 w-full h-[600px] rounded-md"
           :nodes="nodes"
           :edges="edges"
           :configs="graphConfig"
-        />
+          :event-handlers="eventHandlers"
+        >
+        </VNetworkGraph>
     </div>
 </template>
