@@ -5,11 +5,17 @@ import topicParser from '@/parsers/topicParser';
 import { Input, Button } from 'ant-design-vue';
 import { reactive, ref } from 'vue';
 import { VNetworkGraph } from 'v-network-graph';
+import { v4 as uuidv4 } from 'uuid';
 
 const topic = ref('atoms');
 const field = ref('physics');
+const activeNode = ref<string|null>(null);
 
 async function explore() {
+  if (!initialized()) {
+    addCentralNode();
+    setActiveNode('root');
+  }
   const response = await fetch('/gpt/topics/stream', {
     method: "POST",
     body: JSON.stringify({
@@ -22,14 +28,29 @@ async function explore() {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
 
   for await (const topic of topicParser(reader)) {
-    console.log(topic)
+    const topics: any[] = topic.topics;
+    console.log(topics.map(t => {
+      return {[uuidv4()]: t}
+    }))
   }
   
   reader.releaseLock();
   console.log('Lock released...')
 }
 
-const nodes = ref({
+function initialized() {
+  return Object.keys(nodes.value).includes('root');
+}
+
+function addCentralNode() {
+  nodes.value['root'] = { name: topic.value }
+}
+
+function setActiveNode(nodeKey: string) {
+  activeNode.value = nodeKey;
+}
+
+const nodes = ref<vNG.Nodes>({
   node1: { name: "Node 1" },
   node2: { name: "Node 2" },
   node3: { name: "Node 3" },
@@ -66,7 +87,7 @@ const graphConfig = reactive(vNG.defineConfigs({
         <div class="flex gap-2 px-72">
             <Input v-model:value="topic" placeholder="Topic"/>
             <Input v-model:value="field" placeholder="Field"/>
-            <Button type="primary" @click="explore">Explore</Button>
+            <Button type="primary" @click="explore" :disabled="initialized()">Explore</Button>
         </div>
         <VNetworkGraph
           class="border-2 w-[800px] h-[600px] rounded-md"
