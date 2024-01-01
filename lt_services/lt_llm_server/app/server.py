@@ -4,27 +4,13 @@ from langserve import add_routes
 from langchain.chat_models import ChatOpenAI
 from fastapi.middleware.cors import CORSMiddleware
 from langchain.prompts import ChatPromptTemplate
-from langchain.schema.output_parser import BaseCumulativeTransformOutputParser
+from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
 from signal import signal, SIGTERM
 
 signal(SIGTERM, 0)
 
 load_dotenv()
-
-class TopicStreamParser(BaseCumulativeTransformOutputParser):
-    def parse(self, text: str) -> str:
-        buffer = ''
-        output = []
-
-        for c in text:
-            if (c != ','):
-                buffer += c
-            else:
-                output.append(buffer.strip())
-                buffer = ''
-
-        return {"topics": output}
 
 app = FastAPI(
     title="LangChain Test Server",
@@ -42,13 +28,15 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+output_parser = CommaSeparatedListOutputParser()
+
 system_message = SystemMessagePromptTemplate.from_template("you are a helpful assistant that return lists of items as comma separated values. each item should be as concise as possible.")
 human_message = HumanMessagePromptTemplate.from_template("give constituent topics of {topic} belonging to {field}.")
 prompt = ChatPromptTemplate.from_messages([system_message, human_message])
 
 model = ChatOpenAI(model='gpt-4-0613')
 
-add_routes(app, prompt | model | TopicStreamParser(), path="/topics")
+add_routes(app, prompt | model | output_parser, path="/topics")
 
 if __name__ == "__main__":
     import uvicorn
