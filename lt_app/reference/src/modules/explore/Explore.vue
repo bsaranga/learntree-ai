@@ -35,8 +35,8 @@ async function getTopics(topic: string, field: string) {
   for await (const topic of stringArrayParser(reader)) {
     console.log(topic)
     const key = uuidv4();
-    nodes.value[key] = { name: topic }
-    edges.value[`edge_${key}`] = { source: activeNode.value!, target: key}
+    nodes[key] = { name: topic }
+    edges[`edge_${key}`] = { source: activeNode.value!, target: key}
   }
   
   reader.releaseLock();
@@ -44,24 +44,24 @@ async function getTopics(topic: string, field: string) {
 }
 
 function initialized() {
-  return Object.keys(nodes.value).includes('root');
+  return Object.keys(nodes).includes('root');
 }
 
 function addCentralNode() {
-  nodes.value['root'] = { name: topic.value }
+  nodes['root'] = { name: topic.value }
 }
 
 function setActiveNode(nodeKey: string) {
   activeNode.value = nodeKey;
 }
 
-const nodes = ref<vNG.Nodes>({})
+const nodes = reactive<vNG.Nodes>({})
 
-const edges = ref<vNG.Edges>({})
+const edges = reactive<vNG.Edges>({})
 
 const eventHandlers: vNG.EventHandlers = {
   "node:click": ({node}) => {
-    const topic = nodes.value[node].name;
+    const topic = nodes[node].name;
     setActiveNode(node);
     if (topic != null) {
       getTopics(topic, field.value)
@@ -71,6 +71,7 @@ const eventHandlers: vNG.EventHandlers = {
 
 const graphConfig = reactive(vNG.defineConfigs({
   view: {
+    scalingObjects: true,
     layoutHandler: new ForceLayout({
       positionFixedByDrag: false,
       positionFixedByClickWithAltKey: true,
@@ -79,12 +80,11 @@ const graphConfig = reactive(vNG.defineConfigs({
         return d3
           .forceSimulation(nodes)
           .alphaDecay(0.03)
-          .velocityDecay(.1)
           .force("edge", forceLink.distance(40).strength(0.5))
           .force("charge", d3.forceManyBody().strength(-1000))
-          .force("center", d3.forceCenter().strength(0.01))
+          //.force("center", d3.forceCenter().strength(0.01))
           .alphaMin(0.0001);
-      }
+      },
     })
   },
   node: {
@@ -93,6 +93,16 @@ const graphConfig = reactive(vNG.defineConfigs({
     }
   }
 }))
+
+function getNodeCount() {
+  const count = Object.keys(nodes).length;
+  console.log(`Node count: ${count}`);
+}
+
+function getEdgeCount() {
+  const count = Object.keys(edges).length;
+  console.log(`Edge count: ${count}`);
+}
 </script>
 
 <template>
@@ -108,7 +118,8 @@ const graphConfig = reactive(vNG.defineConfigs({
           :edges="edges"
           :configs="graphConfig"
           :event-handlers="eventHandlers"
-        >
-        </VNetworkGraph>
+        />
+        <Button type="primary" @click="getNodeCount">Get Node Count</Button>
+        <Button type="primary" @click="getEdgeCount">Get Edge Count</Button>
     </div>
 </template>
