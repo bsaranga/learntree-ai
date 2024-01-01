@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as vNG from 'v-network-graph';
 import { ForceLayout, type ForceNodeDatum, type ForceEdgeDatum } from 'v-network-graph/lib/force-layout'
-import topicParser from '@/parsers/topicParser';
+import { stringArrayParser } from '@/parsers/topicParser';
 import { Input, Button } from 'ant-design-vue';
 import { reactive, ref } from 'vue';
 import { VNetworkGraph } from 'v-network-graph';
@@ -27,11 +27,11 @@ async function explore() {
 
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
 
-  for await (const topic of topicParser(reader)) {
-    const topics: any[] = topic.topics;
-    console.log(topics.map(t => {
-      return {[uuidv4()]: t}
-    }))
+  for await (const topic of stringArrayParser(reader)) {
+    console.log(topic)
+    const key = uuidv4();
+    nodes.value[key] = { name: topic }
+    edges.value[`edge_${key}`] = { source: activeNode.value!, target: key}
   }
   
   reader.releaseLock();
@@ -50,18 +50,9 @@ function setActiveNode(nodeKey: string) {
   activeNode.value = nodeKey;
 }
 
-const nodes = ref<vNG.Nodes>({
-  node1: { name: "Node 1" },
-  node2: { name: "Node 2" },
-  node3: { name: "Node 3" },
-  node4: { name: "Node 4" },
-})
+const nodes = ref<vNG.Nodes>({})
 
-const edges = ref({
-  edge1: { source: "node1", target: "node2" },
-  edge2: { source: "node2", target: "node3" },
-  edge3: { source: "node3", target: "node4" },
-})
+const edges = ref<vNG.Edges>({})
 
 const graphConfig = reactive(vNG.defineConfigs({
   view: {
