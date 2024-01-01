@@ -11,6 +11,7 @@ import StyleGuideVue from './pages/StyleGuide.vue';
 import { useThemeStore } from './stores/themeStore';
 import { toggleDarkMode } from './services/AppConfigurationService';
 import NotFoundVue from './pages/NotFound.vue';
+import 'v-network-graph/lib/style.css'
 
 const routes: RouteRecordRaw[] = [
     { name: 'home', path: "/", children: [
