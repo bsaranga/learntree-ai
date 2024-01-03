@@ -23,6 +23,7 @@ function App() {
 
   const [topic, setTopic] = useState('atoms');
   const [field, setField] = useState('physics');
+  const [graphVisible, setGraphVisible] = useState(false);
 
   const [activeNode, setActiveNode] = useState<NodeShape | null>(null);
   const [nodes, setNodes] = useState<NodeShape[]>([]);
@@ -112,6 +113,7 @@ function App() {
   useEffect(() => {
     function callBack() {
       console.log('view root was rendered');
+      setGraphVisible(true);
     }
     document.addEventListener('viewRootRendered', callBack)
 
@@ -130,13 +132,14 @@ function App() {
       </div>
       <PanelGroup direction="horizontal">
         <Panel>
-          <ForceGraph2D 
+          { graphVisible &&
+            <ForceGraph2D 
               width={800} 
               height={600}
               backgroundColor="#e5e7eb" 
               onNodeClick={ nodeClickHandler } 
               nodeCanvasObject={ canvasCustomizer }
-              graphData={{ nodes: nodes, links: links }}/>
+              graphData={{ nodes: nodes, links: links }}/>}
         </Panel>
         <PanelResizeHandle className="w-[5px] bg-slate-200"/>
         <Panel minSize={30} defaultSize={30}>
