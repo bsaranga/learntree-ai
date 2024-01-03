@@ -3,6 +3,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { stringArrayParser } from "./parsers/topicParser";
 import { ForceGraph2D } from "react-force-graph";
 
+// @ts-expect-error This is a javascript library without a typescript definition file
+import hashes from 'jshashes'
+
 interface NodeShape {
   id: string,
   [props: string]: unknown
@@ -19,7 +22,7 @@ interface ViewRoot {
 }
 
 function App() {
-
+  console.log(hashes)
   const graphRef = useRef();
   const [viewRootDim, setViewRootDim] = useState<ViewRoot|null>(null)
   const [topic, setTopic] = useState('atoms');
@@ -37,6 +40,29 @@ function App() {
     console.log("resizing...")
     console.log(graphRef.current)
   })
+
+  function canvasCustomizer(node: NodeShape, ctx: CanvasRenderingContext2D, scale: number) {
+  
+    ctx.imageSmoothingQuality = "high";
+  
+    // Circle
+    const circle = new Path2D();
+    const radius = (2.5)/(Math.sqrt(scale));
+    
+    (node as NodeShape).radius = radius;
+  
+    circle.arc(node.x as number, node.y as number, radius, 0, 2*Math.PI, false);
+    ctx.fillStyle = "#f03d3d"
+    ctx.fill(circle);
+    
+    // Text
+    ctx.fillStyle = `rgba(0,0,0,${1 - (0.4/(Math.pow(scale,2)))})`;
+    const fontSize = 8;
+    ctx.font = `${fontSize/(1.2*Math.sqrt(scale))}px Sans-Serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "ideographic";
+    ctx.fillText(`${(node as NodeShape).name}`, node.x as number, node.y as number - 2);
+  }
 
   async function getTopics(topic: string, field: string, _activeNode: NodeShape|null) {
 
@@ -105,7 +131,14 @@ function App() {
       </div>
       {
         (viewRootDim != null && viewRootDim.width != null && viewRootDim.height != null) && 
-        <ForceGraph2D ref={graphRef} width={viewRootDim.width - 15} height={viewRootDim.height - 90} backgroundColor="#e5e7eb" onNodeClick={ nodeClickHandler } graphData={{ nodes: nodes, links: links }}/>
+        <ForceGraph2D 
+          ref={graphRef} 
+          width={viewRootDim.width - 15} 
+          height={viewRootDim.height - 90} 
+          backgroundColor="#e5e7eb" 
+          onNodeClick={ nodeClickHandler } 
+          nodeCanvasObject={canvasCustomizer}
+          graphData={{ nodes: nodes, links: links }}/>
       }
       <button className="px-4 py-2 rounded-md" onClick={viewState}>View State</button>
     </div>
