@@ -10,9 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "jshashes": "^1.0.8",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-force-graph": "^1.44.1",
+    "react-resizable-panels": "^1.0.7",
     "uuid": "^9.0.1"
   },
   "devDependencies": {

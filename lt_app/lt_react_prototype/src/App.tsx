@@ -1,7 +1,11 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from 'uuid';
 import { stringArrayParser } from "./parsers/topicParser";
 import { ForceGraph2D } from "react-force-graph";
+
+// @ts-expect-error This is a javascript library without a typescript definition file
+import hashes from 'jshashes'
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 
 interface NodeShape {
   id: string,
@@ -13,30 +17,40 @@ interface LinkShape {
   target: string | number
 }
 
-interface ViewRoot {
-  width?: number,
-  height?: number,
-}
-
 function App() {
+  const sha256 = new hashes.SHA256;
+  console.log(sha256.hex('learntree'))
 
-  const graphRef = useRef();
-  const [viewRootDim, setViewRootDim] = useState<ViewRoot|null>(null)
   const [topic, setTopic] = useState('atoms');
   const [field, setField] = useState('physics');
+  const [graphVisible, setGraphVisible] = useState(false);
 
   const [activeNode, setActiveNode] = useState<NodeShape | null>(null);
   const [nodes, setNodes] = useState<NodeShape[]>([]);
   const [links, setLinks] = useState<LinkShape[]>([]);
 
-  useLayoutEffect(() => {
-    setViewRootDim({width: document.getElementById("viewRoot")?.clientWidth, height: document.getElementById("viewRoot")?.clientHeight});
-  }, [])
-
-  window.addEventListener('resize', () => {
-    console.log("resizing...")
-    console.log(graphRef.current)
-  })
+  function canvasCustomizer(node: NodeShape, ctx: CanvasRenderingContext2D, scale: number) {
+  
+    ctx.imageSmoothingQuality = "high";
+  
+    // Circle
+    const circle = new Path2D();
+    const radius = (2.5)/(Math.sqrt(scale));
+    
+    (node as NodeShape).radius = radius;
+  
+    circle.arc(node.x as number, node.y as number, radius, 0, 2*Math.PI, false);
+    ctx.fillStyle = "#f03d3d"
+    ctx.fill(circle);
+    
+    // Text
+    ctx.fillStyle = `rgba(0,0,0,${1 - (0.4/(Math.pow(scale,2)))})`;
+    const fontSize = 8;
+    ctx.font = `${fontSize/(1.2*Math.sqrt(scale))}px Sans-Serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "ideographic";
+    ctx.fillText(`${(node as NodeShape).name}`, node.x as number, node.y as number - 2);
+  }
 
   async function getTopics(topic: string, field: string, _activeNode: NodeShape|null) {
 
@@ -96,18 +110,42 @@ function App() {
 
   console.log('rendered...')
 
+  useEffect(() => {
+    function callBack() {
+      console.log('view root was rendered');
+      setGraphVisible(true);
+    }
+    document.addEventListener('viewRootRendered', callBack)
+
+    return () => {
+      document.removeEventListener('viewRootRendered', callBack)
+    }
+  })
+
   return (
     <div id="viewRoot" className="border-2 h-screen p-2">
       <div className="flex gap-2">
         <input value={topic} onChange={e => setTopic(e.target.value)} className="border-2 h-7 rounded-md" placeholder="topic"/>
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
         <button className="px-4 py-2 rounded-md" onClick={() => getTopics(topic, field, { id: 'root', name: topic })}>Go</button>
+        <button className="px-4 py-2 rounded-md" onClick={viewState}>View State</button>
       </div>
-      {
-        (viewRootDim != null && viewRootDim.width != null && viewRootDim.height != null) && 
-        <ForceGraph2D ref={graphRef} width={viewRootDim.width - 15} height={viewRootDim.height - 90} backgroundColor="#e5e7eb" onNodeClick={ nodeClickHandler } graphData={{ nodes: nodes, links: links }}/>
-      }
-      <button className="px-4 py-2 rounded-md" onClick={viewState}>View State</button>
+      <PanelGroup direction="horizontal">
+        <Panel>
+          { graphVisible &&
+            <ForceGraph2D 
+              width={800} 
+              height={600}
+              backgroundColor="#e5e7eb" 
+              onNodeClick={ nodeClickHandler } 
+              nodeCanvasObject={ canvasCustomizer }
+              graphData={{ nodes: nodes, links: links }}/>}
+        </Panel>
+        <PanelResizeHandle className="w-[5px] bg-slate-200"/>
+        <Panel minSize={30} defaultSize={30}>
+          <div className="bg-slate-500"></div>
+        </Panel>
+      </PanelGroup>
     </div>
   )
 }
