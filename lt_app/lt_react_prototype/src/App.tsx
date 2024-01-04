@@ -6,6 +6,7 @@ import { ForceGraph2D } from "react-force-graph";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import useStore from "./store";
 
 interface NodeShape {
   id: string,
@@ -23,6 +24,9 @@ interface GraphShape {
 }
 
 function App() {
+
+  const bears = useStore(state => state.bears);
+
   const sha256 = new hashes.SHA256;
   console.log(sha256.hex('learntree'))
 
@@ -155,6 +159,9 @@ function App() {
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
         <button className="px-4 py-2 rounded-md" onClick={() => getTopics(topic, field, { id: 'root', name: topic })}>Go</button>
         <button className="px-4 py-2 rounded-md" onClick={viewState}>View State</button>
+        <button className="px-4 py-2 rounded-md" onClick={useStore((state) => state.increasePopulation)}>Increase Bear Count</button>
+        <button className="px-4 py-2 rounded-md" onClick={useStore((state) => state.removeAllBears)}>Reset Bear Count</button>
+        <div className="text-lg font-semibold">Bears: {bears}</div>
       </div>
       <PanelGroup direction="horizontal" className="flex-1">
         <Panel id="graphContainer" className="__graphContainer bg-slate-500">
