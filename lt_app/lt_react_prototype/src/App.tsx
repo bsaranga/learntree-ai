@@ -17,6 +17,11 @@ interface LinkShape {
   target: string | number
 }
 
+interface GraphShape {
+  width: number,
+  height: number,
+}
+
 function App() {
   const sha256 = new hashes.SHA256;
   console.log(sha256.hex('learntree'))
@@ -24,6 +29,7 @@ function App() {
   const [topic, setTopic] = useState('atoms');
   const [field, setField] = useState('physics');
   const [graphVisible, setGraphVisible] = useState(false);
+  const [graphShape, setGraphShape] = useState<GraphShape>({ width: 0, height: 0 });
 
   const [activeNode, setActiveNode] = useState<NodeShape | null>(null);
   const [nodes, setNodes] = useState<NodeShape[]>([]);
@@ -111,31 +117,51 @@ function App() {
   console.log('rendered...')
 
   useEffect(() => {
-    function callBack() {
-      console.log('view root was rendered');
-      setGraphVisible(true);
+    function panelResizeHandler(payload: any) {
+      if (!graphVisible) {
+        setGraphVisible(true);
+        setGraphShape({
+          width: payload.detail.width,
+          height: payload.detail.height,
+        })
+      } else setGraphShape({
+        width: payload.detail.width,
+        height: payload.detail.height,
+      })
     }
-    document.addEventListener('viewRootRendered', callBack)
+
+    function deviceResizeHandler(payload: any) {
+      if (graphVisible) {
+        setGraphShape({
+          width: payload.detail.width,
+          height: payload.detail.height,
+        })
+      }
+    }
+
+    document.addEventListener('graphContainerRendered', panelResizeHandler);
+    document.addEventListener("graphContainerDeviceResize", deviceResizeHandler);
 
     return () => {
-      document.removeEventListener('viewRootRendered', callBack)
+      document.removeEventListener('graphContainerRendered', panelResizeHandler);
+      document.removeEventListener("graphContainerDeviceResize", deviceResizeHandler);
     }
   })
 
   return (
-    <div id="viewRoot" className="border-2 h-screen p-2">
+    <div id="viewRoot" className="border-2 p-2 flex flex-col h-screen">
       <div className="flex gap-2">
         <input value={topic} onChange={e => setTopic(e.target.value)} className="border-2 h-7 rounded-md" placeholder="topic"/>
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
         <button className="px-4 py-2 rounded-md" onClick={() => getTopics(topic, field, { id: 'root', name: topic })}>Go</button>
         <button className="px-4 py-2 rounded-md" onClick={viewState}>View State</button>
       </div>
-      <PanelGroup direction="horizontal">
-        <Panel>
+      <PanelGroup direction="horizontal" className="flex-1">
+        <Panel id="graphContainer" className="__graphContainer bg-slate-500">
           { graphVisible &&
             <ForceGraph2D 
-              width={800} 
-              height={600}
+              width={graphShape.width} 
+              height={graphShape.height}
               backgroundColor="#e5e7eb" 
               onNodeClick={ nodeClickHandler } 
               nodeCanvasObject={ canvasCustomizer }
