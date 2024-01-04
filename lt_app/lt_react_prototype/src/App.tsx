@@ -25,13 +25,9 @@ interface GraphShape {
 
 function App() {
 
-  const bears = useStore(state => state.bears);
-
   const sha256 = new hashes.SHA256;
   console.log(sha256.hex('learntree'))
 
-  const [topic, setTopic] = useState('atoms');
-  const [field, setField] = useState('physics');
   const [graphVisible, setGraphVisible] = useState(false);
   const [graphShape, setGraphShape] = useState<GraphShape>({ width: 0, height: 0 });
 
@@ -152,6 +148,11 @@ function App() {
     }
   })
 
+  const topic = useStore(({topic}) => topic);
+  const field = useStore(({field}) => field);
+  const setTopic = useStore(({setTopic}) => setTopic);
+  const setField = useStore(({setField}) => setField);
+  
   return (
     <div id="viewRoot" className="border-2 p-2 flex flex-col h-screen">
       <div className="flex gap-2">
@@ -159,9 +160,6 @@ function App() {
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
         <button className="px-4 py-2 rounded-md" onClick={() => getTopics(topic, field, { id: 'root', name: topic })}>Go</button>
         <button className="px-4 py-2 rounded-md" onClick={viewState}>View State</button>
-        <button className="px-4 py-2 rounded-md" onClick={useStore((state) => state.increasePopulation)}>Increase Bear Count</button>
-        <button className="px-4 py-2 rounded-md" onClick={useStore((state) => state.removeAllBears)}>Reset Bear Count</button>
-        <div className="text-lg font-semibold">Bears: {bears}</div>
       </div>
       <PanelGroup direction="horizontal" className="flex-1">
         <Panel id="graphContainer" className="__graphContainer bg-slate-500">

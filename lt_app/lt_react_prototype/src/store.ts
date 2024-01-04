@@ -1,15 +1,19 @@
 import { create } from 'zustand'
 
 interface IState {
-    bears: number,
-    increasePopulation: () => void,
-    removeAllBears: () => void,
+    topic: string,
+    field: string,
+    setTopic: (topic: string) => void,
+    setField: (field: string) => void,
+    clearAll: () => void,
 }
 
 const useStore = create<IState>((set) => ({
-  bears: 0,
-  increasePopulation: () => set((state) => ({ bears: state.bears + 1 })),
-  removeAllBears: () => set({ bears: 0 }),
+  topic: "atoms",
+  field: "physics",
+  setTopic: (topic) => set({ topic: topic }),
+  setField: (field) => set({ field: field }),
+  clearAll: () => set({ topic: '', field: '' })
 }))
 
 export default useStore;
