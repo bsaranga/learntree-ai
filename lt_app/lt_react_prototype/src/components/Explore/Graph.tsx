@@ -4,10 +4,10 @@ import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../types/GraphTypes";
 import { stringArrayParser } from "../../parsers/topicParser";
 import useStore from "../../store";
-import appGraphLinker from "../../componentLinkers";
+import GraphSubject from "../../GraphSubject";
 
 export default function Graph() {
-    appGraphLinker.subscribe(() => getTopics(topic, field, { id: 'root', name: topic }));
+    GraphSubject.subscribe(() => getTopics(topic, field, { id: 'root', name: topic }));
 
     const topic = useStore(state => state.topic);
     const field = useStore(state => state.field);
@@ -15,7 +15,6 @@ export default function Graph() {
     const [graphVisible, setGraphVisible] = useState(false);
     const [graphShape, setGraphShape] = useState<GraphShape>({ width: 0, height: 0 });
 
-    const [activeNode, setActiveNode] = useState<NodeShape | null>(null);
     const [nodes, setNodes] = useState<NodeShape[]>([]);
     const [links, setLinks] = useState<LinkShape[]>([]);
 
@@ -48,7 +47,6 @@ export default function Graph() {
     
         if (nodes.length === 0) {
           _activeNode = addRootNode(topic);
-          setActiveNode(_activeNode);
         }
         
         const response = await fetch('/gpt/topics/stream', {
@@ -88,38 +86,37 @@ export default function Graph() {
     }
 
     function nodeClickHandler(node: NodeShape) {
-        setActiveNode(node);
         getTopics(node.name as string, field, node);
     }
 
     useEffect(() => {
-    function panelResizeHandler(payload: any) {
+    function panelResizeHandler(payload: Event) {
         if (!graphVisible) {
         setGraphVisible(true);
         setGraphShape({
-            width: payload.detail.width,
-            height: payload.detail.height,
+            width: ((payload as CustomEvent).detail as GraphShape).width,
+            height: ((payload as CustomEvent).detail as GraphShape).height,
         })
         } else setGraphShape({
-        width: payload.detail.width,
-        height: payload.detail.height,
+        width: ((payload as CustomEvent).detail as GraphShape).width,
+        height: ((payload as CustomEvent).detail as GraphShape).height,
         })
     }
 
-    function deviceResizeHandler(payload: any) {
+    function deviceResizeHandler(payload: Event) {
         if (graphVisible) {
         setGraphShape({
-            width: payload.detail.width,
-            height: payload.detail.height,
+            width: ((payload as CustomEvent).detail as GraphShape).width,
+            height: ((payload as CustomEvent).detail as GraphShape).height,
         })
         }
     }
 
-    document.addEventListener('graphContainerRendered', panelResizeHandler);
+    document.addEventListener('graphContainerResize', panelResizeHandler);
     document.addEventListener("graphContainerDeviceResize", deviceResizeHandler);
 
     return () => {
-        document.removeEventListener('graphContainerRendered', panelResizeHandler);
+        document.removeEventListener('graphContainerResize', panelResizeHandler);
         document.removeEventListener("graphContainerDeviceResize", deviceResizeHandler);
     }
     })

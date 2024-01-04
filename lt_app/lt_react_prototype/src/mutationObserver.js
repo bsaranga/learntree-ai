@@ -7,11 +7,11 @@ const callback = (mutationList) => {
 
         if (mutation.type === "attributes" && mutation.attributeName === 'data-panel-size') {
             if (mutation.target.getAttribute('data-panel-id') === 'graphContainer') {
-                const graphContainerRendered = new CustomEvent("graphContainerRendered", { detail: { 
+                const graphContainerResize = new CustomEvent("graphContainerResize", { detail: { 
                     width: mutation.target.clientWidth, 
                     height: mutation.target.clientHeight 
                 }});
-                document.dispatchEvent(graphContainerRendered);
+                document.dispatchEvent(graphContainerResize);
             }
         }
     }

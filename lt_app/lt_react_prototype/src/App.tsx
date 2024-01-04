@@ -3,7 +3,7 @@ import hashes from 'jshashes'
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import useStore from "./store";
 import Graph from "./components/Explore/Graph";
-import appGraphLinker from './componentLinkers';
+import GraphSubject from './GraphSubject';
 
 function App() {
   const sha256 = new hashes.SHA256;
@@ -22,7 +22,7 @@ function App() {
         <input value={topic} onChange={e => setTopic(e.target.value)} className="border-2 h-7 rounded-md" placeholder="topic"/>
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
         <button className="px-4 py-2 rounded-md" onClick={() => {
-          appGraphLinker.callBack();
+          GraphSubject.notify();
         }}>Go</button>
       </div>
       <PanelGroup direction="horizontal" className="flex-1">
