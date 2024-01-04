@@ -31,16 +31,14 @@ function App() {
       <div className="flex gap-2">
         <input value={topic} onChange={e => setTopic(e.target.value)} className="border-2 h-7 rounded-md" placeholder="topic"/>
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
-        <button className="px-4 py-2 rounded-md" onClick={() => {
-          GraphSubject.notify();
-        }}>Go</button>
+        <button className="px-4 py-2 rounded-md" onClick={GraphSubject.notify}>Go</button>
       </div>
       <PanelGroup direction="horizontal" className="flex-1">
         <Panel id="graphContainer" className="__graphContainer bg-slate-500">
           <Graph/>
         </Panel>
         <PanelResizeHandle onDoubleClick={ collapseHandler } className="flex flex-col justify-center w-[5px] bg-slate-200 hover:bg-slate-500"/>
-        <Panel ref={ref} collapsible={true} minSize={30} defaultSize={30}>
+        <Panel ref={ref} collapsible={true} minSize={20} defaultSize={30}>
           <div className="bg-slate-500"></div>
         </Panel>
       </PanelGroup>

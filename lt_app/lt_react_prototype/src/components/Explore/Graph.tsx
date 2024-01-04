@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../types/GraphTypes";
@@ -7,6 +7,9 @@ import useStore from "../../store";
 import GraphSubject from "../../GraphSubject";
 
 export default function Graph() {
+
+    const ref = useRef<any|null>(null);
+
     GraphSubject.subscribe(() => getTopics(topic, field, { id: 'root', name: topic }));
 
     const topic = useStore(state => state.topic);
@@ -124,7 +127,8 @@ export default function Graph() {
     return(
         <>
         { graphVisible &&
-            <ForceGraph2D 
+            <ForceGraph2D
+              ref={ref}
               width={graphShape.width} 
               height={graphShape.height}
               backgroundColor="#e5e7eb" 
