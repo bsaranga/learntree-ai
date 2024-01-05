@@ -6,8 +6,8 @@ export default function DesignSystem() {
             <h1 className="font-semibold text-2xl">Design System</h1>
             <div className="border-l-2 ml-2 mt-2">
                 <div className="ml-2">
-                    <div className="text-lg mb-2">Buttons</div>
-                    <Buttton foo="sjhdksf" bar="jhdfk">Primary Button</Buttton>
+                    <div className="mb-2">Buttons</div>
+                    <Buttton>Primary Button</Buttton>
                 </div>
             </div>
         </div>
