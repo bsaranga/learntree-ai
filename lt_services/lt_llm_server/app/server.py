@@ -30,13 +30,18 @@ app.add_middleware(
 
 output_parser = CommaSeparatedListOutputParser()
 
+async def clean_and_lowercase(input_iter):
+    async for chunk in input_iter:
+        chunk[0] = chunk[0].lower().replace('.', '')
+        yield chunk
+
 system_message = SystemMessagePromptTemplate.from_template("you are a helpful assistant that return lists of items as comma separated values. each item should be as concise as possible.")
 human_message = HumanMessagePromptTemplate.from_template("give constituent topics of {topic} belonging to {field}.")
 prompt = ChatPromptTemplate.from_messages([system_message, human_message])
 
 model = ChatOpenAI(model='gpt-4-0613')
 
-add_routes(app, prompt | model | output_parser, path="/topics")
+add_routes(app, prompt | model | output_parser | clean_and_lowercase, path="/topics")
 
 if __name__ == "__main__":
     import uvicorn
