@@ -1,4 +1,4 @@
-interface IColorSwatch {
+export interface IColorSwatch {
     colorName: string;
     colorHex: string;
 }
@@ -16,9 +16,9 @@ export default function ColorSwatch(props: IColorSwatch) {
     }
 
 	return (
-		<button style={{backgroundColor: props.colorHex}} className="w-24 h-24 text-white text-sm py-2 hover:opacity-90 active:ring-1" onClick={copyToClipboard}>
-			<p className="font-semibold">{props.colorName}</p>
-			<p>{props.colorHex}</p>
+		<button style={{backgroundColor: props.colorHex.includes('#') ? props.colorHex : `#${props.colorHex}`}} className="w-24 h-24 text-white text-sm py-2 hover:opacity-90 active:ring-1" onClick={copyToClipboard}>
+			<p className="font-semibold opacity-75">{props.colorName}</p>
+			<p className="opacity-75">{props.colorHex.includes('#') ? props.colorHex : `#${props.colorHex}`}</p>
 		</button>
 	);
 }
