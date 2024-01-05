@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeShape } from "../../types/GraphTypes";
-import { stringArrayParser } from "../../parsers/topicParser";
-import useStore from "../../store";
-import GraphSubject from "../../GraphSubject";
+import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
+import { stringArrayParser } from "../../../parsers/topicParser";
+import useStore from "../../../store";
+import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
+import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
+
+const useSample: boolean = false;
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
 
 	GraphSubject.subscribe(() =>
-		getTopics(topic, field, { id: "root", name: topic })
+		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
 	);
 
 	const topic = useStore((state) => state.topic);
@@ -24,10 +27,10 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>([]);
-	const [links, setLinks] = useState<LinkShape[]>([]);
+	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
+	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
 
-	function canvasCustomizer(
+	function nodeCanvasCustomizer(
 		node: NodeShape,
 		ctx: CanvasRenderingContext2D,
 		scale: number
@@ -36,7 +39,8 @@ export default function Graph() {
 
 		// Circle
 		const circle = new Path2D();
-		const radius = 2.5 / Math.sqrt(scale);
+		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
+		const radius = (2.5 + 7*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
 
@@ -48,7 +52,10 @@ export default function Graph() {
 			2 * Math.PI,
 			false
 		);
-		ctx.fillStyle = "#f03d3d";
+
+		ctx.fillStyle = "#E99886";
+		if (node.sharedNode)
+			ctx.fillStyle = "#DDA6FF";
 		ctx.fill(circle);
 
 		// Text
@@ -56,7 +63,7 @@ export default function Graph() {
 		const fontSize = 8;
 		ctx.font = `${fontSize / (1.2 * Math.sqrt(scale))}px Sans-Serif`;
 		ctx.textAlign = "center";
-		ctx.textBaseline = "ideographic";
+		ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
 		ctx.fillText(
 			`${(node as NodeShape).name}`,
 			node.x as number,
@@ -90,18 +97,27 @@ export default function Graph() {
 			.getReader();
 
 		for await (const topic of stringArrayParser(reader)) {
-			const node = { id: sha256.hex(topic.replace(' ', '')), name: topic };
-            console.log(node)
-			addNodes(node);
-			addLink(node.id, _activeNode!.id);
+			const node: NodeShape = { id: sha256.hex(topic.replace(' ', '')), name: topic, incoming: 0, outgoing: 0, sharedNode: false };
+            if (!nodes.map(node => node.id).includes(node.id)) {
+				addNodes(node);
+				_activeNode!.outgoing += 1;
+				addLink(node.id, _activeNode!.id);
+			} else {
+				const existingNode = nodes.find(n => n.id === node.id);
+				if (existingNode != null) {
+					existingNode.incoming += 1;
+					existingNode.sharedNode = true;
+					addLink(existingNode.id, _activeNode!.id, true);
+				}
+			}
 		}
 
 		reader.releaseLock();
 		console.log("Lock released...");
 	}
 
-	function addRootNode(name: string) {
-		const rootNode = { id: "root", name: name };
+	function addRootNode(name: string): NodeShape {
+		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
 		return rootNode;
 	}
@@ -110,8 +126,8 @@ export default function Graph() {
 		setNodes((n) => [...n, node]);
 	}
 
-	function addLink(target: string, activeNodeId: string) {
-		setLinks((l) => [...l, { source: activeNodeId, target: target }]);
+	function addLink(target: string, activeNodeId: string, crossLink: boolean = false) {
+		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
 	}
 
 	function nodeClickHandler(node: NodeShape) {
@@ -165,17 +181,31 @@ export default function Graph() {
 			);
 		};
 	});
-	console.log("graph rendered");
+
+	function viewState() {
+		console.log(nodes)
+		console.log(links.map(l => {
+			return {
+				source: l.source.id, target: l.target.id
+			}
+		}))
+	}
+
 	return (
 		<>
+			<div className='absolute bottom-5 z-10 flex gap-2'>
+				<button onClick={viewState}>View State</button>
+			</div>
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
 					width={graphShape.width}
 					height={graphShape.height}
-					backgroundColor="#e5e7eb"
+					backgroundColor="#FCFAF8"
 					onNodeClick={nodeClickHandler}
-					nodeCanvasObject={canvasCustomizer}
+					nodeCanvasObject={nodeCanvasCustomizer}
+					linkCurvature={l => l.crossLink ? 0.2 : 0}
+					linkColor={l => l.crossLink ? '#457B9D' : '#C2D3EF'}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}

@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   corePlugins: {
-    preflight: false,
+    preflight: true,
   },
   darkMode: 'class',
   content: [
@@ -9,6 +9,17 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    fontFamily: {
+      sans: ['Inter', 'sans-serif'],
+    },
+    fontSize: {
+      xs: ['8px', '8px'],
+      sm: ['10px', '12px'],
+      base: ['12px', '16px'],
+      lg: ['14px', '20px'],
+      xl: ['16px', '24px'],
+      '2xl': ['18px', '28px'],
+    },
     extend: {
       fontFamily: {
         "learntree": ['Inter', 'sans-serif']
