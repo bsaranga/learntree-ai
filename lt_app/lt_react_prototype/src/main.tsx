@@ -5,6 +5,7 @@ import { StrictMode } from 'react'
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import Error from './components/UtilPages/Error.tsx'
 import DesignSystem from './components/UtilPages/DesignSys.tsx'
+import Login from './pages/Login.tsx'
 
 // eslint-disable-next-line
 if ((window as any).__vars__.ISDEV) {
@@ -20,6 +21,10 @@ const router = createBrowserRouter([
     path: "/",
     element: <App/>,
     errorElement: <Error/>
+  },
+  {
+    path: "/login",
+    element: <Login/>,
   },
   {
     path: "/design",
