@@ -1,30 +1,49 @@
-const targetNode = document.getElementById("root");
-const config = { attributes: true, childList: true, subtree: true };
+if (location.pathname == "/") {
+    console.log('Running mutation observer')
+	const targetNode = document.getElementById("root");
+	const config = { attributes: true, childList: true, subtree: true };
 
-// Callback function to execute when mutations are observed
-const callback = (mutationList) => {
-    for (const mutation of mutationList) {
+	// Callback function to execute when mutations are observed
+	const callback = (mutationList) => {
+		for (const mutation of mutationList) {
+			if (
+				mutation.type === "attributes" &&
+				mutation.attributeName === "data-panel-size"
+			) {
+				if (
+					mutation.target.getAttribute("data-panel-id") ===
+					"graphContainer"
+				) {
+					const graphContainerResize = new CustomEvent(
+						"graphContainerResize",
+						{
+							detail: {
+								width: mutation.target.clientWidth,
+								height: mutation.target.clientHeight,
+							},
+						}
+					);
+					document.dispatchEvent(graphContainerResize);
+				}
+			}
+		}
+	};
 
-        if (mutation.type === "attributes" && mutation.attributeName === 'data-panel-size') {
-            if (mutation.target.getAttribute('data-panel-id') === 'graphContainer') {
-                const graphContainerResize = new CustomEvent("graphContainerResize", { detail: { 
-                    width: mutation.target.clientWidth, 
-                    height: mutation.target.clientHeight 
-                }});
-                document.dispatchEvent(graphContainerResize);
-            }
-        }
-    }
-};
+	const observer = new MutationObserver(callback);
+	observer.observe(targetNode, config);
 
-const observer = new MutationObserver(callback);
-observer.observe(targetNode, config);
-
-window.addEventListener('resize', () => {
-    const graphContainer = document.getElementsByClassName('__graphContainer')[0];
-    const graphContainerDeviceResize = new CustomEvent("graphContainerDeviceResize", { detail: {
-        width: graphContainer.clientWidth,
-        height: graphContainer.clientHeight
-    }})
-    document.dispatchEvent(graphContainerDeviceResize);
-})
+	window.addEventListener("resize", () => {
+		const graphContainer =
+			document.getElementsByClassName("__graphContainer")[0];
+		const graphContainerDeviceResize = new CustomEvent(
+			"graphContainerDeviceResize",
+			{
+				detail: {
+					width: graphContainer.clientWidth,
+					height: graphContainer.clientHeight,
+				},
+			}
+		);
+		document.dispatchEvent(graphContainerDeviceResize);
+	});
+} else console.log('Mutation observer is not running')
