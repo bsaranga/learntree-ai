@@ -6,13 +6,16 @@ import useStore from "../../store";
 import GraphSubject from "../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
+import { nodes as sampleNodes, links as sampleLinks } from "../../assets/sample_datasets/atoms";
+
+const useSample: boolean = true;
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
 
 	GraphSubject.subscribe(() =>
-		getTopics(topic, field, { id: "root", name: topic })
+		getTopics(topic, field, { id: "root", name: topic, outgoing: 0 })
 	);
 
 	const topic = useStore((state) => state.topic);
@@ -24,10 +27,10 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>([]);
-	const [links, setLinks] = useState<LinkShape[]>([]);
+	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
+	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
 
-	function canvasCustomizer(
+	function nodeCanvasCustomizer(
 		node: NodeShape,
 		ctx: CanvasRenderingContext2D,
 		scale: number
@@ -36,7 +39,7 @@ export default function Graph() {
 
 		// Circle
 		const circle = new Path2D();
-		const radius = 2.5 / Math.sqrt(scale);
+		const radius = (2.5 + 7*Math.log10(node.outgoing + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
 
@@ -48,7 +51,7 @@ export default function Graph() {
 			2 * Math.PI,
 			false
 		);
-		ctx.fillStyle = "#f03d3d";
+		ctx.fillStyle = "#E99886";
 		ctx.fill(circle);
 
 		// Text
@@ -56,7 +59,7 @@ export default function Graph() {
 		const fontSize = 8;
 		ctx.font = `${fontSize / (1.2 * Math.sqrt(scale))}px Sans-Serif`;
 		ctx.textAlign = "center";
-		ctx.textBaseline = "ideographic";
+		ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
 		ctx.fillText(
 			`${(node as NodeShape).name}`,
 			node.x as number,
@@ -90,18 +93,20 @@ export default function Graph() {
 			.getReader();
 
 		for await (const topic of stringArrayParser(reader)) {
-			const node = { id: sha256.hex(topic.replace(' ', '')), name: topic };
-            console.log(node)
-			addNodes(node);
-			addLink(node.id, _activeNode!.id);
+			const node: NodeShape = { id: sha256.hex(topic.replace(' ', '')), name: topic, outgoing: 0 };
+            if (!nodes.map(node => node.id).includes(node.id)) {
+				addNodes(node);
+				_activeNode!.outgoing += 1;
+				addLink(node.id, _activeNode!.id);
+			} else addLink(node.id, _activeNode!.id, true);
 		}
 
 		reader.releaseLock();
 		console.log("Lock released...");
 	}
 
-	function addRootNode(name: string) {
-		const rootNode = { id: "root", name: name };
+	function addRootNode(name: string): NodeShape {
+		const rootNode: NodeShape = { id: "root", name: name, outgoing: 0 };
 		setNodes((n) => [...n, rootNode]);
 		return rootNode;
 	}
@@ -110,8 +115,8 @@ export default function Graph() {
 		setNodes((n) => [...n, node]);
 	}
 
-	function addLink(target: string, activeNodeId: string) {
-		setLinks((l) => [...l, { source: activeNodeId, target: target }]);
+	function addLink(target: string, activeNodeId: string, crossLink: boolean = false) {
+		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
 	}
 
 	function nodeClickHandler(node: NodeShape) {
@@ -165,17 +170,30 @@ export default function Graph() {
 			);
 		};
 	});
+
+	function viewState() {
+		console.log(nodes)
+		console.log(links.map(l => {
+			return {
+				source: l.source.id, target: l.target.id
+			}
+		}))
+	}
+
 	console.log("graph rendered");
 	return (
 		<>
+			<button className="absolute bottom-5 z-10" onClick={viewState}>View State</button>
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
 					width={graphShape.width}
 					height={graphShape.height}
-					backgroundColor="#e5e7eb"
+					backgroundColor="#FCFAF8"
 					onNodeClick={nodeClickHandler}
-					nodeCanvasObject={canvasCustomizer}
+					nodeCanvasObject={nodeCanvasCustomizer}
+					linkCurvature={l => l.crossLink ? 0.2 : 0}
+					linkColor={l => l.crossLink ? '#457B9D' : '#C2D3EF'}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}
