@@ -2,6 +2,9 @@ import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { StrictMode } from 'react'
+import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import Error from './components/UtilPages/Error.tsx'
+import DesignSystem from './components/UtilPages/DesignSys.tsx'
 
 // eslint-disable-next-line
 if ((window as any).__vars__.ISDEV) {
@@ -12,8 +15,20 @@ if ((window as any).__vars__.ISDEV) {
   }) 
 }
 
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <App/>,
+    errorElement: <Error/>
+  },
+  {
+    path: "/design",
+    element: <DesignSystem/>
+  }
+]);
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 )

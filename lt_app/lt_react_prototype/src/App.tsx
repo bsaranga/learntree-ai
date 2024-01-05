@@ -1,7 +1,6 @@
-import Explore from "./components/Explore/Explore";
+import Explore from "./modules/Explore/Explore";
 
 function App() {
-  
   return (
     <>
       <Explore/>
