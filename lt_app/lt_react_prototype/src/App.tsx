@@ -31,7 +31,7 @@ function App() {
       <div className="flex gap-2">
         <input value={topic} onChange={e => setTopic(e.target.value)} className="border-2 h-7 rounded-md" placeholder="topic"/>
         <input value={field} onChange={e => setField(e.target.value)} className="border-2 h-7 rounded-md" placeholder="field"/>
-        <button className="px-4 py-2 rounded-md" onClick={GraphSubject.notify}>Go</button>
+        <button className="px-4 py-2 rounded-md" onClick={() => GraphSubject.notify()}>Go</button>
       </div>
       <PanelGroup direction="horizontal" className="flex-1">
         <Panel id="graphContainer" className="__graphContainer bg-slate-500">
