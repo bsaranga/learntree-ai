@@ -1,6 +1,8 @@
 interface NodeShape {
     id: string,
+    incoming: number,
     outgoing: number,
+    sharedNode: boolean,
     [props: string]: unknown
   }
   

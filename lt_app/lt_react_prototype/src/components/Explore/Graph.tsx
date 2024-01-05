@@ -8,14 +8,14 @@ import GraphSubject from "../../GraphSubject";
 import hashes from 'jshashes'
 import { nodes as sampleNodes, links as sampleLinks } from "../../assets/sample_datasets/atoms";
 
-const useSample: boolean = true;
+const useSample: boolean = false;
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
 
 	GraphSubject.subscribe(() =>
-		getTopics(topic, field, { id: "root", name: topic, outgoing: 0 })
+		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
 	);
 
 	const topic = useStore((state) => state.topic);
@@ -39,7 +39,8 @@ export default function Graph() {
 
 		// Circle
 		const circle = new Path2D();
-		const radius = (2.5 + 7*Math.log10(node.outgoing + 1)) / Math.sqrt(scale);
+		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
+		const radius = (2.5 + 7*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
 
@@ -51,7 +52,10 @@ export default function Graph() {
 			2 * Math.PI,
 			false
 		);
+
 		ctx.fillStyle = "#E99886";
+		if (node.sharedNode)
+			ctx.fillStyle = "#DDA6FF";
 		ctx.fill(circle);
 
 		// Text
@@ -93,12 +97,19 @@ export default function Graph() {
 			.getReader();
 
 		for await (const topic of stringArrayParser(reader)) {
-			const node: NodeShape = { id: sha256.hex(topic.replace(' ', '')), name: topic, outgoing: 0 };
+			const node: NodeShape = { id: sha256.hex(topic.replace(' ', '')), name: topic, incoming: 0, outgoing: 0, sharedNode: false };
             if (!nodes.map(node => node.id).includes(node.id)) {
 				addNodes(node);
 				_activeNode!.outgoing += 1;
 				addLink(node.id, _activeNode!.id);
-			} else addLink(node.id, _activeNode!.id, true);
+			} else {
+				const existingNode = nodes.find(n => n.id === node.id);
+				if (existingNode != null) {
+					existingNode.incoming += 1;
+					existingNode.sharedNode = true;
+					addLink(existingNode.id, _activeNode!.id, true);
+				}
+			}
 		}
 
 		reader.releaseLock();
@@ -106,7 +117,7 @@ export default function Graph() {
 	}
 
 	function addRootNode(name: string): NodeShape {
-		const rootNode: NodeShape = { id: "root", name: name, outgoing: 0 };
+		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
 		return rootNode;
 	}
@@ -180,10 +191,11 @@ export default function Graph() {
 		}))
 	}
 
-	console.log("graph rendered");
 	return (
 		<>
-			<button className="absolute bottom-5 z-10" onClick={viewState}>View State</button>
+			<div className='absolute bottom-5 z-10 flex gap-2'>
+				<button onClick={viewState}>View State</button>
+			</div>
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
