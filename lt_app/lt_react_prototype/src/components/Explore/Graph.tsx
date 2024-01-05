@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { v4 as uuidv4 } from "uuid";
 import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../types/GraphTypes";
 import { stringArrayParser } from "../../parsers/topicParser";
