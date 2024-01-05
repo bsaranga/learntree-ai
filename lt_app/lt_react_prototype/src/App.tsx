@@ -1,5 +1,3 @@
-// @ts-expect-error This is a javascript library without a typescript definition file
-import hashes from 'jshashes'
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import useStore from "./store";
 import Graph from "./components/Explore/Graph";
@@ -7,9 +5,6 @@ import GraphSubject from './GraphSubject';
 import { useRef } from 'react';
 
 function App() {
-  const sha256 = new hashes.SHA256;
-  console.log(sha256.hex('learntree'))
-
   const ref = useRef<ImperativePanelHandle>(null);
   const topic = useStore(({topic}) => topic);
   const field = useStore(({field}) => field);
