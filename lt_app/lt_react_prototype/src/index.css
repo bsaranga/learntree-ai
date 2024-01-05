@@ -4,3 +4,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html {
+    font-size: 14px;
+}
+
+@layer components {
+    .big-title {
+        @apply font-semibold text-5xl
+    }
+
+    .medium-title {
+        @apply font-semibold text-3xl
+    }
+
+    .small-title {
+        @apply font-semibold text-2xl
+    }
+}
