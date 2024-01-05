@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeShape } from "../../types/GraphTypes";
-import { stringArrayParser } from "../../parsers/topicParser";
-import useStore from "../../store";
-import GraphSubject from "../../GraphSubject";
+import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
+import { stringArrayParser } from "../../../parsers/topicParser";
+import useStore from "../../../store";
+import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { nodes as sampleNodes, links as sampleLinks } from "../../assets/sample_datasets/atoms";
+import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
 
 const useSample: boolean = false;
 
