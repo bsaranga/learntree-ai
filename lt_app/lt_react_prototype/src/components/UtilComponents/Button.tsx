@@ -3,11 +3,30 @@ import { ReactNode } from "react"
 interface IProps {
     [prop: string]: any
     children: ReactNode
+    type?: 'primary' | 'secondary' | 'text' | 'ghost'
+    disabled?: boolean
 }
-export default function Buttton({ children }: IProps) {
+export default function Buttton({ children, type, disabled }: IProps) {
     return (
-        <button className="bg-[#F1485F] px-3 py-2 rounded-md hover:bg-blue-400 active:bg-blue-600 active:border-b-[2px] active:border-blue-300">
-            <div className="text-white select-none">{ children }</div>
-        </button>
+        <>
+        {
+            (type == null || type == 'primary') &&
+            <button disabled={ disabled } className={ disabled ? 'bg-folly-1 px-4 py-3 rounded-md' : 'bg-folly-base px-4 py-3 rounded-md hover:bg-folly-2 active:bg-folly-3' }>
+                <div className="text-white select-none">{ children }</div>
+            </button>
+        }
+        {
+            type == 'secondary' &&
+            <button disabled={ disabled } className={disabled ? "ring-2 ring-inset ring-folly-1 px-4 py-3 rounded-md" : "group ring-2 ring-inset ring-folly-base px-4 py-3 rounded-md hover:bg-[#fce8eb] active:bg-folly-base active:ring-folly-1"}>
+                <div className={disabled ? "text-folly-1 select-none" : "text-folly-base select-none group-active:text-white"}>{ children }</div>
+            </button>
+        }
+        {
+            type == 'text' &&
+            <button disabled={ disabled } className={ disabled ? "px-4 py-3 rounded-md bg-slate-100" : "group px-4 py-3 rounded-md hover:bg-[#fce8eb]  active:bg-folly-base active:ring-folly-1"}>
+                <div className={ disabled ? "text-folly-1" : "text-folly-base select-none group-active:text-white" }>{ children }</div>
+            </button>
+        }
+        </>
     )
 }

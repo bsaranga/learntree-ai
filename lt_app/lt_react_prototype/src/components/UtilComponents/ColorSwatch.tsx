@@ -17,7 +17,7 @@ export default function ColorSwatch(props: IColorSwatch & { height?: 'thin' }) {
 
 	return (
         <div>
-            <button style={{backgroundColor: props.colorHex.includes('#') ? props.colorHex : `#${props.colorHex}`}} className={`w-24 h-${props.height === 'thin' ? 18 : 24} text-white text-sm py-2 hover:opacity-90 active:ring-1`} onClick={copyToClipboard}>
+            <button style={{backgroundColor: props.colorHex.includes('#') ? props.colorHex : `#${props.colorHex}`}} className={`w-24 h-${props.height === 'thin' ? '18' : '24'} text-white text-sm py-2 hover:opacity-90 active:ring-1`} onClick={copyToClipboard}>
                 { props.height != 'thin' &&
                     <>
                         <p className="font-medium opacity-75">{props.colorName}</p> 

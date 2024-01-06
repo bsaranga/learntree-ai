@@ -71,7 +71,19 @@ export default function DesignSystem() {
 				</div>
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Buttons</div>
-					<Buttton>Primary Button</Buttton>
+					<div className="flex gap-4">
+						<Buttton>Primary Button</Buttton>
+						<Buttton type="secondary">Secondary Button</Buttton>
+						<Buttton type="text">Text Button</Buttton>
+					</div>
+					<Indent>
+						<div className="font-medium mt-4 mb-2">Disabled State</div>
+						<div className="flex gap-4">
+							<Buttton disabled = {true}>Primary Button</Buttton>
+							<Buttton disabled = {true} type="secondary">Secondary Button</Buttton>
+							<Buttton disabled = {true} type="text">Text Button</Buttton>
+						</div>
+					</Indent>
 				</div>
 			</div>
 		</div>

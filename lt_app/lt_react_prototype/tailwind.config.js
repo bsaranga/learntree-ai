@@ -37,15 +37,14 @@ export default {
       '7xl': [getFontSize(8), getLineHeight(8)],
     },
     extend: {
-      fontFamily: {
-        "learntree": ['Inter', 'sans-serif']
-      },
       colors: {
-        "coral-pink": '#E7937D',
-        "bittersweet": "#F26466",
-        "folly": "#F1485F",
-        "amaranth-purple": "#B41756",
-        "violet": "#511A42"
+        folly: {
+          1: "#FA97A4",
+          2: "#F66B7E",
+          base: "#F1485F",
+          3: "#E1203B",
+          4: "#B10C23"
+        }
       },
     },
   },
