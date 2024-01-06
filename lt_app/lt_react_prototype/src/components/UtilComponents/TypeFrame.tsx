@@ -1,9 +1,22 @@
-export default function Typeframe({ className }: { className: string }) {
+export default function Typeframe({ className, text }: { className?: string; text?: string }) {
+
+	function copyToClipboard() {
+		if (className != null) {
+			navigator.clipboard.writeText(className)
+				.then(() => {
+					console.log(`${className} copied to clipboard`)
+				})
+				.catch(err => {
+					console.error('Unable to copy text to clipboard', err);
+				});
+		}
+    }
+
 	return (
 		<div className="flex gap-4 mb-2">
-			<div className="border-b-2 border-l-2 font-semibold px-2 rounded-md flex flex-col justify-center">Class: {className}</div>
+			<button onClick={copyToClipboard} className="text-sm p-1 rounded-sm self-center bg-slate-800 text-white">Class: {className ? className : 'None'}</button>
 			<div className={className}>
-				The quick brown fox jumps over the lazy dog.
+				{text ?? 'The quick brown fox jumps over the lazy dog.'}
 			</div>
 		</div>
 	);
