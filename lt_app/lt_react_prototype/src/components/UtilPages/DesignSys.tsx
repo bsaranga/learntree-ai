@@ -12,6 +12,7 @@ export default function DesignSystem() {
 					<Typeframe className="big-title" />
 					<Typeframe className="medium-title" />
 					<Typeframe className="small-title" />
+					<div className="">The quick brown fox jumps over the lazy dog.</div>
 				</div>
 				<div className="ml-2">
 					<div className="mb-2 text-2xl">Colors</div>

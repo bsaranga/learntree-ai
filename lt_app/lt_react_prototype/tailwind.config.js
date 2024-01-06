@@ -1,3 +1,14 @@
+const baseFontSize = 14;
+const baseLineHeight = 1.1
+
+function getFontSize(x) {
+  return `${(Math.round(2*x + baseFontSize))/baseFontSize}rem`
+}
+
+function getLineHeight(x) {
+  return `${baseLineHeight * Number.parseFloat(getFontSize(x).slice(0,-3))}`
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   corePlugins: {
@@ -13,17 +24,17 @@ export default {
       sans: ['Inter', 'sans-serif'],
     },
     fontSize: {
-      xs: ['8px', '8px'],
-      sm: ['10px', '12px'],
-      base: ['12px', '16px'],
-      lg: ['14px', '20px'],
-      xl: ['16px', '24px'],
-      '2xl': ['18px', '28px'],
-      '3xl': ['20px', '32px'],
-      '4xl': ['22px', '36px'],
-      '5xl': ['24px', '40px'],
-      '6xl': ['26px', '44px'],
-      '7xl': ['28px', '48px'],
+      xs: [getFontSize(-2), getLineHeight(-2)],
+      sm: [getFontSize(-1), getLineHeight(-1)],
+      base: [getFontSize(0), getLineHeight(0)],
+      lg: [getFontSize(1), getLineHeight(1)],
+      xl: [getFontSize(2), getLineHeight(2)],
+      '2xl': [getFontSize(3), getLineHeight(3)],
+      '3xl': [getFontSize(4), getLineHeight(4)],
+      '4xl': [getFontSize(5), getLineHeight(5)],
+      '5xl': [getFontSize(6), getLineHeight(6)],
+      '6xl': [getFontSize(7), getLineHeight(7)],
+      '7xl': [getFontSize(8), getLineHeight(8)],
     },
     extend: {
       fontFamily: {
