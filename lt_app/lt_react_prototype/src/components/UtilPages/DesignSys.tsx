@@ -103,6 +103,14 @@ export default function DesignSystem() {
 							</div>
 						</Indent>
 					</Indent>
+					<Indent>
+						<div className="font-medium mt-4 mb-2">Icon Only</div>
+						<div className="flex gap-4">
+							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />}/>
+							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="secondary"/>
+							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="text"/>
+						</div>
+					</Indent>
 				</div>
 			</div>
 		</div>
