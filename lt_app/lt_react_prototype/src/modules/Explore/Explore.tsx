@@ -3,6 +3,8 @@ import useStore from "../../store";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import GraphSubject from "../../GraphSubject";
 import Graph from "./sub/Graph";
+import Buttton from "../../components/UtilComponents/Button";
+import { RocketLaunchIcon } from "@heroicons/react/24/outline";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
@@ -35,12 +37,12 @@ export default function Explore() {
 					className="border-2 h-7 rounded-md"
 					placeholder="field"
 				/>
-				<button
-					className="px-4 py-2 rounded-md"
+				<Buttton
+					icon={<RocketLaunchIcon/>}
 					onClick={() => GraphSubject.notify()}
 				>
-					Go
-				</button>
+					Explore
+				</Buttton>
 			</div>
 			<PanelGroup direction="horizontal" className="flex-1">
 				<Panel
