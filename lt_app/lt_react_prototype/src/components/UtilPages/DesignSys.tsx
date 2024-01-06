@@ -1,5 +1,6 @@
 import Buttton from "../UtilComponents/Button";
 import ColorPalette from "../UtilComponents/ColorPalette";
+import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
 
 export default function DesignSystem() {
@@ -30,6 +31,29 @@ export default function DesignSystem() {
                         {colorName: "Amaranth", colorHex: "B41756",},
                         {colorName: "Violet", colorHex: "511A42",}
                     ]} />
+					<Indent>
+						<ColorPalette height="thin" paletteName="Coral Pink Shades" palette={[
+								{colorName: "Coral Pink -2", colorHex: "FFE0DA",},
+								{colorName: "Coral Pink -1", colorHex: "FFC5B8",},
+								{colorName: "Coral Pink", colorHex: "E99886",},
+								{colorName: "Coral Pink +1", colorHex: "C0634F",},
+								{colorName: "Coral Pink +2", colorHex: "933623",}
+						]} />
+						<ColorPalette height="thin" paletteName="Bittersweet Shades" palette={[
+								{colorName: "Bittersweet -2", colorHex: "FEB8B9",},
+								{colorName: "Bittersweet -1", colorHex: "FD8D90",},
+								{colorName: "Bittersweet", colorHex: "F26466",},
+								{colorName: "Bittersweet +1", colorHex: "D53E42",},
+								{colorName: "Bittersweet +2", colorHex: "B11E22",}
+						]} />
+						<ColorPalette height="thin" paletteName="Folly Shades" palette={[
+							{colorName: "Folly -2", colorHex: "FA97A4",},
+							{colorName: "Folly -1", colorHex: "F66B7E",},
+							{colorName: "Folly", colorHex: "F1485F",},
+							{colorName: "Folly +1", colorHex: "E1203B",},
+							{colorName: "Folly +2", colorHex: "B10C23",}
+						]} />
+					</Indent>
                     <ColorPalette paletteName="Faded Warmth" palette={[
                         {colorName: "YInMn Blue", colorHex: "355070",},
                         {colorName: "Chinese Violet", colorHex: "6D597A",},

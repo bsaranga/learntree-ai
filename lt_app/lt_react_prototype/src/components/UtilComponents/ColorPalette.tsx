@@ -11,7 +11,7 @@ export default function ColorPalette({
 }) {
 	return (
 		<div className="mb-4">
-            <div className="font-semibold mb-2">{paletteName}</div>
+            <div className={`font-semibold ${height != 'thin' && 'mb-2'}`}>{paletteName}</div>
 			<div className="flex">
 				{palette.map((swatch, index) => (
 					<ColorSwatch
