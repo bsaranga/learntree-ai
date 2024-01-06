@@ -4,18 +4,25 @@ import Typeframe from "../UtilComponents/TypeFrame";
 
 export default function DesignSystem() {
 	return (
-		<div className="p-4 h-screen">
-			<h1 className="font-semibold text-5xl">Design System</h1>
+		<div className="p-4 mb-2">
+			<h1 className="big-title">Design System</h1>
 			<div className="border-l-2 ml-2 mt-2 flex flex-col gap-6">
-				<div className="ml-2">
-					<div className="mb-2 text-2xl">Typography</div>
+				<div className="ml-8">
+					<div className="small-title">Typography</div>
 					<Typeframe className="big-title" />
+					<Typeframe className="big-subtitle" />
 					<Typeframe className="medium-title" />
+					<Typeframe className="medium-subtitle" />
 					<Typeframe className="small-title" />
-					<div className="">The quick brown fox jumps over the lazy dog.</div>
+					<Typeframe className="small-subtitle" />
+					<Typeframe />
+					<Typeframe className="font-medium" />
+					<Typeframe className="text-lg" />
+					<Typeframe className="text-xl" />
+					<Typeframe className="text-2xl" />
 				</div>
-				<div className="ml-2">
-					<div className="mb-2 text-2xl">Colors</div>
+				<div className="ml-8">
+					<div className="small-title mb-3">Colors</div>
 					<ColorPalette paletteName="Romantic Warm" palette={[
                         {colorName: "Coral Pink", colorHex: "E99886",},
                         {colorName: "Bittersweet", colorHex: "F26466",},
@@ -38,7 +45,7 @@ export default function DesignSystem() {
                         {colorName: "Bittersweet Drk", colorHex: "F25C54",}
                     ]} />
 				</div>
-				<div className="ml-2">
+				<div className="ml-8">
 					<div className="mb-2 text-2xl">Buttons</div>
 					<Buttton>Primary Button</Buttton>
 				</div>
