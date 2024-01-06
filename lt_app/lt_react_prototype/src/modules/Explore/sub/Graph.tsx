@@ -35,6 +35,7 @@ export default function Graph() {
 		ctx: CanvasRenderingContext2D,
 		scale: number
 	) {
+		ctx.imageSmoothingEnabled = true;
 		ctx.imageSmoothingQuality = "high";
 
 		// Circle
@@ -59,9 +60,9 @@ export default function Graph() {
 		ctx.fill(circle);
 
 		// Text
-		ctx.fillStyle = `rgba(0,0,0,${1 - 0.4 / Math.pow(scale, 2)})`;
-		const fontSize = 8;
-		ctx.font = `${fontSize / (1.2 * Math.sqrt(scale))}px Sans-Serif`;
+		ctx.fillStyle = `rgba(0,0,0,${1 - 0.1 / Math.pow(scale, 6)})`;
+		const fontSize = 10;
+		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Inter`;
 		ctx.textAlign = "center";
 		ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
 		ctx.fillText(

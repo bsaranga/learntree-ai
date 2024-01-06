@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import useStore from "../../store";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import GraphSubject from "../../GraphSubject";
@@ -13,6 +13,8 @@ export default function Explore() {
 	const setTopic = useStore(({ setTopic }) => setTopic);
 	const setField = useStore(({ setField }) => setField);
 
+	const [explored, setExplored] = useState<boolean>(false);
+
 	function collapseHandler() {
 		const panel = ref.current;
 		if (panel?.isCollapsed()) panel.expand();
@@ -20,6 +22,11 @@ export default function Explore() {
 			console.log("got here");
 			panel?.collapse();
 		}
+	}
+
+	function handleExplore() {
+		setExplored(true);
+		GraphSubject.notify()
 	}
 
 	return (
@@ -38,8 +45,9 @@ export default function Explore() {
 					placeholder="field"
 				/>
 				<Buttton
+					disabled={ explored }
 					icon={<RocketLaunchIcon/>}
-					onClick={() => GraphSubject.notify()}
+					onClick={handleExplore}
 				>
 					Explore
 				</Buttton>
@@ -47,8 +55,16 @@ export default function Explore() {
 			<PanelGroup direction="horizontal" className="flex-1">
 				<Panel
 					id="graphContainer"
-					className="__graphContainer bg-slate-500"
+					className="__graphContainer relative bg-slate-500"
 				>
+					{ explored && 
+						<div className="absolute top-0 z-10">
+							<div className="flex flex-col ml-2">
+								<div className="big-title">{topic}</div>
+								<div className="small-subtitle -mt-3">in the context of <span className="text-folly-base font-semibold">{field}</span></div>
+							</div>
+						</div> 
+					}
 					<Graph />
 				</Panel>
 				<PanelResizeHandle
