@@ -8,6 +8,14 @@ from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
 from signal import signal, SIGTERM
 
+from langchain.prompts import PromptTemplate
+
+new_template = PromptTemplate(template='The valeus are: {values}', input_variables=['values'])
+values = ['foo', 'bar', 'baz']
+starterPrompt = new_template.format(values = values)
+
+print(starterPrompt)
+
 signal(SIGTERM, 0)
 
 load_dotenv()
@@ -36,12 +44,19 @@ async def clean_and_lowercase(input_iter):
         yield chunk
 
 system_message = SystemMessagePromptTemplate.from_template("you are a helpful assistant that return lists of items as comma separated values. each item should be as concise as possible.")
-human_message = HumanMessagePromptTemplate.from_template("give constituent topics of {topic} belonging to {field}.")
-prompt = ChatPromptTemplate.from_messages([system_message, human_message])
+initializingMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.")
+firstLevelMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} with respect to {firstAncestor} that belongs to {field}. the topics should NOT be long sentences, instead they should be short and domain specific.")
+subsequentMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} with respect to {firstAncestor}. Use the following chain of topic(s) {topicHierarchy} that belongs to {field} as context. the topics should NOT be long sentences, instead they should be short and domain specific.")
 
-model = ChatOpenAI(model='gpt-4-0613')
+starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMessage])
+firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
+subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
 
-add_routes(app, prompt | model | output_parser | clean_and_lowercase, path="/topics")
+model = ChatOpenAI(model='gpt-4', temperature=0.1)
+
+add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
+add_routes(app, firstLevelPrompt | model | output_parser | clean_and_lowercase, path="/firstlevel-topics")
+add_routes(app, subsequentPrompt | model | output_parser | clean_and_lowercase, path="/subsequent-topics")
 
 if __name__ == "__main__":
     import uvicorn
