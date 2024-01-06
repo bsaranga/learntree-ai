@@ -1,3 +1,4 @@
+import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import Buttton from "../UtilComponents/Button";
 import ColorPalette from "../UtilComponents/ColorPalette";
 import Indent from "../UtilComponents/Indent";
@@ -83,6 +84,24 @@ export default function DesignSystem() {
 							<Buttton onClick={(event) => console.log(event)} disabled = {true} type="secondary">Secondary Button</Buttton>
 							<Buttton onClick={(event) => console.log(event)} disabled = {true} type="text">Text Button</Buttton>
 						</div>
+					</Indent>
+					<Indent>
+						<div className="font-medium mt-4 mb-2">With Icons</div>
+						<div className="flex gap-4">
+							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />}>Primary Button</Buttton>
+							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="secondary">Secondary Button</Buttton>
+							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="text">Text Button</Buttton>
+						</div>
+					</Indent>
+					<Indent>
+						<Indent>
+							<div className="font-medium mt-4 mb-2">With Icons Disabled</div>
+							<div className="flex gap-4">
+								<Buttton disabled={true} onClick={(event) => console.log(event)} icon={<ArrowPathIcon />}>Primary Button</Buttton>
+								<Buttton disabled={true} onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="secondary">Secondary Button</Buttton>
+								<Buttton disabled={true} onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="text">Text Button</Buttton>
+							</div>
+						</Indent>
 					</Indent>
 				</div>
 			</div>
