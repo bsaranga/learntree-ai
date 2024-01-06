@@ -34,12 +34,14 @@ export default function Explore() {
 			<div className="flex gap-2">
 				<input
 					value={topic}
+					disabled={explored}
 					onChange={(e) => setTopic(e.target.value)}
 					className="border-2 h-7 rounded-md"
 					placeholder="topic"
 				/>
 				<input
 					value={field}
+					disabled={explored}
 					onChange={(e) => setField(e.target.value)}
 					className="border-2 h-7 rounded-md"
 					placeholder="field"

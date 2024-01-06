@@ -7,6 +7,7 @@ import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
+import { findAncestors } from "../../../utilities";
 
 const useSample: boolean = false;
 
@@ -41,7 +42,7 @@ export default function Graph() {
 		// Circle
 		const circle = new Path2D();
 		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
-		const radius = (2.5 + 7*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+		const radius = (2.5 + 12*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
 
@@ -75,7 +76,9 @@ export default function Graph() {
 	async function getTopics(
 		topic: string,
 		field: string,
-		_activeNode: NodeShape | null
+		_activeNode: NodeShape | null,
+		firstAncestor: string | null = null,
+		topicHierarchy: string | null = null
 	) {
 		console.log(`Current active node is: ${_activeNode?.name}`);
 
@@ -83,14 +86,45 @@ export default function Graph() {
 			_activeNode = addRootNode(topic);
 		}
 
-		const response = await fetch("/gpt/topics/stream", {
-			method: "POST",
-			body: JSON.stringify({
+		const headers = new Headers();
+		headers.set("Content-Type", "text/event-stream");
+
+		let path: string = "/gpt/topics/stream";
+
+		let bodyStr: string = JSON.stringify({
+			input: {
+				topic: topic,
+				field: field,
+			},
+		});
+
+		if (firstAncestor != null && topicHierarchy == null) {
+			path = "/gpt/firstlevel-topics/stream";
+			bodyStr = JSON.stringify({
 				input: {
 					topic: topic,
+					firstAncestor: firstAncestor,
 					field: field,
 				},
-			}),
+			})
+		}
+		
+		if (firstAncestor != null && topicHierarchy != null) {
+			path = "/gpt/subsequent-topics/stream";
+			bodyStr = JSON.stringify({
+				input: {
+					topic: topic,
+					firstAncestor: firstAncestor,
+					topicHierarchy: topicHierarchy,
+					field: field,
+				},
+			})
+		}
+
+		const response = await fetch(path, {
+			method: "POST",
+			headers: headers,
+			body: bodyStr,
 		});
 
 		const reader = response
@@ -132,7 +166,21 @@ export default function Graph() {
 	}
 
 	function nodeClickHandler(node: NodeShape) {
-		getTopics(node.name as string, field, node);
+		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
+
+		const params: {firstAncestor: string|null, topicHierarchy: string | null} = {
+			firstAncestor: ancestors[0],
+			topicHierarchy: ancestors.length > 1 ? `{ ${ancestors.slice(1).join(', ')} }` : null
+		}
+
+		console.log(params)
+
+		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
+	}
+
+	function nodeRightClickHandle(node: NodeShape) {
+		const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
+		console.log(ancestors)
 	}
 
 	useEffect(() => {
@@ -192,6 +240,12 @@ export default function Graph() {
 		}))
 	}
 
+	useEffect(() => {
+		if (ref.current != null) {
+			ref.current.d3Force('charge').strength(-150);
+		}
+	})
+
 	return (
 		<>
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -203,6 +257,7 @@ export default function Graph() {
 					width={graphShape.width}
 					height={graphShape.height}
 					backgroundColor="#FCFAF8"
+					onNodeRightClick={nodeRightClickHandle}
 					onNodeClick={nodeClickHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
