@@ -36,7 +36,7 @@ async def clean_and_lowercase(input_iter):
         chunk[0] = chunk[0].lower().replace('.', '')
         yield chunk
 
-system_message = SystemMessagePromptTemplate.from_template("you are a helpful assistant that return lists of items as comma separated values. each item should be as concise as possible.")
+system_message = SystemMessagePromptTemplate.from_template("you are a helpful assistant that return lists of items as comma separated values (CSV) only. do not return any other formats.")
 
 # Functional messages
 initializingMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.")
