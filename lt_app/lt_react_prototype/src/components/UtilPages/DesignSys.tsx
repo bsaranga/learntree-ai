@@ -3,6 +3,7 @@ import Buttton from "../UtilComponents/Button";
 import ColorPalette from "../UtilComponents/ColorPalette";
 import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
+import Spinner from "../UtilComponents/Spinner";
 
 export default function DesignSystem() {
 	return (
@@ -25,92 +26,235 @@ export default function DesignSystem() {
 				</div>
 				<div className="ml-8">
 					<div className="small-title mb-3">Colors</div>
-					<ColorPalette paletteName="Romantic Warm" palette={[
-                        {colorName: "Coral Pink", colorHex: "E99886",},
-                        {colorName: "Bittersweet", colorHex: "F26466",},
-                        {colorName: "Folly", colorHex: "F1485F",},
-                        {colorName: "Amaranth", colorHex: "B41756",},
-                        {colorName: "Violet", colorHex: "511A42",}
-                    ]} />
+					<ColorPalette
+						paletteName="Romantic Warm"
+						palette={[
+							{ colorName: "Coral Pink", colorHex: "E99886" },
+							{ colorName: "Bittersweet", colorHex: "F26466" },
+							{ colorName: "Folly", colorHex: "F1485F" },
+							{ colorName: "Amaranth", colorHex: "B41756" },
+							{ colorName: "Violet", colorHex: "511A42" },
+						]}
+					/>
 					<Indent>
-						<ColorPalette height="thin" paletteName="Coral Pink Shades" palette={[
-								{colorName: "Coral Pink -2", colorHex: "FFE0DA",},
-								{colorName: "Coral Pink -1", colorHex: "FFC5B8",},
-								{colorName: "Coral Pink", colorHex: "E99886",},
-								{colorName: "Coral Pink +1", colorHex: "C0634F",},
-								{colorName: "Coral Pink +2", colorHex: "933623",}
-						]} />
-						<ColorPalette height="thin" paletteName="Bittersweet Shades" palette={[
-								{colorName: "Bittersweet -2", colorHex: "FEB8B9",},
-								{colorName: "Bittersweet -1", colorHex: "FD8D90",},
-								{colorName: "Bittersweet", colorHex: "F26466",},
-								{colorName: "Bittersweet +1", colorHex: "D53E42",},
-								{colorName: "Bittersweet +2", colorHex: "B11E22",}
-						]} />
-						<ColorPalette height="thin" paletteName="Folly Shades" palette={[
-							{colorName: "Folly -2", colorHex: "FA97A4",},
-							{colorName: "Folly -1", colorHex: "F66B7E",},
-							{colorName: "Folly", colorHex: "F1485F",},
-							{colorName: "Folly +1", colorHex: "E1203B",},
-							{colorName: "Folly +2", colorHex: "B10C23",}
-						]} />
+						<ColorPalette
+							height="thin"
+							paletteName="Coral Pink Shades"
+							palette={[
+								{
+									colorName: "Coral Pink -2",
+									colorHex: "FFE0DA",
+								},
+								{
+									colorName: "Coral Pink -1",
+									colorHex: "FFC5B8",
+								},
+								{ colorName: "Coral Pink", colorHex: "E99886" },
+								{
+									colorName: "Coral Pink +1",
+									colorHex: "C0634F",
+								},
+								{
+									colorName: "Coral Pink +2",
+									colorHex: "933623",
+								},
+							]}
+						/>
+						<ColorPalette
+							height="thin"
+							paletteName="Bittersweet Shades"
+							palette={[
+								{
+									colorName: "Bittersweet -2",
+									colorHex: "FEB8B9",
+								},
+								{
+									colorName: "Bittersweet -1",
+									colorHex: "FD8D90",
+								},
+								{
+									colorName: "Bittersweet",
+									colorHex: "F26466",
+								},
+								{
+									colorName: "Bittersweet +1",
+									colorHex: "D53E42",
+								},
+								{
+									colorName: "Bittersweet +2",
+									colorHex: "B11E22",
+								},
+							]}
+						/>
+						<ColorPalette
+							height="thin"
+							paletteName="Folly Shades"
+							palette={[
+								{ colorName: "Folly -2", colorHex: "FA97A4" },
+								{ colorName: "Folly -1", colorHex: "F66B7E" },
+								{ colorName: "Folly", colorHex: "F1485F" },
+								{ colorName: "Folly +1", colorHex: "E1203B" },
+								{ colorName: "Folly +2", colorHex: "B10C23" },
+							]}
+						/>
 					</Indent>
-                    <ColorPalette paletteName="Faded Warmth" palette={[
-                        {colorName: "YInMn Blue", colorHex: "355070",},
-                        {colorName: "Chinese Violet", colorHex: "6D597A",},
-                        {colorName: "China rose", colorHex: "B56576",},
-                        {colorName: "Light coral", colorHex: "E56B6F",},
-                        {colorName: "Buff", colorHex: "EAAC8B",}
-                    ]} />
-					<ColorPalette paletteName="Tangerine Shades" palette={[
-                        {colorName: "Fawn", colorHex: "F7B267",},
-                        {colorName: "Atomic tangerine", colorHex: "F79D65",},
-                        {colorName: "Coral", colorHex: "F4845F",},
-                        {colorName: "Bittersweet", colorHex: "F27059",},
-                        {colorName: "Bittersweet Drk", colorHex: "F25C54",}
-                    ]} />
+					<ColorPalette
+						paletteName="Faded Warmth"
+						palette={[
+							{ colorName: "YInMn Blue", colorHex: "355070" },
+							{ colorName: "Chinese Violet", colorHex: "6D597A" },
+							{ colorName: "China rose", colorHex: "B56576" },
+							{ colorName: "Light coral", colorHex: "E56B6F" },
+							{ colorName: "Buff", colorHex: "EAAC8B" },
+						]}
+					/>
+					<ColorPalette
+						paletteName="Tangerine Shades"
+						palette={[
+							{ colorName: "Fawn", colorHex: "F7B267" },
+							{
+								colorName: "Atomic tangerine",
+								colorHex: "F79D65",
+							},
+							{ colorName: "Coral", colorHex: "F4845F" },
+							{ colorName: "Bittersweet", colorHex: "F27059" },
+							{
+								colorName: "Bittersweet Drk",
+								colorHex: "F25C54",
+							},
+						]}
+					/>
 				</div>
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Buttons</div>
 					<div className="flex gap-4">
-						<Buttton onClick={(event) => console.log(event)}>Primary Button</Buttton>
-						<Buttton onClick={(event) => console.log(event)} type="secondary">Secondary Button</Buttton>
-						<Buttton onClick={(event) => console.log(event)} type="text">Text Button</Buttton>
+						<Buttton onClick={(event) => console.log(event)}>
+							Primary Button
+						</Buttton>
+						<Buttton
+							onClick={(event) => console.log(event)}
+							type="secondary"
+						>
+							Secondary Button
+						</Buttton>
+						<Buttton
+							onClick={(event) => console.log(event)}
+							type="text"
+						>
+							Text Button
+						</Buttton>
 					</div>
 					<Indent>
-						<div className="font-medium mt-4 mb-2">Disabled State</div>
+						<div className="font-medium mt-4 mb-2">
+							Disabled State
+						</div>
 						<div className="flex gap-4">
-							<Buttton onClick={(event) => console.log(event)} disabled = {true}>Primary Button</Buttton>
-							<Buttton onClick={(event) => console.log(event)} disabled = {true} type="secondary">Secondary Button</Buttton>
-							<Buttton onClick={(event) => console.log(event)} disabled = {true} type="text">Text Button</Buttton>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								disabled={true}
+							>
+								Primary Button
+							</Buttton>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								disabled={true}
+								type="secondary"
+							>
+								Secondary Button
+							</Buttton>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								disabled={true}
+								type="text"
+							>
+								Text Button
+							</Buttton>
 						</div>
 					</Indent>
 					<Indent>
 						<div className="font-medium mt-4 mb-2">With Icons</div>
 						<div className="flex gap-4">
-							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />}>Primary Button</Buttton>
-							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="secondary">Secondary Button</Buttton>
-							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="text">Text Button</Buttton>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								icon={<ArrowPathIcon />}
+							>
+								Primary Button
+							</Buttton>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								icon={<ArrowPathIcon />}
+								type="secondary"
+							>
+								Secondary Button
+							</Buttton>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								icon={<ArrowPathIcon />}
+								type="text"
+							>
+								Text Button
+							</Buttton>
 						</div>
 					</Indent>
 					<Indent>
 						<Indent>
-							<div className="font-medium mt-4 mb-2">With Icons Disabled</div>
+							<div className="font-medium mt-4 mb-2">
+								With Icons Disabled
+							</div>
 							<div className="flex gap-4">
-								<Buttton disabled={true} onClick={(event) => console.log(event)} icon={<ArrowPathIcon />}>Primary Button</Buttton>
-								<Buttton disabled={true} onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="secondary">Secondary Button</Buttton>
-								<Buttton disabled={true} onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="text">Text Button</Buttton>
+								<Buttton
+									disabled={true}
+									onClick={(event) => console.log(event)}
+									icon={<ArrowPathIcon />}
+								>
+									Primary Button
+								</Buttton>
+								<Buttton
+									disabled={true}
+									onClick={(event) => console.log(event)}
+									icon={<ArrowPathIcon />}
+									type="secondary"
+								>
+									Secondary Button
+								</Buttton>
+								<Buttton
+									disabled={true}
+									onClick={(event) => console.log(event)}
+									icon={<ArrowPathIcon />}
+									type="text"
+								>
+									Text Button
+								</Buttton>
 							</div>
 						</Indent>
 					</Indent>
 					<Indent>
 						<div className="font-medium mt-4 mb-2">Icon Only</div>
 						<div className="flex gap-4">
-							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />}/>
-							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="secondary"/>
-							<Buttton onClick={(event) => console.log(event)} icon={<ArrowPathIcon />} type="text"/>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								icon={<ArrowPathIcon />}
+							/>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								icon={<ArrowPathIcon />}
+								type="secondary"
+							/>
+							<Buttton
+								onClick={(event) => console.log(event)}
+								icon={<ArrowPathIcon />}
+								type="text"
+							/>
 						</div>
 					</Indent>
+				</div>
+				<div className="ml-8">
+					<div className="mb-2 text-2xl">Spinners</div>
+					<div className="flex gap-4 items-center">
+						<Spinner size='small'/>
+						<Spinner size='medium'/>
+						<Spinner size='large'/>
+					</div>
 				</div>
 			</div>
 		</div>

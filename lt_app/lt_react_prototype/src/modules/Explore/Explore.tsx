@@ -1,10 +1,16 @@
 import { useRef, useState } from "react";
 import useStore from "../../store";
-import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import {
+	ImperativePanelHandle,
+	Panel,
+	PanelGroup,
+	PanelResizeHandle,
+} from "react-resizable-panels";
 import GraphSubject from "../../GraphSubject";
 import Graph from "./sub/Graph";
 import Buttton from "../../components/UtilComponents/Button";
 import { RocketLaunchIcon } from "@heroicons/react/24/outline";
+import Spinner from "../../components/UtilComponents/Spinner";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
@@ -26,7 +32,7 @@ export default function Explore() {
 
 	function handleExplore() {
 		setExplored(true);
-		GraphSubject.notify()
+		GraphSubject.notify();
 	}
 
 	return (
@@ -47,8 +53,8 @@ export default function Explore() {
 					placeholder="field"
 				/>
 				<Buttton
-					disabled={ explored }
-					icon={<RocketLaunchIcon/>}
+					disabled={explored}
+					icon={<RocketLaunchIcon />}
 					onClick={handleExplore}
 				>
 					Explore
@@ -59,13 +65,24 @@ export default function Explore() {
 					id="graphContainer"
 					className="__graphContainer relative bg-slate-500"
 				>
-					{ explored && 
+					{explored && (
 						<div className="absolute top-0 z-10">
 							<div className="flex flex-col ml-2">
 								<div className="big-title">{topic}</div>
-								<div className="small-subtitle -mt-3">in the context of <span className="text-folly-base font-semibold">{field}</span></div>
+								<div className="small-subtitle -mt-3">
+									in the context of{" "}
+									<span className="text-folly-base font-semibold">
+										{field}
+									</span>
+								</div>
 							</div>
-						</div> 
+						</div>
+					)}
+					{
+						// COndition here
+						<div className="absolute bottom-2 right-2 z-10">
+							<Spinner size="small" />
+						</div>
 					}
 					<Graph />
 				</Panel>
