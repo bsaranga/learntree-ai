@@ -52,6 +52,7 @@ subsequentMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 const
 validationPrompt = ChatPromptTemplate.from_template(
     """
     Given the user inputs for topic and field below, classify it as one of the following based on the given conditions:
+    `empty`: if 'topic' or 'field' is null or empty string or white space.
     `appropriate`: if 'topic' is a legitimate academic/non-academic topic, eg: `emission spectra` and 'field' is a legitimate academic/non-academic field of study, eg: algebraic geometry;
     `nonsensical`: if 'topic' or 'field' appears to be unintelligible or random.
     `vulgar_sexual`: if 'topic' or 'field' contains vulgar, suggestive, sexual words that is inappropriate. 
@@ -77,6 +78,9 @@ validationPrompt = ChatPromptTemplate.from_template(
     In the case of `odd_match` classification, format the response with an additional property,
     suggested_field: string
     suggested_topic: string
+    
+    If the 'field' is empty for a given topic, format the response with an additional property,
+    suggested_fields: string[] // an array of fields that match the topic
     """
 )
 
