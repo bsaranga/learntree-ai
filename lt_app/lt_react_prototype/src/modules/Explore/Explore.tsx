@@ -67,6 +67,7 @@ export default function Explore() {
 					id="graphContainer"
 					className="__graphContainer relative bg-slate-500"
 				>
+					{ showSpinner && <div id="graphBlocker" className="absolute inset-0 z-50"></div> }
 					{explored && (
 						<div className="absolute top-0 z-10">
 							<div className="flex flex-col ml-2">
