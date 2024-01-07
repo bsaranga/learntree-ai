@@ -87,7 +87,6 @@ subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentM
 model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0.25)
 temp0_model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0)
 
-#add_routes(app, validation_chain, path="/validation")
 add_routes(app, validationPrompt | temp0_model | JsonOutputParser(), path="/validation")
 add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
 add_routes(app, firstLevelPrompt | model | output_parser | clean_and_lowercase, path="/firstlevel-topics")
