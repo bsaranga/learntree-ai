@@ -21,6 +21,7 @@ export default function Graph() {
 
 	const topic = useStore((state) => state.topic);
 	const field = useStore((state) => state.field);
+	const setSpinnerVisibility = useStore(({setSpinnerVisibility}) => setSpinnerVisibility);
 
 	const [graphVisible, setGraphVisible] = useState(false);
 	const [graphShape, setGraphShape] = useState<GraphShape>({
@@ -80,6 +81,7 @@ export default function Graph() {
 		firstAncestor: string | null = null,
 		topicHierarchy: string | null = null
 	) {
+		setSpinnerVisibility(true);
 		console.log(`Current active node is: ${_activeNode?.name}`);
 
 		if (nodes.length === 0) {
@@ -149,6 +151,7 @@ export default function Graph() {
 
 		reader.releaseLock();
 		console.log("Lock released...");
+		setSpinnerVisibility(false);
 	}
 
 	function addRootNode(name: string): NodeShape {

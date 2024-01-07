@@ -16,6 +16,8 @@ export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);
 	const field = useStore(({ field }) => field);
+	const showSpinner = useStore(({ showSpinner }) => showSpinner);
+
 	const setTopic = useStore(({ setTopic }) => setTopic);
 	const setField = useStore(({ setField }) => setField);
 
@@ -79,7 +81,7 @@ export default function Explore() {
 						</div>
 					)}
 					{
-						// COndition here
+						showSpinner &&
 						<div className="absolute bottom-2 right-2 z-10">
 							<Spinner size="small" />
 						</div>
