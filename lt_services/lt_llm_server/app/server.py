@@ -7,6 +7,11 @@ from langchain.prompts import ChatPromptTemplate
 from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain_core.output_parsers import JsonOutputParser
 from langchain.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
+
+from langchain_core.runnables.utils import AddableDict
+from langchain_core.runnables import RunnablePassthrough
+
+from langchain_core.runnables import RunnableLambda
 from signal import signal, SIGTERM
 
 signal(SIGTERM, 0)
@@ -54,7 +59,7 @@ validationPrompt = ChatPromptTemplate.from_template(
     `too_long`: if 'topic' or 'field' is longer than a few words.
     `code`: if 'topic' or 'field' is computer code or looks like some form of programming instruction.
     `combination`: if 'topic' or 'field' seems to be a combination of too many 'topics' or 'fields', example: 'pure mathematics and algebraic geometry'.
-    `odd_match`: if the 'topic' doesn't seem to belong to the 'field' and vice-versa, eg: topic='cement mixtures', field='gastronomy'.
+    `odd_match`: if the 'field' is not the correct context for the 'topic' and the 'topic' doesn't make sense to be part of the 'field', eg: topic='cement mixtures', field='gastronomy'
     `bad_spelling`: if either the 'topic' or 'field' is mispelt.
     
     Do not respond with more than one word for each category.
@@ -64,7 +69,7 @@ validationPrompt = ChatPromptTemplate.from_template(
     
     Format the response as JSON with the following properties,
     topic_classification: string,
-    field_classification: string
+    field_classification: string,
     
     In the case of `bad_spelling` classification, format the response with an additional property,
     suggested_spelling: string
@@ -79,10 +84,11 @@ starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMe
 firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
 subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
 
-model_tmp0 = ChatOpenAI(model='gpt-4-1106-preview', temperature=0)
 model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0.25)
+temp0_model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0)
 
-add_routes(app, validationPrompt | model_tmp0 | JsonOutputParser(), path="/validation")
+#add_routes(app, validation_chain, path="/validation")
+add_routes(app, validationPrompt | temp0_model | JsonOutputParser(), path="/validation")
 add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
 add_routes(app, firstLevelPrompt | model | output_parser | clean_and_lowercase, path="/firstlevel-topics")
 add_routes(app, subsequentPrompt | model | output_parser | clean_and_lowercase, path="/subsequent-topics")
