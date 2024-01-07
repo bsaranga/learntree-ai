@@ -52,7 +52,7 @@ starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMe
 firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
 subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
 
-model = ChatOpenAI(model='gpt-4', temperature=0.1)
+model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0.1, presence_penalty=0.1)
 
 add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
 add_routes(app, firstLevelPrompt | model | output_parser | clean_and_lowercase, path="/firstlevel-topics")
