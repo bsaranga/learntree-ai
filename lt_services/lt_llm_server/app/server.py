@@ -108,9 +108,9 @@ validationPrompt = ChatPromptTemplate.from_template(
     In the case of `bad_spelling` classification, format the response with an additional property,
     suggested_spelling: string
     
-    In the case of `odd_match` classification, format the response with an additional property,
-    suggested_field: string
-    suggested_topic: string
+    In the case of `odd_match` classification, format the response with additional properties,
+    suggested_field: string // should be an appropriate field for the given topic
+    suggested_topic: string // should be an appropriate topic for the given field
     
     If the 'field' is empty for a given topic, format the response with an additional property,
     suggested_fields: string[] // an array of fields that match the topic
