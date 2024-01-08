@@ -260,16 +260,16 @@ export default function DesignSystem() {
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Toasts</div>
 					<div className="flex flex-col gap-4">
-						<Toast type="info">
+						<Toast visible={true} type="info">
 							<p>It looks like <strong>Bee harvesting</strong> isn't really related to <strong>Theoretical Physics</strong></p>
 							<p>Here are some suggested fields: <strong>Agriculture</strong>, <strong>Apiculture</strong>, <strong>Entomology</strong>.</p>
 						</Toast>
-						<Toast type="warning">
+						<Toast visible={true} type="warning">
 							<p>Sorry. The <strong>topic/field</strong> combination you entered </p>
 							<p>goes against our community standards.</p>
 						</Toast>
-						<Toast type="success" text="Operation completed successfully."/>
-						<Toast type="error" text="An unexpected error occurred, please try again."/>
+						<Toast visible={true} type="success" text="Operation completed successfully."/>
+						<Toast visible={true} type="error" text="An unexpected error occurred, please try again."/>
 					</div>
 				</div>
 				<div className="mb-40"></div>

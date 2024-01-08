@@ -8,6 +8,8 @@ import GraphSubject from "../../../GraphSubject";
 import hashes from 'jshashes'
 import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
 import { findAncestors } from "../../../utilities";
+import toast from "react-hot-toast";
+import Toast from "../../../components/UtilComponents/Toast";
 
 const useSample: boolean = false;
 
@@ -31,8 +33,6 @@ export default function Graph() {
 
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
-
-	const [zoomLevel, setZoomLevel] = useState<number>(1);
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
@@ -237,6 +237,9 @@ export default function Graph() {
 	});
 
 	function viewState() {
+		toast.custom(t => {
+			return <Toast visible={t.visible} onClose={() => toast.dismiss(t.id)} type="info" text="Hello world..."/>
+		})
 		console.log(nodes)
 		console.log(links.map(l => {
 			return {
@@ -255,7 +258,6 @@ export default function Graph() {
 		<>
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
-				<div>Zoom Factor: {zoomLevel}</div>
 			</div>
 			{graphVisible && (
 				<ForceGraph2D
@@ -269,8 +271,6 @@ export default function Graph() {
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
 					linkColor={l => l.crossLink ? '#457B9D' : '#C2D3EF'}
 					graphData={{ nodes: nodes, links: links }}
-					onZoom={z => setZoomLevel((z as any)['k'])}
-					nodeLabel={n => zoomLevel < 0.685 ? n.name : ''}
 				/>
 			)}
 		</>
