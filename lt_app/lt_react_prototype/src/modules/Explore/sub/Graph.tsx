@@ -32,6 +32,8 @@ export default function Graph() {
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
 
+	const [zoomLevel, setZoomLevel] = useState<number>(1);
+
 	function nodeCanvasCustomizer(
 		node: NodeShape,
 		ctx: CanvasRenderingContext2D,
@@ -253,6 +255,7 @@ export default function Graph() {
 		<>
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
+				<div>Zoom Factor: {zoomLevel}</div>
 			</div>
 			{graphVisible && (
 				<ForceGraph2D
@@ -266,6 +269,8 @@ export default function Graph() {
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
 					linkColor={l => l.crossLink ? '#457B9D' : '#C2D3EF'}
 					graphData={{ nodes: nodes, links: links }}
+					onZoom={z => setZoomLevel((z as any)['k'])}
+					nodeLabel={n => zoomLevel < 0.685 ? n.name : ''}
 				/>
 			)}
 		</>
