@@ -4,6 +4,7 @@ import ColorPalette from "../UtilComponents/ColorPalette";
 import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
 import Spinner from "../UtilComponents/Spinner";
+import Toast from "../UtilComponents/Toast";
 
 export default function DesignSystem() {
 	return (
@@ -256,6 +257,16 @@ export default function DesignSystem() {
 						<Spinner size='large'/>
 					</div>
 				</div>
+				<div className="ml-8">
+					<div className="mb-2 text-2xl">Toasts</div>
+					<div className="flex gap-4 items-center">
+						<Toast>
+							<p>It looks like <strong>Bee harvesting</strong> isn't really related to <strong>Theoretical Physics</strong></p>
+							<p>Here are some suggested fields: <strong>Agriculture</strong>, <strong>Apiculture</strong>, <strong>Entomology</strong></p>
+						</Toast>
+					</div>
+				</div>
+				<div className="mb-40"></div>
 			</div>
 		</div>
 	);
