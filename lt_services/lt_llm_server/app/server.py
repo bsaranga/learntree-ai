@@ -41,12 +41,45 @@ async def clean_and_lowercase(input_iter):
         chunk[0] = chunk[0].lower().replace('.', '')
         yield chunk
 
-system_message = SystemMessagePromptTemplate.from_template("you are a helpful assistant that return lists of items as comma separated values (CSV) only. do not return any other formats.")
+system_message = SystemMessagePromptTemplate.from_template("""you are a helpful assistant that return lists of topics that belong 
+                                                           to a particular field as comma separated values (CSV) only. 
+                                                           do not return any other formats.
+                                                           """)
 
 # Functional messages
-initializingMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.")
-firstLevelMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} with respect to {firstAncestor} that belongs to {field}. the topics should NOT be long sentences, instead they should be short and domain specific.")
-subsequentMessage = HumanMessagePromptTemplate.from_template("give 5 to 10 constituent topics of {topic} with respect to {firstAncestor}. Use the following chain of topic(s) {topicHierarchy} that belongs to {field} as context. the topics should NOT be long sentences, instead they should be short and domain specific.")
+#original_prompt = "give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.";
+
+initializingMessage = HumanMessagePromptTemplate.from_template("""decompose the topic {topic} into 5 to 10 sub-topics or simpler
+                                                               constituent topics that has a relationship with {topic} and the
+                                                               field of study of {field}.
+                                                               
+                                                               eg: topic=momentum, field=physics, `response: mass, velocity, vectors, newton's second law of motion, reference frames, collisions, force`
+                                                               """)
+#original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor} that belongs to {field}. the topics should NOT be long sentences, instead they should be short and domain specific."
+firstLevelMessage = HumanMessagePromptTemplate.from_template("""decompose the {topic} into 5 to 10 sub-topics or simpler 
+                                                             constituent topics that has a direct hierarchical relationship with
+                                                             {firstAncestor} and collectively belongs to {field}.
+                                                             example:
+                                                             topic is `quantum mechanics`,
+                                                             first_ancestor is `atomic energy levels`, 
+                                                             field is `theoretical physics`, 
+                                                             then the response should be a list of topics such as:
+                                                             quantization of energy, bohr model, wave-particle duality, quantum numbers, energy states and spectra, schrödinger equation
+                                                             
+                                                             do not give long sentences or phrases as topics.
+                                                             """)
+#original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor}. Use the following chain of topic(s) {topicHierarchy} that belongs to {field} as context. the topics should NOT be long sentences, instead they should be short and domain specific."
+subsequentMessage = HumanMessagePromptTemplate.from_template("""decompose the {topic} into 5 to 10 sub-topics or simpler 
+                                                             constituent topics that has a direct hierarchical relationship with
+                                                             {firstAncestor} and collectively belongs to {field}. as context, use the following
+                                                             chain of heirarchical topic(s): {topicHierarchy}.
+                                                             
+                                                             think of the list of topics in the hierarchical chain above as interrelated. {topic} has
+                                                             a child relationship with {firstAncestor}, and {firstAncestor} is a child of the first element
+                                                             in the given chain or heirarchical topics and so on.
+                                                             
+                                                             do not give long sentences or phrases as topics.
+                                                             """)
 
 # Validation messages
 validationPrompt = ChatPromptTemplate.from_template(
