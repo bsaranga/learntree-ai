@@ -11,6 +11,7 @@ import Graph from "./sub/Graph";
 import Buttton from "../../components/UtilComponents/Button";
 import { RocketLaunchIcon } from "@heroicons/react/24/outline";
 import Spinner from "../../components/UtilComponents/Spinner";
+import validateInput from "./Utils/Validator";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
@@ -33,8 +34,10 @@ export default function Explore() {
 	}
 
 	function handleExplore() {
-		setExplored(true);
-		GraphSubject.notify();
+		validateInput(topic, field, () => {
+			setExplored(true);
+			GraphSubject.notify();
+		});
 	}
 
 	return (
