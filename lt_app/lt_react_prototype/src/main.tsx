@@ -7,7 +7,7 @@ import Error from './components/UtilPages/Error.tsx'
 import DesignSystem from './components/UtilPages/DesignSys.tsx'
 import Login from './pages/Login.tsx'
 
-(window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: true }
+(window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }
 
 // eslint-disable-next-line
 if ((window as any).__vars__.ISDEV) {

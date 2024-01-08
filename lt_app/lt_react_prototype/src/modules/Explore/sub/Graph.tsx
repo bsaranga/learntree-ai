@@ -8,6 +8,8 @@ import GraphSubject from "../../../GraphSubject";
 import hashes from 'jshashes'
 import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
 import { findAncestors } from "../../../utilities";
+import toast from "react-hot-toast";
+import Toast from "../../../components/UtilComponents/Toast";
 
 const useSample: boolean = false;
 
@@ -235,6 +237,9 @@ export default function Graph() {
 	});
 
 	function viewState() {
+		toast.custom(t => {
+			return <Toast visible={t.visible} onClose={() => toast.dismiss(t.id)} type="info" text="Hello world..."/>
+		})
 		console.log(nodes)
 		console.log(links.map(l => {
 			return {
