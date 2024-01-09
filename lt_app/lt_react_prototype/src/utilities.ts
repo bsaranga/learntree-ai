@@ -46,4 +46,19 @@ function findAncestors(links: LinkShape[], startNodeId: string) {
   return parents;
 }
 
-export { debounce, findAncestors }
+function randomPointOnCircle(x: number, y: number, r: number) {
+  // Generate a random angle in radians
+  const theta = Math.random() * 2 * Math.PI;
+
+  // Calculate the coordinates in polar form
+  const polarX = r * Math.cos(theta);
+  const polarY = r * Math.sin(theta);
+
+  // Translate the polar coordinates to the desired center
+  const randomPointX = x + polarX;
+  const randomPointY = y + polarY;
+
+  return [randomPointX, randomPointY];
+}
+
+export { debounce, findAncestors, randomPointOnCircle }
