@@ -85,7 +85,6 @@ export default function Graph() {
 	) {
 		setSpinnerVisibility(true);
 		console.log(`Current active node is: ${_activeNode?.name}`);
-		console.log(_activeNode)
 
 		if (nodes.length === 0) {
 			_activeNode = addRootNode(topic);
@@ -182,6 +181,7 @@ export default function Graph() {
 	}
 
 	function nodeClickHandler(node: NodeShape) {
+
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
 
 		const params: {firstAncestor: string|null, topicHierarchy: string | null} = {
@@ -190,6 +190,9 @@ export default function Graph() {
 		}
 
 		console.log(params)
+
+		ref.current.centerAt(node?.x, node?.y, 2500);
+		ref.current.zoom(2, 1500)
 
 		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
 	}
