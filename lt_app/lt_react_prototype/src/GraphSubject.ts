@@ -1,6 +1,6 @@
 const GraphSubject = {
-    notify: () => {},
-    subscribe: function(notifier: () => void) {
+    notify: async () => Promise<void>,
+    subscribe: function(notifier: () => Promise<void>) {
         this.notify = notifier;
     }
 }

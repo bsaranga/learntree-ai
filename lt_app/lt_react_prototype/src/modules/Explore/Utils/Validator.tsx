@@ -2,7 +2,7 @@ import toast from "react-hot-toast";
 import ValidationModel from "../../../types/ValidationModel";
 import Toast from "../../../components/UtilComponents/Toast";
 
-export default function validateInput(topic: string, field: string, grapher: () => void) {
+export default async function validateInput(topic: string, field: string, grapher: () => Promise<void>) {
     const path: string = "/gpt/validation/invoke";
 
     const bodyStr: string = JSON.stringify({
@@ -12,7 +12,14 @@ export default function validateInput(topic: string, field: string, grapher: () 
         },
     });
 
-    fetch(path, {
+    const { output }: {output: ValidationModel} = await (await fetch(path, {
+        method: "POST",
+        body: bodyStr,
+    })).json();
+
+    console.log(output);
+
+    /* fetch(path, {
         method: "POST",
         body: bodyStr,
     }).then(res => res.json()
@@ -34,5 +41,5 @@ export default function validateInput(topic: string, field: string, grapher: () 
                     }, { duration: 10000 })
                 }
             }
-        }));
+        })); */
 }

@@ -33,10 +33,10 @@ export default function Explore() {
 		}
 	}
 
-	function handleExplore() {
-		validateInput(topic, field, () => {
+	async function handleExplore() {
+		await validateInput(topic, field, async () => {
 			setExplored(true);
-			GraphSubject.notify();
+			await GraphSubject.notify();
 		});
 	}
 
