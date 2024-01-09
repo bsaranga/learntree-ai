@@ -34,3 +34,18 @@ export default async function validateInput(topic: string, field: string, graphe
         }, { duration: 10000 })
     }
 }
+
+function showSafetyToast() {
+    const to = setTimeout(() => {
+        toast.custom(t => {
+            return <Toast visible={t.visible} 
+                        onClose={() => toast.dismiss(t.id)} 
+                        type="info">
+                            <p>We take intricate measures to keep this platform safe for everyone. Please hold.</p>
+                    </Toast>
+        }, { duration: 3000, position: "top-right" });
+        clearTimeout(to);
+    }, 1200);
+}
+
+export { showSafetyToast }

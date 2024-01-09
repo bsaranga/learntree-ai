@@ -11,9 +11,7 @@ import Graph from "./sub/Graph";
 import Buttton from "../../components/UtilComponents/Button";
 import { RocketLaunchIcon } from "@heroicons/react/24/outline";
 import Spinner from "../../components/UtilComponents/Spinner";
-import validateInput from "./Utils/Validator";
-import toast from "react-hot-toast";
-import Toast from "../../components/UtilComponents/Toast";
+import validateInput, { showSafetyToast } from "./Utils/Validator";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
@@ -38,16 +36,7 @@ export default function Explore() {
 
 	async function handleExplore() {
 		setBusy(() => {
-			const to = setTimeout(() => {
-				toast.custom(t => {
-					return <Toast visible={t.visible} 
-								onClose={() => toast.dismiss(t.id)} 
-								type="info">
-									<p>We take intricate measures to keep this platform safe for everyone. Please hold.</p>
-							</Toast>
-				}, { duration: 3000, position: "top-right" });
-				clearTimeout(to);
-			}, 1200);
+			showSafetyToast();
 			return true;
 		});
 
