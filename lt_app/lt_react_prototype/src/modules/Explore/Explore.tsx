@@ -12,6 +12,8 @@ import Buttton from "../../components/UtilComponents/Button";
 import { RocketLaunchIcon } from "@heroicons/react/24/outline";
 import Spinner from "../../components/UtilComponents/Spinner";
 import validateInput from "./Utils/Validator";
+import toast from "react-hot-toast";
+import Toast from "../../components/UtilComponents/Toast";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
@@ -23,6 +25,7 @@ export default function Explore() {
 	const setField = useStore(({ setField }) => setField);
 
 	const [explored, setExplored] = useState<boolean>(false);
+	const [busy, setBusy] = useState(false);
 
 	function collapseHandler() {
 		const panel = ref.current;
@@ -34,10 +37,26 @@ export default function Explore() {
 	}
 
 	async function handleExplore() {
+		setBusy(() => {
+			const to = setTimeout(() => {
+				toast.custom(t => {
+					return <Toast visible={t.visible} 
+								onClose={() => toast.dismiss(t.id)} 
+								type="info">
+									<p>We take intricate measures to keep this platform safe for everyone. Please hold.</p>
+							</Toast>
+				}, { duration: 3000, position: "top-right" });
+				clearTimeout(to);
+			}, 1200);
+			return true;
+		});
+
 		await validateInput(topic, field, async () => {
+			setBusy(false);
 			setExplored(true);
 			await GraphSubject.notify();
 		});
+		setBusy(false);
 	}
 
 	return (
@@ -58,6 +77,8 @@ export default function Explore() {
 					placeholder="field"
 				/>
 				<Buttton
+					busy={busy}
+					busyText="Validating..."
 					disabled={explored}
 					icon={<RocketLaunchIcon />}
 					onClick={handleExplore}
