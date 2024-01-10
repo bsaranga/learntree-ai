@@ -23,7 +23,7 @@ export default function Explore() {
 	const setField = useStore(({ setField }) => setField);
 
 	const [explored, setExplored] = useState<boolean>(false);
-	const [busy, setBusy] = useState(false);
+	const [isValidating, setIsValidating] = useState(false);
 
 	function collapseHandler() {
 		const panel = ref.current;
@@ -35,17 +35,17 @@ export default function Explore() {
 	}
 
 	async function handleExplore() {
-		setBusy(() => {
+		setIsValidating(() => {
 			showSafetyToast();
 			return true;
 		});
 
 		await validateInput(topic, field, async () => {
-			setBusy(false);
+			setIsValidating(false);
 			setExplored(true);
 			await GraphSubject.notify();
 		});
-		setBusy(false);
+		setIsValidating(false);
 	}
 
 	return (
@@ -66,7 +66,7 @@ export default function Explore() {
 					placeholder="field"
 				/>
 				<Buttton
-					busy={busy}
+					busy={isValidating}
 					busyText="Validating..."
 					disabled={explored}
 					icon={<RocketLaunchIcon />}
@@ -95,9 +95,10 @@ export default function Explore() {
 						</div>
 					)}
 					{
-						graphBusy &&
-						<div className="absolute bottom-2 right-2 z-10">
+						(graphBusy) &&
+						<div className="absolute bottom-2 right-2 z-10 flex gap-2 items-center">
 							<Spinner size="small" />
+							<div>Thinking</div>
 						</div>
 					}
 					<Graph />

@@ -34,15 +34,7 @@ export default function Graph() {
 
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
-	const graphBusy = useStore(({ graphBusy }) => graphBusy)
-
-	useEffect(() => {
-		if (graphBusy == true && activeNode.current != null) {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
-		} else {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
-		}
-	}, [graphBusy])
+	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
@@ -262,6 +254,21 @@ export default function Graph() {
 		};
 	});
 
+	useEffect(() => {
+		if (ref.current != null) {
+			ref.current.d3Force('charge').strength(-150);
+		}
+	});
+
+	useEffect(() => {
+		if (graphBusy == true && activeNode.current != null) {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		} else {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		}
+	}, [graphBusy])
+
+	// Debug
 	function viewState() {
 		toast.custom(t => {
 			return <Toast visible={t.visible} onClose={() => toast.dismiss(t.id)} type="info" text="Hello world..."/>
@@ -273,12 +280,6 @@ export default function Graph() {
 			}
 		}))
 	}
-
-	useEffect(() => {
-		if (ref.current != null) {
-			ref.current.d3Force('charge').strength(-150);
-		}
-	})
 
 	return (
 		<>
