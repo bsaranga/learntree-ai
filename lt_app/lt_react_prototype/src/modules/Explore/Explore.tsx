@@ -17,7 +17,7 @@ export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);
 	const field = useStore(({ field }) => field);
-	const showSpinner = useStore(({ showSpinner }) => showSpinner);
+	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 
 	const setTopic = useStore(({ setTopic }) => setTopic);
 	const setField = useStore(({ setField }) => setField);
@@ -80,7 +80,7 @@ export default function Explore() {
 					id="graphContainer"
 					className="__graphContainer relative bg-slate-500"
 				>
-					{ showSpinner && <div id="graphBlocker" className="absolute inset-0 z-50"></div> }
+					{ graphBusy && <div id="graphBlocker" className="absolute inset-0 z-50"></div> }
 					{explored && (
 						<div className="absolute top-0 z-10">
 							<div className="flex flex-col ml-2">
@@ -95,7 +95,7 @@ export default function Explore() {
 						</div>
 					)}
 					{
-						showSpinner &&
+						graphBusy &&
 						<div className="absolute bottom-2 right-2 z-10">
 							<Spinner size="small" />
 						</div>

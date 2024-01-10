@@ -16,6 +16,7 @@ const useSample: boolean = false;
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
+	const activeNode = useRef<NodeShape | null>(null);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -23,7 +24,7 @@ export default function Graph() {
 
 	const topic = useStore((state) => state.topic);
 	const field = useStore((state) => state.field);
-	const setSpinnerVisibility = useStore(({setSpinnerVisibility}) => setSpinnerVisibility);
+	const setGraphBusyState = useStore(({setGraphBusyState}) => setGraphBusyState);
 
 	const [graphVisible, setGraphVisible] = useState(false);
 	const [graphShape, setGraphShape] = useState<GraphShape>({
@@ -33,6 +34,15 @@ export default function Graph() {
 
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
+	const graphBusy = useStore(({ graphBusy }) => graphBusy)
+
+	useEffect(() => {
+		if (graphBusy == true && activeNode.current != null) {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
+		} else {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
+		}
+	}, [graphBusy])
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
@@ -83,7 +93,7 @@ export default function Graph() {
 		firstAncestor: string | null = null,
 		topicHierarchy: string | null = null
 	) {
-		setSpinnerVisibility(true);
+		setGraphBusyState(true);
 		console.log(`Current active node is: ${_activeNode?.name}`);
 
 		if (nodes.length === 0) {
@@ -163,7 +173,7 @@ export default function Graph() {
 
 		reader.releaseLock();
 		console.log("Lock released...");
-		setSpinnerVisibility(false);
+		setGraphBusyState(false);
 	}
 
 	function addRootNode(name: string): NodeShape {
@@ -180,20 +190,22 @@ export default function Graph() {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
 	}
 
-	function nodeClickHandler(node: NodeShape) {
+	function zoomToNode(x: number, y: number, duration: number) {
+		if (ref.current != null) {
+			ref.current.centerAt(x, y, duration);
+			ref.current.zoom(2, duration);
+		}
+	}
 
+	function nodeClickHandler(node: NodeShape) {
+		activeNode.current = node;
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
 
 		const params: {firstAncestor: string|null, topicHierarchy: string | null} = {
 			firstAncestor: ancestors[0],
 			topicHierarchy: ancestors.length > 1 ? `{ ${ancestors.slice(1).join(', ')} }` : null
 		}
-
-		console.log(params)
-
-		ref.current.centerAt(node?.x, node?.y, 2500);
-		ref.current.zoom(2, 1500)
-
+		
 		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
 	}
 
