@@ -1,33 +1,24 @@
 import { useEffect, useRef, useState } from "react"
 
-export function Input({textContent, placeholder}: {textContent?: string, placeholder?: string}) {
+export function Input({ placeholder }: { placeholder?: string }) {
 
-    const ref = useRef<HTMLDivElement>(null);
-    const defaultPlaceholder = 'Default placeholder';
-    const [_placeHolder, _setPlaceHolder] = useState(defaultPlaceholder);
-    const [_textContent, _setTextContent] = useState(textContent || _placeHolder);
+    const [textContent, setTextContent] = useState<string | null>('');
+    const [focused, setFocused] = useState(false);
+    const divRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        console.log('exec')
-        if (placeholder != null) {
-            _setPlaceHolder(placeholder);
-        
-            if (textContent == null || textContent == '') {
-                _setTextContent(placeholder);
-            }
-        }
-
-        if (placeholder == null || placeholder == '') {
-            _setPlaceHolder(defaultPlaceholder);
-        }
-    }, [placeholder, textContent])
+        console.log('focus trigger')
+    }, [focused])
 
     return (
-        <div ref={ref} 
-            className={`${placeholder ? 'text-slate-400' : 'text-slate-950'} focus:outline-none border-b-4 border-b-folly-1 w-max py-2 font-medium min-w-32`}
+        <div ref={divRef} onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            className='focus:outline-none border-b-4 border-b-folly-1 w-max h-10 py-2 font-medium min-w-32'
             contentEditable={true}
-            onChange={e => console.log(e)}>
-                {_textContent}
+            onKeyDown={e => setTextContent((e.target as HTMLDivElement).textContent)}>
+            {
+               !focused && <div className="text-slate-400">{placeholder}</div>
+            }
         </div>
     )
 }

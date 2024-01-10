@@ -291,7 +291,7 @@ export default function DesignSystem() {
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Input Fields</div>
 					<div className="mt-2 mb-8">
-						<Input placeholder="THis sis the new placeholder"/>
+						<Input placeholder="This is the placeholder"/>
 					</div>
 				</div>
 			</div>
