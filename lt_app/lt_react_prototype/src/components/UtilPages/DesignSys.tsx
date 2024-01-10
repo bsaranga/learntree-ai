@@ -5,8 +5,11 @@ import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
 import Spinner from "../UtilComponents/Spinner";
 import Toast from "../UtilComponents/Toast";
+import { useState } from "react";
 
 export default function DesignSystem() {
+	const [busyState, setBusyState] = useState(false);
+
 	return (
 		<div className="p-4 mb-2">
 			<h1 className="big-title">Design System</h1>
@@ -246,6 +249,18 @@ export default function DesignSystem() {
 								icon={<ArrowPathIcon />}
 								type="text"
 							/>
+						</div>
+					</Indent>
+					<Indent>
+						<div className="font-medium mt-4 mb-2">Asynchronous Buttons</div>
+						<div className="flex gap-4">
+							<Buttton busy={busyState} busyText="Validating..." onClick={() => {
+								setBusyState(true);
+								const to = setTimeout(() => {
+									setBusyState(false);
+									clearTimeout(to);
+								}, 1500);
+							}} icon={<ArrowPathIcon />}>Async Operation</Buttton>
 						</div>
 					</Indent>
 				</div>

@@ -7,7 +7,7 @@ import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
-import { findAncestors } from "../../../utilities";
+import { findAncestors, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 
@@ -16,6 +16,7 @@ const useSample: boolean = false;
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
+	const activeNode = useRef<NodeShape | null>(null);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -23,7 +24,7 @@ export default function Graph() {
 
 	const topic = useStore((state) => state.topic);
 	const field = useStore((state) => state.field);
-	const setSpinnerVisibility = useStore(({setSpinnerVisibility}) => setSpinnerVisibility);
+	const setGraphBusyState = useStore(({setGraphBusyState}) => setGraphBusyState);
 
 	const [graphVisible, setGraphVisible] = useState(false);
 	const [graphShape, setGraphShape] = useState<GraphShape>({
@@ -33,6 +34,7 @@ export default function Graph() {
 
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
+	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
@@ -83,7 +85,7 @@ export default function Graph() {
 		firstAncestor: string | null = null,
 		topicHierarchy: string | null = null
 	) {
-		setSpinnerVisibility(true);
+		setGraphBusyState(true);
 		console.log(`Current active node is: ${_activeNode?.name}`);
 
 		if (nodes.length === 0) {
@@ -136,8 +138,18 @@ export default function Graph() {
 			.getReader();
 
 		for await (const topic of stringArrayParser(reader)) {
-			const node: NodeShape = { id: sha256.hex(topic.replace(' ', '')), name: topic, incoming: 0, outgoing: 0, sharedNode: false };
-            if (!nodes.map(node => node.id).includes(node.id)) {
+			const insertionPoint = randomPointOnCircle(_activeNode!.x as number, _activeNode!.y as number, 50)
+			const node: NodeShape = { 
+				id: sha256.hex(topic.replace(' ', '')), 
+				name: topic, 
+				incoming: 0, 
+				outgoing: 0, 
+				sharedNode: false,
+				x: insertionPoint[0],
+				y: insertionPoint[1],
+			};
+            
+			if (!nodes.map(node => node.id).includes(node.id)) {
 				addNodes(node);
 				_activeNode!.outgoing += 1;
 				addLink(node.id, _activeNode!.id);
@@ -153,7 +165,7 @@ export default function Graph() {
 
 		reader.releaseLock();
 		console.log("Lock released...");
-		setSpinnerVisibility(false);
+		setGraphBusyState(false);
 	}
 
 	function addRootNode(name: string): NodeShape {
@@ -170,16 +182,22 @@ export default function Graph() {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
 	}
 
+	function zoomToNode(x: number, y: number, duration: number) {
+		if (ref.current != null) {
+			ref.current.centerAt(x, y, duration);
+			ref.current.zoom(2, duration);
+		}
+	}
+
 	function nodeClickHandler(node: NodeShape) {
+		activeNode.current = node;
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
 
 		const params: {firstAncestor: string|null, topicHierarchy: string | null} = {
 			firstAncestor: ancestors[0],
 			topicHierarchy: ancestors.length > 1 ? `{ ${ancestors.slice(1).join(', ')} }` : null
 		}
-
-		console.log(params)
-
+		
 		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
 	}
 
@@ -236,6 +254,21 @@ export default function Graph() {
 		};
 	});
 
+	useEffect(() => {
+		if (ref.current != null) {
+			ref.current.d3Force('charge').strength(-150);
+		}
+	});
+
+	useEffect(() => {
+		if (graphBusy == true && activeNode.current != null) {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		} else {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		}
+	}, [graphBusy])
+
+	// Debug
 	function viewState() {
 		toast.custom(t => {
 			return <Toast visible={t.visible} onClose={() => toast.dismiss(t.id)} type="info" text="Hello world..."/>
@@ -247,12 +280,6 @@ export default function Graph() {
 			}
 		}))
 	}
-
-	useEffect(() => {
-		if (ref.current != null) {
-			ref.current.d3Force('charge').strength(-150);
-		}
-	})
 
 	return (
 		<>
