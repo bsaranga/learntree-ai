@@ -10,6 +10,8 @@ import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../.
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 
+//import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
@@ -272,8 +274,20 @@ export default function Graph() {
 		toast.custom(t => {
 			return <Toast visible={t.visible} onClose={() => toast.dismiss(t.id)} type="info" text="Hello world..."/>
 		})
-		console.log(nodes)
-		console.log(links)
+		console.log(nodes.map(node => ({
+			id: node.id,
+			incoming: node.incoming,
+			outgoing: node.outgoing,
+			sharedNode: node.sharedNode,
+			x: node.x,
+			y: node.y,
+		})));
+
+		console.log(links.map(link => ({
+			source: (link.source as any).id,
+			target: (link.target as any).id,
+			crossLink: link.crossLink,
+		})))
 	}
 
 	return (
