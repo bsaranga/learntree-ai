@@ -23,16 +23,51 @@ export default async function validateInput(topic: string, field: string, graphe
         console.log('Good to graph!');
         await grapher();
     } else if (output.field_classification === "odd_match" || output.topic_classification === "odd_match") {
-        toast.custom(t => {
-            return <Toast visible={t.visible} 
-                        onClose={() => toast.dismiss(t.id)} 
-                        type="info">
-                            <p>It looks like <strong>{topic}</strong> and <strong>{field}</strong> are an odd match.</p>
-                            <p>How about <strong>{output.suggested_topic}</strong> in the context of <strong>{field},</strong></p>
-                            <p>Or <strong>{topic}</strong> in the context of <strong>{output.suggested_field}</strong>?</p>
-                    </Toast>
-        }, { duration: 10000 })
+        showOddMatchToast(topic, field, output)
+    } else if (output.field_classification === 'nonsensical' || output.topic_classification === 'nonsensical') {
+        showUnintelligibleToast(topic, field, output)
     }
+}
+
+function showUnintelligibleToast(topic: string, field: string, output: ValidationModel) {
+    toast.custom(t => {
+        return <Toast visible={t.visible} 
+                    onClose={() => toast.dismiss(t.id)} 
+                    type="warning">
+                        {
+                            output.field_classification === 'nonsensical' && output.topic_classification === 'nonsensical'
+                            && <p>We couldn't make sense of the <strong>topic</strong> and <strong>field</strong> you provided.</p>
+                        }
+                        {
+                            output.topic_classification === 'nonsensical' && output.field_classification === 'appropriate'
+                            && <p>We couldn't make sense of the <strong>topic</strong> you provided.</p>
+                        }
+                        {
+                            output.field_classification === 'nonsensical' && output.topic_classification === 'appropriate'
+                            && <p>We couldn't make sense of the <strong>field</strong> you provided.</p>
+                        }
+                        {
+                            output.topic_classification === 'nonsensical' && output.field_classification === 'empty'
+                            && <p>We couldn't make sense of the <strong>topic</strong> you provided, and the <strong>field</strong> was also empty.</p>
+                        }
+                        {
+                            output.topic_classification === 'empty' && output.field_classification === 'nonsensical'
+                            && <p>We couldn't make sense of the <strong>field</strong> you provided, and the <strong>topic</strong> was also empty.</p>
+                        }
+                </Toast>
+    }, { duration: 4500 })
+}
+
+function showOddMatchToast(topic: string, field: string, output: ValidationModel) {
+    toast.custom(t => {
+        return <Toast visible={t.visible} 
+                    onClose={() => toast.dismiss(t.id)} 
+                    type="info">
+                        <p>It looks like <strong>{topic}</strong> and <strong>{field}</strong> are an odd match.</p>
+                        <p>How about <strong>{output.suggested_topic}</strong> in the context of <strong>{field},</strong></p>
+                        <p>Or <strong>{topic}</strong> in the context of <strong>{output.suggested_field}</strong>?</p>
+                </Toast>
+    }, { duration: 4500 })
 }
 
 function showSafetyToast() {
@@ -43,7 +78,7 @@ function showSafetyToast() {
                         type="info">
                             <p>We take intricate measures to keep this platform safe for everyone. Please hold.</p>
                     </Toast>
-        }, { duration: 3000, position: "top-right" });
+        }, { duration: 2500, position: "top-right" });
         clearTimeout(to);
     }, 1200);
 }
