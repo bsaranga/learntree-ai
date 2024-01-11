@@ -6,9 +6,14 @@ import Typeframe from "../UtilComponents/TypeFrame";
 import Spinner from "../UtilComponents/Spinner";
 import Toast from "../UtilComponents/Toast";
 import { useState } from "react";
+import { Input } from "../UtilComponents/Input";
 
 export default function DesignSystem() {
 	const [busyState, setBusyState] = useState(false);
+
+	function inputOnChange(text: string) {
+		console.log(text);
+	}
 
 	return (
 		<div className="p-4 mb-2">
@@ -287,7 +292,13 @@ export default function DesignSystem() {
 						<Toast visible={true} type="error" text="An unexpected error occurred, please try again."/>
 					</div>
 				</div>
-				<div className="mb-40"></div>
+				<div className="ml-8">
+					<div className="mb-2 text-2xl">Input Fields</div>
+					<div className="mt-4 mb-8 flex gap-4">
+						<Input onChange={inputOnChange} placeholder="This is a default sized input"/>
+						<Input size="large" onChange={inputOnChange} placeholder="Large version"/>
+					</div>
+				</div>
 			</div>
 		</div>
 	);
