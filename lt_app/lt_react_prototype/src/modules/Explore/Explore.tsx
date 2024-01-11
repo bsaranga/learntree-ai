@@ -12,6 +12,7 @@ import Buttton from "../../components/UtilComponents/Button";
 import { RocketLaunchIcon } from "@heroicons/react/24/outline";
 import Spinner from "../../components/UtilComponents/Spinner";
 import validateInput, { showSafetyToast } from "./Utils/Validator";
+import { Input } from "../../components/UtilComponents/Input";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
@@ -50,21 +51,25 @@ export default function Explore() {
 
 	return (
 		<div id="viewRoot" className="border-2 p-2 flex flex-col h-screen">
-			<div className="flex gap-2">
-				<input
+			<div className="flex gap-2 items-center">
+				{/* <input
 					value={topic}
 					disabled={explored}
 					onChange={(e) => setTopic(e.target.value)}
 					className="border-2 h-7 rounded-md"
 					placeholder="topic"
-				/>
-				<input
+				/> */}
+				<Input size="large" disabled={explored} placeholder="Topic" onChange={txt => setTopic(txt)} />
+				{/* <input
 					value={field}
 					disabled={explored}
 					onChange={(e) => setField(e.target.value)}
 					className="border-2 h-7 rounded-md"
 					placeholder="field"
-				/>
+				/> */}
+				<div className="text-lg pt-1 px-1">in the context of</div>
+				<Input size="large" disabled={explored} placeholder="Field" onChange={txt => setField(txt)} />
+				<div className="px-1"></div>
 				<Buttton
 					busy={isValidating}
 					busyText="Validating..."
