@@ -7,7 +7,7 @@ import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
-import { findAncestors, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 
@@ -150,9 +150,11 @@ export default function Graph() {
 			};
             
 			if (!nodes.map(node => node.id).includes(node.id)) {
-				addNodes(node);
-				_activeNode!.outgoing += 1;
-				addLink(node.id, _activeNode!.id);
+				if (nodes.map(node => levenshteinDistance((node as any).name, topic)).every(lvD => lvD >= 4)) {
+					addNodes(node);
+					_activeNode!.outgoing += 1;
+					addLink(node.id, _activeNode!.id);
+				} else console.log(`%cLevenshtein skip on ${topic}`, "color: red;")
 			} else {
 				const existingNode = nodes.find(n => n.id === node.id);
 				if (existingNode != null) {
@@ -274,11 +276,7 @@ export default function Graph() {
 			return <Toast visible={t.visible} onClose={() => toast.dismiss(t.id)} type="info" text="Hello world..."/>
 		})
 		console.log(nodes)
-		console.log(links.map(l => {
-			return {
-				source: l.source.id, target: l.target.id
-			}
-		}))
+		console.log(links)
 	}
 
 	return (

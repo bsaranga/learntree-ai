@@ -1,4 +1,4 @@
-import { LinkShape } from "./types/GraphTypes";
+import { LinkShape, NodeShape } from "./types/GraphTypes";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
 
@@ -31,12 +31,12 @@ function findAncestors(links: LinkShape[], startNodeId: string) {
 
     // Iterate through the neighbors of the current node
     links.forEach((edge) => {
-      if (edge.target.id === nodeId && !visited[edge.source.id]) {
+      if ((edge.target as NodeShape).id === nodeId && !visited[(edge.source as NodeShape).id]) {
         // Update parent information
-        parents[edge.source.id] = nodeId;
+        parents[(edge.source as NodeShape).id] = nodeId;
 
         // Recursively call DFS on the parent node
-        dfs(edge.source.id);
+        dfs((edge.source as NodeShape).id);
       }
     });
   }
@@ -77,7 +77,7 @@ function _min(d0: number, d1: number, d2: number, bx: number, ay: number)
           : d1 + 1;
 }
 
-function levenshteinDistance(a: string, b: string) {
+function levenshteinDistance(a: string, b: string): number {
 	if (a === b) {
 		return 0;
 	}
@@ -115,7 +115,7 @@ function levenshteinDistance(a: string, b: string) {
 	let d1;
 	let d2;
 	let d3;
-	let dd;
+	let dd: number = 0;
 	let dy;
 	let ay;
 	let bx0;
