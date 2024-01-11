@@ -11,6 +11,10 @@ import { Input } from "../UtilComponents/Input";
 export default function DesignSystem() {
 	const [busyState, setBusyState] = useState(false);
 
+	function inputOnChange(text: string) {
+		console.log(text);
+	}
+
 	return (
 		<div className="p-4 mb-2">
 			<h1 className="big-title">Design System</h1>
@@ -290,8 +294,9 @@ export default function DesignSystem() {
 				</div>
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Input Fields</div>
-					<div className="mt-2 mb-8">
-						<Input placeholder="This is the placeholder"/>
+					<div className="mt-4 mb-8 flex gap-4">
+						<Input onChange={inputOnChange} placeholder="This is a default sized input"/>
+						<Input size="large" onChange={inputOnChange} placeholder="Large version"/>
 					</div>
 				</div>
 			</div>
