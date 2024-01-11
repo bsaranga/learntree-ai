@@ -6,12 +6,9 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { nodes as sampleNodes, links as sampleLinks } from "../../../assets/sample_datasets/atoms";
 import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
-
-const useSample: boolean = false;
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
@@ -32,8 +29,8 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? sampleNodes : []);
-	const [links, setLinks] = useState<LinkShape[]>(useSample ? sampleLinks : []);
+	const [nodes, setNodes] = useState<NodeShape[]>([]);
+	const [links, setLinks] = useState<LinkShape[]>([]);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 
 	function nodeCanvasCustomizer(
