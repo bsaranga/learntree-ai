@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
-export function Input({ placeholder, disabled, onChange, size='default' }: { placeholder?: string, disabled?: boolean, size?: 'default' | 'large', onChange?: (text: string) => void }) {
-    const [value, setValue] = useState<string>('')
+export function Input({ placeholder, defaultText, disabled, onChange, size='default' }: { placeholder?: string, defaultText?: string, disabled?: boolean, size?: 'default' | 'large', onChange?: (text: string) => void }) {
+    const [value, setValue] = useState<string>(defaultText ?? '')
     const [focused, setFocused] = useState(false)
 
     useEffect(() => {

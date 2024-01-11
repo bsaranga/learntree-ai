@@ -7,8 +7,9 @@ interface NodeShape {
   }
   
 interface LinkShape {
-    source: string | number | any,
-    target: string | number | any,
+    source: string | number,
+    target: string | number,
+    crossLink: boolean,
     [props: string]: unknown
 }
 

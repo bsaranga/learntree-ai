@@ -59,7 +59,7 @@ export default function Explore() {
 					className="border-2 h-7 rounded-md"
 					placeholder="topic"
 				/> */}
-				<Input size="large" disabled={explored} placeholder="Topic" onChange={txt => setTopic(txt)} />
+				<Input defaultText="atomic structure" size="large" disabled={explored} placeholder="Topic" onChange={txt => setTopic(txt)} />
 				{/* <input
 					value={field}
 					disabled={explored}
@@ -68,7 +68,7 @@ export default function Explore() {
 					placeholder="field"
 				/> */}
 				<div className="text-lg pt-1 px-1">in the context of</div>
-				<Input size="large" disabled={explored} placeholder="Field" onChange={txt => setField(txt)} />
+				<Input defaultText="theoretical physics" size="large" disabled={explored} placeholder="Field" onChange={txt => setField(txt)} />
 				<div className="px-1"></div>
 				<Buttton
 					busy={isValidating}
