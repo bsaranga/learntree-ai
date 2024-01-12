@@ -9,6 +9,7 @@ import hashes from 'jshashes'
 import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
+import './graphtooltip.css'
 
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 

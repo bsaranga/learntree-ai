@@ -1,0 +1,10 @@
+.graph-tooltip {
+    background-color: white !important;
+    color: rgb(88, 88, 88) !important;
+    font-family: 'Noto Sans' !important;
+    border-radius: 5px !important;
+    font-size: small !important;
+    font-weight: 500 !important;
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px !important;
+    padding: 10px !important;
+}
