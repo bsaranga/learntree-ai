@@ -10,7 +10,9 @@ import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../.
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 
-//import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+
+const useSample = true;
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
@@ -31,8 +33,8 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>([]);
-	const [links, setLinks] = useState<LinkShape[]>([]);
+	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
+	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 
 	function nodeCanvasCustomizer(
@@ -276,6 +278,7 @@ export default function Graph() {
 		})
 		console.log(nodes.map(node => ({
 			id: node.id,
+			name: node.name,
 			incoming: node.incoming,
 			outgoing: node.outgoing,
 			sharedNode: node.sharedNode,
