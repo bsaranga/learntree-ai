@@ -294,6 +294,17 @@ export default function Graph() {
 		})))
 	}
 
+	const highlightedLink = useRef<LinkShape | null>(null);
+
+	function getLinkColor(link: LinkShape) {
+		if (link.crossLink && link != highlightedLink.current)
+			return '#457B9D';
+		if (link == highlightedLink.current) {
+			return '#FA97A4';
+		}
+		return '#C2D3EF';
+	}
+
 	return (
 		<>
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -302,6 +313,7 @@ export default function Graph() {
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
+					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
 					backgroundColor="#FCFAF8"
@@ -309,7 +321,24 @@ export default function Graph() {
 					onNodeClick={nodeClickHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
-					linkColor={l => l.crossLink ? '#457B9D' : '#C2D3EF'}
+					linkColor={l => getLinkColor(l)}
+					onLinkHover={(l, p) => {
+						if (highlightedLink.current != null)
+							highlightedLink.current = null;
+
+						if (l != null) {
+							highlightedLink.current = l;
+						} else if (p != null) {
+							highlightedLink.current = null;
+						} else highlightedLink.current = null;
+					}}
+					linkHoverPrecision={6}
+					linkWidth={(l) => {
+						if (l == highlightedLink.current) {
+							return 4
+						}
+						return 1;
+					}}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}
