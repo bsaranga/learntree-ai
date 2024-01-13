@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Input } from "../UtilComponents/Input";
 
 export default function DesignSystem() {
+	document.title = "Design System";
 	const [busyState, setBusyState] = useState(false);
 
 	function inputOnChange(text: string) {

@@ -6,11 +6,14 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
+import './graphtooltip.css'
 
-//import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+
+const useSample = true;
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
@@ -31,8 +34,8 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>([]);
-	const [links, setLinks] = useState<LinkShape[]>([]);
+	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
+	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 
 	function nodeCanvasCustomizer(
@@ -44,11 +47,19 @@ export default function Graph() {
 		ctx.imageSmoothingQuality = "high";
 
 		// Circle
+		const bgCircle = new Path2D();
 		const circle = new Path2D();
 		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
 		const radius = (2.5 + 12*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
+
+		// Ring (only for defined nodes)
+		bgCircle.arc(node.x as number, node.y as number, radius + 1, 0, 2 * Math.PI);
+		ctx.fillStyle = "#FFD3D4";
+		if (node.sharedNode)
+			ctx.fillStyle = "#F0C5FF";
+		ctx.fill(bgCircle);
 
 		circle.arc(
 			node.x as number,
@@ -203,8 +214,11 @@ export default function Graph() {
 	}
 
 	function nodeRightClickHandle(node: NodeShape) {
-		const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
-		console.log(ancestors)
+		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
+		console.log(ancestors) */
+
+		const graphologyG = getGraphologyGraph(nodes, links);
+		//graphologyG.findNeighbor(node.id, c => console.log(nodes.find(n => n.id == c)));
 	}
 
 	useEffect(() => {
@@ -276,6 +290,7 @@ export default function Graph() {
 		})
 		console.log(nodes.map(node => ({
 			id: node.id,
+			name: node.name,
 			incoming: node.incoming,
 			outgoing: node.outgoing,
 			sharedNode: node.sharedNode,
@@ -290,6 +305,17 @@ export default function Graph() {
 		})))
 	}
 
+	const highlightedLink = useRef<LinkShape | null>(null);
+
+	function getLinkColor(link: LinkShape) {
+		if (link.crossLink && link != highlightedLink.current)
+			return '#457B9D';
+		if (link == highlightedLink.current) {
+			return '#FA97A4';
+		}
+		return '#C2D3EF';
+	}
+
 	return (
 		<>
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -298,6 +324,7 @@ export default function Graph() {
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
+					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
 					backgroundColor="#FCFAF8"
@@ -305,7 +332,24 @@ export default function Graph() {
 					onNodeClick={nodeClickHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
-					linkColor={l => l.crossLink ? '#457B9D' : '#C2D3EF'}
+					linkColor={l => getLinkColor(l)}
+					onLinkHover={(l, p) => {
+						if (highlightedLink.current != null)
+							highlightedLink.current = null;
+
+						if (l != null) {
+							highlightedLink.current = l;
+						} else if (p != null) {
+							highlightedLink.current = null;
+						} else highlightedLink.current = null;
+					}}
+					linkHoverPrecision={6}
+					linkWidth={(l) => {
+						if (l == highlightedLink.current) {
+							return 4
+						}
+						return 1;
+					}}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}

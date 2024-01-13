@@ -1,3 +1,4 @@
+import Graph from "graphology";
 import { LinkShape, NodeShape } from "./types/GraphTypes";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
@@ -46,6 +47,26 @@ function findAncestors(links: LinkShape[], startNodeId: string) {
 
   // Return the parents dictionary
   return parents;
+}
+
+function getGraphologyGraph(nodes: NodeShape[], links: LinkShape[]): Graph {
+	const graph = new Graph();
+
+	nodes.forEach(n => {
+		graph.addNode(n.id, {
+			sharedNode: n.sharedNode,
+			incoming: n.incoming,
+			outgoing: n.outgoing
+		})
+	})
+
+	links.forEach(l => {
+		graph.addEdge(l.source.id, l.target.id, {
+			crossLink: l.crossLink
+		})
+	})
+
+	return graph;
 }
 
 // Geometric
@@ -166,4 +187,4 @@ function levenshteinDistance(a: string, b: string): number {
 	return dd;
 }
 
-export { debounce, findAncestors, randomPointOnCircle, levenshteinDistance }
+export { debounce, findAncestors, getGraphologyGraph, randomPointOnCircle, levenshteinDistance }
