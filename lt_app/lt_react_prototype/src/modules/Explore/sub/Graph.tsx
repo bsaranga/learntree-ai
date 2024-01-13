@@ -47,11 +47,19 @@ export default function Graph() {
 		ctx.imageSmoothingQuality = "high";
 
 		// Circle
+		const bgCircle = new Path2D();
 		const circle = new Path2D();
 		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
 		const radius = (2.5 + 12*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
+
+		// Ring (only for defined nodes)
+		bgCircle.arc(node.x as number, node.y as number, radius + 1, 0, 2 * Math.PI);
+		ctx.fillStyle = "#FFD3D4";
+		if (node.sharedNode)
+			ctx.fillStyle = "#F0C5FF";
+		ctx.fill(bgCircle);
 
 		circle.arc(
 			node.x as number,
