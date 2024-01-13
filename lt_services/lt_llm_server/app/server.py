@@ -49,16 +49,16 @@ system_message = SystemMessagePromptTemplate.from_template("""you are a helpful 
 # Functional messages
 #original_prompt = "give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.";
 
-initializingMessage = HumanMessagePromptTemplate.from_template("""decompose the topic {topic} into 5 to 10 sub-topics or simpler
-                                                               constituent topics that has a relationship with {topic} and the
-                                                               field of study of {field}.
+initializingMessage = HumanMessagePromptTemplate.from_template("""deconstruct the topic `{topic}` into 5 to 10 sub-topics or simpler
+                                                               constituent topics that has a relationship with `{topic}` and the
+                                                               field of study of `{field}`.
                                                                
                                                                eg: topic=momentum, field=physics, `response: mass, velocity, vectors, newton's second law of motion, reference frames, collisions, force`
                                                                """)
 #original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor} that belongs to {field}. the topics should NOT be long sentences, instead they should be short and domain specific."
-firstLevelMessage = HumanMessagePromptTemplate.from_template("""decompose the {topic} into 5 to 10 sub-topics or simpler 
+firstLevelMessage = HumanMessagePromptTemplate.from_template("""deconstruct the topic `{topic}` into 5 to 10 sub-topics or simpler 
                                                              constituent topics that has a direct hierarchical relationship with
-                                                             {firstAncestor} and collectively belongs to {field}.
+                                                             `{firstAncestor}` and collectively belongs to `{field}`.
                                                              example:
                                                              topic is `quantum mechanics`,
                                                              first_ancestor is `atomic energy levels`, 
@@ -69,14 +69,14 @@ firstLevelMessage = HumanMessagePromptTemplate.from_template("""decompose the {t
                                                              do not give long sentences or phrases as topics.
                                                              """)
 #original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor}. Use the following chain of topic(s) {topicHierarchy} that belongs to {field} as context. the topics should NOT be long sentences, instead they should be short and domain specific."
-subsequentMessage = HumanMessagePromptTemplate.from_template("""decompose the {topic} into 5 to 10 sub-topics or simpler 
-                                                             constituent topics that has a direct hierarchical relationship with
-                                                             {firstAncestor} and collectively belongs to {field}. as context, use the following
+subsequentMessage = HumanMessagePromptTemplate.from_template("""deconstruct the topic `{topic}` into 5 to 10 sub-topics or simpler 
+                                                             constituent topics that has a direct hierarchical relationship with parent topic
+                                                             `{firstAncestor}` and collectively belongs to the field of the field `{field}`. As context, use the following
                                                              chain of heirarchical topic(s): {topicHierarchy}.
                                                              
                                                              think of the list of topics in the hierarchical chain above as interrelated. {topic} has
                                                              a child relationship with {firstAncestor}, and {firstAncestor} is a child of the first element
-                                                             in the given chain or heirarchical topics and so on.
+                                                             in the given chain of heirarchical topics, and the first element is a child of the second element and so on.
                                                              
                                                              do not give long sentences or phrases as topics.
                                                              """)
