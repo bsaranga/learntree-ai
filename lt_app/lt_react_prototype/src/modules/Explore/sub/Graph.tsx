@@ -6,7 +6,7 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
@@ -214,8 +214,11 @@ export default function Graph() {
 	}
 
 	function nodeRightClickHandle(node: NodeShape) {
-		const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
-		console.log(ancestors)
+		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
+		console.log(ancestors) */
+
+		const graphologyG = getGraphologyGraph(nodes, links);
+		//graphologyG.findNeighbor(node.id, c => console.log(nodes.find(n => n.id == c)));
 	}
 
 	useEffect(() => {

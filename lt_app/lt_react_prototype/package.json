@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.1.1",
+    "graphology": "^0.25.4",
     "jshashes": "^1.0.8",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
