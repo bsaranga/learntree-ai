@@ -216,9 +216,10 @@ export default function Graph() {
 	function nodeRightClickHandle(node: NodeShape) {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
-
+		console.log(node);
 		const graphologyG = getGraphologyGraph(nodes, links);
-		//graphologyG.findNeighbor(node.id, c => console.log(nodes.find(n => n.id == c)));
+		const allNodes = graphologyG.mapNodes((n, attr) => ({key: n, attr: attr}));
+		console.log(allNodes);
 	}
 
 	useEffect(() => {
