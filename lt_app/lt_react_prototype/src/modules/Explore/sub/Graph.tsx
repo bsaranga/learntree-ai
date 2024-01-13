@@ -11,6 +11,8 @@ import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
 
+import { allSimplePaths } from 'graphology-library/simple-path'
+
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 
 const useSample = true;
@@ -73,6 +75,9 @@ export default function Graph() {
 		ctx.fillStyle = "#E99886";
 		if (node.sharedNode)
 			ctx.fillStyle = "#DDA6FF";
+		if (node.id == highlightedNode.current?.id) {
+			ctx.fillStyle = "red";
+		}
 		ctx.fill(circle);
 
 		// Text
@@ -218,8 +223,8 @@ export default function Graph() {
 		console.log(ancestors) */
 		console.log(node);
 		const graphologyG = getGraphologyGraph(nodes, links);
-		const allNodes = graphologyG.mapNodes((n, attr) => ({key: n, attr: attr}));
-		console.log(allNodes);
+		const paths = allSimplePaths(graphologyG, 'root', node.id)
+		console.log(paths);
 	}
 
 	useEffect(() => {
@@ -307,6 +312,7 @@ export default function Graph() {
 	}
 
 	const highlightedLink = useRef<LinkShape | null>(null);
+	const highlightedNode = useRef<NodeShape | null>(null);
 
 	function getLinkColor(link: LinkShape) {
 		if (link.crossLink && link != highlightedLink.current)
@@ -343,6 +349,16 @@ export default function Graph() {
 						} else if (p != null) {
 							highlightedLink.current = null;
 						} else highlightedLink.current = null;
+					}}
+					onNodeHover={(n, p) => {
+						if (highlightedNode.current != null)
+							highlightedNode.current = null;
+						
+						if (n != null) {
+							highlightedNode.current = n;
+						} else if (p != null) {
+							highlightedNode.current = null;
+						} else highlightedNode.current = null;
 					}}
 					linkHoverPrecision={6}
 					linkWidth={(l) => {
