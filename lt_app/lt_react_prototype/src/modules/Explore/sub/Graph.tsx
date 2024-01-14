@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeShape, PathObject } from "../../../types/GraphTypes";
+import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";

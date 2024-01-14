@@ -7,6 +7,7 @@ import Spinner from "../UtilComponents/Spinner";
 import Toast from "../UtilComponents/Toast";
 import { useState } from "react";
 import { Input } from "../UtilComponents/Input";
+import ContextMenu from "../UtilComponents/ContextMenu";
 
 export default function DesignSystem() {
 	document.title = "Design System";
@@ -298,6 +299,20 @@ export default function DesignSystem() {
 					<div className="mt-4 mb-8 flex gap-4">
 						<Input onChange={inputOnChange} placeholder="This is a default sized input"/>
 						<Input size="large" onChange={inputOnChange} placeholder="Large version"/>
+					</div>
+				</div>
+				<div className="ml-8">
+					<div className="mb-2 text-2xl">Context Menus</div>
+					<div className="mt-4 mb-8 flex gap-4">
+						<ContextMenu
+							show={true}
+							toggleDisplayState={() => console.log('toggling display state')}
+							entries={[
+								{ displayName: 'Explain', callback: () => console.log('generating explanation') },
+								{ displayName: 'Generate', callback: () => console.log('genning something') },
+								{ displayName: 'Add Node', callback: () => console.log('adding node') },
+								{ displayName: 'Delete', type: 'warning', callback: () => console.log('deleting node') }
+							]} />
 					</div>
 				</div>
 			</div>
