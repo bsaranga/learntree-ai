@@ -404,6 +404,7 @@ export default function Graph() {
 						}
 						return 1;
 					}}
+					onBackgroundRightClick={event => console.log(event)}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}
