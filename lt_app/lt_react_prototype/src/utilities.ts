@@ -1,5 +1,6 @@
 import Graph from "graphology";
 import { LinkShape, NodeShape, PathObject, SimpleLink } from "./types/GraphTypes";
+import { allSimplePaths } from "graphology-library/simple-path";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
 
@@ -55,6 +56,7 @@ function getGraphologyGraph(nodes: NodeShape[], links: LinkShape[]): Graph {
 
 	nodes.forEach(n => {
 		graph.addNode(n.id, {
+			name: n.name,
 			sharedNode: n.sharedNode,
 			incoming: n.incoming,
 			outgoing: n.outgoing
@@ -87,6 +89,10 @@ function appendLinksToPaths(pathArrays: string[][]): PathObject {
 		pathNodes: pathArrays,
 		links: linkArrays
 	};
+}
+
+function getAllPathsTo(from: string, to: string, graphInstance: Graph) {
+	return appendLinksToPaths(allSimplePaths(graphInstance, to, from));
 }
 
 // Geometric
@@ -207,4 +213,4 @@ function levenshteinDistance(a: string, b: string): number {
 	return dd;
 }
 
-export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, randomPointOnCircle, levenshteinDistance }
+export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance }

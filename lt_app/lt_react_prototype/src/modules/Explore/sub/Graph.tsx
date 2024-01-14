@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
+import { GraphShape, LinkShape, NodeShape, PathObject } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, getGraphologyGraph, appendLinksToPaths, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
-
-import { allSimplePaths } from 'graphology-library/simple-path'
 
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
@@ -157,8 +155,9 @@ export default function Graph() {
 		if (node.sharedNode)
 			ctx.fillStyle = "#DDA6FF";
 		if (node.id == highlightedNode.current?.id) {
-			ctx.fillStyle = "red";
+			ctx.fillStyle = "#F7B267";
 		}
+
 		ctx.fill(circle);
 
 		// Text
@@ -288,7 +287,6 @@ export default function Graph() {
 	}
 
 	// Handlers
-
 	function nodeClickHandler(node: NodeShape) {
 		activeNode.current = node;
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
@@ -314,11 +312,8 @@ export default function Graph() {
 			highlightedNode.current = currentNode;
 		} else if (previousNode != null) {
 			highlightedNode.current = null;
-		} else highlightedNode.current = null;
-
-		if (graphologyGraph.current != null && currentNode != null) {
-			const paths = appendLinksToPaths(allSimplePaths(graphologyGraph.current, "root", currentNode.id));
-			console.log(paths);
+		} else {
+			highlightedNode.current = null;
 		}
 	}
 
@@ -330,6 +325,12 @@ export default function Graph() {
 		} else if (previousLink != null) {
 			highlightedLink.current = null;
 		} else highlightedLink.current = null;
+	}
+
+	function linkContextMenuHandler(link: LinkShape) {
+		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
+		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
+		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
 	}
 
 	// Debug
@@ -357,17 +358,22 @@ export default function Graph() {
 		console.log(graphologyGraph.current?.nodes());
 	}
 
-	const highlightedLink = useRef<LinkShape | null>(null);
-	const highlightedNode = useRef<NodeShape | null>(null);
 	const graphologyGraph = useRef<GraphType | null>(null);
 
+	const highlightedLink = useRef<LinkShape | null>(null);
+	const highlightedNode = useRef<NodeShape | null>(null);
+	//const highlightedPath = useRef<PathObject | null>(null);
+
 	function getLinkColor(link: LinkShape) {
+		let defaultColor = '#C2D3EF';
+
 		if (link.crossLink && link != highlightedLink.current)
-			return '#457B9D';
+			defaultColor = '#457B9D';
 		if (link == highlightedLink.current) {
-			return '#FA97A4';
+			defaultColor = '#FA97A4';
 		}
-		return '#C2D3EF';
+
+		return defaultColor;
 	}
 
 	return (
@@ -388,6 +394,7 @@ export default function Graph() {
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
 					linkColor={getLinkColor}
 					onLinkHover={linkHoverHandler}
+					onLinkRightClick={linkContextMenuHandler}
 					onNodeHover={nodeHoverHandler}
 					linkHoverPrecision={6}
 					nodeRelSize={10}
