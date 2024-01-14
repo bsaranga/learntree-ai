@@ -6,14 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from langchain.prompts import ChatPromptTemplate
 from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.output_parsers import StrOutputParser
 from langchain.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
 
-from langchain_core.runnables.utils import AddableDict
-from langchain_core.runnables import RunnablePassthrough
-
-from langchain_core.runnables import RunnableLambda
 from signal import signal, SIGTERM
-
 signal(SIGTERM, 0)
 
 load_dotenv()
@@ -117,6 +113,14 @@ validationPrompt = ChatPromptTemplate.from_template(
     """
 )
 
+relationshipPrompt = ChatPromptTemplate.from_template(
+    """
+    Succinctly explain the relationship between {source} and {target} related to the field of {field}. 
+    Do not repeat the field in the response.
+    Limit the response to 20 words or less.
+    """
+)
+
 starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMessage])
 firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
 subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
@@ -128,6 +132,8 @@ add_routes(app, validationPrompt | temp0_model | JsonOutputParser(), path="/vali
 add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
 add_routes(app, firstLevelPrompt | model | output_parser | clean_and_lowercase, path="/firstlevel-topics")
 add_routes(app, subsequentPrompt | model | output_parser | clean_and_lowercase, path="/subsequent-topics")
+
+add_routes(app, relationshipPrompt | model | StrOutputParser(), path="/relationship")
 
 if __name__ == "__main__":
     import uvicorn
