@@ -14,6 +14,7 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
+import { stringParser } from "../../../parsers/stringParser";
 
 const useSample = true;
 
@@ -27,8 +28,12 @@ export default function Graph() {
 	const ref = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
 
+	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
+
+	const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -274,6 +279,50 @@ export default function Graph() {
 		setGraphBusyState(false);
 	}
 
+	async function getRelationships(
+		field: string,
+		source: string,
+		target: string,
+	) {
+		const headers = new Headers();
+		headers.set("Content-Type", "text/event-stream");
+
+		const path: string = "/gpt/relationship/stream";
+
+		const bodyStr: string = JSON.stringify({
+			input: {
+				source: source,
+				field: field,
+				target: target,
+			},
+		});
+
+		const response = await fetch(path, {
+			method: "POST",
+			headers: headers,
+			body: bodyStr,
+		});
+
+		const reader = response
+			.body!.pipeThrough(new TextDecoderStream())
+			.getReader();
+
+		let description = "";
+		for await (const result of stringParser(reader)) {
+			description += result;
+			setTempLinkDescription(description);
+		}
+
+		reader.releaseLock();
+		console.log("Lock released...");
+
+		/* const to = setTimeout(() => {
+			toggleActiveLinkDesc();
+			setTempLinkDescription('');
+			clearTimeout(to);
+		}, 5000); */
+	}
+
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
@@ -342,10 +391,14 @@ export default function Graph() {
 		} else highlightedLink.current = null;
 	}
 
-	function linkContextMenuHandler(link: LinkShape) {
+	function linkContextMenuHandler(link: LinkShape, event: MouseEvent) {
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
 		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
+		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
+		toggleActiveLinkDesc();
+		getRelationships(field, sourceNodeName, targetNodeName);
+		
 	}
 
 	// Debug

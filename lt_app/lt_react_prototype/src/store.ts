@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import { GraphShape } from './types/GraphTypes';
 
+interface LinkRelationship {
+  linkKey: string,
+  description: string,
+}
+
 interface IState {
     // Fields
     topic: string,
@@ -23,6 +28,15 @@ interface IState {
     showCtxMenu: boolean,
     toggleCtxMenu: () => void,
     setContextMenuPos: (x: number, y: number) => void,
+
+    // Link Relationships
+    showActiveLinkDesc: boolean,
+    toggleActiveLinkDesc: () => void,
+    tempLinkDescription: string,
+    setTempLinkDescription: (description: string) => void,
+    linkRelationships: LinkRelationship[],
+    setRelationship: (linkKey: string, description: string) => void,
+
 }
 
 const useStore = create<IState>((set) => ({
@@ -46,7 +60,18 @@ const useStore = create<IState>((set) => ({
   ctxY: 400,
   showCtxMenu: false,
   toggleCtxMenu: () => set(state => ({ showCtxMenu: !state.showCtxMenu })),
-  setContextMenuPos: ((x: number, y: number) => set({ ctxX: x, ctxY: y }))
+  setContextMenuPos: ((x: number, y: number) => set({ ctxX: x, ctxY: y })),
+
+  // Link relationships
+  showActiveLinkDesc: false,
+  toggleActiveLinkDesc: () => set(state => ({ showActiveLinkDesc: !state.showActiveLinkDesc})),
+
+  tempLinkDescription: "",
+  setTempLinkDescription: (description: string) => set({ tempLinkDescription: description }),
+  
+  linkRelationships: [],
+  setRelationship: (linkKey: string, description: string) => set(state => ({linkRelationships: [...state.linkRelationships, { linkKey: linkKey, description: description }]}))
+  
 }))
 
 export default useStore;
