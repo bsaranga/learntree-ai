@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
@@ -14,6 +14,7 @@ import './graphtooltip.css'
 import { allSimplePaths } from 'graphology-library/simple-path'
 
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+import { default as GraphType } from "graphology";
 
 const useSample = true;
 
@@ -39,6 +40,86 @@ export default function Graph() {
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
+
+	const setGraphologyGraph = useCallback(() => {
+		if (nodes.length > 0 && links.length > 0) {
+			console.log('setting graphology graph')
+			graphologyGraph.current = getGraphologyGraph(nodes, links);
+		}
+	}, [nodes, links])
+
+	// Set Graphology Graph On Init
+	useEffect(() => {
+		if (nodes.length > 0 && links.length > 0 && graphologyGraph.current == null)
+			setGraphologyGraph();
+		else if (graphologyGraph.current != null) {
+			// set on subsequent renders
+			setGraphologyGraph();
+		}
+	}, [nodes, links, setGraphologyGraph])
+
+	// Attach listeners to panel resize + device resize
+	useEffect(() => {
+		// Apply d3 Force
+		if (ref.current != null) {
+			ref.current.d3Force('charge').strength(-150);
+		}
+
+		function panelResizeHandler(payload: Event) {
+			if (!graphVisible) {
+				setGraphVisible(true);
+				setGraphShape({
+					width: ((payload as CustomEvent).detail as GraphShape)
+						.width,
+					height: ((payload as CustomEvent).detail as GraphShape)
+						.height,
+				});
+			} else
+				setGraphShape({
+					width: ((payload as CustomEvent).detail as GraphShape)
+						.width,
+					height: ((payload as CustomEvent).detail as GraphShape)
+						.height,
+				});
+		}
+
+		function deviceResizeHandler(payload: Event) {
+			if (graphVisible) {
+				setGraphShape({
+					width: ((payload as CustomEvent).detail as GraphShape)
+						.width,
+					height: ((payload as CustomEvent).detail as GraphShape)
+						.height,
+				});
+			}
+		}
+
+		document.addEventListener("graphContainerResize", panelResizeHandler);
+		document.addEventListener(
+			"graphContainerDeviceResize",
+			deviceResizeHandler
+		);
+
+		return () => {
+			document.removeEventListener(
+				"graphContainerResize",
+				panelResizeHandler
+			);
+			document.removeEventListener(
+				"graphContainerDeviceResize",
+				deviceResizeHandler
+			);
+		};
+	});
+
+	// Graph busy side effects (zoom & center)
+	useEffect(() => {
+		if (graphBusy == true && activeNode.current != null) {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		} else {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		}
+	}, [graphBusy])
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
@@ -206,6 +287,8 @@ export default function Graph() {
 		}
 	}
 
+	// Handlers
+
 	function nodeClickHandler(node: NodeShape) {
 		activeNode.current = node;
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
@@ -222,72 +305,11 @@ export default function Graph() {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
 		console.log(node);
-		const graphologyG = getGraphologyGraph(nodes, links);
-		const paths = allSimplePaths(graphologyG, 'root', node.id)
-		console.log(paths);
+		if (graphologyGraph.current != null) {
+			const paths = allSimplePaths(graphologyGraph.current, 'root', node.id)
+			console.log(paths);
+		}
 	}
-
-	useEffect(() => {
-		function panelResizeHandler(payload: Event) {
-			if (!graphVisible) {
-				setGraphVisible(true);
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-			} else
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-		}
-
-		function deviceResizeHandler(payload: Event) {
-			if (graphVisible) {
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-			}
-		}
-
-		document.addEventListener("graphContainerResize", panelResizeHandler);
-		document.addEventListener(
-			"graphContainerDeviceResize",
-			deviceResizeHandler
-		);
-
-		return () => {
-			document.removeEventListener(
-				"graphContainerResize",
-				panelResizeHandler
-			);
-			document.removeEventListener(
-				"graphContainerDeviceResize",
-				deviceResizeHandler
-			);
-		};
-	});
-
-	useEffect(() => {
-		if (ref.current != null) {
-			ref.current.d3Force('charge').strength(-150);
-		}
-	});
-
-	useEffect(() => {
-		if (graphBusy == true && activeNode.current != null) {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
-		} else {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
-		}
-	}, [graphBusy])
 
 	// Debug
 	function viewState() {
@@ -309,10 +331,14 @@ export default function Graph() {
 			target: (link.target as any).id,
 			crossLink: link.crossLink,
 		})))
+
+		console.log('%c Graphology Graph below:', 'color: red')
+		console.log(graphologyGraph.current?.nodes());
 	}
 
 	const highlightedLink = useRef<LinkShape | null>(null);
 	const highlightedNode = useRef<NodeShape | null>(null);
+	const graphologyGraph = useRef<GraphType | null>(null);
 
 	function getLinkColor(link: LinkShape) {
 		if (link.crossLink && link != highlightedLink.current)
@@ -361,6 +387,7 @@ export default function Graph() {
 						} else highlightedNode.current = null;
 					}}
 					linkHoverPrecision={6}
+					nodeRelSize={10}
 					linkWidth={(l) => {
 						if (l == highlightedLink.current) {
 							return 4

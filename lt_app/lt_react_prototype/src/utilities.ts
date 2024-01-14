@@ -50,6 +50,7 @@ function findAncestors(links: LinkShape[], startNodeId: string) {
 }
 
 function getGraphologyGraph(nodes: NodeShape[], links: LinkShape[]): Graph {
+	
 	const graph = new Graph();
 
 	nodes.forEach(n => {
@@ -61,7 +62,7 @@ function getGraphologyGraph(nodes: NodeShape[], links: LinkShape[]): Graph {
 	})
 
 	links.forEach(l => {
-		graph.addEdge(l.source.id, l.target.id, {
+		graph.addEdge(l.source?.id ?? l.source, l.target?.id ?? l.target, {
 			crossLink: l.crossLink
 		})
 	})
