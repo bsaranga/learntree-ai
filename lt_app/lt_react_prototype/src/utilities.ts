@@ -1,5 +1,5 @@
 import Graph from "graphology";
-import { LinkShape, NodeShape } from "./types/GraphTypes";
+import { LinkShape, NodeShape, PathObject, SimpleLink } from "./types/GraphTypes";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
 
@@ -50,7 +50,7 @@ function findAncestors(links: LinkShape[], startNodeId: string) {
 }
 
 function getGraphologyGraph(nodes: NodeShape[], links: LinkShape[]): Graph {
-	
+
 	const graph = new Graph();
 
 	nodes.forEach(n => {
@@ -68,6 +68,25 @@ function getGraphologyGraph(nodes: NodeShape[], links: LinkShape[]): Graph {
 	})
 
 	return graph;
+}
+
+function appendLinksToPaths(pathArrays: string[][]): PathObject {
+	const linkArrays: SimpleLink[][] = [];
+	pathArrays.forEach(pathArray => {
+		const linkArray: SimpleLink[] = []
+		for (let i = 0; i < pathArray.length - 1; i++) {
+			linkArray.push({ 
+				source: pathArray[i], 
+				target: pathArray[i + 1]
+			});
+		}
+		linkArrays.push(linkArray)
+	});
+
+	return {
+		pathNodes: pathArrays,
+		links: linkArrays
+	};
 }
 
 // Geometric
@@ -188,4 +207,4 @@ function levenshteinDistance(a: string, b: string): number {
 	return dd;
 }
 
-export { debounce, findAncestors, getGraphologyGraph, randomPointOnCircle, levenshteinDistance }
+export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, randomPointOnCircle, levenshteinDistance }

@@ -6,7 +6,7 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, getGraphologyGraph, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, appendLinksToPaths, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
@@ -305,10 +305,31 @@ export default function Graph() {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
 		console.log(node);
-		if (graphologyGraph.current != null) {
-			const paths = allSimplePaths(graphologyGraph.current, 'root', node.id)
+	}
+
+	function nodeHoverHandler(currentNode: NodeShape | null, previousNode: NodeShape | null) {
+		if (highlightedNode.current != null) highlightedNode.current = null;
+
+		if (currentNode != null) {
+			highlightedNode.current = currentNode;
+		} else if (previousNode != null) {
+			highlightedNode.current = null;
+		} else highlightedNode.current = null;
+
+		if (graphologyGraph.current != null && currentNode != null) {
+			const paths = appendLinksToPaths(allSimplePaths(graphologyGraph.current, "root", currentNode.id));
 			console.log(paths);
 		}
+	}
+
+	function linkHoverHandler(currentLink: LinkShape | null, previousLink: LinkShape | null) {
+		if (highlightedLink.current != null) highlightedLink.current = null;
+
+		if (currentLink != null) {
+			highlightedLink.current = currentLink;
+		} else if (previousLink != null) {
+			highlightedLink.current = null;
+		} else highlightedLink.current = null;
 	}
 
 	// Debug
@@ -365,27 +386,9 @@ export default function Graph() {
 					onNodeClick={nodeClickHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
-					linkColor={l => getLinkColor(l)}
-					onLinkHover={(l, p) => {
-						if (highlightedLink.current != null)
-							highlightedLink.current = null;
-
-						if (l != null) {
-							highlightedLink.current = l;
-						} else if (p != null) {
-							highlightedLink.current = null;
-						} else highlightedLink.current = null;
-					}}
-					onNodeHover={(n, p) => {
-						if (highlightedNode.current != null)
-							highlightedNode.current = null;
-						
-						if (n != null) {
-							highlightedNode.current = n;
-						} else if (p != null) {
-							highlightedNode.current = null;
-						} else highlightedNode.current = null;
-					}}
+					linkColor={getLinkColor}
+					onLinkHover={linkHoverHandler}
+					onNodeHover={nodeHoverHandler}
 					linkHoverPrecision={6}
 					nodeRelSize={10}
 					linkWidth={(l) => {
