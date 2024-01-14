@@ -13,13 +13,22 @@ import './graphtooltip.css'
 
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
+import SubContainer from "./SubContainer";
 
 const useSample = true;
+
+function hideGraphLabel() {
+	const element = document.getElementsByClassName('graph-tooltip')[0];
+	(element as HTMLDivElement).style.visibility = 'hidden';
+}
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
+
+	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
+	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -299,14 +308,20 @@ export default function Graph() {
 		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
 	}
 
-	function nodeRightClickHandle(node: NodeShape) {
+	function nodeRightClickHandle(node: NodeShape, event: MouseEvent) {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
 		console.log(node);
+		console.log(event);
+		hideGraphLabel();
+		toggleCtxMenu();
+		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
 	}
 
 	function nodeHoverHandler(currentNode: NodeShape | null, previousNode: NodeShape | null) {
-		if (highlightedNode.current != null) highlightedNode.current = null;
+		
+		if (highlightedNode.current != null) 
+			highlightedNode.current = null;
 
 		if (currentNode != null) {
 			highlightedNode.current = currentNode;
@@ -377,13 +392,14 @@ export default function Graph() {
 	}
 
 	return (
-		<>
+		<div className="relative">
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
 			</div>
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
+					linkLabel={l => l.source.name}
 					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
@@ -404,10 +420,10 @@ export default function Graph() {
 						}
 						return 1;
 					}}
-					onBackgroundRightClick={event => console.log(event)}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}
-		</>
+			<SubContainer/>
+		</div>
 	);
 }
