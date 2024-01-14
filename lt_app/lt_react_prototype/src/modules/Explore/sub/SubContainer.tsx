@@ -1,4 +1,5 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
+import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
 import useStore from "../../../store"
 
 export default function SubContainer() {
@@ -9,6 +10,8 @@ export default function SubContainer() {
 
     const activeLinkLabelVisibility = useStore(state => state.showActiveLinkDesc);
     const activeLinkDesc = useStore(state => state.tempLinkDescription);
+    const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
 
     function handlePointerLeave() {
         console.log('pointer left');
@@ -31,7 +34,10 @@ export default function SubContainer() {
             {
                 (activeLinkLabelVisibility && activeLinkDesc != '') &&
                 <div style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
-                    <div className="bg-white shadow-md p-4 rounded-md w-[400px]">{ activeLinkDesc }</div>
+                    <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
+                        toggleActiveLinkDesc();
+                        setTempLinkDescription('');
+                    }} />
                 </div>
             }
         </>

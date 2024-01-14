@@ -315,12 +315,6 @@ export default function Graph() {
 
 		reader.releaseLock();
 		console.log("Lock released...");
-
-		/* const to = setTimeout(() => {
-			toggleActiveLinkDesc();
-			setTempLinkDescription('');
-			clearTimeout(to);
-		}, 5000); */
 	}
 
 	function addRootNode(name: string): NodeShape {

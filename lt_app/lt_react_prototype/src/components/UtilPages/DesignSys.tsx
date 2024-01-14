@@ -8,6 +8,7 @@ import Toast from "../UtilComponents/Toast";
 import { useState } from "react";
 import { Input } from "../UtilComponents/Input";
 import ContextMenu from "../UtilComponents/ContextMenu";
+import DescriptionCard from "../UtilComponents/DescriptionCard";
 
 export default function DesignSystem() {
 	document.title = "Design System";
@@ -313,6 +314,12 @@ export default function DesignSystem() {
 								{ displayName: 'Add Node', callback: () => console.log('adding node') },
 								{ displayName: 'Delete', type: 'warning', callback: () => console.log('deleting node') }
 							]} />
+					</div>
+				</div>
+				<div className="ml-8">
+					<div className="mb-2 text-2xl">Description Cards</div>
+					<div className="mt-4 mb-8 flex gap-4">
+						<DescriptionCard toggleVisibility={() => console.log('closing...')} description="Momentum is the product of mass and velocity; greater mass at a given velocity results in greater momentum." />
 					</div>
 				</div>
 			</div>
