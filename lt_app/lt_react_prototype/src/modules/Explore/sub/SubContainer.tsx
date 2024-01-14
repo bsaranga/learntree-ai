@@ -1,0 +1,45 @@
+import ContextMenu from "../../../components/UtilComponents/ContextMenu";
+import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
+import useStore from "../../../store"
+
+export default function SubContainer() {
+
+    const contextMenuPos = useStore(state => ({ x: state.ctxX, y: state.ctxY }))
+    const contextVisibility = useStore(state => state.showCtxMenu);
+    const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
+
+    const activeLinkLabelVisibility = useStore(state => state.showActiveLinkDesc);
+    const activeLinkDesc = useStore(state => state.tempLinkDescription);
+    const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
+
+    function handlePointerLeave() {
+        console.log('pointer left');
+        toggleCtxMenu();
+    }
+
+    return (
+        <>
+            {
+                contextVisibility &&
+                <div onPointerLeave={handlePointerLeave} style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
+                    <ContextMenu entries={[
+                        {displayName: 'Redefine', callback: () => console.log('Redefining...')},
+                        {displayName: 'Generate explanation', callback: () => console.log('Explaining...')},
+                        {displayName: 'Explain like I\'m 5', callback: () => console.log('ELI5...')},
+                        {displayName: 'Delete', type: 'warning', callback: () => console.log('Deleting node...')},
+                    ]} show={contextVisibility} toggleDisplayState={toggleCtxMenu} />
+                </div>
+            }
+            {
+                (activeLinkLabelVisibility && activeLinkDesc != '') &&
+                <div style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
+                    <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
+                        toggleActiveLinkDesc();
+                        setTempLinkDescription('');
+                    }} />
+                </div>
+            }
+        </>
+    )
+}

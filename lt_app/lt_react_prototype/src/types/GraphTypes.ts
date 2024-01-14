@@ -5,7 +5,17 @@ interface NodeShape {
     outgoing: number,
     sharedNode: boolean,
     [props: string]: unknown
-  }
+}
+
+interface SimpleLink {
+    source: string,
+    target: string
+}
+
+interface PathObject { 
+    pathNodes: string[][], 
+    links: SimpleLink[][] 
+}
   
 interface LinkShape {
     source: string | number | any,
@@ -19,4 +29,4 @@ interface GraphShape {
     height: number,
 }
 
-export type { NodeShape, LinkShape, GraphShape }
+export type { NodeShape, LinkShape, SimpleLink, PathObject, GraphShape }

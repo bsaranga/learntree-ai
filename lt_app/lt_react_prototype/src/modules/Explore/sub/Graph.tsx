@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
@@ -11,16 +11,29 @@ import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
 
-import { allSimplePaths } from 'graphology-library/simple-path'
-
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
+import { default as GraphType } from "graphology";
+import SubContainer from "./SubContainer";
+import { stringParser } from "../../../parsers/stringParser";
 
 const useSample = true;
+
+function hideGraphLabel() {
+	const element = document.getElementsByClassName('graph-tooltip')[0];
+	(element as HTMLDivElement).style.visibility = 'hidden';
+}
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
+
+	// Context menu state
+	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
+	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
+
+	const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -39,6 +52,86 @@ export default function Graph() {
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
+
+	const setGraphologyGraph = useCallback(() => {
+		if (nodes.length > 0 && links.length > 0) {
+			console.log('setting graphology graph')
+			graphologyGraph.current = getGraphologyGraph(nodes, links);
+		}
+	}, [nodes, links])
+
+	// Set Graphology Graph On Init
+	useEffect(() => {
+		if (nodes.length > 0 && links.length > 0 && graphologyGraph.current == null)
+			setGraphologyGraph();
+		else if (graphologyGraph.current != null) {
+			// set on subsequent renders
+			setGraphologyGraph();
+		}
+	}, [nodes, links, setGraphologyGraph])
+
+	// Attach listeners to panel resize + device resize
+	useEffect(() => {
+		// Apply d3 Force
+		if (ref.current != null) {
+			ref.current.d3Force('charge').strength(-150);
+		}
+
+		function panelResizeHandler(payload: Event) {
+			if (!graphVisible) {
+				setGraphVisible(true);
+				setGraphShape({
+					width: ((payload as CustomEvent).detail as GraphShape)
+						.width,
+					height: ((payload as CustomEvent).detail as GraphShape)
+						.height,
+				});
+			} else
+				setGraphShape({
+					width: ((payload as CustomEvent).detail as GraphShape)
+						.width,
+					height: ((payload as CustomEvent).detail as GraphShape)
+						.height,
+				});
+		}
+
+		function deviceResizeHandler(payload: Event) {
+			if (graphVisible) {
+				setGraphShape({
+					width: ((payload as CustomEvent).detail as GraphShape)
+						.width,
+					height: ((payload as CustomEvent).detail as GraphShape)
+						.height,
+				});
+			}
+		}
+
+		document.addEventListener("graphContainerResize", panelResizeHandler);
+		document.addEventListener(
+			"graphContainerDeviceResize",
+			deviceResizeHandler
+		);
+
+		return () => {
+			document.removeEventListener(
+				"graphContainerResize",
+				panelResizeHandler
+			);
+			document.removeEventListener(
+				"graphContainerDeviceResize",
+				deviceResizeHandler
+			);
+		};
+	});
+
+	// Graph busy side effects (zoom & center)
+	useEffect(() => {
+		if (graphBusy == true && activeNode.current != null) {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		} else {
+			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		}
+	}, [graphBusy])
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
@@ -76,8 +169,9 @@ export default function Graph() {
 		if (node.sharedNode)
 			ctx.fillStyle = "#DDA6FF";
 		if (node.id == highlightedNode.current?.id) {
-			ctx.fillStyle = "red";
+			ctx.fillStyle = "#F7B267";
 		}
+
 		ctx.fill(circle);
 
 		// Text
@@ -185,6 +279,44 @@ export default function Graph() {
 		setGraphBusyState(false);
 	}
 
+	async function getRelationships(
+		field: string,
+		source: string,
+		target: string,
+	) {
+		const headers = new Headers();
+		headers.set("Content-Type", "text/event-stream");
+
+		const path: string = "/gpt/relationship/stream";
+
+		const bodyStr: string = JSON.stringify({
+			input: {
+				source: source,
+				field: field,
+				target: target,
+			},
+		});
+
+		const response = await fetch(path, {
+			method: "POST",
+			headers: headers,
+			body: bodyStr,
+		});
+
+		const reader = response
+			.body!.pipeThrough(new TextDecoderStream())
+			.getReader();
+
+		let description = "";
+		for await (const result of stringParser(reader)) {
+			description += result;
+			setTempLinkDescription(description);
+		}
+
+		reader.releaseLock();
+		console.log("Lock released...");
+	}
+
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
@@ -206,6 +338,7 @@ export default function Graph() {
 		}
 	}
 
+	// Handlers
 	function nodeClickHandler(node: NodeShape) {
 		activeNode.current = node;
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
@@ -218,76 +351,49 @@ export default function Graph() {
 		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
 	}
 
-	function nodeRightClickHandle(node: NodeShape) {
+	function nodeRightClickHandle(node: NodeShape, event: MouseEvent) {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
 		console.log(node);
-		const graphologyG = getGraphologyGraph(nodes, links);
-		const paths = allSimplePaths(graphologyG, 'root', node.id)
-		console.log(paths);
+		console.log(event);
+		hideGraphLabel();
+		toggleCtxMenu();
+		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
 	}
 
-	useEffect(() => {
-		function panelResizeHandler(payload: Event) {
-			if (!graphVisible) {
-				setGraphVisible(true);
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-			} else
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-		}
+	function nodeHoverHandler(currentNode: NodeShape | null, previousNode: NodeShape | null) {
+		
+		if (highlightedNode.current != null) 
+			highlightedNode.current = null;
 
-		function deviceResizeHandler(payload: Event) {
-			if (graphVisible) {
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-			}
-		}
-
-		document.addEventListener("graphContainerResize", panelResizeHandler);
-		document.addEventListener(
-			"graphContainerDeviceResize",
-			deviceResizeHandler
-		);
-
-		return () => {
-			document.removeEventListener(
-				"graphContainerResize",
-				panelResizeHandler
-			);
-			document.removeEventListener(
-				"graphContainerDeviceResize",
-				deviceResizeHandler
-			);
-		};
-	});
-
-	useEffect(() => {
-		if (ref.current != null) {
-			ref.current.d3Force('charge').strength(-150);
-		}
-	});
-
-	useEffect(() => {
-		if (graphBusy == true && activeNode.current != null) {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		if (currentNode != null) {
+			highlightedNode.current = currentNode;
+		} else if (previousNode != null) {
+			highlightedNode.current = null;
 		} else {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+			highlightedNode.current = null;
 		}
-	}, [graphBusy])
+	}
+
+	function linkHoverHandler(currentLink: LinkShape | null, previousLink: LinkShape | null) {
+		if (highlightedLink.current != null) highlightedLink.current = null;
+
+		if (currentLink != null) {
+			highlightedLink.current = currentLink;
+		} else if (previousLink != null) {
+			highlightedLink.current = null;
+		} else highlightedLink.current = null;
+	}
+
+	function linkContextMenuHandler(link: LinkShape, event: MouseEvent) {
+		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
+		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
+		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
+		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
+		toggleActiveLinkDesc();
+		getRelationships(field, sourceNodeName, targetNodeName);
+		
+	}
 
 	// Debug
 	function viewState() {
@@ -309,28 +415,38 @@ export default function Graph() {
 			target: (link.target as any).id,
 			crossLink: link.crossLink,
 		})))
+
+		console.log('%c Graphology Graph below:', 'color: red')
+		console.log(graphologyGraph.current?.nodes());
 	}
+
+	const graphologyGraph = useRef<GraphType | null>(null);
 
 	const highlightedLink = useRef<LinkShape | null>(null);
 	const highlightedNode = useRef<NodeShape | null>(null);
+	//const highlightedPath = useRef<PathObject | null>(null);
 
 	function getLinkColor(link: LinkShape) {
+		let defaultColor = '#C2D3EF';
+
 		if (link.crossLink && link != highlightedLink.current)
-			return '#457B9D';
+			defaultColor = '#457B9D';
 		if (link == highlightedLink.current) {
-			return '#FA97A4';
+			defaultColor = '#FA97A4';
 		}
-		return '#C2D3EF';
+
+		return defaultColor;
 	}
 
 	return (
-		<>
+		<div className="relative">
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
 			</div>
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
+					linkLabel={l => `${l.source.name} -> ${l.target.name}`}
 					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
@@ -339,28 +455,12 @@ export default function Graph() {
 					onNodeClick={nodeClickHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
-					linkColor={l => getLinkColor(l)}
-					onLinkHover={(l, p) => {
-						if (highlightedLink.current != null)
-							highlightedLink.current = null;
-
-						if (l != null) {
-							highlightedLink.current = l;
-						} else if (p != null) {
-							highlightedLink.current = null;
-						} else highlightedLink.current = null;
-					}}
-					onNodeHover={(n, p) => {
-						if (highlightedNode.current != null)
-							highlightedNode.current = null;
-						
-						if (n != null) {
-							highlightedNode.current = n;
-						} else if (p != null) {
-							highlightedNode.current = null;
-						} else highlightedNode.current = null;
-					}}
+					linkColor={getLinkColor}
+					onLinkHover={linkHoverHandler}
+					onLinkRightClick={linkContextMenuHandler}
+					onNodeHover={nodeHoverHandler}
 					linkHoverPrecision={6}
+					nodeRelSize={10}
 					linkWidth={(l) => {
 						if (l == highlightedLink.current) {
 							return 4
@@ -370,6 +470,7 @@ export default function Graph() {
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}
-		</>
+			<SubContainer/>
+		</div>
 	);
 }
