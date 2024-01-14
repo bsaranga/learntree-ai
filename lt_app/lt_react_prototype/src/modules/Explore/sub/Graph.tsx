@@ -399,7 +399,7 @@ export default function Graph() {
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
-					linkLabel={l => l.source.name}
+					linkLabel={l => `${l.source.name} -> ${l.target.name}`}
 					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
