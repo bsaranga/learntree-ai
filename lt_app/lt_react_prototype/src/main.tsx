@@ -6,6 +6,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import Error from './components/UtilPages/Error.tsx'
 import DesignSystem from './components/UtilPages/DesignSys.tsx'
 import Login from './pages/Login.tsx'
+import Experiments from './components/UtilPages/Experiments.tsx'
 
 (window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }
 
@@ -34,6 +35,10 @@ const router = createBrowserRouter([
   {
     path: "/design",
     element: <DesignSystem/>
+  },
+  {
+    path: "/experiments",
+    element: <Experiments/>
   }
 ]);
 
