@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
@@ -15,6 +15,7 @@ import { nodes as __nodes, links as __links } from '../../../assets/sample_datas
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import { stringParser } from "../../../parsers/stringParser";
+import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
 
 const useSample = true;
 
@@ -28,12 +29,17 @@ export default function Graph() {
 	const ref = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
 
+	// Canvas State
+	const setPanState = usePanStateSetter();
+	const setRelativePanCoord = useCanvasStore(state => state.setRelativePanCoord);
+
 	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
-	const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+	const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
 	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
+	const refreshDescBox = useStore(state => state.refreshDescriptionBox);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -70,6 +76,33 @@ export default function Graph() {
 		}
 	}, [nodes, links, setGraphologyGraph])
 
+	// Canvas pan external event listeners
+	useLayoutEffect(() => {
+		const canvasElement = document.getElementsByTagName('canvas').item(0);
+
+		canvasElement?.addEventListener('pointerdown', pointerDownListener);
+		function pointerDownListener(event: PointerEvent) {
+			setPanState('panning', {x: event.x, y: event.y});
+			
+		}
+
+		canvasElement?.addEventListener("pointerup", pointerUpListener);
+		function pointerUpListener(event: PointerEvent) {
+			setPanState('not-panning', {x: event.x, y: event.y});
+		}
+
+		canvasElement?.addEventListener('pointermove', pointerMoveListener);
+		function pointerMoveListener(event: PointerEvent) {
+			setRelativePanCoord(event.x, event.y);
+		}
+
+		return () => {
+			canvasElement?.removeEventListener('pointerdown', pointerDownListener);
+			canvasElement?.removeEventListener("pointerup", pointerUpListener);
+			canvasElement?.removeEventListener("pointermove", pointerMoveListener);
+		}
+	});
+
 	// Attach listeners to panel resize + device resize
 	useEffect(() => {
 		// Apply d3 Force
@@ -77,6 +110,7 @@ export default function Graph() {
 			ref.current.d3Force('charge').strength(-150);
 		}
 
+		// Panel/Device Resize Handlers
 		function panelResizeHandler(payload: Event) {
 			if (!graphVisible) {
 				setGraphVisible(true);
@@ -106,6 +140,7 @@ export default function Graph() {
 			}
 		}
 
+		// Add custom event listeners
 		document.addEventListener("graphContainerResize", panelResizeHandler);
 		document.addEventListener(
 			"graphContainerDeviceResize",
@@ -385,13 +420,16 @@ export default function Graph() {
 		} else highlightedLink.current = null;
 	}
 
-	function linkContextMenuHandler(link: LinkShape, event: MouseEvent) {
+	function linkClickHandler(link: LinkShape, event: MouseEvent) {
+		refreshDescBox();
+		
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
 		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
 		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
-		toggleActiveLinkDesc();
+		toggleActiveLinkDescVisibility();
 		getRelationships(field, sourceNodeName, targetNodeName);
+		console.log(ref.current)
 		
 	}
 
@@ -446,21 +484,23 @@ export default function Graph() {
 			{graphVisible && (
 				<ForceGraph2D
 					ref={ref}
-					linkLabel={l => `${l.source.name} -> ${l.target.name}`}
 					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
 					backgroundColor="#FCFAF8"
-					onNodeRightClick={nodeRightClickHandle}
+
 					onNodeClick={nodeClickHandler}
+					onNodeRightClick={nodeRightClickHandle}
+					onNodeHover={nodeHoverHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
+					nodeRelSize={10}
+
+					onLinkHover={linkHoverHandler}
+					onLinkClick={linkClickHandler}
+					linkLabel={l => `${l.source.name} -> ${l.target.name}`}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
 					linkColor={getLinkColor}
-					onLinkHover={linkHoverHandler}
-					onLinkRightClick={linkContextMenuHandler}
-					onNodeHover={nodeHoverHandler}
 					linkHoverPrecision={6}
-					nodeRelSize={10}
 					linkWidth={(l) => {
 						if (l == highlightedLink.current) {
 							return 4

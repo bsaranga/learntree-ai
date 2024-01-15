@@ -1,5 +1,6 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
 import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
+import Draggable from "../../../components/UtilComponents/Draggable";
 import useStore from "../../../store"
 
 export default function SubContainer() {
@@ -10,7 +11,7 @@ export default function SubContainer() {
 
     const activeLinkLabelVisibility = useStore(state => state.showActiveLinkDesc);
     const activeLinkDesc = useStore(state => state.tempLinkDescription);
-    const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+    const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
 	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
 
     function handlePointerLeave() {
@@ -33,12 +34,12 @@ export default function SubContainer() {
             }
             {
                 (activeLinkLabelVisibility && activeLinkDesc != '') &&
-                <div style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
+                <Draggable initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
-                        toggleActiveLinkDesc();
+                        toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
                     }} />
-                </div>
+                </Draggable>
             }
         </>
     )
