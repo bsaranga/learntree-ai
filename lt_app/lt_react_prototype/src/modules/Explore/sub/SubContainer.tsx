@@ -1,5 +1,6 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
 import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
+import Draggable from "../../../components/UtilComponents/Draggable";
 import useStore from "../../../store"
 
 export default function SubContainer() {
@@ -33,12 +34,12 @@ export default function SubContainer() {
             }
             {
                 (activeLinkLabelVisibility && activeLinkDesc != '') &&
-                <div style={{top: contextMenuPos.y, left: contextMenuPos.x}} onClick={() => console.log('CLICKED')} className="absolute z-10">
+                <Draggable initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDesc();
                         setTempLinkDescription('');
                     }} />
-                </div>
+                </Draggable>
             }
         </>
     )

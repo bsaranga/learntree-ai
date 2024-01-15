@@ -12,7 +12,7 @@ export default function DescriptionCard({ description, toggleVisibility }: { des
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
                 </svg>
             </button>
-            <div className="ml-1 mr-4 my-3 flex flex-col gap-1">
+            <div className="ml-1 mr-4 my-3 flex flex-col gap-1 select-none">
                 { description }
             </div>
         </div>
