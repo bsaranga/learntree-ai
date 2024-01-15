@@ -33,7 +33,7 @@ export default function SubContainer() {
             }
             {
                 (activeLinkLabelVisibility && activeLinkDesc != '') &&
-                <div style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
+                <div style={{top: contextMenuPos.y, left: contextMenuPos.x}} onClick={() => console.log('CLICKED')} className="absolute z-10">
                     <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDesc();
                         setTempLinkDescription('');

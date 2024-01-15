@@ -15,7 +15,7 @@ import { nodes as __nodes, links as __links } from '../../../assets/sample_datas
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import { stringParser } from "../../../parsers/stringParser";
-import useCanvasStore, { usePanState, usePanStateSetter } from "../../../canvasStore";
+import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
 
 const useSample = true;
 
@@ -423,9 +423,9 @@ export default function Graph() {
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
 		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
-		/* setCtxMenuPos(event.clientX - 12, event.clientY - 55);
+		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
 		toggleActiveLinkDesc();
-		getRelationships(field, sourceNodeName, targetNodeName); */
+		getRelationships(field, sourceNodeName, targetNodeName);
 		console.log(ref.current)
 		
 	}
