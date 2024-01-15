@@ -37,8 +37,9 @@ export default function Graph() {
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
-	const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+	const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
 	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
+	const refreshDescBox = useStore(state => state.refreshDescriptionBox);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -420,11 +421,13 @@ export default function Graph() {
 	}
 
 	function linkClickHandler(link: LinkShape, event: MouseEvent) {
+		refreshDescBox();
+		
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
 		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
 		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
-		toggleActiveLinkDesc();
+		toggleActiveLinkDescVisibility();
 		getRelationships(field, sourceNodeName, targetNodeName);
 		console.log(ref.current)
 		

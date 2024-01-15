@@ -11,7 +11,7 @@ export default function SubContainer() {
 
     const activeLinkLabelVisibility = useStore(state => state.showActiveLinkDesc);
     const activeLinkDesc = useStore(state => state.tempLinkDescription);
-    const toggleActiveLinkDesc = useStore(state => state.toggleActiveLinkDesc);
+    const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
 	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
 
     function handlePointerLeave() {
@@ -36,7 +36,7 @@ export default function SubContainer() {
                 (activeLinkLabelVisibility && activeLinkDesc != '') &&
                 <Draggable initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
-                        toggleActiveLinkDesc();
+                        toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
                     }} />
                 </Draggable>

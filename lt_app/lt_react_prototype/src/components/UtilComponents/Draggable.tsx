@@ -14,7 +14,7 @@ export default function Draggable({ children, initialPos }: { children: React.Re
     const [position, setPosition] = useState<Position>({ x: initialPos.x, y: initialPos.y })
     const [dragging, setDragging] = useState(false);
 
-    const positionCache = useRef<Position>({x: 0, y: 0});
+    const positionCache = useRef<Position>({x: initialPos.x, y: initialPos.y});
     const divRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
