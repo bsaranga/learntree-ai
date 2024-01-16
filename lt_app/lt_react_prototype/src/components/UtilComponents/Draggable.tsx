@@ -5,16 +5,16 @@ interface Position {
     y: number,
 }
 
-export default function Draggable({ children, initialPos }: { children: React.ReactElement, initialPos: Position }) {
+export default function Draggable({ children, initialPos }: { children: React.ReactElement, initialPos?: Position }) {
     if ((children as any).length != undefined) {
         throw new Error("Only a single child is accepted for Draggable");
     }
 
     const [offset, setOffset] = useState<Position>({ x: 0, y: 0 })
-    const [position, setPosition] = useState<Position>({ x: initialPos.x, y: initialPos.y })
+    const [position, setPosition] = useState<Position>({ x: initialPos?.x ?? 0, y: initialPos?.y ?? 0 })
     const [dragging, setDragging] = useState(false);
 
-    const positionCache = useRef<Position>({x: initialPos.x, y: initialPos.y});
+    const positionCache = useRef<Position>({x: initialPos?.x ?? 0, y: initialPos?.y ?? 0});
     const divRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {

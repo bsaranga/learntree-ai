@@ -213,4 +213,30 @@ function levenshteinDistance(a: string, b: string): number {
 	return dd;
 }
 
-export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance }
+// String manipulation
+function autoCapitalizePhrase(input: string): string {
+    if (typeof input !== 'string') {
+        return 'Error: Input must be a string';
+    }
+
+    const smallWords = ['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'if', 'in', 'nor', 'of', 'on', 'or', 'so', 'the', 'to', 'up', 'yet'];
+
+    // Split the input into an array of words
+    const words = input.split(' ');
+
+    // Capitalize the first letter of each word, except for small words
+    const capitalizedWords = words.map((word, index) => {
+        if (index === 0 || !smallWords.includes(word.toLowerCase())) {
+            return word.charAt(0).toUpperCase() + word.slice(1);
+        } else {
+            return word.toLowerCase();
+        }
+    });
+
+    // Join the capitalized words back into a phrase
+    const capitalizedPhrase = capitalizedWords.join(' ');
+
+    return capitalizedPhrase;
+}
+
+export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance, autoCapitalizePhrase }
