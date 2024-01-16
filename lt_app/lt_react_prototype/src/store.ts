@@ -6,6 +6,11 @@ interface LinkRelationship {
   description: string,
 }
 
+interface LinkRelationshipTitle {
+  source: string,
+  target: string,
+}
+
 interface IState {
     // Fields
     topic: string,
@@ -33,10 +38,16 @@ interface IState {
     showActiveLinkDesc: boolean,
     toggleActiveLinkDescVisibility: () => void,
     setActiveLinkDescVisibility: (visibility: boolean) => void,
+
+    linkRelationshipTitle: LinkRelationshipTitle,
+    setLinkRelTitle: (source: string, target: string) => void,
+
     tempLinkDescription: string,
     setTempLinkDescription: (description: string) => void,
+
     linkRelationships: LinkRelationship[],
     setRelationship: (linkKey: string, description: string) => void,
+    
     refreshDescriptionBox: () => void,
 
 }
@@ -45,7 +56,8 @@ function refreshDescriptionBox(state: IState): Partial<IState> {
   if (state.showActiveLinkDesc) {
     return {
       showActiveLinkDesc: false,
-      tempLinkDescription: ''
+      tempLinkDescription: '',
+      linkRelationshipTitle: { source: "", target: "" },
     }
   } else return state;
 }
@@ -77,8 +89,13 @@ const useStore = create<IState>((set) => ({
   showActiveLinkDesc: false,
   toggleActiveLinkDescVisibility: () => set(state => ({ showActiveLinkDesc: !state.showActiveLinkDesc})),
   setActiveLinkDescVisibility: (visibility: boolean) => set({ showActiveLinkDesc: visibility }),
+
+  linkRelationshipTitle: { source: "", target: "" },
+  setLinkRelTitle: (source: string, target: string) => set({linkRelationshipTitle: {source: source, target: target}}),
+
   tempLinkDescription: "",
   setTempLinkDescription: (description: string) => set({ tempLinkDescription: description }),
+  
   refreshDescriptionBox: () => set(state => refreshDescriptionBox(state)),
   
   linkRelationships: [],

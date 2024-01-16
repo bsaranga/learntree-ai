@@ -10,6 +10,7 @@ export default function SubContainer() {
     const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
     const activeLinkLabelVisibility = useStore(state => state.showActiveLinkDesc);
+    const linkRelationTitle = useStore(state => state.linkRelationshipTitle);
     const activeLinkDesc = useStore(state => state.tempLinkDescription);
     const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
 	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
@@ -33,9 +34,9 @@ export default function SubContainer() {
                 </div>
             }
             {
-                (activeLinkLabelVisibility && activeLinkDesc != '') &&
+                (activeLinkLabelVisibility && activeLinkDesc != '' && linkRelationTitle.source != '' && linkRelationTitle.target != '') &&
                 <Draggable initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
-                    <DescriptionCard description={activeLinkDesc} toggleVisibility={() => {
+                    <DescriptionCard source={linkRelationTitle.source} target={linkRelationTitle.target} description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
                     }} />

@@ -37,7 +37,9 @@ export default function Graph() {
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
+	// Link relationship card state
 	const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
+	const setLinkRelationshipTitle = useStore(state => state.setLinkRelTitle);
 	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
 	const refreshDescBox = useStore(state => state.refreshDescriptionBox);
 
@@ -425,12 +427,11 @@ export default function Graph() {
 		
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
+		setLinkRelationshipTitle(sourceNodeName, targetNodeName);
 		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
 		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
 		toggleActiveLinkDescVisibility();
 		getRelationships(field, sourceNodeName, targetNodeName);
-		console.log(ref.current)
-		
 	}
 
 	// Debug

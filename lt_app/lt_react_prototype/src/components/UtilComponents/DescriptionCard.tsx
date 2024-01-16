@@ -1,4 +1,7 @@
-export default function DescriptionCard({ description, toggleVisibility }: { description: string, toggleVisibility: () => void }) {
+import { autoCapitalizePhrase } from "../../utilities";
+import { ArrowLongRightIcon } from "@heroicons/react/24/outline";
+
+export default function DescriptionCard({ source, target, description, toggleVisibility }: { source: string, target: string, description: string, toggleVisibility: () => void }) {
 
 
     const closeHandler = () => {
@@ -13,6 +16,7 @@ export default function DescriptionCard({ description, toggleVisibility }: { des
                 </svg>
             </button>
             <div className="ml-1 mr-4 my-3 flex flex-col gap-1 select-none">
+                <div className="flex gap-2 font-semibold mb-2">{autoCapitalizePhrase(source)}<div className="w-5"><ArrowLongRightIcon/></div> {autoCapitalizePhrase(target)}</div>
                 { description }
             </div>
         </div>
