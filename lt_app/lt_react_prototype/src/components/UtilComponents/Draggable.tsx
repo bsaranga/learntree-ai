@@ -28,7 +28,11 @@ export default function Draggable({ children, initialPos, parentName, relativePa
             if (parentElement.length > 1) throw new Error(`There were multiple elements with className "${parentName}"`);
             parent.current = parentElement[0].getBoundingClientRect();
 
-            const newInitialPosition: Position | null = initialPos != null ? { x: initialPos.x + parent.current.x, y: initialPos.y + parent.current.y } : null;
+            const newInitialPosition: Position | null = { 
+                x: (initialPos?.x ?? 0) + parent.current.x, 
+                y: (initialPos?.y ?? 0) + parent.current.y 
+            }
+
             if (newInitialPosition != null) {
                 
                 const newInitPosState = {

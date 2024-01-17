@@ -17,7 +17,7 @@ import SubContainer from "./SubContainer";
 import { stringParser } from "../../../parsers/stringParser";
 import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
 
-const useSample = true;
+const useSample = false;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
