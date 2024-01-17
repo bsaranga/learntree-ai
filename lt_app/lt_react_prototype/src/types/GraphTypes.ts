@@ -29,4 +29,16 @@ interface GraphShape {
     height: number,
 }
 
-export type { NodeShape, LinkShape, SimpleLink, PathObject, GraphShape }
+interface Point {
+    x: number,
+    y: number,
+}
+
+interface BoundingBox {
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+}
+
+export type { NodeShape, LinkShape, SimpleLink, PathObject, GraphShape, Point, BoundingBox }

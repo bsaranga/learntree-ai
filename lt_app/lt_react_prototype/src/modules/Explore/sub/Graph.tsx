@@ -6,7 +6,7 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, getGraphologyGraph, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, isPointInBoundingBox, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
@@ -28,6 +28,15 @@ export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const ref = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
+	
+	const [bboxOff, setBBoxOff] = useState<number>(0);
+
+	useEffect(() => {
+		if (bboxOff == 1) {
+			console.log('ZOOM TRIGGER')
+			zoomToPos(activeNode.current.x, activeNode.current.y, 1000);
+		}
+	}, [bboxOff])
 
 	// Canvas State
 	const setPanState = usePanStateSetter();
@@ -63,7 +72,6 @@ export default function Graph() {
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
-			console.log('setting graphology graph')
 			graphologyGraph.current = getGraphologyGraph(nodes, links);
 		}
 	}, [nodes, links])
@@ -109,6 +117,7 @@ export default function Graph() {
 	useEffect(() => {
 		// Apply d3 Force
 		if (ref.current != null) {
+			(window as any).graphRef = ref.current;
 			ref.current.d3Force('charge').strength(-150);
 		}
 
@@ -164,10 +173,8 @@ export default function Graph() {
 	// Graph busy side effects (zoom & center)
 	useEffect(() => {
 		if (graphBusy == true && activeNode.current != null) {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
-		} else {
-			zoomToNode(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
-		}
+			zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
+		} else zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 2500);
 	}, [graphBusy])
 
 	function nodeCanvasCustomizer(
@@ -330,7 +337,7 @@ export default function Graph() {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
 	}
 
-	function zoomToNode(x: number, y: number, duration: number) {
+	function zoomToPos(x: number, y: number, duration: number) {
 		if (ref.current != null) {
 			ref.current.centerAt(x, y, duration);
 			ref.current.zoom(2, duration);
@@ -478,6 +485,22 @@ export default function Graph() {
 					linkHoverPrecision={6}
 					linkWidth={getLinkWidth}
 					graphData={{ nodes: nodes, links: links }}
+					onRenderFramePre={() => {
+						if (activeNode.current != null) {
+							const ptScreenCoords = ref.current.graph2ScreenCoords(activeNode.current?.x, activeNode.current?.y);
+							const withinBB = isPointInBoundingBox({
+								x: ptScreenCoords.x,
+								y: ptScreenCoords.y
+							}, {
+								x1: 0, y1: 0,
+								x2: graphShape.width, y2: graphShape.height
+							});
+
+							if (!withinBB) {
+								setBBoxOff(1);
+							} else setBBoxOff(0);
+						}
+					}}
 				/>
 			)}
 			<SubContainer/>
