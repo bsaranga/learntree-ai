@@ -14,10 +14,10 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import { stringParser } from "../../../parsers/stringParser";
 import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
+import { getLinkRelationship } from "../Services/LLMCallers";
 
-const useSample = false;
+const useSample = true;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -38,10 +38,10 @@ export default function Graph() {
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
 	// Link relationship card state
-	const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
-	const setLinkRelationshipTitle = useStore(state => state.setLinkRelTitle);
-	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
-	const refreshDescBox = useStore(state => state.refreshDescriptionBox);
+	const toggleLinkCardVisibility = useStore(state => state.toggleLinkCardVisibility);
+	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
+	const setLinKCardDescription = useStore(state => state.setLinkCardDescription);
+	const resetLinkCard = useStore(state => state.resetLinkCard);
 
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
@@ -316,44 +316,6 @@ export default function Graph() {
 		setGraphBusyState(false);
 	}
 
-	async function getRelationships(
-		field: string,
-		source: string,
-		target: string,
-	) {
-		const headers = new Headers();
-		headers.set("Content-Type", "text/event-stream");
-
-		const path: string = "/gpt/relationship/stream";
-
-		const bodyStr: string = JSON.stringify({
-			input: {
-				source: source,
-				field: field,
-				target: target,
-			},
-		});
-
-		const response = await fetch(path, {
-			method: "POST",
-			headers: headers,
-			body: bodyStr,
-		});
-
-		const reader = response
-			.body!.pipeThrough(new TextDecoderStream())
-			.getReader();
-
-		let description = "";
-		for await (const result of stringParser(reader)) {
-			description += result;
-			setTempLinkDescription(description);
-		}
-
-		reader.releaseLock();
-		console.log("Lock released...");
-	}
-
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
@@ -423,15 +385,14 @@ export default function Graph() {
 	}
 
 	function linkClickHandler(link: LinkShape, event: MouseEvent) {
-		refreshDescBox();
+		resetLinkCard();
 		
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
-		setLinkRelationshipTitle(sourceNodeName, targetNodeName);
-		console.log(`Explain the relationship between ${sourceNodeName} and ${targetNodeName}`);
+		setLinkCardTitle(sourceNodeName, targetNodeName);
 		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
-		toggleActiveLinkDescVisibility();
-		getRelationships(field, sourceNodeName, targetNodeName);
+		toggleLinkCardVisibility();
+		getLinkRelationship(field, sourceNodeName, targetNodeName, setLinKCardDescription);
 	}
 
 	// Debug
@@ -477,6 +438,18 @@ export default function Graph() {
 		return defaultColor;
 	}
 
+	function getLinkWidth(link: LinkShape) {
+		if (link == highlightedLink.current) {
+			return 4
+		}
+		return 1;
+	}
+
+	function backgroundClickHandler(event: MouseEvent) {
+		resetLinkCard()
+		console.log(event);
+	}
+
 	return (
 		<div className="relative">
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -489,6 +462,7 @@ export default function Graph() {
 					width={graphShape.width}
 					height={graphShape.height}
 					backgroundColor="#FCFAF8"
+					onBackgroundClick={backgroundClickHandler}
 
 					onNodeClick={nodeClickHandler}
 					onNodeRightClick={nodeRightClickHandle}
@@ -502,12 +476,7 @@ export default function Graph() {
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
 					linkColor={getLinkColor}
 					linkHoverPrecision={6}
-					linkWidth={(l) => {
-						if (l == highlightedLink.current) {
-							return 4
-						}
-						return 1;
-					}}
+					linkWidth={getLinkWidth}
 					graphData={{ nodes: nodes, links: links }}
 				/>
 			)}

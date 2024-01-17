@@ -239,4 +239,5 @@ function autoCapitalizePhrase(input: string): string {
     return capitalizedPhrase;
 }
 
+
 export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance, autoCapitalizePhrase }
