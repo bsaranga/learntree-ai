@@ -319,9 +319,9 @@ export default function DesignSystem() {
 				</div>
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Description Cards</div>
-					<div className="mt-4 mb-8 flex gap-4">
-						<Draggable>
-							<DescriptionCard source="momentum effects" target="mass and velocity" toggleVisibility={() => console.log('closing...')} description="Momentum is the product of mass and velocity; greater mass at a given velocity results in greater momentum." />
+					<div className="___container mt-4 mb-8 flex gap-4">
+						<Draggable parentName="___container">
+							<DescriptionCard source="momentum effects + a  very long title" target="mass and velocity + a very long long title" toggleVisibility={() => console.log('closing...')} description="Momentum is the product of mass and velocity; greater mass at a given velocity results in greater momentum." />
 						</Draggable>
 					</div>
 				</div>
