@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 interface Position {
     x: number,
     y: number,
 }
 
-export default function Draggable({ children, initialPos }: { children: React.ReactElement, initialPos?: Position }) {
+export default function Draggable({ children, initialPos, parentName, relativeParent }: { children: React.ReactElement, initialPos?: Position, parentName?: string, relativeParent?: boolean }) {
+    
     if ((children as any).length != undefined) {
         throw new Error("Only a single child is accepted for Draggable");
     }
 
+    const parent = useRef<DOMRect | null>(null);
+    const elementBoundsRef = useRef<DOMRect | null>(null);
     const [offset, setOffset] = useState<Position>({ x: 0, y: 0 })
     const [position, setPosition] = useState<Position>({ x: initialPos?.x ?? 0, y: initialPos?.y ?? 0 })
     const [dragging, setDragging] = useState(false);
@@ -17,13 +20,37 @@ export default function Draggable({ children, initialPos }: { children: React.Re
     const positionCache = useRef<Position>({x: initialPos?.x ?? 0, y: initialPos?.y ?? 0});
     const divRef = useRef<HTMLDivElement>(null);
 
+    useLayoutEffect(() => {
+        elementBoundsRef.current = divRef.current!.getBoundingClientRect();
+        
+        if (parentName != null) {
+            const parentElement = document.getElementsByClassName(parentName);
+            if (parentElement.length > 1) throw new Error(`There were multiple elements with className "${parentName}"`);
+            parent.current = parentElement[0].getBoundingClientRect();
+
+            const newInitialPosition: Position | null = initialPos != null ? { x: initialPos.x + parent.current.x, y: initialPos.y + parent.current.y } : null;
+            if (newInitialPosition != null) {
+                
+                const newInitPosState = {
+                    x: Math.max(parent.current ? parent.current.x : 0, Math.min(newInitialPosition.x - elementBoundsRef.current!.width, (parent.current ? (parent.current.width + parent.current.x) : window.innerWidth) - elementBoundsRef.current!.width - 1)),
+                    y: Math.max(parent.current ? parent.current.y : 0, Math.min(newInitialPosition.y - elementBoundsRef.current!.height, (parent.current ? (parent.current.height + parent.current.y) : window.innerHeight) - elementBoundsRef.current!.height - 1))
+                }
+
+                setPosition(newInitPosState);
+                positionCache.current = newInitPosState;
+            }
+        }
+    }, [parentName, initialPos])
+
     useEffect(() => {
         function moveHandler(event: MouseEvent) {
+            const parentX = relativeParent ? 0 : (parent.current ? parent.current.x : 0);
+            const parentY = relativeParent ? 0 : (parent.current ? parent.current.y : 0);
+
             if (dragging && event.buttons == 1) {
-                const bounds = divRef.current!.getBoundingClientRect();
                 setPosition({
-                    x: Math.max(0, Math.min(event.x - offset.x + positionCache.current.x, window.innerWidth - bounds.width - 1)), 
-                    y: Math.max(0, Math.min(event.y - offset.y + positionCache.current.y, window.innerHeight - bounds.height - 1)),
+                    x: Math.max(parentX, Math.min(event.x - offset.x + positionCache.current.x, (parent.current ? (parent.current.width + parentX) : window.innerWidth) - elementBoundsRef.current!.width - 1)),
+                    y: Math.max(parentY, Math.min(event.y - offset.y + positionCache.current.y, (parent.current ? (parent.current.height + parentY) : window.innerHeight) - elementBoundsRef.current!.height - 1)),
                 })
             } else if (dragging) {
                 setDragging(false)
@@ -31,6 +58,7 @@ export default function Draggable({ children, initialPos }: { children: React.Re
                 positionCache.current.y = position.y;
             }
         }
+
         document.addEventListener("mousemove", moveHandler);
 
         return () => {
