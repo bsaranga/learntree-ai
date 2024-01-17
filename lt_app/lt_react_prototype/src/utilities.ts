@@ -1,5 +1,5 @@
 import Graph from "graphology";
-import { LinkShape, NodeShape, PathObject, SimpleLink } from "./types/GraphTypes";
+import { BoundingBox, LinkShape, NodeShape, PathObject, Point, SimpleLink } from "./types/GraphTypes";
 import { allSimplePaths } from "graphology-library/simple-path";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
@@ -109,6 +109,25 @@ function randomPointOnCircle(x: number, y: number, r: number) {
   const randomPointY = y + polarY;
 
   return [randomPointX, randomPointY];
+}
+
+function isPointInBoundingBox(point: Point, boundingBox: BoundingBox) {
+    // Extract coordinates of the point
+    const pointX = point.x;
+    const pointY = point.y;
+
+    // Extract coordinates of the bounding box
+    const boxX1 = boundingBox.x1;
+    const boxY1 = boundingBox.y1;
+    const boxX2 = boundingBox.x2;
+    const boxY2 = boundingBox.y2;
+
+    // Check if the point is within the bounding box
+    if (pointX >= boxX1 && pointX <= boxX2 && pointY >= boxY1 && pointY <= boxY2) {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 // Text analysis
@@ -239,4 +258,5 @@ function autoCapitalizePhrase(input: string): string {
     return capitalizedPhrase;
 }
 
-export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance, autoCapitalizePhrase }
+
+export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance, autoCapitalizePhrase, isPointInBoundingBox }

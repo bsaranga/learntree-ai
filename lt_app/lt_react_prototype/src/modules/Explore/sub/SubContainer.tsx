@@ -9,11 +9,11 @@ export default function SubContainer() {
     const contextVisibility = useStore(state => state.showCtxMenu);
     const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
-    const activeLinkLabelVisibility = useStore(state => state.showActiveLinkDesc);
-    const linkRelationTitle = useStore(state => state.linkRelationshipTitle);
-    const activeLinkDesc = useStore(state => state.tempLinkDescription);
-    const toggleActiveLinkDescVisibility = useStore(state => state.toggleActiveLinkDescVisibility);
-	const setTempLinkDescription = useStore(state => state.setTempLinkDescription);
+    const activeLinkLabelVisibility = useStore(state => state.linkCardVisibility);
+    const linkRelationTitle = useStore(state => state.linkCardTitle);
+    const activeLinkDesc = useStore(state => state.linkCardDescription);
+    const toggleActiveLinkDescVisibility = useStore(state => state.toggleLinkCardVisibility);
+	const setTempLinkDescription = useStore(state => state.setLinkCardDescription);
 
     function handlePointerLeave() {
         console.log('pointer left');

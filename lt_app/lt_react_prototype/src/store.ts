@@ -35,29 +35,29 @@ interface IState {
     setContextMenuPos: (x: number, y: number) => void,
 
     // Link Relationships
-    showActiveLinkDesc: boolean,
-    toggleActiveLinkDescVisibility: () => void,
-    setActiveLinkDescVisibility: (visibility: boolean) => void,
+    linkCardVisibility: boolean,
+    toggleLinkCardVisibility: () => void,
+    setLinkCardVisibility: (visibility: boolean) => void,
 
-    linkRelationshipTitle: LinkRelationshipTitle,
-    setLinkRelTitle: (source: string, target: string) => void,
+    linkCardTitle: LinkRelationshipTitle,
+    setLinkCardTitle: (source: string, target: string) => void,
 
-    tempLinkDescription: string,
-    setTempLinkDescription: (description: string) => void,
+    linkCardDescription: string,
+    setLinkCardDescription: (description: string) => void,
 
     linkRelationships: LinkRelationship[],
     setRelationship: (linkKey: string, description: string) => void,
     
-    refreshDescriptionBox: () => void,
+    resetLinkCard: () => void,
 
 }
 
-function refreshDescriptionBox(state: IState): Partial<IState> {
-  if (state.showActiveLinkDesc) {
+function resetLinkCard(state: IState): Partial<IState> {
+  if (state.linkCardVisibility) {
     return {
-      showActiveLinkDesc: false,
-      tempLinkDescription: '',
-      linkRelationshipTitle: { source: "", target: "" },
+      linkCardVisibility: false,
+      linkCardDescription: '',
+      linkCardTitle: { source: "", target: "" },
     }
   } else return state;
 }
@@ -86,17 +86,17 @@ const useStore = create<IState>((set) => ({
   setContextMenuPos: ((x: number, y: number) => set({ ctxX: x, ctxY: y })),
 
   // Link relationships
-  showActiveLinkDesc: false,
-  toggleActiveLinkDescVisibility: () => set(state => ({ showActiveLinkDesc: !state.showActiveLinkDesc})),
-  setActiveLinkDescVisibility: (visibility: boolean) => set({ showActiveLinkDesc: visibility }),
+  linkCardVisibility: false,
+  toggleLinkCardVisibility: () => set(state => ({ linkCardVisibility: !state.linkCardVisibility})),
+  setLinkCardVisibility: (visibility: boolean) => set({ linkCardVisibility: visibility }),
 
-  linkRelationshipTitle: { source: "", target: "" },
-  setLinkRelTitle: (source: string, target: string) => set({linkRelationshipTitle: {source: source, target: target}}),
+  linkCardTitle: { source: "", target: "" },
+  setLinkCardTitle: (source: string, target: string) => set({linkCardTitle: {source: source, target: target}}),
 
-  tempLinkDescription: "",
-  setTempLinkDescription: (description: string) => set({ tempLinkDescription: description }),
+  linkCardDescription: "",
+  setLinkCardDescription: (description: string) => set({ linkCardDescription: description }),
   
-  refreshDescriptionBox: () => set(state => refreshDescriptionBox(state)),
+  resetLinkCard: () => set(state => resetLinkCard(state)),
   
   linkRelationships: [],
   setRelationship: (linkKey: string, description: string) => set(state => ({linkRelationships: [...state.linkRelationships, { linkKey: linkKey, description: description }]}))
