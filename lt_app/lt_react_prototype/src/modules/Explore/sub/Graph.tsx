@@ -176,8 +176,8 @@ export default function Graph() {
 	// Graph busy side effects (zoom & center)
 	useEffect(() => {
 		if (graphBusy == true && activeNode.current != null) {
-			zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
-		} else zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 2500);
+			zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
+		} else zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
 	}, [graphBusy])
 
 	// Zoom trigger
@@ -247,6 +247,13 @@ export default function Graph() {
 
 		// Text
 		ctx.fillStyle = `rgba(0,0,0,${1 - 0.1 / Math.pow(scale, 6)})`;
+
+		if (activeLinkNodes.current.length == 2) {
+			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
+				ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`
+			}
+		}
+
 		const fontSize = 10;
 		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Inter`;
 		ctx.textAlign = "center";
@@ -537,7 +544,6 @@ export default function Graph() {
 
 					onLinkHover={linkHoverHandler}
 					onLinkClick={linkClickHandler}
-					linkLabel={l => `${l.source.name} -> ${l.target.name}`}
 					linkCurvature={l => l.crossLink ? 0.2 : 0}
 					linkColor={getLinkColor}
 					linkHoverPrecision={6}
