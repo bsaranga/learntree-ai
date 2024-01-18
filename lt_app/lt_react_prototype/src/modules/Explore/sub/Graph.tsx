@@ -17,6 +17,7 @@ import SubContainer from "./SubContainer";
 import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
 import { getLinkRelationship } from "../Services/LLMCallers";
 
+
 const useSample = true;
 
 function hideGraphLabel() {
@@ -29,14 +30,9 @@ export default function Graph() {
 	const ref = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
 	
+	// Used to track nodes going off the canvas boundary
+	// value = 1 when node is off boundary, value = 0 within
 	const [bboxOff, setBBoxOff] = useState<number>(0);
-
-	useEffect(() => {
-		if (bboxOff == 1) {
-			console.log('ZOOM TRIGGER')
-			zoomToPos(activeNode.current.x, activeNode.current.y, 1000);
-		}
-	}, [bboxOff])
 
 	// Canvas State
 	const setPanState = usePanStateSetter();
@@ -176,6 +172,14 @@ export default function Graph() {
 			zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1100);
 		} else zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 2500);
 	}, [graphBusy])
+
+	// Zoom trigger
+	useEffect(() => {
+		if (bboxOff == 1 && activeNode.current != null) {
+			console.log('ZOOM TRIGGER')
+			zoomToPos(activeNode.current.x as number, activeNode.current.y  as number, 1000);
+		}
+	}, [bboxOff])
 
 	function nodeCanvasCustomizer(
 		node: NodeShape,
