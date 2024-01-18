@@ -130,6 +130,11 @@ function isPointInBoundingBox(point: Point, boundingBox: BoundingBox) {
     }
 }
 
+function getMidPoint(point1: Point, point2: Point): Point {
+	
+	return { x: (point1.x + point2.x) / 2, y: (point1.y + point2.y) / 2 }
+}
+
 // Text analysis
 function _min(d0: number, d1: number, d2: number, bx: number, ay: number)
 {
@@ -259,4 +264,15 @@ function autoCapitalizePhrase(input: string): string {
 }
 
 
-export { debounce, findAncestors, getGraphologyGraph, appendLinksToPaths, getAllPathsTo, randomPointOnCircle, levenshteinDistance, autoCapitalizePhrase, isPointInBoundingBox }
+export { 
+	debounce, 
+	findAncestors, 
+	getGraphologyGraph, 
+	appendLinksToPaths, 
+	getAllPathsTo, 
+	randomPointOnCircle, 
+	levenshteinDistance, 
+	autoCapitalizePhrase, 
+	isPointInBoundingBox, 
+	getMidPoint 
+}
