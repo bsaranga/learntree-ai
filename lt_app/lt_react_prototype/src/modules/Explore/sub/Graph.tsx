@@ -6,7 +6,7 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, getGraphologyGraph, isPointInBoundingBox, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, getMidPoint, isPointInBoundingBox, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
@@ -420,7 +420,10 @@ export default function Graph() {
 
 	function linkClickHandler(link: LinkShape, event: MouseEvent) {
 		resetLinkCard();
-		
+
+		const linkMidPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
+		zoomToPos(linkMidPoint.x, linkMidPoint.y, 1500);
+
 		setActiveLink(link);
 		setActiveLinkNodes(link.source.id, link.target.id);
 
