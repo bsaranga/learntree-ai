@@ -27,8 +27,15 @@ function hideGraphLabel() {
 
 export default function Graph() {
     const sha256 = new hashes.SHA256;
-	const ref = useRef<any | null>(null);
+	const graphRef = useRef<any | null>(null);
 	const activeNode = useRef<NodeShape | null>(null);
+	
+	const activeLink = useRef<LinkShape | null>(null);
+	const setActiveLink = (link: LinkShape | null) => activeLink.current = link;
+
+	const activeLinkNodes = useRef<string[]>([]);
+	const setActiveLinkNodes = (source: string, target: string) => activeLinkNodes.current = [source, target];
+	const clearActiveLinkNodes = () => activeLinkNodes.current = [];
 	
 	// Used to track nodes going off the canvas boundary
 	// value = 1 when node is off boundary, value = 0 within
@@ -45,7 +52,7 @@ export default function Graph() {
 	// Link relationship card state
 	const toggleLinkCardVisibility = useStore(state => state.toggleLinkCardVisibility);
 	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
-	const setLinKCardDescription = useStore(state => state.setLinkCardDescription);
+	const setLinkCardDescription = useStore(state => state.setLinkCardDescription);
 	const resetLinkCard = useStore(state => state.resetLinkCard);
 
 	GraphSubject.subscribe(() =>
@@ -112,9 +119,9 @@ export default function Graph() {
 	// Attach listeners to panel resize + device resize
 	useEffect(() => {
 		// Apply d3 Force
-		if (ref.current != null) {
-			(window as any).graphRef = ref.current;
-			ref.current.d3Force('charge').strength(-150);
+		if (graphRef.current != null) {
+			(window as any).graphRef = graphRef.current;
+			graphRef.current.d3Force('charge').strength(-150);
 		}
 
 		// Panel/Device Resize Handlers
@@ -198,10 +205,19 @@ export default function Graph() {
 		(node as NodeShape).radius = radius;
 
 		// Ring (only for defined nodes)
-		bgCircle.arc(node.x as number, node.y as number, radius + 1, 0, 2 * Math.PI);
+		const radiusOffset = activeLinkNodes.current.includes(node.id) ? 5 : 1;
+		bgCircle.arc(node.x as number, node.y as number, radius + radiusOffset, 0, 2 * Math.PI);
 		ctx.fillStyle = "#FFD3D4";
 		if (node.sharedNode)
 			ctx.fillStyle = "#F0C5FF";
+
+		// Deactivated state
+		if (activeLinkNodes.current.length == 2) {
+			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
+				ctx.fillStyle = '#f0ece9'
+			}
+		}
+
 		ctx.fill(bgCircle);
 
 		circle.arc(
@@ -218,6 +234,13 @@ export default function Graph() {
 			ctx.fillStyle = "#DDA6FF";
 		if (node.id == highlightedNode.current?.id) {
 			ctx.fillStyle = "#F7B267";
+		}
+
+		// Deactivated state
+		if (activeLinkNodes.current.length == 2) {
+			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
+				ctx.fillStyle = '#f0ece9'
+			}
 		}
 
 		ctx.fill(circle);
@@ -342,9 +365,9 @@ export default function Graph() {
 	}
 
 	function zoomToPos(x: number, y: number, duration: number) {
-		if (ref.current != null) {
-			ref.current.centerAt(x, y, duration);
-			ref.current.zoom(2, duration);
+		if (graphRef.current != null) {
+			graphRef.current.centerAt(x, y, duration);
+			graphRef.current.zoom(2, duration);
 		}
 	}
 
@@ -398,12 +421,16 @@ export default function Graph() {
 	function linkClickHandler(link: LinkShape, event: MouseEvent) {
 		resetLinkCard();
 		
+		setActiveLink(link);
+		setActiveLinkNodes(link.source.id, link.target.id);
+
 		const sourceNodeName = graphologyGraph.current?.getNodeAttribute(link.source.id, 'name');
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
+
 		setLinkCardTitle(sourceNodeName, targetNodeName);
 		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
 		toggleLinkCardVisibility();
-		getLinkRelationship(field, sourceNodeName, targetNodeName, setLinKCardDescription);
+		getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
 	}
 
 	// Debug
@@ -440,9 +467,14 @@ export default function Graph() {
 	function getLinkColor(link: LinkShape) {
 		let defaultColor = '#C2D3EF';
 
-		if (link.crossLink && link != highlightedLink.current)
-			defaultColor = '#457B9D';
-		if (link == highlightedLink.current) {
+		if (activeLink.current == null) {
+
+			if (link.crossLink && link != highlightedLink.current)
+				defaultColor = '#457B9D';
+
+		} else defaultColor = "#f0ece9"
+			
+		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			defaultColor = '#FA97A4';
 		}
 
@@ -450,20 +482,22 @@ export default function Graph() {
 	}
 
 	function getLinkWidth(link: LinkShape) {
-		if (link == highlightedLink.current) {
+		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			return 4
 		}
 		return 1;
 	}
 
 	function backgroundClickHandler(event: MouseEvent) {
-		resetLinkCard()
+		resetLinkCard();
+		setActiveLink(null);
+		clearActiveLinkNodes();
 		console.log(event);
 	}
 
 	function detectOffScreenActiveNode(): void {
 		if (activeNode.current != null) {
-			const ptScreenCoords = ref.current.graph2ScreenCoords(activeNode.current?.x, activeNode.current?.y);
+			const ptScreenCoords = graphRef.current.graph2ScreenCoords(activeNode.current?.x, activeNode.current?.y);
 			const withinBB = isPointInBoundingBox({
 				x: ptScreenCoords.x,
 				y: ptScreenCoords.y
@@ -485,7 +519,7 @@ export default function Graph() {
 			</div>
 			{graphVisible && (
 				<ForceGraph2D
-					ref={ref}
+					ref={graphRef}
 					autoPauseRedraw={false}
 					width={graphShape.width}
 					height={graphShape.height}
