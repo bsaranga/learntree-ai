@@ -188,6 +188,14 @@ export default function Graph() {
 		}
 	}, [bboxOff])
 
+	function onActiveLink(node: NodeShape, callback: () => void) {
+		if (activeLinkNodes.current.length == 2) {
+			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
+				callback();
+			}
+		}
+	}
+
 	function nodeCanvasCustomizer(
 		node: NodeShape,
 		ctx: CanvasRenderingContext2D,
@@ -212,11 +220,7 @@ export default function Graph() {
 			ctx.fillStyle = "#F0C5FF";
 
 		// Deactivated state
-		if (activeLinkNodes.current.length == 2) {
-			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
-				ctx.fillStyle = '#f0ece9'
-			}
-		}
+		onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
 
 		ctx.fill(bgCircle);
 
@@ -232,27 +236,20 @@ export default function Graph() {
 		ctx.fillStyle = "#E99886";
 		if (node.sharedNode)
 			ctx.fillStyle = "#DDA6FF";
+			
 		if (node.id == highlightedNode.current?.id) {
 			ctx.fillStyle = "#F7B267";
 		}
 
 		// Deactivated state
-		if (activeLinkNodes.current.length == 2) {
-			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
-				ctx.fillStyle = '#f0ece9'
-			}
-		}
+		onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
 
 		ctx.fill(circle);
 
 		// Text
 		ctx.fillStyle = `rgba(0,0,0,${1 - 0.1 / Math.pow(scale, 6)})`;
 
-		if (activeLinkNodes.current.length == 2) {
-			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
-				ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`
-			}
-		}
+		onActiveLink(node, () => ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`);
 
 		const fontSize = 10;
 		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Inter`;
