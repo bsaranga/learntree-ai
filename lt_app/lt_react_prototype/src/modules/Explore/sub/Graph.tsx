@@ -461,6 +461,23 @@ export default function Graph() {
 		console.log(event);
 	}
 
+	function detectOffScreenActiveNode(): void {
+		if (activeNode.current != null) {
+			const ptScreenCoords = ref.current.graph2ScreenCoords(activeNode.current?.x, activeNode.current?.y);
+			const withinBB = isPointInBoundingBox({
+				x: ptScreenCoords.x,
+				y: ptScreenCoords.y
+			}, {
+				x1: 0, y1: 0,
+				x2: graphShape.width, y2: graphShape.height
+			});
+
+			if (!withinBB) {
+				setBBoxOff(1);
+			} else setBBoxOff(0);
+		}
+	}
+
 	return (
 		<div className="relative">
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -490,20 +507,7 @@ export default function Graph() {
 					linkWidth={getLinkWidth}
 					graphData={{ nodes: nodes, links: links }}
 					onRenderFramePre={() => {
-						if (activeNode.current != null) {
-							const ptScreenCoords = ref.current.graph2ScreenCoords(activeNode.current?.x, activeNode.current?.y);
-							const withinBB = isPointInBoundingBox({
-								x: ptScreenCoords.x,
-								y: ptScreenCoords.y
-							}, {
-								x1: 0, y1: 0,
-								x2: graphShape.width, y2: graphShape.height
-							});
-
-							if (!withinBB) {
-								setBBoxOff(1);
-							} else setBBoxOff(0);
-						}
+						detectOffScreenActiveNode();
 					}}
 				/>
 			)}
