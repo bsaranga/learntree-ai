@@ -5,13 +5,6 @@ interface Coords2D {
     y: number;
 }
 
-// set this state on zoom/pan using graph
-interface ZoomPanState {
-    x: number;
-    y: number;
-    scale: number;
-}
-
 type PanState = 'panning' | 'not-panning'
 
 interface CanvasState {
