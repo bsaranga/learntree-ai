@@ -63,10 +63,10 @@ export default function Draggable({ children, initialPos, parentName, relativePa
             }
         }
 
-        document.addEventListener("mousemove", moveHandler);
+        document.addEventListener("pointermove", moveHandler);
 
         return () => {
-            document.removeEventListener("mousemove", moveHandler);
+            document.removeEventListener("pointermove", moveHandler);
         }
     })
 

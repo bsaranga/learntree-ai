@@ -188,6 +188,14 @@ export default function Graph() {
 		}
 	}, [bboxOff])
 
+	function onActiveLink(node: NodeShape, callback: () => void) {
+		if (activeLinkNodes.current.length == 2) {
+			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
+				callback();
+			}
+		}
+	}
+
 	function nodeCanvasCustomizer(
 		node: NodeShape,
 		ctx: CanvasRenderingContext2D,
@@ -212,11 +220,7 @@ export default function Graph() {
 			ctx.fillStyle = "#F0C5FF";
 
 		// Deactivated state
-		if (activeLinkNodes.current.length == 2) {
-			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
-				ctx.fillStyle = '#f0ece9'
-			}
-		}
+		onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
 
 		ctx.fill(bgCircle);
 
@@ -232,27 +236,20 @@ export default function Graph() {
 		ctx.fillStyle = "#E99886";
 		if (node.sharedNode)
 			ctx.fillStyle = "#DDA6FF";
+
 		if (node.id == highlightedNode.current?.id) {
 			ctx.fillStyle = "#F7B267";
 		}
 
 		// Deactivated state
-		if (activeLinkNodes.current.length == 2) {
-			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
-				ctx.fillStyle = '#f0ece9'
-			}
-		}
+		onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
 
 		ctx.fill(circle);
 
 		// Text
 		ctx.fillStyle = `rgba(0,0,0,${1 - 0.1 / Math.pow(scale, 6)})`;
 
-		if (activeLinkNodes.current.length == 2) {
-			if (node.id != activeLinkNodes.current[0] && node.id != activeLinkNodes.current[1]) {
-				ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`
-			}
-		}
+		onActiveLink(node, () => ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`);
 
 		const fontSize = 10;
 		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Inter`;
@@ -425,10 +422,16 @@ export default function Graph() {
 		} else highlightedLink.current = null;
 	}
 
-	function linkClickHandler(link: LinkShape, event: MouseEvent) {
+	function linkClickHandler(link: LinkShape) {
 		resetLinkCard();
 
 		const linkMidPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
+		
+		const midPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
+		const screenCoords = graphRef.current.graph2ScreenCoords(midPoint.x, midPoint.y)
+		const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
+		setCtxMenuPos(position[0], position[1]);
+
 		zoomToPos(linkMidPoint.x, linkMidPoint.y, 1500);
 
 		setActiveLink(link);
@@ -438,7 +441,6 @@ export default function Graph() {
 		const targetNodeName = graphologyGraph.current?.getNodeAttribute(link.target.id, 'name');
 
 		setLinkCardTitle(sourceNodeName, targetNodeName);
-		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
 		toggleLinkCardVisibility();
 		getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
 	}
