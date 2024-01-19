@@ -16,6 +16,7 @@ import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
 import { getLinkRelationship } from "../Services/LLMCallers";
+import { createCustomEvent, publishEvent, subscribe } from "../../../pubSub";
 
 
 const useSample = true;
@@ -154,22 +155,13 @@ export default function Graph() {
 			}
 		}
 
-		// Add custom event listeners
-		document.addEventListener("graphContainerResize", panelResizeHandler);
-		document.addEventListener(
-			"graphContainerDeviceResize",
-			deviceResizeHandler
-		);
+		// Custom event subscriptions
+		const graphContainerResizeSub = subscribe("graphContainerResize", panelResizeHandler);
+		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", deviceResizeHandler);
 
 		return () => {
-			document.removeEventListener(
-				"graphContainerResize",
-				panelResizeHandler
-			);
-			document.removeEventListener(
-				"graphContainerDeviceResize",
-				deviceResizeHandler
-			);
+			graphContainerResizeSub.unsubscribe();
+			graphContainerDeviceResizeSub.unsubscribe();
 		};
 	});
 
@@ -554,6 +546,8 @@ export default function Graph() {
 					onRenderFramePre={() => {
 						detectOffScreenActiveNode();
 					}}
+
+					onZoom={t => publishEvent<{k: number, x: number, y: number}>(createCustomEvent('zoom_pan', t))}
 				/>
 			)}
 			<SubContainer/>
