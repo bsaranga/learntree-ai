@@ -554,6 +554,7 @@ export default function Graph() {
 					onRenderFramePre={() => {
 						detectOffScreenActiveNode();
 					}}
+					onZoom={(t) => console.log(t)}
 				/>
 			)}
 			<SubContainer/>
