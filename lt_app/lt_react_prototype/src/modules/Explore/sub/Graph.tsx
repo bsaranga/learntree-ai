@@ -56,6 +56,12 @@ export default function Graph() {
 	const setLinkCardDescription = useStore(state => state.setLinkCardDescription);
 	const resetLinkCard = useStore(state => state.resetLinkCard);
 
+	function clearDescriptionMode() {
+		resetLinkCard();
+		setActiveLink(null);
+		clearActiveLinkNodes();
+	}
+
 	GraphSubject.subscribe(() =>
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
 	);
@@ -158,10 +164,15 @@ export default function Graph() {
 		// Custom event subscriptions
 		const graphContainerResizeSub = subscribe("graphContainerResize", panelResizeHandler);
 		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", deviceResizeHandler);
+		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
+			if (payload.detail == true)
+				clearDescriptionMode();
+		});
 
 		return () => {
 			graphContainerResizeSub.unsubscribe();
 			graphContainerDeviceResizeSub.unsubscribe();
+			descriptionClosedSub.unsubscribe();
 		};
 	});
 
@@ -493,9 +504,7 @@ export default function Graph() {
 	}
 
 	function backgroundClickHandler(event: MouseEvent) {
-		resetLinkCard();
-		setActiveLink(null);
-		clearActiveLinkNodes();
+		clearDescriptionMode();
 		console.log(event);
 	}
 

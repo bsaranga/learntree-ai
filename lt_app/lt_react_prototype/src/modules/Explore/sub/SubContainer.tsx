@@ -1,6 +1,7 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
 import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
 import Draggable from "../../../components/UtilComponents/Draggable";
+import { createCustomEvent, publishEvent } from "../../../pubSub";
 import useStore from "../../../store"
 
 export default function SubContainer() {
@@ -39,6 +40,7 @@ export default function SubContainer() {
                     <DescriptionCard source={linkRelationTitle.source} target={linkRelationTitle.target} description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
+                        publishEvent(createCustomEvent<boolean>('descriptionClosed', true))
                     }} />
                 </Draggable>
             }
