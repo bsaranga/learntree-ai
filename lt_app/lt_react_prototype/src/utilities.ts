@@ -95,6 +95,24 @@ function getAllPathsTo(from: string, to: string, graphInstance: Graph) {
 	return appendLinksToPaths(allSimplePaths(graphInstance, to, from));
 }
 
+// Numerical
+function normalize(value: number, max_value: number): number {
+    /**
+     * Normalize a value onto a 0 to 1 range.
+     *
+     * @param {number} value - The input value to be normalized.
+     * @param {number} max_value - The maximum value for scaling.
+     * @returns {number} - A normalized value between 0 and 1.
+     */
+
+    if (max_value === 0) {
+        throw new Error("max_value cannot be zero");
+    }
+
+    const normalizedValue = value / max_value;
+    return Math.max(0, Math.min(1, normalizedValue));
+}
+
 // Geometric
 function randomPointOnCircle(x: number, y: number, r: number) {
   // Generate a random angle in radians
@@ -133,6 +151,10 @@ function isPointInBoundingBox(point: Point, boundingBox: BoundingBox) {
 function getMidPoint(point1: Point, point2: Point): Point {
 	
 	return { x: (point1.x + point2.x) / 2, y: (point1.y + point2.y) / 2 }
+}
+
+function getLengthBetween(point1: Point, point2: Point): number {
+	return Math.sqrt(Math.pow(point2.x - point1.x, 2) + Math.pow(point2.y - point1.y, 2));
 }
 
 // Text analysis
@@ -274,5 +296,7 @@ export {
 	levenshteinDistance, 
 	autoCapitalizePhrase, 
 	isPointInBoundingBox, 
-	getMidPoint 
+	getMidPoint,
+	getLengthBetween,
+	normalize
 }

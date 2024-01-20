@@ -6,7 +6,7 @@ import useStore from "../../../store";
 import GraphSubject from "../../../GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, getGraphologyGraph, getMidPoint, isPointInBoundingBox, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, getLengthBetween, getMidPoint, isPointInBoundingBox, levenshteinDistance, normalize, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
@@ -171,6 +171,7 @@ export default function Graph() {
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();
+				zoomBy(1000, 1.5);
 		});
 
 		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
@@ -237,7 +238,7 @@ export default function Graph() {
 		const bgCircle = new Path2D();
 		const circle = new Path2D();
 		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
-		const radius = (5 + 12*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+		const radius = (5 + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
 
@@ -398,10 +399,37 @@ export default function Graph() {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
 	}
 
+	// ZOOM Functions
 	function zoomToPos(x: number, y: number, duration: number) {
 		if (graphRef.current != null) {
 			graphRef.current.centerAt(x, y, duration);
 			graphRef.current.zoom(2, duration);
+		}
+	}
+
+	function zoomToPosBy(x: number, y: number, duration: number, scale: number) {
+		if (graphRef.current != null) {
+			const graphCoords = graphRef.current.screen2GraphCoords(x, y);
+			graphRef.current.centerAt(graphCoords.x, graphCoords.y, duration);
+			graphRef.current.zoom(scale, duration);
+		}
+	}
+
+	function zoomBy(duration: number, scale: number) {
+		if (graphRef.current != null) {
+			graphRef.current.zoom(scale, duration);
+		}
+	}
+
+	function zoomToFit(duration: number, focusedNodes: NodeShape[]) {
+		if (graphRef.current != null) {
+			graphRef.current.zoomToFit(duration, 50, (n: NodeShape) => focusedNodes.map(_ => _.id).includes(n.id));
+		}
+	}
+
+	function zoomToFitWithParams(duration: number, focusedNodes:NodeShape[], padding: number, paddingFactor: number) {
+		if (graphRef.current != null) {
+			graphRef.current.zoomToFit(duration, paddingFactor * padding, (n: NodeShape) => focusedNodes.map(_ => _.id).includes(n.id));
 		}
 	}
 
@@ -454,15 +482,18 @@ export default function Graph() {
 
 	function linkClickHandler(link: LinkShape) {
 		resetLinkCard();
-
-		const linkMidPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
 		
 		const midPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
 		const screenCoords = graphRef.current.graph2ScreenCoords(midPoint.x, midPoint.y)
 		const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
 		setCtxMenuPos(position[0], position[1]);
 
-		zoomToPos(linkMidPoint.x, linkMidPoint.y, 1500);
+		//zoomToPos(linkMidPoint.x, linkMidPoint.y, 1500);
+		const bbox = graphRef.current.getGraphBbox();
+		const length = getLengthBetween({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
+		const paddingFactor = 1/normalize(length, getLengthBetween({ x: bbox.x[0], y: bbox.y[0] }, { x: bbox.x[1], y: bbox.y[1] })/2);
+		//zoomToFit(1500, [link.source, link.target]);
+		zoomToFitWithParams(1500, [link.source, link.target], 10, paddingFactor);
 
 		setActiveLink(link);
 		setActiveLinkNodes(link.source.id, link.target.id);
@@ -532,7 +563,7 @@ export default function Graph() {
 
 	function backgroundClickHandler(event: MouseEvent) {
 		clearDescriptionMode();
-		console.log(event);
+		zoomToPosBy(event.x, event.y, 1000, 1.5);
 	}
 
 	function detectOffScreenActiveNode(): void {
