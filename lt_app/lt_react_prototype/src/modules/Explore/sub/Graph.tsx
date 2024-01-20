@@ -16,7 +16,8 @@ import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
 import { getLinkRelationship } from "../Services/LLMCallers";
-import { createCustomEvent, publishEvent, subscribe } from "../../../pubSub";
+import { subscribe } from "../../../pubSub";
+import { contextMenuActions, onContextMenuAction } from "../../../events";
 
 
 const useSample = true;
@@ -31,6 +32,7 @@ export default function Graph() {
 	const graphRef = useRef<any | null>(null);
 
 	const activeNode = useRef<NodeShape | null>(null);
+	const setActiveNode = (node: NodeShape) => { activeNode.current = node; };
 	const clearActiveNode = () => { activeNode.current = null; };
 	
 	const activeLink = useRef<LinkShape | null>(null);
@@ -171,10 +173,32 @@ export default function Graph() {
 				clearDescriptionMode();
 		});
 
+		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
+			switch (detail) {
+				case 'define':
+					console.log(`Define ${activeNode.current?.name}`);
+					break;
+				case 'explain':
+					console.log(`Explain ${activeNode.current?.name}`);
+					break;
+				case 'eli5':
+					console.log(`Explain ${activeNode.current?.name} like I'm 5`);
+					break;
+				case 'delete':
+					console.log(`Delete ${activeNode.current?.name}`);
+					break;
+				default:
+					break;
+			}
+
+			clearActiveNode();
+		});
+
 		return () => {
 			graphContainerResizeSub.unsubscribe();
 			graphContainerDeviceResizeSub.unsubscribe();
 			descriptionClosedSub.unsubscribe();
+			contextMenuSub.unsubscribe();
 		};
 	});
 
@@ -213,7 +237,7 @@ export default function Graph() {
 		const bgCircle = new Path2D();
 		const circle = new Path2D();
 		const averageConnectionSize = (node.outgoing + node.incoming) / 2;
-		const radius = (2.5 + 12*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+		const radius = (5 + 12*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
 		(node as NodeShape).radius = radius;
 
@@ -397,8 +421,8 @@ export default function Graph() {
 	function nodeRightClickHandle(node: NodeShape, event: MouseEvent) {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
-		console.log(node);
-		console.log(event);
+
+		setActiveNode(node);
 		hideGraphLabel();
 		toggleCtxMenu();
 		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
@@ -558,8 +582,6 @@ export default function Graph() {
 					onRenderFramePre={() => {
 						detectOffScreenActiveNode();
 					}}
-
-					onZoom={t => publishEvent<{k: number, x: number, y: number}>(createCustomEvent('zoom_pan', t))}
 				/>
 			)}
 			<SubContainer/>
