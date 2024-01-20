@@ -29,7 +29,9 @@ function hideGraphLabel() {
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const graphRef = useRef<any | null>(null);
+
 	const activeNode = useRef<NodeShape | null>(null);
+	const clearActiveNode = () => { activeNode.current = null; };
 	
 	const activeLink = useRef<LinkShape | null>(null);
 	const setActiveLink = (link: LinkShape | null) => activeLink.current = link;
@@ -123,7 +125,7 @@ export default function Graph() {
 		}
 	});
 
-	// Attach listeners to panel resize + device resize
+	// ALL EVENT LISTENERS
 	useEffect(() => {
 		// Apply d3 Force
 		if (graphRef.current != null) {
@@ -355,6 +357,7 @@ export default function Graph() {
 		reader.releaseLock();
 		console.log("Lock released...");
 		setGraphBusyState(false);
+		clearActiveNode();
 	}
 
 	function addRootNode(name: string): NodeShape {
