@@ -29,5 +29,10 @@ const resetFirstTokenListeners: ICustomEvent = {
     event: createCustomEvent('resetFirstTokenListeners', true)
 }
 
+const descriptionClosed: ICustomEvent = {
+    eventName: 'descriptionClosed',
+    event: createCustomEvent<boolean>('descriptionClosed', true)
+}
+
 export { onContextMenuAction, contextMenuActionTypes, type contextMenuActions }
-export { firstTokenReceived, resetFirstTokenListeners }
+export { firstTokenReceived, resetFirstTokenListeners, descriptionClosed }
