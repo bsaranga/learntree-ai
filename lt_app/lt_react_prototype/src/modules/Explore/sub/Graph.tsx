@@ -59,33 +59,6 @@ export default function Graph() {
 	const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
 	const resetNodeCard = useStore(state => state.resetNodeCard);
 
-	function fetchNodeDefinition(activeNode: NodeShape) {
-		if (graphologyGraph.current != null) {
-			resetNodeCard();
-		
-			const screenCoords = graphRef.current.graph2ScreenCoords(activeNode.x, activeNode.y)
-			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
-			setCtxMenuPos(position[0], position[1]);
-
-			zoomToFitWithParams(2000, [activeNode], 350, 1);
-
-			setNodeCardTitle(activeNode.name);
-			setNodeCardVisibility(true);
-			
-			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, _, attr) => {
-				acc.push(attr.name);
-				return acc;
-			}, [] as string[]);
-
-			const parentTopic = relatedTopics[0];
-			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
-
-			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
-
-			getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
-		}
-	}
-
 	// Link relationship card state
 	const toggleLinkCardVisibility = useStore(state => state.toggleLinkCardVisibility);
 	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
@@ -120,6 +93,7 @@ export default function Graph() {
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
+	const nodeLabelOpacity = useRef<number | null>(null);
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -314,12 +288,14 @@ export default function Graph() {
 		ctx.fill(circle);
 
 		// Text
-		ctx.fillStyle = `rgba(0,0,0,${1 - 0.1 / Math.pow(scale, 6)})`;
+		const textOpacity = 1 - 0.1 / Math.pow(scale, 6);
+		nodeLabelOpacity.current = textOpacity; // cache it
+		ctx.fillStyle = `rgba(0,0,0,${textOpacity})`;
 
-		onActiveLink(node, () => ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`);
+		onActiveLink(node, () => ctx.fillStyle = `rgba(225,225,225,${textOpacity})`);
 
 		const fontSize = 10;
-		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Inter`;
+		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Noto Sans`;
 		ctx.textAlign = "center";
 		ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
 		ctx.fillText(
@@ -329,6 +305,7 @@ export default function Graph() {
 		);
 	}
 
+	// Data fetchers
 	async function getTopics(
 		topic: string,
 		field: string,
@@ -422,6 +399,34 @@ export default function Graph() {
 		clearActiveNode();
 	}
 
+	function fetchNodeDefinition(activeNode: NodeShape) {
+		if (graphologyGraph.current != null) {
+			resetNodeCard();
+		
+			const screenCoords = graphRef.current.graph2ScreenCoords(activeNode.x, activeNode.y)
+			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
+			setCtxMenuPos(position[0], position[1]);
+
+			zoomToFitWithParams(2000, [activeNode], 350, 1);
+
+			setNodeCardTitle(activeNode.name);
+			setNodeCardVisibility(true);
+			
+			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, _, attr) => {
+				acc.push(attr.name);
+				return acc;
+			}, [] as string[]);
+
+			const parentTopic = relatedTopics[0];
+			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
+
+			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
+
+			getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+		}
+	}
+
+	// Graph ops
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
@@ -618,6 +623,10 @@ export default function Graph() {
 		}
 	}
 
+	function getNodeLabel(node: NodeShape): string {
+		return node.id
+	}
+
 	return (
 		<div className="relative">
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -637,6 +646,7 @@ export default function Graph() {
 					onNodeHover={nodeHoverHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					nodeRelSize={10}
+					nodeLabel={getNodeLabel}
 
 					onLinkHover={linkHoverHandler}
 					onLinkClick={linkClickHandler}
