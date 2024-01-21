@@ -19,7 +19,7 @@ import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
 import { subscribe } from "../../../pubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events";
 
-const useSample = true;
+const useSample = false;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
