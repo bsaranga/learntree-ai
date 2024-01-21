@@ -45,34 +45,30 @@ system_message = SystemMessagePromptTemplate.from_template("""you are a helpful 
 # Functional messages
 #original_prompt = "give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.";
 
-initializingMessage = HumanMessagePromptTemplate.from_template("""deconstruct the topic `{topic}` into 5 to 10 sub-topics or simpler
-                                                               constituent topics that has a relationship with `{topic}` and the
-                                                               field of study of `{field}`.
+initializingMessage = HumanMessagePromptTemplate.from_template("""expand the topic `{topic}` into 5 to 10 topics/concepts that are conceptually related to `{topic}`,
+                                                               or are conceptual pre-requisites of `{topic}`. The topics/concepts should strictly belong to the field of `{field}`.
                                                                
                                                                eg: topic=momentum, field=physics, `response: mass, velocity, vectors, newton's second law of motion, reference frames, collisions, force`
                                                                """)
 #original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor} that belongs to {field}. the topics should NOT be long sentences, instead they should be short and domain specific."
-firstLevelMessage = HumanMessagePromptTemplate.from_template("""deconstruct the topic `{topic}` into 5 to 10 sub-topics or simpler 
-                                                             constituent topics that has a direct hierarchical relationship with
-                                                             `{firstAncestor}` and collectively belongs to `{field}`.
-                                                             example:
-                                                             topic is `quantum mechanics`,
-                                                             first_ancestor is `atomic energy levels`, 
-                                                             field is `theoretical physics`, 
-                                                             then the response should be a list of topics such as:
-                                                             quantization of energy, bohr model, wave-particle duality, quantum numbers, energy states and spectra, schrödinger equation
+firstLevelMessage = HumanMessagePromptTemplate.from_template("""expand the topic `{topic}` into 5 to 10 topics/concepts that are conceptually related to `{firstAncestor}` and collectively belongs to field of `{field}`.
+                                                             example -
+                                                             topic: `atomic nuclei`,
+                                                             first_ancestor: `atoms`, 
+                                                             field: `physics`, 
+                                                             the response should be a list of topics such as:
+                                                             protons, neutrons, gluons, isotopes, atomic forces
                                                              
                                                              do not give long sentences or phrases as topics.
                                                              """)
 #original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor}. Use the following chain of topic(s) {topicHierarchy} that belongs to {field} as context. the topics should NOT be long sentences, instead they should be short and domain specific."
-subsequentMessage = HumanMessagePromptTemplate.from_template("""deconstruct the topic `{topic}` into 5 to 10 sub-topics or simpler 
-                                                             constituent topics that has a direct hierarchical relationship with parent topic
-                                                             `{firstAncestor}` and collectively belongs to the field of the field `{field}`. As context, use the following
-                                                             chain of heirarchical topic(s): {topicHierarchy}.
+subsequentMessage = HumanMessagePromptTemplate.from_template("""expand the topic `{topic}` into 5 to 10 topics/concepts that are conceptually related to the parent topic
+                                                             `{firstAncestor}', but also should share a conceptual relationship with the following list of topics: `{topicHierarchy}`.
+                                                             all topics/concepts returned must belongs to the field `{field}`.
                                                              
-                                                             think of the list of topics in the hierarchical chain above as interrelated. {topic} has
+                                                             think of the list of topics/concepts above as interrelated. {topic} has
                                                              a child relationship with {firstAncestor}, and {firstAncestor} is a child of the first element
-                                                             in the given chain of heirarchical topics, and the first element is a child of the second element and so on.
+                                                             in the given list of topics/concepts, and the first element is a child of the second element and so on.
                                                              
                                                              do not give long sentences or phrases as topics.
                                                              """)
@@ -115,9 +111,30 @@ validationPrompt = ChatPromptTemplate.from_template(
 
 relationshipPrompt = ChatPromptTemplate.from_template(
     """
-    Succinctly explain the relationship between {source} and {target} related to the field of {field}. 
+    Explain the conceptual relationship between {source} and {target} with respect to the field of {field}. 
     Do not repeat the field in the response.
-    Limit the response to 20 words or less.
+    Limit the response to 35 words or less.
+    """
+)
+
+definitionPrompt = ChatPromptTemplate.from_template(
+    """
+    Write a short defintion for {subtopic} in the context of {field}.
+    Align the definition to {parentTopic} so that it conceptually relates to it.
+    Limit the response to 35 words or less. Start the sentence with '{subtopic}'
+    """
+)
+
+definitionAligedToListPrompt = ChatPromptTemplate.from_template(
+    """
+    Write a short defintion for {subtopic} in the context of {field}.
+    Align the definition to atleast one of the topics below that shares
+    a conceptual link:
+    topics: [{relatedTopics}]
+    
+    Limit the response to 35 words or less. 
+    Start the sentence with '{subtopic}'.
+    Don't repeat the given list of topics.
     """
 )
 
@@ -134,6 +151,8 @@ add_routes(app, firstLevelPrompt | model | output_parser | clean_and_lowercase, 
 add_routes(app, subsequentPrompt | model | output_parser | clean_and_lowercase, path="/subsequent-topics")
 
 add_routes(app, relationshipPrompt | model | StrOutputParser(), path="/relationship")
+add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition")
+add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
 
 if __name__ == "__main__":
     import uvicorn
