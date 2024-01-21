@@ -449,10 +449,12 @@ export default function Graph() {
 		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
 		console.log(ancestors) */
 
-		setActiveNode(node);
-		hideGraphLabel();
-		toggleCtxMenu();
-		setCtxMenuPos(event.clientX - 12, event.clientY - 55);
+		if (node.id !== 'root') {
+			setActiveNode(node);
+			hideGraphLabel();
+			toggleCtxMenu();
+			setCtxMenuPos(event.clientX - 12, event.clientY - 55);
+		}
 	}
 
 	function nodeHoverHandler(currentNode: NodeShape | null, previousNode: NodeShape | null) {

@@ -19,7 +19,7 @@ export default function DescriptionCard({ source, target, description, toggleVis
         else {
             setWrapped(false);
         }
-    })
+    }, [])
 
     return (
         <div className='bg-slate-100 shadow-md w-[450px] py-3 px-3 rounded-[5px] relative hover:bg-white transition-colors'>
