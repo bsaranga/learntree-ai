@@ -15,7 +15,7 @@ import { nodes as __nodes, links as __links } from '../../../assets/sample_datas
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
-import { getLinkRelationship } from "../Services/LLMCallers";
+import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
 import { subscribe } from "../../../pubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events";
 
@@ -53,6 +53,39 @@ export default function Graph() {
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
+	// Node def card state
+	const setNodeCardVisibility = useStore(state => state.setNodeCardVisibility);
+	const setNodeCardTitle = useStore(state => state.setNodeCardTitle);
+	const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
+	const resetNodeCard = useStore(state => state.resetNodeCard);
+
+	function fetchNodeDefinition(activeNode: NodeShape) {
+		if (graphologyGraph.current != null) {
+			resetNodeCard();
+		
+			const screenCoords = graphRef.current.graph2ScreenCoords(activeNode.x, activeNode.y)
+			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
+			setCtxMenuPos(position[0], position[1]);
+
+			zoomToFitWithParams(2000, [activeNode], 350, 1);
+
+			setNodeCardTitle(activeNode.name);
+			setNodeCardVisibility(true);
+			
+			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, n, attr) => {
+				acc.push(attr.name);
+				return acc;
+			}, [] as string[]);
+
+			const parentTopic = relatedTopics[0];
+			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
+
+			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
+
+			getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+		}
+	}
+
 	// Link relationship card state
 	const toggleLinkCardVisibility = useStore(state => state.toggleLinkCardVisibility);
 	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
@@ -60,9 +93,14 @@ export default function Graph() {
 	const resetLinkCard = useStore(state => state.resetLinkCard);
 
 	function clearDescriptionMode() {
+		// Links
 		resetLinkCard();
 		setActiveLink(null);
 		clearActiveLinkNodes();
+
+		// Nodes
+		resetNodeCard();
+		clearActiveNode();
 	}
 
 	GraphSubject.subscribe(() =>
@@ -176,7 +214,7 @@ export default function Graph() {
 		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
 			switch (detail) {
 				case 'define':
-					console.log(`Define ${activeNode.current?.name}`);
+					fetchNodeDefinition(activeNode.current!)
 					break;
 				case 'explain':
 					console.log(`Explain ${activeNode.current?.name}`);
@@ -434,6 +472,8 @@ export default function Graph() {
 
 	// Handlers
 	function nodeClickHandler(node: NodeShape) {
+		clearDescriptionMode();
+
 		activeNode.current = node;
 		const ancestors: string[] = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name) as string[];
 
@@ -446,8 +486,7 @@ export default function Graph() {
 	}
 
 	function nodeRightClickHandle(node: NodeShape, event: MouseEvent) {
-		/* const ancestors = Object.keys(findAncestors(links, node.id)).map(anc => nodes.find(n => n.id === anc)?.name);
-		console.log(ancestors) */
+		clearDescriptionMode();
 
 		if (node.id !== 'root') {
 			setActiveNode(node);
@@ -482,7 +521,7 @@ export default function Graph() {
 	}
 
 	function linkClickHandler(link: LinkShape) {
-		resetLinkCard();
+		clearDescriptionMode();
 		
 		const midPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
 		const screenCoords = graphRef.current.graph2ScreenCoords(midPoint.x, midPoint.y)

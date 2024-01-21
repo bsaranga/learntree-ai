@@ -34,6 +34,18 @@ interface IState {
     toggleCtxMenu: () => void,
     setContextMenuPos: (x: number, y: number) => void,
 
+    // Node Definitions
+    nodeCardVisibility: boolean,
+    setNodeCardVisibility: (visibility: boolean) => void,
+
+    nodeCardTitle: string,
+    setNodeCardTitle: (title: string) => void,
+
+    nodeCardDescription: string,
+    setNodeCardDescription: (description: string) => void,
+
+    resetNodeCard: () => void,
+
     // Link Relationships
     linkCardVisibility: boolean,
     toggleLinkCardVisibility: () => void,
@@ -50,6 +62,16 @@ interface IState {
     
     resetLinkCard: () => void,
 
+}
+
+function resetNodeCard(state: IState): Partial<IState> {
+  if (state.nodeCardVisibility) {
+    return {
+      nodeCardVisibility: false,
+      nodeCardDescription: '',
+      nodeCardTitle: "",
+    }
+  } else return state;
 }
 
 function resetLinkCard(state: IState): Partial<IState> {
@@ -84,6 +106,18 @@ const useStore = create<IState>((set) => ({
   showCtxMenu: false,
   toggleCtxMenu: () => set(state => ({ showCtxMenu: !state.showCtxMenu })),
   setContextMenuPos: ((x: number, y: number) => set({ ctxX: x, ctxY: y })),
+
+  // Node definitions
+  nodeCardVisibility: false,
+  setNodeCardVisibility: (visibility: boolean) => set({ nodeCardVisibility: visibility }),
+
+  nodeCardTitle: "",
+  setNodeCardTitle: (title: string) => set({ nodeCardTitle: title }),
+
+  nodeCardDescription: "",
+  setNodeCardDescription: (description: string) => set({ nodeCardDescription: description }),
+
+  resetNodeCard: () => set(state => resetNodeCard(state)),
 
   // Link relationships
   linkCardVisibility: false,

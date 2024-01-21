@@ -31,8 +31,13 @@ export default function DescriptionCard({ source, target, description, toggleVis
             <div className="ml-1 mr-4 my-3 flex flex-col gap-1 select-none">
                 <div ref={titleRef} className="flex gap-x-2 font-semibold mb-2 flex-wrap">
                     <span>{ autoCapitalizePhrase(source) }</span>
-                    <span className="w-5">{ wrapped ? <ArrowUturnRightIcon className="rotate-[90deg]" /> : <ArrowLongRightIcon/> }</span>
-                    <span>{autoCapitalizePhrase(target)}</span>
+                    {
+                        target != '' &&
+                        <>
+                            <span className="w-5">{ wrapped ? <ArrowUturnRightIcon className="rotate-[90deg]" /> : <ArrowLongRightIcon/> }</span>
+                            <span>{autoCapitalizePhrase(target)}</span>
+                        </>
+                    }
                 </div>
                 { description == "" ? <div className="self-center"><Spinner size="small"/></div> : description }
             </div>
