@@ -1,4 +1,11 @@
-// ALL CUSTOM EVENTS AND ASSOCIATED TYPES
+import { createCustomEvent } from "./pubSub";
+
+interface ICustomEvent {
+    eventName: string
+    event: CustomEvent<any>
+}
+
+// TYPES
 
 const onContextMenuAction: string = "ON_CONTEXT_MENU_ACTION";
 type contextMenuActions = 'define' | 'explain' | 'eli5' | 'delete'
@@ -9,4 +16,18 @@ const contextMenuActionTypes = () => ({
     delete: 'delete'
 });
 
+
+// CUSTOM EVENTS
+
+const firstTokenReceived: ICustomEvent = {
+    eventName: "firstTokenReceived",
+    event: createCustomEvent('firstTokenReceived', true)
+}
+
+const resetFirstTokenListeners: ICustomEvent = {
+    eventName: "resetFirstTokenListeners",
+    event: createCustomEvent('resetFirstTokenListeners', true)
+}
+
 export { onContextMenuAction, contextMenuActionTypes, type contextMenuActions }
+export { firstTokenReceived, resetFirstTokenListeners }

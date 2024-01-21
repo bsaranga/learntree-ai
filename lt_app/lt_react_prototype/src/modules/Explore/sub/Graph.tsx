@@ -19,7 +19,6 @@ import { getLinkRelationship } from "../Services/LLMCallers";
 import { subscribe } from "../../../pubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events";
 
-
 const useSample = true;
 
 function hideGraphLabel() {
@@ -491,9 +490,11 @@ export default function Graph() {
 		//zoomToPos(linkMidPoint.x, linkMidPoint.y, 1500);
 		const bbox = graphRef.current.getGraphBbox();
 		const length = getLengthBetween({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
-		const paddingFactor = 1/normalize(length, getLengthBetween({ x: bbox.x[0], y: bbox.y[0] }, { x: bbox.x[1], y: bbox.y[1] })/2);
+		const paddingFactor = normalize(length, getLengthBetween({ x: bbox.x[0], y: bbox.y[0] }, { x: bbox.x[1], y: bbox.y[1] })/2);
 		//zoomToFit(1500, [link.source, link.target]);
-		zoomToFitWithParams(1500, [link.source, link.target], 10, paddingFactor);
+		console.log(paddingFactor)
+		zoomToFitWithParams(2000, [link.source, link.target], 120, (paddingFactor >= 0.5 && paddingFactor <= 0.5) ? paddingFactor : 1);
+		console.log(`Padding Factor: ${paddingFactor}\nFinal Padding: ${0.1 * paddingFactor * 200}`)
 
 		setActiveLink(link);
 		setActiveLinkNodes(link.source.id, link.target.id);
@@ -532,7 +533,6 @@ export default function Graph() {
 	}
 
 	const graphologyGraph = useRef<GraphType | null>(null);
-
 	const highlightedLink = useRef<LinkShape | null>(null);
 	const highlightedNode = useRef<NodeShape | null>(null);
 	//const highlightedPath = useRef<PathObject | null>(null);
@@ -563,7 +563,7 @@ export default function Graph() {
 
 	function backgroundClickHandler(event: MouseEvent) {
 		clearDescriptionMode();
-		zoomToPosBy(event.x, event.y, 1000, 1.5);
+		zoomToPosBy(event.x, event.y, 1000, 2.0);
 	}
 
 	function detectOffScreenActiveNode(): void {
