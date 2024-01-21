@@ -72,7 +72,7 @@ export default function Graph() {
 			setNodeCardTitle(activeNode.name);
 			setNodeCardVisibility(true);
 			
-			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, n, attr) => {
+			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, _, attr) => {
 				acc.push(attr.name);
 				return acc;
 			}, [] as string[]);
@@ -455,12 +455,6 @@ export default function Graph() {
 	function zoomBy(duration: number, scale: number) {
 		if (graphRef.current != null) {
 			graphRef.current.zoom(scale, duration);
-		}
-	}
-
-	function zoomToFit(duration: number, focusedNodes: NodeShape[]) {
-		if (graphRef.current != null) {
-			graphRef.current.zoomToFit(duration, 50, (n: NodeShape) => focusedNodes.map(_ => _.id).includes(n.id));
 		}
 	}
 
