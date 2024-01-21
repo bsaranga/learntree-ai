@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { ForceGraph2D } from "react-force-graph";
 import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
-import useStore from "../../../store";
-import GraphSubject from "../../../GraphSubject";
+import useStore from "../../../stores/store";
+import GraphSubject from "../../../events/GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { findAncestors, getGraphologyGraph, getLengthBetween, getMidPoint, isPointInBoundingBox, levenshteinDistance, normalize, randomPointOnCircle } from "../../../utilities";
@@ -14,10 +14,11 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
+import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
 import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
-import { subscribe } from "../../../pubSub";
-import { contextMenuActions, onContextMenuAction } from "../../../events";
+import { subscribe } from "../../../events/PubSub";
+import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
+import { useMetaGraphSelector } from "../../../stores/metaGraphStore";
 
 const useSample = false;
 
@@ -64,6 +65,8 @@ export default function Graph() {
 	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
 	const setLinkCardDescription = useStore(state => state.setLinkCardDescription);
 	const resetLinkCard = useStore(state => state.resetLinkCard);
+
+	const metaGraphSelector = useMetaGraphSelector();
 
 	function clearDescriptionMode() {
 		// Links
@@ -624,7 +627,9 @@ export default function Graph() {
 	}
 
 	function getNodeLabel(node: NodeShape): string {
-		return node.id
+		// if node has definition, fetch it
+		//const def = metaGraphSelector.getNodeDefinition(node.id)?.definition;
+		return node.name
 	}
 
 	return (
@@ -650,7 +655,7 @@ export default function Graph() {
 
 					onLinkHover={linkHoverHandler}
 					onLinkClick={linkClickHandler}
-					linkCurvature={l => l.crossLink ? 0.2 : 0}
+					linkCurvature={l => l.crossLink ? 0.18 : 0}
 					linkColor={getLinkColor}
 					linkHoverPrecision={6}
 					linkWidth={getLinkWidth}

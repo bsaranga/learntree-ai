@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import { GraphShape } from './types/GraphTypes';
+import { GraphShape } from '../types/GraphTypes';
 
 
 interface LinkRelationship {

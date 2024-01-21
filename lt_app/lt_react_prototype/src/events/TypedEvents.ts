@@ -1,4 +1,4 @@
-import { createCustomEvent } from "./pubSub";
+import { createCustomEvent } from "./PubSub";
 
 interface ICustomEvent {
     eventName: string
