@@ -1,7 +1,7 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
 import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
 import Draggable from "../../../components/UtilComponents/Draggable";
-import { contextMenuActionTypes, onContextMenuAction } from "../../../events";
+import { contextMenuActionTypes, descriptionClosed, onContextMenuAction } from "../../../events";
 import { createCustomEvent, publishEvent } from "../../../pubSub";
 import useStore from "../../../store"
 
@@ -10,11 +10,18 @@ export default function SubContainer() {
     const contextVisibility = useStore(state => state.showCtxMenu);
     const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
+    // Link labels
     const activeLinkLabelVisibility = useStore(state => state.linkCardVisibility);
     const linkRelationTitle = useStore(state => state.linkCardTitle);
     const activeLinkDesc = useStore(state => state.linkCardDescription);
     const toggleActiveLinkDescVisibility = useStore(state => state.toggleLinkCardVisibility);
 	const setTempLinkDescription = useStore(state => state.setLinkCardDescription);
+
+    const nodeDefVisibility = useStore(state => state.nodeCardVisibility);
+    const nodeCardTitle = useStore(state => state.nodeCardTitle);
+    const nodeCardDescription = useStore(state => state.nodeCardDescription);
+    const setNodeCardVisibility = useStore(state => state.setNodeCardVisibility)
+    const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
 
     function handlePointerLeave() {
         console.log('pointer left');
@@ -35,12 +42,22 @@ export default function SubContainer() {
                 </div>
             }
             {
-                (activeLinkLabelVisibility && activeLinkDesc != '' && linkRelationTitle.source != '' && linkRelationTitle.target != '') &&
+                (activeLinkLabelVisibility && linkRelationTitle.source != '' && linkRelationTitle.target != '') &&
                 <Draggable relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard source={linkRelationTitle.source} target={linkRelationTitle.target} description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
-                        publishEvent(createCustomEvent<boolean>('descriptionClosed', true))
+                        publishEvent(descriptionClosed.event)
+                    }} />
+                </Draggable>
+            }
+            {
+                (nodeDefVisibility && nodeCardTitle != '') &&
+                <Draggable relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
+                    <DescriptionCard source={nodeCardTitle} target={''} description={nodeCardDescription} toggleVisibility={() => {
+                        setNodeCardVisibility(false);
+                        setNodeCardDescription('');
+                        publishEvent(descriptionClosed.event)
                     }} />
                 </Draggable>
             }

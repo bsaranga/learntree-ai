@@ -39,5 +39,53 @@ async function getLinkRelationship(
     console.log("Lock released...");
 }
 
+async function getNodeDefinition(
+    field: string,
+    subtopic: string,
+    parentTopic: string,
+    relatedTopics: string | null,
+    nodeCardDescriptionSetter: (description: string) => void,
+) {
+    const headers = new Headers();
+    headers.set("Content-Type", "text/event-stream");
 
-export { getLinkRelationship }
+    const path: string = relatedTopics == null ? "/gpt/definition/stream" : "/gpt/aligned-definition/stream";
+
+    const bodyStr: string = relatedTopics == null ? 
+    JSON.stringify({
+        input: {
+            parentTopic: parentTopic,
+            field: field,
+            subtopic: subtopic,
+        },
+    }) :
+    JSON.stringify({
+        input: {
+            relatedTopics: relatedTopics,
+            field: field,
+            subtopic: subtopic,
+        },
+    })
+
+    const response = await fetch(path, {
+        method: "POST",
+        headers: headers,
+        body: bodyStr,
+    });
+
+    const reader = response
+        .body!.pipeThrough(new TextDecoderStream())
+        .getReader();
+
+    let description = "";
+    for await (const result of stringParser(reader)) {
+        description += result;
+        nodeCardDescriptionSetter(description);
+    }
+
+    reader.releaseLock();
+    console.log("Lock released...");
+}
+
+
+export { getLinkRelationship, getNodeDefinition }

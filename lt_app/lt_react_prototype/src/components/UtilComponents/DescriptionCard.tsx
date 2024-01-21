@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { autoCapitalizePhrase } from "../../utilities";
 import { ArrowLongRightIcon, ArrowUturnRightIcon } from "@heroicons/react/24/outline";
+import Spinner from "./Spinner";
 
 export default function DescriptionCard({ source, target, description, toggleVisibility }: { source: string, target: string, description: string, toggleVisibility: () => void }) {
 
@@ -18,7 +19,7 @@ export default function DescriptionCard({ source, target, description, toggleVis
         else {
             setWrapped(false);
         }
-    })
+    }, [])
 
     return (
         <div className='bg-slate-100 shadow-md w-[450px] py-3 px-3 rounded-[5px] relative hover:bg-white transition-colors'>
@@ -30,10 +31,15 @@ export default function DescriptionCard({ source, target, description, toggleVis
             <div className="ml-1 mr-4 my-3 flex flex-col gap-1 select-none">
                 <div ref={titleRef} className="flex gap-x-2 font-semibold mb-2 flex-wrap">
                     <span>{ autoCapitalizePhrase(source) }</span>
-                    <span className="w-5">{ wrapped ? <ArrowUturnRightIcon className="rotate-[90deg]" /> : <ArrowLongRightIcon/> }</span>
-                    <span>{autoCapitalizePhrase(target)}</span>
+                    {
+                        target != '' &&
+                        <>
+                            <span className="w-5">{ wrapped ? <ArrowUturnRightIcon className="rotate-[90deg]" /> : <ArrowLongRightIcon/> }</span>
+                            <span>{autoCapitalizePhrase(target)}</span>
+                        </>
+                    }
                 </div>
-                { description }
+                { description == "" ? <div className="self-center"><Spinner size="small"/></div> : description }
             </div>
         </div>
     )
