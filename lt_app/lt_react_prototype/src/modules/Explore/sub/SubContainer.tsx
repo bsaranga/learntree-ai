@@ -35,7 +35,7 @@ export default function SubContainer() {
                 </div>
             }
             {
-                (activeLinkLabelVisibility && activeLinkDesc != '' && linkRelationTitle.source != '' && linkRelationTitle.target != '') &&
+                (activeLinkLabelVisibility && linkRelationTitle.source != '' && linkRelationTitle.target != '') &&
                 <Draggable relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard source={linkRelationTitle.source} target={linkRelationTitle.target} description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDescVisibility();

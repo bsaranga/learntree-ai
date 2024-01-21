@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { autoCapitalizePhrase } from "../../utilities";
 import { ArrowLongRightIcon, ArrowUturnRightIcon } from "@heroicons/react/24/outline";
+import Spinner from "./Spinner";
 
 export default function DescriptionCard({ source, target, description, toggleVisibility }: { source: string, target: string, description: string, toggleVisibility: () => void }) {
 
@@ -33,7 +34,7 @@ export default function DescriptionCard({ source, target, description, toggleVis
                     <span className="w-5">{ wrapped ? <ArrowUturnRightIcon className="rotate-[90deg]" /> : <ArrowLongRightIcon/> }</span>
                     <span>{autoCapitalizePhrase(target)}</span>
                 </div>
-                { description }
+                { description == "" ? <div className="self-center"><Spinner size="small"/></div> : description }
             </div>
         </div>
     )
