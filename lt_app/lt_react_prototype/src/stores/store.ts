@@ -1,5 +1,7 @@
 import { create } from 'zustand'
-import { GraphShape } from './types/GraphTypes';
+import { devtools } from 'zustand/middleware'
+import { GraphShape } from '../types/GraphTypes';
+
 
 interface LinkRelationship {
   linkKey: string,
@@ -84,12 +86,12 @@ function resetLinkCard(state: IState): Partial<IState> {
   } else return state;
 }
 
-const useStore = create<IState>((set) => ({
+const useStore = create(devtools<IState>((set) => ({
   // Fields
   topic: "atoms",
   field: "physics",
-  setTopic: (topic) => set({ topic: topic }),
-  setField: (field) => set({ field: field }),
+  setTopic: (topic) => set({ topic: topic }, false, { type: 'set-topic', topic }),
+  setField: (field) => set({ field: field }, false, { type: 'set-field', field }),
   clearAll: () => set({ topic: '', field: '' }),
 
   // Graphs
@@ -135,6 +137,8 @@ const useStore = create<IState>((set) => ({
   linkRelationships: [],
   setRelationship: (linkKey: string, description: string) => set(state => ({linkRelationships: [...state.linkRelationships, { linkKey: linkKey, description: description }]}))
   
+}), {
+  name: 'main_store'
 }))
 
 export default useStore;

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
+import { GraphShape, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
-import useStore from "../../../store";
-import GraphSubject from "../../../GraphSubject";
+import useStore from "../../../stores/store";
+import GraphSubject from "../../../events/GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { findAncestors, getGraphologyGraph, getLengthBetween, getMidPoint, isPointInBoundingBox, levenshteinDistance, normalize, randomPointOnCircle } from "../../../utilities";
@@ -14,10 +14,11 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import useCanvasStore, { usePanStateSetter } from "../../../canvasStore";
+import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
 import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
-import { subscribe } from "../../../pubSub";
-import { contextMenuActions, onContextMenuAction } from "../../../events";
+import { subscribe } from "../../../events/PubSub";
+import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
+import { addNodeAttr as __addNodeAttr, withContext } from "../Utils/NodeAttrStore";
 
 const useSample = true;
 
@@ -59,33 +60,6 @@ export default function Graph() {
 	const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
 	const resetNodeCard = useStore(state => state.resetNodeCard);
 
-	function fetchNodeDefinition(activeNode: NodeShape) {
-		if (graphologyGraph.current != null) {
-			resetNodeCard();
-		
-			const screenCoords = graphRef.current.graph2ScreenCoords(activeNode.x, activeNode.y)
-			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
-			setCtxMenuPos(position[0], position[1]);
-
-			zoomToFitWithParams(2000, [activeNode], 350, 1);
-
-			setNodeCardTitle(activeNode.name);
-			setNodeCardVisibility(true);
-			
-			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, n, attr) => {
-				acc.push(attr.name);
-				return acc;
-			}, [] as string[]);
-
-			const parentTopic = relatedTopics[0];
-			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
-
-			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
-
-			getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
-		}
-	}
-
 	// Link relationship card state
 	const toggleLinkCardVisibility = useStore(state => state.toggleLinkCardVisibility);
 	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
@@ -117,9 +91,14 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
-	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
+	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
+	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
+	const nodeLabelOpacity = useRef<number | null>(null);
+
+	const nodeAttr = useRef<NodeAttributes[]>([]);
+
+	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -280,17 +259,21 @@ export default function Graph() {
 		(node as NodeShape).radius = radius;
 
 		// Ring (only for defined nodes)
-		const radiusOffset = activeLinkNodes.current.includes(node.id) ? 5 : 1;
-		bgCircle.arc(node.x as number, node.y as number, radius + radiusOffset, 0, 2 * Math.PI);
-		ctx.fillStyle = "#FFD3D4";
-		if (node.sharedNode)
-			ctx.fillStyle = "#F0C5FF";
+		const isDefined = nodeAttr.current.findIndex(n => n.id == node.id) === -1 ? false : true;
+		if (isDefined) {
+			const radiusOffset = radius * 0.4;
+			bgCircle.arc(node.x as number, node.y as number, radius + radiusOffset, 0, 2 * Math.PI);
+			ctx.fillStyle = "#FFD3D4";
+			if (node.sharedNode)
+				ctx.fillStyle = "#F0C5FF";
 
-		// Deactivated state
-		onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
+			// Deactivated state
+			onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
 
-		ctx.fill(bgCircle);
+			ctx.fill(bgCircle);
+		}
 
+		// Node
 		circle.arc(
 			node.x as number,
 			node.y as number,
@@ -314,12 +297,14 @@ export default function Graph() {
 		ctx.fill(circle);
 
 		// Text
-		ctx.fillStyle = `rgba(0,0,0,${1 - 0.1 / Math.pow(scale, 6)})`;
+		const textOpacity = 1 - 0.1 / Math.pow(scale, 6);
+		nodeLabelOpacity.current = textOpacity; // cache it
+		ctx.fillStyle = `rgba(0,0,0,${textOpacity})`;
 
-		onActiveLink(node, () => ctx.fillStyle = `rgba(225,225,225,${1 - 0.1 / Math.pow(scale, 6)})`);
+		onActiveLink(node, () => ctx.fillStyle = `rgba(225,225,225,${textOpacity})`);
 
 		const fontSize = 10;
-		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Inter`;
+		ctx.font = `500 ${fontSize / (1.2 * Math.sqrt(scale))}px Noto Sans`;
 		ctx.textAlign = "center";
 		ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
 		ctx.fillText(
@@ -329,6 +314,7 @@ export default function Graph() {
 		);
 	}
 
+	// Data fetchers
 	async function getTopics(
 		topic: string,
 		field: string,
@@ -422,6 +408,38 @@ export default function Graph() {
 		clearActiveNode();
 	}
 
+	async function fetchNodeDefinition(activeNode: NodeShape) {
+		if (graphologyGraph.current != null) {
+			resetNodeCard();
+		
+			const screenCoords = graphRef.current.graph2ScreenCoords(activeNode.x, activeNode.y)
+			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
+			setCtxMenuPos(position[0], position[1]);
+
+			zoomToFitWithParams(2000, [activeNode], 350, 1);
+
+			setNodeCardTitle(activeNode.name);
+			setNodeCardVisibility(true);
+			
+			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, _, attr) => {
+				acc.push(attr.name);
+				return acc;
+			}, [] as string[]);
+
+			const parentTopic = relatedTopics[0];
+			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
+
+			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
+
+			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+			addNodeAttr({
+				id: activeNode.id,
+				definition: description
+			});
+		}
+	}
+
+	// Graph ops
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
@@ -455,12 +473,6 @@ export default function Graph() {
 	function zoomBy(duration: number, scale: number) {
 		if (graphRef.current != null) {
 			graphRef.current.zoom(scale, duration);
-		}
-	}
-
-	function zoomToFit(duration: number, focusedNodes: NodeShape[]) {
-		if (graphRef.current != null) {
-			graphRef.current.zoomToFit(duration, 50, (n: NodeShape) => focusedNodes.map(_ => _.id).includes(n.id));
 		}
 	}
 
@@ -571,6 +583,7 @@ export default function Graph() {
 
 		console.log('%c Graphology Graph below:', 'color: red')
 		console.log(graphologyGraph.current?.nodes());
+		console.log(nodeAttr.current);
 	}
 
 	const graphologyGraph = useRef<GraphType | null>(null);
@@ -624,6 +637,19 @@ export default function Graph() {
 		}
 	}
 
+	function getNodeLabel(node: NodeShape): string {
+		if (nodeLabelOpacity.current! <= 0.1) {
+			return node.name
+		}
+
+
+		const i = nodeAttr.current.findIndex(n => n.id === node.id);
+		if (i != -1)
+			return nodeAttr.current[i]['definition'];
+
+		return 'Shift + Click or select `Define` from context menu'
+	}
+
 	return (
 		<div className="relative">
 			<div className='absolute bottom-5 z-10 flex gap-2'>
@@ -643,10 +669,11 @@ export default function Graph() {
 					onNodeHover={nodeHoverHandler}
 					nodeCanvasObject={nodeCanvasCustomizer}
 					nodeRelSize={10}
+					nodeLabel={getNodeLabel}
 
 					onLinkHover={linkHoverHandler}
 					onLinkClick={linkClickHandler}
-					linkCurvature={l => l.crossLink ? 0.2 : 0}
+					linkCurvature={l => l.crossLink ? 0.18 : 0}
 					linkColor={getLinkColor}
 					linkHoverPrecision={6}
 					linkWidth={getLinkWidth}

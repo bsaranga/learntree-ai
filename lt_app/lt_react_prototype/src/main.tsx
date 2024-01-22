@@ -13,10 +13,10 @@ import Experiments from './components/UtilPages/Experiments.tsx'
 // eslint-disable-next-line
 if ((window as any).__vars__.ISDEV) {
   import('simple-zustand-devtools').then(devtools => {
-    import('./store.ts').then(useStore => {
+    import('./stores/store.ts').then(useStore => {
       devtools.mountStoreDevtool('APP_STATE', useStore.default);
     });
-    import('./canvasStore.ts').then(useCanvasStore => {
+    import('./stores/canvasStore.ts').then(useCanvasStore => {
       devtools.mountStoreDevtool('CANVAS_STATE', useCanvasStore.default);
     })
   }) 

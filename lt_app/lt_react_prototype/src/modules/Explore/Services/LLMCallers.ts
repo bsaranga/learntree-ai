@@ -45,7 +45,7 @@ async function getNodeDefinition(
     parentTopic: string,
     relatedTopics: string | null,
     nodeCardDescriptionSetter: (description: string) => void,
-) {
+): Promise<string> {
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -85,6 +85,10 @@ async function getNodeDefinition(
 
     reader.releaseLock();
     console.log("Lock released...");
+    
+    return new Promise((resolve) => {
+        resolve(description);
+    });
 }
 
 

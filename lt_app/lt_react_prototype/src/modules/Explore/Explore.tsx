@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
-import useStore from "../../store";
+import useStore from "../../stores/store";
 import {
 	ImperativePanelHandle,
 	Panel,
 	PanelGroup,
 	PanelResizeHandle,
 } from "react-resizable-panels";
-import GraphSubject from "../../GraphSubject";
+import GraphSubject from "../../events/GraphSubject";
 import Graph from "./sub/Graph";
 import Buttton from "../../components/UtilComponents/Button";
 import { RocketLaunchIcon } from "@heroicons/react/24/outline";

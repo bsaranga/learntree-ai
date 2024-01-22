@@ -1,9 +1,9 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
 import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
 import Draggable from "../../../components/UtilComponents/Draggable";
-import { contextMenuActionTypes, descriptionClosed, onContextMenuAction } from "../../../events";
-import { createCustomEvent, publishEvent } from "../../../pubSub";
-import useStore from "../../../store"
+import { contextMenuActionTypes, descriptionClosed, onContextMenuAction } from "../../../events/TypedEvents";
+import { createCustomEvent, publishEvent } from "../../../events/PubSub";
+import useStore from "../../../stores/store"
 
 export default function SubContainer() {
     const contextMenuPos = useStore(state => ({ x: state.ctxX, y: state.ctxY }))
