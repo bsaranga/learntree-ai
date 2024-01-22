@@ -259,17 +259,21 @@ export default function Graph() {
 		(node as NodeShape).radius = radius;
 
 		// Ring (only for defined nodes)
-		const radiusOffset = activeLinkNodes.current.includes(node.id) ? 5 : 1;
-		bgCircle.arc(node.x as number, node.y as number, radius + radiusOffset, 0, 2 * Math.PI);
-		ctx.fillStyle = "#FFD3D4";
-		if (node.sharedNode)
-			ctx.fillStyle = "#F0C5FF";
+		const isDefined = nodeAttr.current.findIndex(n => n.id == node.id) === -1 ? false : true;
+		if (isDefined) {
+			const radiusOffset = radius * 0.4;
+			bgCircle.arc(node.x as number, node.y as number, radius + radiusOffset, 0, 2 * Math.PI);
+			ctx.fillStyle = "#FFD3D4";
+			if (node.sharedNode)
+				ctx.fillStyle = "#F0C5FF";
 
-		// Deactivated state
-		onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
+			// Deactivated state
+			onActiveLink(node, () => ctx.fillStyle = '#f0ece9');
 
-		ctx.fill(bgCircle);
+			ctx.fill(bgCircle);
+		}
 
+		// Node
 		circle.arc(
 			node.x as number,
 			node.y as number,
