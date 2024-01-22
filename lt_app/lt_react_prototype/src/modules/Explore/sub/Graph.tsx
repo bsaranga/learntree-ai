@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeShape } from "../../../types/GraphTypes";
+import { GraphShape, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
@@ -18,9 +18,9 @@ import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
 import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
-import { useMetaGraphSelector } from "../../../stores/metaGraphStore";
+import { addNodeAttr as __addNodeAttr, withContext } from "../Utils/NodeAttrStore";
 
-const useSample = false;
+const useSample = true;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -66,8 +66,6 @@ export default function Graph() {
 	const setLinkCardDescription = useStore(state => state.setLinkCardDescription);
 	const resetLinkCard = useStore(state => state.resetLinkCard);
 
-	const metaGraphSelector = useMetaGraphSelector();
-
 	function clearDescriptionMode() {
 		// Links
 		resetLinkCard();
@@ -93,10 +91,14 @@ export default function Graph() {
 		height: 0,
 	});
 
-	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? __nodes : []);
-	const [links, setLinks] = useState<LinkShape[]>(useSample ? __links : []);
+	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
+	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 	const nodeLabelOpacity = useRef<number | null>(null);
+
+	const nodeAttr = useRef<NodeAttributes[]>([]);
+
+	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -402,7 +404,7 @@ export default function Graph() {
 		clearActiveNode();
 	}
 
-	function fetchNodeDefinition(activeNode: NodeShape) {
+	async function fetchNodeDefinition(activeNode: NodeShape) {
 		if (graphologyGraph.current != null) {
 			resetNodeCard();
 		
@@ -425,7 +427,11 @@ export default function Graph() {
 
 			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
 
-			getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+			addNodeAttr({
+				id: activeNode.id,
+				definition: description
+			});
 		}
 	}
 
@@ -573,6 +579,7 @@ export default function Graph() {
 
 		console.log('%c Graphology Graph below:', 'color: red')
 		console.log(graphologyGraph.current?.nodes());
+		console.log(nodeAttr.current);
 	}
 
 	const graphologyGraph = useRef<GraphType | null>(null);
@@ -627,9 +634,16 @@ export default function Graph() {
 	}
 
 	function getNodeLabel(node: NodeShape): string {
-		// if node has definition, fetch it
-		//const def = metaGraphSelector.getNodeDefinition(node.id)?.definition;
-		return node.name
+		if (nodeLabelOpacity.current! <= 0.1) {
+			return node.name
+		}
+
+
+		const i = nodeAttr.current.findIndex(n => n.id === node.id);
+		if (i != -1)
+			return nodeAttr.current[i]['definition'];
+
+		return 'Shift + Click or select `Define` from context menu'
 	}
 
 	return (

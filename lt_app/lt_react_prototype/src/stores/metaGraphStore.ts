@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { devtools } from 'zustand/middleware'
 
 interface INodeDefinition {
     id: string;
@@ -26,9 +27,11 @@ function addOrUpdateNodeDefinition(id: string, definition: string, state: IMetaG
     } else return { nodeDefinitions: [...state.nodeDefinitions, { id: id, definition: definition }]}
 }
 
-const useMetaGraphStore = create<IMetaGraphState & IMetaGraphActions>((set) => ({
+const useMetaGraphStore = create(devtools<IMetaGraphState & IMetaGraphActions>((set) => ({
     nodeDefinitions: [],
     addNodeDefinition: (id: string, description: string) => set(state => addOrUpdateNodeDefinition(id, description, state)),
+}), {
+    name: "meta_graph_store",
 }))
 
 function useMetaGraphSelector(): IMetaGraphSelector {
