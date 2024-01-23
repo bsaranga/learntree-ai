@@ -15,12 +15,12 @@ import { nodes as __nodes, links as __links } from '../../../assets/sample_datas
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
-import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
+import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, withContext } from "../Utils/NodeAttrStore";
 
-const useSample = true;
+const useSample = false;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -108,12 +108,7 @@ export default function Graph() {
 
 	// Set Graphology Graph On Init
 	useEffect(() => {
-		if (nodes.length > 0 && links.length > 0 && graphologyGraph.current == null)
-			setGraphologyGraph();
-		else if (graphologyGraph.current != null) {
-			// set on subsequent renders
-			setGraphologyGraph();
-		}
+		setGraphologyGraph();
 	}, [nodes, links, setGraphologyGraph])
 
 	// Canvas pan external event listeners
@@ -187,7 +182,7 @@ export default function Graph() {
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();
-				zoomBy(1000, 1.5);
+				zoomBy(1000, 1.8);
 		});
 
 		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
@@ -416,7 +411,7 @@ export default function Graph() {
 			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
 			setCtxMenuPos(position[0], position[1]);
 
-			zoomToFitWithParams(2000, [activeNode], 350, 1);
+			zoomToFitWithParams(2000, [activeNode], 450, 1);
 
 			setNodeCardTitle(activeNode.name);
 			setNodeCardVisibility(true);
@@ -546,7 +541,7 @@ export default function Graph() {
 		const paddingFactor = normalize(length, getLengthBetween({ x: bbox.x[0], y: bbox.y[0] }, { x: bbox.x[1], y: bbox.y[1] })/2);
 		//zoomToFit(1500, [link.source, link.target]);
 		console.log(paddingFactor)
-		zoomToFitWithParams(2000, [link.source, link.target], 120, (paddingFactor >= 0.5 && paddingFactor <= 0.5) ? paddingFactor : 1);
+		zoomToFitWithParams(2000, [link.source, link.target], 400, (paddingFactor >= 0 && paddingFactor <= 0.5) ? 0.8 : 1);
 		console.log(`Padding Factor: ${paddingFactor}\nFinal Padding: ${0.1 * paddingFactor * 200}`)
 
 		setActiveLink(link);
