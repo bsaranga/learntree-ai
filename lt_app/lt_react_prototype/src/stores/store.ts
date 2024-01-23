@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { GraphShape } from '../types/GraphTypes';
+import { __setApiStreamState } from '../globalState';
 
 
 interface LinkRelationship {
@@ -14,6 +15,10 @@ interface LinkRelationshipTitle {
 }
 
 interface IState {
+    // General
+    streaming: boolean,
+    setStreaming: (isStreaming: boolean) => void,
+
     // Fields
     topic: string,
     field: string,
@@ -87,6 +92,13 @@ function resetLinkCard(state: IState): Partial<IState> {
 }
 
 const useStore = create(devtools<IState>((set) => ({
+  // General
+  streaming: false,
+  setStreaming: (isStreaming: boolean) => {
+    __setApiStreamState(isStreaming);
+    return set({ streaming: isStreaming })
+  },
+
   // Fields
   topic: "atoms",
   field: "physics",

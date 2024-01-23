@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
+import { GraphShape, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
@@ -15,12 +15,12 @@ import { nodes as __nodes, links as __links } from '../../../assets/sample_datas
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
-import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCallers";
+import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
-import { addNodeAttr as __addNodeAttr, withContext } from "../Utils/NodeAttrStore";
+import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 
-const useSample = true;
+const useSample = false;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -49,6 +49,9 @@ export default function Graph() {
 	// Canvas State
 	const setPanState = usePanStateSetter();
 	const setRelativePanCoord = useCanvasStore(state => state.setRelativePanCoord);
+
+	// API State
+	const setStreaming = useStore(state => state.setStreaming);
 
 	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
@@ -97,8 +100,10 @@ export default function Graph() {
 	const nodeLabelOpacity = useRef<number | null>(null);
 
 	const nodeAttr = useRef<NodeAttributes[]>([]);
+	const linkAttr = useRef<LinkAttributes[]>([]);
 
 	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
+	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr });
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -108,12 +113,7 @@ export default function Graph() {
 
 	// Set Graphology Graph On Init
 	useEffect(() => {
-		if (nodes.length > 0 && links.length > 0 && graphologyGraph.current == null)
-			setGraphologyGraph();
-		else if (graphologyGraph.current != null) {
-			// set on subsequent renders
-			setGraphologyGraph();
-		}
+		setGraphologyGraph();
 	}, [nodes, links, setGraphologyGraph])
 
 	// Canvas pan external event listeners
@@ -187,7 +187,7 @@ export default function Graph() {
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();
-				zoomBy(1000, 1.5);
+				zoomBy(1000, 1.8);
 		});
 
 		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
@@ -416,7 +416,7 @@ export default function Graph() {
 			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
 			setCtxMenuPos(position[0], position[1]);
 
-			zoomToFitWithParams(2000, [activeNode], 350, 1);
+			zoomToFitWithParams(2000, [activeNode], 450, 1);
 
 			setNodeCardTitle(activeNode.name);
 			setNodeCardVisibility(true);
@@ -431,7 +431,10 @@ export default function Graph() {
 
 			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
 
+			setStreaming(true);
 			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+			setStreaming(false);
+			
 			addNodeAttr({
 				id: activeNode.id,
 				definition: description
@@ -532,7 +535,7 @@ export default function Graph() {
 		} else highlightedLink.current = null;
 	}
 
-	function linkClickHandler(link: LinkShape) {
+	async function linkClickHandler(link: LinkShape) {
 		clearDescriptionMode();
 		
 		const midPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
@@ -546,7 +549,7 @@ export default function Graph() {
 		const paddingFactor = normalize(length, getLengthBetween({ x: bbox.x[0], y: bbox.y[0] }, { x: bbox.x[1], y: bbox.y[1] })/2);
 		//zoomToFit(1500, [link.source, link.target]);
 		console.log(paddingFactor)
-		zoomToFitWithParams(2000, [link.source, link.target], 120, (paddingFactor >= 0.5 && paddingFactor <= 0.5) ? paddingFactor : 1);
+		zoomToFitWithParams(2000, [link.source, link.target], 400, (paddingFactor >= 0 && paddingFactor <= 0.5) ? 0.8 : 1);
 		console.log(`Padding Factor: ${paddingFactor}\nFinal Padding: ${0.1 * paddingFactor * 200}`)
 
 		setActiveLink(link);
@@ -557,7 +560,16 @@ export default function Graph() {
 
 		setLinkCardTitle(sourceNodeName, targetNodeName);
 		toggleLinkCardVisibility();
-		getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
+
+		setStreaming(true);
+		const description = await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
+		setStreaming(false);
+
+		addLinkAttr({
+			source: link.source,
+			target: link.target,
+			definition: description
+		})
 	}
 
 	// Debug
@@ -584,6 +596,7 @@ export default function Graph() {
 		console.log('%c Graphology Graph below:', 'color: red')
 		console.log(graphologyGraph.current?.nodes());
 		console.log(nodeAttr.current);
+		console.log(linkAttr.current)
 	}
 
 	const graphologyGraph = useRef<GraphType | null>(null);
@@ -594,12 +607,12 @@ export default function Graph() {
 	function getLinkColor(link: LinkShape) {
 		let defaultColor = '#C2D3EF';
 
-		if (activeLink.current == null) {
+		/* if (activeLink.current == null) {
 
 			if (link.crossLink && link != highlightedLink.current)
 				defaultColor = '#457B9D';
 
-		} else defaultColor = "#f0ece9"
+		} else defaultColor = "#f0ece9" */
 			
 		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			defaultColor = '#FA97A4';
@@ -611,6 +624,9 @@ export default function Graph() {
 	function getLinkWidth(link: LinkShape) {
 		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			return 4
+		}
+		if (linkAttr.current.findIndex(l => l.source === link.source && l.target === link.target) != -1) {
+			return 2.5;
 		}
 		return 1;
 	}
@@ -635,6 +651,14 @@ export default function Graph() {
 				setBBoxOff(1);
 			} else setBBoxOff(0);
 		}
+	}
+
+	function getLinkLabel(link: LinkShape): string {
+		const i = linkAttr.current.findIndex(l => l.source === link.source && l.target === link.target);
+		if (i != -1)
+			return linkAttr.current[i]['definition'];
+
+		return 'Shift + Click or select `Define` from context menu'
 	}
 
 	function getNodeLabel(node: NodeShape): string {
@@ -677,6 +701,8 @@ export default function Graph() {
 					linkColor={getLinkColor}
 					linkHoverPrecision={6}
 					linkWidth={getLinkWidth}
+					linkLabel={getLinkLabel}
+
 					graphData={{ nodes: nodes, links: links }}
 					onRenderFramePre={() => {
 						detectOffScreenActiveNode();

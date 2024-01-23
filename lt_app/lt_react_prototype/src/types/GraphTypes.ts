@@ -9,7 +9,13 @@ interface NodeShape {
 
 interface NodeAttributes {
     id: string,
-    [key: string]: string,
+    [key: string]: any,
+}
+
+interface LinkAttributes {
+    source: string,
+    target: string,
+    [key: string]: any,
 }
 
 interface SimpleLink {
@@ -46,4 +52,4 @@ interface BoundingBox {
     y2: number,
 }
 
-export type { NodeShape, NodeAttributes, LinkShape, SimpleLink, PathObject, GraphShape, Point, BoundingBox }
+export type { NodeShape, NodeAttributes, LinkAttributes, LinkShape, SimpleLink, PathObject, GraphShape, Point, BoundingBox }

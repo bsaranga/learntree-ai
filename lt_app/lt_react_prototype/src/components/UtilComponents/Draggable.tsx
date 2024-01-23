@@ -5,7 +5,15 @@ interface Position {
     y: number,
 }
 
-export default function Draggable({ children, initialPos, parentName, relativeParent }: { children: React.ReactElement, initialPos?: Position, parentName?: string, relativeParent?: boolean }) {
+interface IDraggable {
+    children: React.ReactElement, 
+    initialPos?: Position, 
+    parentName?: string, 
+    relativeParent?: boolean
+    busy?: boolean,
+}
+
+export default function Draggable({ children, initialPos, parentName, relativeParent, busy = false }: IDraggable) {
     
     if ((children as any).length != undefined) {
         throw new Error("Only a single child is accepted for Draggable");
@@ -74,19 +82,23 @@ export default function Draggable({ children, initialPos, parentName, relativePa
         <div
             ref={divRef}
             onPointerDown={e => {
-                setOffset({x: e.clientX, y: e.clientY});
-                setDragging(true);
+                if (!busy) {
+                    setOffset({x: e.clientX, y: e.clientY});
+                    setDragging(true);
+                }
             }}
             onPointerUp={() => {
-                setDragging(false)
-                positionCache.current.x = position.x;
-                positionCache.current.y = position.y;
+                if (!busy) {
+                    setDragging(false)
+                    positionCache.current.x = position.x;
+                    positionCache.current.y = position.y;
+                }
             }}
             style={{
                 position: "absolute",
                 top: position.y,
                 left: position.x,
-                cursor: 'move'
+                cursor: busy ? 'wait' : 'move'
             }}>
                 { children }
         </div>
