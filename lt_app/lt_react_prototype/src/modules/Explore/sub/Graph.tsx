@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
+import { GraphShape, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
@@ -18,8 +18,7 @@ import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
 import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
-import { addNodeAttr as __addNodeAttr, withContext } from "../Utils/NodeAttrStore";
-import { __getApiStreamState } from "../../../globalState";
+import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 
 const useSample = false;
 
@@ -101,8 +100,10 @@ export default function Graph() {
 	const nodeLabelOpacity = useRef<number | null>(null);
 
 	const nodeAttr = useRef<NodeAttributes[]>([]);
+	const linkAttr = useRef<LinkAttributes[]>([]);
 
 	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
+	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr });
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -561,8 +562,14 @@ export default function Graph() {
 		toggleLinkCardVisibility();
 
 		setStreaming(true);
-		await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
+		const description = await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
 		setStreaming(false);
+
+		addLinkAttr({
+			source: link.source,
+			target: link.target,
+			definition: description
+		})
 	}
 
 	// Debug
@@ -589,6 +596,7 @@ export default function Graph() {
 		console.log('%c Graphology Graph below:', 'color: red')
 		console.log(graphologyGraph.current?.nodes());
 		console.log(nodeAttr.current);
+		console.log(linkAttr.current)
 	}
 
 	const graphologyGraph = useRef<GraphType | null>(null);
@@ -599,12 +607,12 @@ export default function Graph() {
 	function getLinkColor(link: LinkShape) {
 		let defaultColor = '#C2D3EF';
 
-		if (activeLink.current == null) {
+		/* if (activeLink.current == null) {
 
 			if (link.crossLink && link != highlightedLink.current)
 				defaultColor = '#457B9D';
 
-		} else defaultColor = "#f0ece9"
+		} else defaultColor = "#f0ece9" */
 			
 		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			defaultColor = '#FA97A4';
@@ -616,6 +624,9 @@ export default function Graph() {
 	function getLinkWidth(link: LinkShape) {
 		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			return 4
+		}
+		if (linkAttr.current.findIndex(l => l.source === link.source && l.target === link.target) != -1) {
+			return 2.5;
 		}
 		return 1;
 	}
@@ -640,6 +651,14 @@ export default function Graph() {
 				setBBoxOff(1);
 			} else setBBoxOff(0);
 		}
+	}
+
+	function getLinkLabel(link: LinkShape): string {
+		const i = linkAttr.current.findIndex(l => l.source === link.source && l.target === link.target);
+		if (i != -1)
+			return linkAttr.current[i]['definition'];
+
+		return 'Shift + Click or select `Define` from context menu'
 	}
 
 	function getNodeLabel(node: NodeShape): string {
@@ -682,6 +701,8 @@ export default function Graph() {
 					linkColor={getLinkColor}
 					linkHoverPrecision={6}
 					linkWidth={getLinkWidth}
+					linkLabel={getLinkLabel}
+
 					graphData={{ nodes: nodes, links: links }}
 					onRenderFramePre={() => {
 						detectOffScreenActiveNode();

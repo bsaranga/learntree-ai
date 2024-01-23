@@ -5,7 +5,7 @@ async function getLinkRelationship(
     source: string,
     target: string,
     linkCardDescriptionSetter: (description: string) => void,
-) {
+): Promise<string> {
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -37,6 +37,9 @@ async function getLinkRelationship(
 
     reader.releaseLock();
     console.log("Lock released...");
+    return new Promise((resolve) => {
+        resolve(description);
+    });
 }
 
 async function getNodeDefinition(
