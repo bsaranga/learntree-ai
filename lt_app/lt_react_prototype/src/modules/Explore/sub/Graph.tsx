@@ -19,6 +19,7 @@ import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, withContext } from "../Utils/NodeAttrStore";
+import { __getApiStreamState } from "../../../globalState";
 
 const useSample = false;
 
