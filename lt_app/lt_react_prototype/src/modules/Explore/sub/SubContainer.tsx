@@ -10,6 +10,9 @@ export default function SubContainer() {
     const contextVisibility = useStore(state => state.showCtxMenu);
     const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
 
+    // API State
+    const isStreaming = useStore(state => state.streaming);
+
     // Link labels
     const activeLinkLabelVisibility = useStore(state => state.linkCardVisibility);
     const linkRelationTitle = useStore(state => state.linkCardTitle);
@@ -43,7 +46,7 @@ export default function SubContainer() {
             }
             {
                 (activeLinkLabelVisibility && linkRelationTitle.source != '' && linkRelationTitle.target != '') &&
-                <Draggable relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
+                <Draggable busy={isStreaming} relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard source={linkRelationTitle.source} target={linkRelationTitle.target} description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
@@ -53,7 +56,7 @@ export default function SubContainer() {
             }
             {
                 (nodeDefVisibility && nodeCardTitle != '') &&
-                <Draggable relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
+                <Draggable busy={isStreaming} relativeParent={true} parentName="__graphContainer" initialPos={{ x: contextMenuPos.x, y: contextMenuPos.y }}>
                     <DescriptionCard source={nodeCardTitle} target={''} description={nodeCardDescription} toggleVisibility={() => {
                         setNodeCardVisibility(false);
                         setNodeCardDescription('');

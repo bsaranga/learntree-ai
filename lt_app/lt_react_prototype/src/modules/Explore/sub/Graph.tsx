@@ -50,6 +50,9 @@ export default function Graph() {
 	const setPanState = usePanStateSetter();
 	const setRelativePanCoord = useCanvasStore(state => state.setRelativePanCoord);
 
+	// API State
+	const setStreaming = useStore(state => state.setStreaming);
+
 	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
 	const toggleCtxMenu = useStore(state => state.toggleCtxMenu);
@@ -426,7 +429,10 @@ export default function Graph() {
 
 			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
 
+			setStreaming(true);
 			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+			setStreaming(false);
+			
 			addNodeAttr({
 				id: activeNode.id,
 				definition: description
@@ -527,7 +533,7 @@ export default function Graph() {
 		} else highlightedLink.current = null;
 	}
 
-	function linkClickHandler(link: LinkShape) {
+	async function linkClickHandler(link: LinkShape) {
 		clearDescriptionMode();
 		
 		const midPoint = getMidPoint({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
@@ -552,7 +558,10 @@ export default function Graph() {
 
 		setLinkCardTitle(sourceNodeName, targetNodeName);
 		toggleLinkCardVisibility();
-		getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
+
+		setStreaming(true);
+		await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
+		setStreaming(false);
 	}
 
 	// Debug

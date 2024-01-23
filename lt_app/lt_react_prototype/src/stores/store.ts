@@ -14,6 +14,10 @@ interface LinkRelationshipTitle {
 }
 
 interface IState {
+    // General
+    streaming: boolean,
+    setStreaming: (isStreaming: boolean) => void,
+
     // Fields
     topic: string,
     field: string,
@@ -87,6 +91,10 @@ function resetLinkCard(state: IState): Partial<IState> {
 }
 
 const useStore = create(devtools<IState>((set) => ({
+  // General
+  streaming: false,
+  setStreaming: (isStreaming: boolean) => set({ streaming: isStreaming }),
+
   // Fields
   topic: "atoms",
   field: "physics",
