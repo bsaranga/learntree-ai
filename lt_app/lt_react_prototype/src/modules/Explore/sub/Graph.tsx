@@ -20,7 +20,7 @@ import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 
-const useSample = false;
+const useSample = true;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -30,6 +30,8 @@ function hideGraphLabel() {
 export default function Graph() {
     const sha256 = new hashes.SHA256;
 	const graphRef = useRef<any | null>(null);
+	const internalCanvasOffset = useRef<{top: number, left: number}>({top: 0, left: 0});
+	const internalCanvasOffsetPadding = 2;
 
 	const activeNode = useRef<NodeShape | null>(null);
 	const setActiveNode = (node: NodeShape) => { activeNode.current = node; };
@@ -118,7 +120,13 @@ export default function Graph() {
 
 	// Canvas pan external event listeners
 	useLayoutEffect(() => {
+		console.log('use layout effect exec')
 		const canvasElement = document.getElementsByTagName('canvas').item(0);
+		const canvasBoundingClientRect = canvasElement?.getBoundingClientRect();
+		internalCanvasOffset.current.top = canvasBoundingClientRect?.top ?? 0;
+		internalCanvasOffset.current.left = canvasBoundingClientRect?.left ?? 0
+		internalCanvasOffset.current.top += internalCanvasOffsetPadding;
+		internalCanvasOffset.current.left += internalCanvasOffsetPadding;
 
 		canvasElement?.addEventListener('pointerdown', pointerDownListener);
 		function pointerDownListener(event: PointerEvent) {
@@ -507,7 +515,7 @@ export default function Graph() {
 			setActiveNode(node);
 			hideGraphLabel();
 			toggleCtxMenu();
-			setCtxMenuPos(event.clientX - 12, event.clientY - 55);
+			setCtxMenuPos(event.clientX - internalCanvasOffset.current.left, event.clientY - internalCanvasOffset.current.top);
 		}
 	}
 
