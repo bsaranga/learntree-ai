@@ -114,6 +114,7 @@ relationshipPrompt = ChatPromptTemplate.from_template(
     Explain the conceptual relationship between {source} and {target} with respect to the field of {field}. 
     Do not repeat the field in the response.
     Limit the response to 35 words or less.
+    In your response enclose any concept, topic, or entity with underscores.
     """
 )
 
@@ -138,6 +139,23 @@ definitionAligedToListPrompt = ChatPromptTemplate.from_template(
     """
 )
 
+resolveTopicFieldFromPrompt = ChatPromptTemplate.from_template(
+    """
+    Based on the following prompt from the user:
+    {prompt}
+    
+    Step 1: (NO OUTPUT)
+    Resolve the topic the user wants to learn about and the most suitable field of study to which the topic belongs to.
+    
+    Step 2: (OUTPUT)
+    Next provide a list of suitable topic/field pairs that were resolved earlier based on the user's prompt.
+    Keep the topics and fields very short and concise.
+    
+    FOLLOW THIS FORMAT:
+    [topic: 'the resolved topic', field: 'the resolved field']
+    """
+)
+
 starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMessage])
 firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
 subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
@@ -153,6 +171,7 @@ add_routes(app, subsequentPrompt | model | output_parser | clean_and_lowercase, 
 add_routes(app, relationshipPrompt | model | StrOutputParser(), path="/relationship")
 add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition")
 add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
+add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/from-prompt")
 
 if __name__ == "__main__":
     import uvicorn
