@@ -50,7 +50,7 @@ export default function Explore() {
 	}
 
 	return (
-		<div id="viewRoot" className="border-2 p-2 flex flex-col h-screen">
+		<div id="viewRoot" className="px-2 flex flex-col h-screen">
 			<div className="flex gap-2 items-center">
 				{/* <input
 					value={topic}

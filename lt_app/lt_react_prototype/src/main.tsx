@@ -8,6 +8,7 @@ import DesignSystem from './components/UtilPages/DesignSys.tsx'
 import Login from './pages/Login.tsx'
 import Experiments from './components/UtilPages/Experiments.tsx'
 import { __initializeGlobalState } from './globalState.ts'
+import PromptInputDesign from './components/UtilPages/PromptInputDesign.tsx'
 
 (window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }
 
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
   {
     path: "/experiments",
     element: <Experiments/>
+  },
+  {
+    path: "/prompt-design",
+    element: <PromptInputDesign/>
   }
 ]);
 

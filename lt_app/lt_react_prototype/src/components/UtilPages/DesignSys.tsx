@@ -5,7 +5,7 @@ import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
 import Spinner from "../UtilComponents/Spinner";
 import Toast from "../UtilComponents/Toast";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "../UtilComponents/Input";
 import ContextMenu from "../UtilComponents/ContextMenu";
 import DescriptionCard from "../UtilComponents/DescriptionCard";
@@ -14,6 +14,8 @@ import Draggable from "../UtilComponents/Draggable";
 export default function DesignSystem() {
 	document.title = "Design System";
 	const [busyState, setBusyState] = useState(false);
+	const draggableContainer = useRef<HTMLDivElement | null>(null);
+	const [draggableContainerBoundary, setDraggableContainerBoundary] = useState<DOMRect | undefined>(draggableContainer.current?.getBoundingClientRect());
 
 	function inputOnChange(text: string) {
 		console.log(text);
@@ -319,8 +321,10 @@ export default function DesignSystem() {
 				</div>
 				<div className="ml-8">
 					<div className="mb-2 text-2xl">Description Cards</div>
-					<div className="___container mt-4 mb-8 flex gap-4">
-						<Draggable parentName="___container">
+					<div ref={draggableContainer} className="___container mt-4 mb-8 flex gap-4 border-2 w-[50%] h-72">
+						<Draggable parentName="___container" initialPos={{ 
+							x: draggableContainerBoundary?.x ?? 0, 
+							y: draggableContainerBoundary?.y ?? 0 }}>
 							<DescriptionCard source="momentum effects + a  very long title" target="mass and velocity + a very long long title" toggleVisibility={() => console.log('closing...')} description="Momentum is the product of mass and velocity; greater mass at a given velocity results in greater momentum." />
 						</Draggable>
 					</div>
