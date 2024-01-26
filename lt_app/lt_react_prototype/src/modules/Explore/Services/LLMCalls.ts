@@ -1,4 +1,6 @@
-import { stringParser } from "../../../parsers/stringParser";
+import { Dispatch, SetStateAction } from "react";
+import { conceptMapPairParser, stringParser } from "../../../parsers/stringParsers";
+import { TopicFieldPair } from "../../../types/LLMResponses";
 
 async function getLinkRelationship(
     field: string,
@@ -94,5 +96,38 @@ async function getNodeDefinition(
     });
 }
 
+async function getConceptMaps(
+    prompt: string, stateSetter: Dispatch<SetStateAction<TopicFieldPair[]>>
+): Promise<void> {
+    const headers = new Headers();
+    headers.set("Content-Type", "text/event-stream");
 
-export { getLinkRelationship, getNodeDefinition }
+    const path: string = "/gpt/from-prompt/stream";
+
+    const bodyStr: string = JSON.stringify({
+        input: {
+            prompt: prompt
+        },
+    })
+
+    const response = await fetch(path, {
+        method: "POST",
+        headers: headers,
+        body: bodyStr,
+    });
+
+    const reader = response
+        .body!.pipeThrough(new TextDecoderStream())
+        .getReader();
+
+    for await (const result of conceptMapPairParser(reader)) {
+        console.log(result);
+        stateSetter(state => [...state, result]);
+    }
+
+    reader.releaseLock();
+    console.log("Lock released...");
+}
+
+
+export { getLinkRelationship, getNodeDefinition, getConceptMaps }
