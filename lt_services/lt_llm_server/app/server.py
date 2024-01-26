@@ -141,18 +141,24 @@ definitionAligedToListPrompt = ChatPromptTemplate.from_template(
 
 resolveTopicFieldFromPrompt = ChatPromptTemplate.from_template(
     """
+    Only respond with a list of topic/field pairs. Follow the instructions within parenthesis
+    given in the steps below.
+    
     Based on the following prompt from the user:
     {prompt}
     
-    Step 1: (NO OUTPUT)
+    Step 1: (Do not output any result)
     Resolve the topic the user wants to learn about and the most suitable field of study to which the topic belongs to.
+    The topic should be short and concise. The field should be short and concise.
     
-    Step 2: (OUTPUT)
+    Step 2: (Output the results of this step)
     Next provide a list of suitable topic/field pairs that were resolved earlier based on the user's prompt.
     Keep the topics and fields very short and concise.
     
     FOLLOW THIS FORMAT:
     [topic: 'the resolved topic', field: 'the resolved field']
+    
+    Give multiple results.
     """
 )
 
