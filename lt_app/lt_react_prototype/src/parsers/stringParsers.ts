@@ -1,0 +1,42 @@
+import { TopicFieldPair } from "../types/LLMResponses";
+
+export async function* stringParser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
+	while (true) {
+		const { value, done } = await reader.read();
+		if (done) break;
+        const regex = /data:\s+"([^"]+)"/g;
+        let match;
+        while ((match = regex.exec(value)) !== null) {
+            yield match[1];   
+        }
+	}
+}
+
+export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<TopicFieldPair> {
+	let cache = "";
+    const regexPattern = /\[topic: '([^']+)', field: '([^']+)'\]/;
+    while (true) {
+		const { value, done } = await reader.read();
+		if (done) break;
+        const regex = /data:\s+"([^"]+)"/g;
+        let match;
+        while ((match = regex.exec(value)) !== null) {
+            cache += match[1];
+            if (cache.includes('\\n')) {
+                let element = cache.split('\\n');
+                const matchResult = regexPattern.exec(element[0]);
+                yield {
+                    topic: matchResult![1],
+                    field: matchResult![2],
+                };
+                cache = ''
+            } else if (cache.endsWith(']')) {
+                const matchResult = regexPattern.exec(cache);
+                yield {
+                    topic: matchResult![1],
+                    field: matchResult![2],
+                }
+            }
+        }
+	}
+}

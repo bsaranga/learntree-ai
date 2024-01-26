@@ -1,8 +1,12 @@
+import { useEffect, useState } from "react";
 import ConceptMapLink from "../UtilComponents/ConceptMapLink";
 import Prompter from "../UtilComponents/Prompter";
 import ResponseCard from "../UtilComponents/ResponseCard";
+import { subscribe } from "../../events/PubSub";
+import { getConceptMaps } from "../../modules/Explore/Services/LLMCalls";
+import { TopicFieldPair } from "../../types/LLMResponses";
 
-export default function PromptInputDesign() {
+export default function ChatInterface() {
 
     const defaultResponse = <>
     LearnTree is all about exploring knowledge with the use of <strong>concept maps</strong>. 
@@ -17,6 +21,19 @@ export default function PromptInputDesign() {
      best for exploring academic fields of study, it may not perform well for news and current events.
     </>
 
+    const [conceptMaps, setConceptMaps] = useState<TopicFieldPair[]>([]);
+
+    useEffect(() => {
+        const explorSubscriber = subscribe('explore', ({detail}) => {
+            console.log(detail.prompt);
+            getConceptMaps(detail.prompt, setConceptMaps);
+        });
+
+        return () => {
+            explorSubscriber.unsubscribe();
+        }
+    })
+
     return (
     <>
         <div className="h-screen flex flex-col justify-end items-center">
@@ -25,8 +42,7 @@ export default function PromptInputDesign() {
                 <ResponseCard userQuestion={true} response="What is the Big Bang?"/>
                 <ResponseCard userQuestion={false} response="Here are some concept maps that you can explore...">
                     {
-                        [<ConceptMapLink key={1} topic="The Big Bang" field="Cosmology"/>,
-                        <ConceptMapLink key={2} topic="Extinction of dinosaurs" field="Paleontology"/>]
+                        conceptMaps.map(({topic, field}, i) => <ConceptMapLink key={i} topic={topic} field={field}/>)
                     }
                 </ResponseCard>
             </div>
