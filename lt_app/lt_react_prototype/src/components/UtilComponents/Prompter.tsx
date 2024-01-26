@@ -11,7 +11,7 @@ export default function Prompter() {
 					</Buttton>
 				</div>
 				<input
-					className="border-2 py-2 px-4 rounded-md h-16 w-full focus:outline-none focus:border-slate-400"
+					className="border-2 py-2 px-4 rounded-md h-16 w-full focus:outline-none focus:border-slate-400 text-lg"
 					placeholder="What do you want to learn?"
 					type="text"
 				/>
