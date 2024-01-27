@@ -6,10 +6,12 @@ import { subscribe } from "../events/PubSub";
 import { getConceptMaps } from "../modules/Explore/Services/LLMCalls";
 import { TopicFieldPair } from "../types/LLMResponses";
 import { IChatEntry } from "../types/ChatInterface";
+import { Link } from "react-router-dom";
 
 export default function ChatInterface() {
 
     const [messageContainerHeight, setMessageContainerHeight] = useState<number>(0);
+
     useLayoutEffect(() => {
         const header = document.getElementById('header');
         const chatInterface = document.getElementById('chatInterface');
@@ -38,7 +40,14 @@ export default function ChatInterface() {
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
 
     useEffect(() => {
-        console.log('fired...')
+        setChatHistory([{
+            fromUser: false,
+            text: 'Here are some concept maps...',
+            conceptMaps: [{
+                topic: 'wave-particle duality',
+                field: 'quantum physics'
+            }]
+        }])
         const explorSubscriber = subscribe('explore', ({detail}) => {
             cacheConceptMaps([]);
             setChatHistory(prev => [...prev, { fromUser: true, text: detail.prompt }])
@@ -67,7 +76,7 @@ export default function ChatInterface() {
                     chatHistory.map((entry, i) => (
                         <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({topic, field}, i) => <ConceptMapLink key={i} topic={topic} field={field}/>)
+                            entry.conceptMaps?.map(({topic, field}, i) => <Link key={i} to='/explore'><ConceptMapLink onClick={() => {}} key={i} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )
