@@ -1,0 +1,83 @@
+import { useEffect, useLayoutEffect, useState } from "react";
+import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
+import Prompter from "../components/UtilComponents/Prompter";
+import ResponseCard from "../components/UtilComponents/ResponseCard";
+import { subscribe } from "../events/PubSub";
+import { getConceptMaps } from "../modules/Explore/Services/LLMCalls";
+import { TopicFieldPair } from "../types/LLMResponses";
+import { IChatEntry } from "../types/ChatInterface";
+import { Link } from "react-router-dom";
+
+export default function ChatInterface() {
+
+    const [messageContainerHeight, setMessageContainerHeight] = useState<number>(0);
+
+    useLayoutEffect(() => {
+        const header = document.getElementById('header');
+        const chatInterface = document.getElementById('chatInterface');
+        const promptArea = document.getElementById('promptArea');
+
+        if (header != null && chatInterface != null && promptArea != null) {
+            const messageContainerHeight = chatInterface.clientHeight - header.clientHeight - promptArea.clientHeight;
+            setMessageContainerHeight(messageContainerHeight);
+        }
+    })
+
+    const defaultResponse = <>
+    LearnTree is all about exploring knowledge with the use of <strong>concept maps</strong>. 
+    Concept maps are quite similar to mind maps but they are laid out differently.
+    Concepts are represented as nodes on an interactive graph.
+    Links are made between related nodes with descriptions about their relationship.
+    </>
+
+    const disclaimer = <>
+    LearnTree is an experimental product. While we take good measures to ensure the quality of the content
+    by grounding the information against web resources, we cannot guarantee its accuracy. The application works
+     best for exploring academic fields of study, it may not perform well for news and current events.
+    </>
+
+    const [conceptMapCache, cacheConceptMaps] = useState<TopicFieldPair[]>([]);
+    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
+
+    useEffect(() => {
+        const explorSubscriber = subscribe('explore', ({detail}) => {
+            cacheConceptMaps([]);
+            setChatHistory(prev => [...prev, { fromUser: true, text: detail.prompt }])
+            getConceptMaps(detail.prompt, cacheConceptMaps);
+            setChatHistory(prev => [...prev, { fromUser: false, text: 'Here are some concept maps that you can explore...' }])
+        });
+
+        return () => {
+            explorSubscriber.unsubscribe();
+        }
+    }, [])
+
+    useEffect(() => {
+        if (conceptMapCache.length > 0) {
+            const chatHistoryCopy = [...chatHistory];
+            chatHistoryCopy[chatHistoryCopy.length - 1].conceptMaps = conceptMapCache;
+            setChatHistory(chatHistoryCopy);
+        }
+    }, [conceptMapCache])
+
+    return (
+    <>
+        <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
+            <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
+                {
+                    chatHistory.map((entry, i) => (
+                        <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
+                        {
+                            entry.conceptMaps?.map(({topic, field}, i) => <Link key={i} to='/explore' state={{ topic: topic, field: field } as TopicFieldPair}><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
+                        }
+                        </ResponseCard>)
+                    )
+                }
+            </div>
+            <div id="promptArea" className="mb-8 flex flex-col items-center">
+                <Prompter/>
+                <div className="w-[900px] text-sm px-12 mt-4 text-slate-400 text-center">{disclaimer}</div>
+            </div>
+        </div>
+    </>)
+}

@@ -1,16 +1,24 @@
 import { Toaster } from "react-hot-toast";
-import Explore from "./modules/Explore/Explore";
 import LearnTreeLogo from "./components/UtilComponents/LtLogo";
+import { Outlet, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import runMutationObserver from "./mutationObserver";
 
 function App() {
+  let location = useLocation();
+
+  useEffect(() => {
+    runMutationObserver();
+  }, [location]);
+
   return (
     // App Shell
     <div className="relative flex flex-col h-screen">
-      <div className="px-8 py-2 shadow-md">
-        <LearnTreeLogo size={0.25} />
+      <div id='header' className="px-8 py-2 shadow-md">
+        <LearnTreeLogo size={0.24} />
       </div>
       <Toaster/>
-      <Explore/>
+      <Outlet/>
     </div>
   )
 }

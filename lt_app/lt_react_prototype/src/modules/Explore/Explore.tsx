@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useStore from "../../stores/store";
 import {
 	ImperativePanelHandle,
@@ -13,12 +13,15 @@ import { RocketLaunchIcon } from "@heroicons/react/24/outline";
 import Spinner from "../../components/UtilComponents/Spinner";
 import validateInput, { showSafetyToast } from "./Utils/Validator";
 import { Input } from "../../components/UtilComponents/Input";
+import { useLocation } from "react-router-dom";
 
 export default function Explore() {
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);
 	const field = useStore(({ field }) => field);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
+
+	const { state } = useLocation();
 
 	const setTopic = useStore(({ setTopic }) => setTopic);
 	const setField = useStore(({ setField }) => setField);
@@ -34,6 +37,11 @@ export default function Explore() {
 			panel?.collapse();
 		}
 	}
+
+	useEffect(() => {
+		console.log('collapsing')
+		ref.current?.collapse();
+	}, [])
 
 	async function handleExplore() {
 		setIsValidating(() => {
@@ -52,23 +60,9 @@ export default function Explore() {
 	return (
 		<div id="viewRoot" className="px-2 flex flex-col h-screen">
 			<div className="flex gap-2 items-center">
-				{/* <input
-					value={topic}
-					disabled={explored}
-					onChange={(e) => setTopic(e.target.value)}
-					className="border-2 h-7 rounded-md"
-					placeholder="topic"
-				/> */}
-				<Input defaultText="atomic structure" size="large" disabled={explored} placeholder="Topic" onChange={txt => setTopic(txt)} />
-				{/* <input
-					value={field}
-					disabled={explored}
-					onChange={(e) => setField(e.target.value)}
-					className="border-2 h-7 rounded-md"
-					placeholder="field"
-				/> */}
+				<Input defaultText={state.topic} size="large" disabled={explored} placeholder="Topic" onChange={txt => setTopic(txt)} />
 				<div className="text-lg pt-1 px-1">in the context of</div>
-				<Input defaultText="theoretical physics" size="large" disabled={explored} placeholder="Field" onChange={txt => setField(txt)} />
+				<Input defaultText={state.field} size="large" disabled={explored} placeholder="Field" onChange={txt => setField(txt)} />
 				<div className="px-1"></div>
 				<Buttton
 					busy={isValidating}
@@ -118,7 +112,7 @@ export default function Explore() {
 					minSize={20}
 					defaultSize={30}
 				>
-					<div className="bg-slate-500"></div>
+					<div>Description area</div>
 				</Panel>
 			</PanelGroup>
 		</div>

@@ -15,7 +15,7 @@ export default function Prompter() {
 
 	return (
 		<>
-			<div className="w-[900px] rounded-md relative overflow-clip">
+			<div className="w-[800px] rounded-md relative overflow-clip">
 				<div className="absolute right-4 h-16 flex flex-col justify-center">
 					<Buttton type="text" icon={<PaperAirplaneIcon />} onClick={handleExplore}>
 						Explore
