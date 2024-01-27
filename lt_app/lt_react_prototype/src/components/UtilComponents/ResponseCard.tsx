@@ -18,7 +18,7 @@ export default function ResponseCard({ response, userQuestion, children }: { res
                 <p style={{ lineHeight: 1.5 }}>{ response }</p>
                 {
                     children != null &&
-                    <div className="mt-2 flex flex-col gap-2">
+                    <div className="mt-6 flex flex-col gap-2">
                         { children }
                     </div>
                 }

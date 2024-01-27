@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
 import Prompter from "../components/UtilComponents/Prompter";
 import ResponseCard from "../components/UtilComponents/ResponseCard";
@@ -8,6 +8,18 @@ import { TopicFieldPair } from "../types/LLMResponses";
 import { IChatEntry } from "../types/ChatInterface";
 
 export default function ChatInterface() {
+
+    const [messageContainerHeight, setMessageContainerHeight] = useState<number>(0);
+    useLayoutEffect(() => {
+        const header = document.getElementById('header');
+        const chatInterface = document.getElementById('chatInterface');
+        const promptArea = document.getElementById('promptArea');
+
+        if (header != null && chatInterface != null && promptArea != null) {
+            const messageContainerHeight = chatInterface.clientHeight - header.clientHeight - promptArea.clientHeight;
+            setMessageContainerHeight(messageContainerHeight);
+        }
+    })
 
     const defaultResponse = <>
     LearnTree is all about exploring knowledge with the use of <strong>concept maps</strong>. 
@@ -22,7 +34,6 @@ export default function ChatInterface() {
      best for exploring academic fields of study, it may not perform well for news and current events.
     </>
 
-    const messageArea = useRef<HTMLDivElement | null>(null);
     const [conceptMapCache, cacheConceptMaps] = useState<TopicFieldPair[]>([]);
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
 
@@ -50,8 +61,8 @@ export default function ChatInterface() {
 
     return (
     <>
-        <div className="h-screen flex flex-col justify-end items-center">
-            <div ref={messageArea} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
+        <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
+            <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
                 {
                     chatHistory.map((entry, i) => (
                         <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
@@ -62,7 +73,7 @@ export default function ChatInterface() {
                     )
                 }
             </div>
-            <div className="mb-8 flex flex-col items-center">
+            <div id="promptArea" className="mb-8 flex flex-col items-center">
                 <Prompter/>
                 <div className="w-[900px] text-sm px-12 mt-4 text-slate-400 text-center">{disclaimer}</div>
             </div>
