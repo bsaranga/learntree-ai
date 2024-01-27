@@ -40,14 +40,6 @@ export default function ChatInterface() {
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
 
     useEffect(() => {
-        setChatHistory([{
-            fromUser: false,
-            text: 'Here are some concept maps...',
-            conceptMaps: [{
-                topic: 'wave-particle duality',
-                field: 'quantum physics'
-            }]
-        }])
         const explorSubscriber = subscribe('explore', ({detail}) => {
             cacheConceptMaps([]);
             setChatHistory(prev => [...prev, { fromUser: true, text: detail.prompt }])
@@ -76,7 +68,7 @@ export default function ChatInterface() {
                     chatHistory.map((entry, i) => (
                         <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({topic, field}, i) => <Link key={i} to='/explore'><ConceptMapLink onClick={() => {}} key={i} topic={topic} field={field}/></Link>)
+                            entry.conceptMaps?.map(({topic, field}, i) => <Link key={i} to='/explore' state={{ topic: topic, field: field } as TopicFieldPair}><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )
