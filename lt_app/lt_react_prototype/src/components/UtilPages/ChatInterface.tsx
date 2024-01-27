@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ConceptMapLink from "../UtilComponents/ConceptMapLink";
 import Prompter from "../UtilComponents/Prompter";
 import ResponseCard from "../UtilComponents/ResponseCard";
 import { subscribe } from "../../events/PubSub";
 import { getConceptMaps } from "../../modules/Explore/Services/LLMCalls";
 import { TopicFieldPair } from "../../types/LLMResponses";
+import { IChatEntry } from "../../types/ChatInterface";
 
 export default function ChatInterface() {
 
@@ -21,30 +22,45 @@ export default function ChatInterface() {
      best for exploring academic fields of study, it may not perform well for news and current events.
     </>
 
-    const [conceptMaps, setConceptMaps] = useState<TopicFieldPair[]>([]);
+    const messageArea = useRef<HTMLDivElement | null>(null);
+    const [conceptMapCache, cacheConceptMaps] = useState<TopicFieldPair[]>([]);
+    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
 
     useEffect(() => {
+        console.log('fired...')
         const explorSubscriber = subscribe('explore', ({detail}) => {
-            console.log(detail.prompt);
-            getConceptMaps(detail.prompt, setConceptMaps);
+            cacheConceptMaps([]);
+            setChatHistory(prev => [...prev, { fromUser: true, text: detail.prompt }])
+            getConceptMaps(detail.prompt, cacheConceptMaps);
+            setChatHistory(prev => [...prev, { fromUser: false, text: 'Here are some concept maps that you can explore...' }])
         });
 
         return () => {
             explorSubscriber.unsubscribe();
         }
-    })
+    }, [])
+
+    useEffect(() => {
+        if (conceptMapCache.length > 0) {
+            const chatHistoryCopy = [...chatHistory];
+            chatHistoryCopy[chatHistoryCopy.length - 1].conceptMaps = conceptMapCache;
+            setChatHistory(chatHistoryCopy);
+        }
+    }, [conceptMapCache])
 
     return (
     <>
         <div className="h-screen flex flex-col justify-end items-center">
-            <div className="flex flex-col justify-end overflow-y-scroll rounded-md h-[85%] w-[750px] px-6 pb-4">
-                <ResponseCard userQuestion={false} response={defaultResponse} />
-                <ResponseCard userQuestion={true} response="What is the Big Bang?"/>
-                <ResponseCard userQuestion={false} response="Here are some concept maps that you can explore...">
-                    {
-                        conceptMaps.map(({topic, field}, i) => <ConceptMapLink key={i} topic={topic} field={field}/>)
-                    }
-                </ResponseCard>
+            <div ref={messageArea} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
+                {
+                    chatHistory.map((entry, i) => (
+                        <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
+                        {
+                            entry.conceptMaps?.map(({topic, field}, i) => <ConceptMapLink key={i} topic={topic} field={field}/>)
+                        }
+                        </ResponseCard>)
+                    )
+                }
             </div>
             <div className="mb-8 flex flex-col items-center">
                 <Prompter/>
