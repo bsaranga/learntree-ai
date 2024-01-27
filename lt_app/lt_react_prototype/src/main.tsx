@@ -8,7 +8,8 @@ import DesignSystem from './components/UtilPages/DesignSys.tsx'
 import Login from './pages/Login.tsx'
 import Experiments from './components/UtilPages/Experiments.tsx'
 import { __initializeGlobalState } from './globalState.ts'
-import ChatInterface from './components/UtilPages/ChatInterface.tsx'
+import ChatInterface from './pages/ChatInterface.tsx'
+import Explore from './modules/Explore/Explore.tsx'
 
 (window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }
 
@@ -30,7 +31,17 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <App/>,
-    errorElement: <Error/>
+    errorElement: <Error/>,
+    children: [
+      {
+        path: "/explore",
+        element: <Explore/>,
+      },
+      {
+        path: "/chat",
+        element: <ChatInterface/>
+      }
+    ]
   },
   {
     path: "/login",
@@ -44,10 +55,6 @@ const router = createBrowserRouter([
     path: "/experiments",
     element: <Experiments/>
   },
-  {
-    path: "/chat",
-    element: <ChatInterface/>
-  }
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -1,4 +1,4 @@
-if (location.pathname == "/") {
+if (location.pathname == "/explore") {
     console.log('Running mutation observer')
 	const targetNode = document.getElementById("root");
 	const config = { attributes: true, childList: true, subtree: true };

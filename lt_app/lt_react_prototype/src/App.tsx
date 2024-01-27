@@ -1,6 +1,6 @@
 import { Toaster } from "react-hot-toast";
-import Explore from "./modules/Explore/Explore";
 import LearnTreeLogo from "./components/UtilComponents/LtLogo";
+import { Outlet } from "react-router-dom";
 
 function App() {
   return (
@@ -10,7 +10,7 @@ function App() {
         <LearnTreeLogo size={0.25} />
       </div>
       <Toaster/>
-      <Explore/>
+      <Outlet/>
     </div>
   )
 }
