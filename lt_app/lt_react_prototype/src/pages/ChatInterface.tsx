@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import ConceptMapLink from "../UtilComponents/ConceptMapLink";
-import Prompter from "../UtilComponents/Prompter";
-import ResponseCard from "../UtilComponents/ResponseCard";
-import { subscribe } from "../../events/PubSub";
-import { getConceptMaps } from "../../modules/Explore/Services/LLMCalls";
-import { TopicFieldPair } from "../../types/LLMResponses";
-import { IChatEntry } from "../../types/ChatInterface";
+import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
+import Prompter from "../components/UtilComponents/Prompter";
+import ResponseCard from "../components/UtilComponents/ResponseCard";
+import { subscribe } from "../events/PubSub";
+import { getConceptMaps } from "../modules/Explore/Services/LLMCalls";
+import { TopicFieldPair } from "../types/LLMResponses";
+import { IChatEntry } from "../types/ChatInterface";
 
 export default function ChatInterface() {
 
