@@ -7,7 +7,7 @@ export async function* stringParser(reader: ReadableStreamDefaultReader<string>)
         const regex = /data:\s+"([^"]+)"/g;
         let match;
         while ((match = regex.exec(value)) !== null) {
-            yield match[1];   
+            yield match[1].replace(/\\n/g, '\n');
         }
 	}
 }
