@@ -98,7 +98,7 @@ async function getNodeDefinition(
 
 async function getConceptMaps(
     prompt: string, stateSetter: Dispatch<SetStateAction<TopicFieldPair[]>>
-): Promise<void> {
+): Promise<boolean> {
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -127,7 +127,45 @@ async function getConceptMaps(
 
     reader.releaseLock();
     console.log("Lock released...");
+    return new Promise((resolve) => {
+        resolve(true);
+    });
+}
+
+async function getShortDef(
+    prompt: string, stateSetter: Dispatch<SetStateAction<string>>
+): Promise<boolean> {
+    const headers = new Headers();
+    headers.set("Content-Type", "text/event-stream");
+
+    const path: string = "/gpt/short-def/stream";
+
+    const bodyStr: string = JSON.stringify({
+        input: {
+            prompt: prompt
+        },
+    })
+
+    const response = await fetch(path, {
+        method: "POST",
+        headers: headers,
+        body: bodyStr,
+    });
+
+    const reader = response
+        .body!.pipeThrough(new TextDecoderStream())
+        .getReader();
+
+    for await (const result of stringParser(reader)) {
+        stateSetter(state => state + result);
+    }
+
+    reader.releaseLock();
+    console.log("Lock released...");
+    return new Promise((resolve) => {
+        resolve(true);
+    });
 }
 
 
-export { getLinkRelationship, getNodeDefinition, getConceptMaps }
+export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps }

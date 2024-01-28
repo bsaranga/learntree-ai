@@ -3,14 +3,20 @@ import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
 import Prompter from "../components/UtilComponents/Prompter";
 import ResponseCard from "../components/UtilComponents/ResponseCard";
 import { subscribe } from "../events/PubSub";
-import { getConceptMaps } from "../modules/Explore/Services/LLMCalls";
+import { getConceptMaps, getShortDef } from "../modules/Explore/Services/LLMCalls";
 import { TopicFieldPair } from "../types/LLMResponses";
 import { IChatEntry } from "../types/ChatInterface";
 import { Link } from "react-router-dom";
+import useStore from "../stores/store";
+import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validator";
+import GraphSubject from "../events/GraphSubject";
 
 export default function ChatInterface() {
-
+    document.title = 'LearnTree | Chat';
     const [messageContainerHeight, setMessageContainerHeight] = useState<number>(0);
+    
+    const setTopic = useStore(({ setTopic }) => setTopic);
+	const setField = useStore(({ setField }) => setField);
 
     useLayoutEffect(() => {
         const header = document.getElementById('header');
@@ -24,10 +30,8 @@ export default function ChatInterface() {
     })
 
     const defaultResponse = <>
-    LearnTree is all about exploring knowledge with the use of <strong>concept maps</strong>. 
-    Concept maps are quite similar to mind maps but they are laid out differently.
-    Concepts are represented as nodes on an interactive graph.
-    Links are made between related nodes with descriptions about their relationship.
+    LearnTree focuses on visually exploring knowledge through the use of <strong>concept maps</strong>, 
+    which share similarities with mind maps but excel in depicting intricate relationships.
     </>
 
     const disclaimer = <>
@@ -36,15 +40,27 @@ export default function ChatInterface() {
      best for exploring academic fields of study, it may not perform well for news and current events.
     </>
 
+    const [responseCache, cacheResponse] = useState<string>('');
     const [conceptMapCache, cacheConceptMaps] = useState<TopicFieldPair[]>([]);
-    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
+    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, streaming: false, text: defaultResponse }]);
+    const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
+
+    function refreshCache() {
+        cacheConceptMaps([]);
+        cacheResponse('');
+        setStreamingState({cmapStreamingComplete: false, descStreamingComplete: false});
+    }
 
     useEffect(() => {
         const explorSubscriber = subscribe('explore', ({detail}) => {
-            cacheConceptMaps([]);
-            setChatHistory(prev => [...prev, { fromUser: true, text: detail.prompt }])
-            getConceptMaps(detail.prompt, cacheConceptMaps);
-            setChatHistory(prev => [...prev, { fromUser: false, text: 'Here are some concept maps that you can explore...' }])
+            refreshCache();
+            setChatHistory(prev => [...prev, { fromUser: true, streaming: false, text: detail.prompt }])
+            setChatHistory(prev => [...prev, { fromUser: false, streaming: true, text: '' }])
+            getShortDef(detail.prompt, cacheResponse).then(res => setStreamingState(state => ({...state, descStreamingComplete: res})));
+            const to = setTimeout(() => {
+                getConceptMaps(detail.prompt, cacheConceptMaps).then(res => setStreamingState(state => ({...state, cmapStreamingComplete: res})));
+                clearTimeout(to);
+            }, 1250);
         });
 
         return () => {
@@ -55,20 +71,50 @@ export default function ChatInterface() {
     useEffect(() => {
         if (conceptMapCache.length > 0) {
             const chatHistoryCopy = [...chatHistory];
-            chatHistoryCopy[chatHistoryCopy.length - 1].conceptMaps = conceptMapCache;
+            chatHistoryCopy.filter(c => c.streaming)[0].conceptMaps = conceptMapCache;
             setChatHistory(chatHistoryCopy);
         }
     }, [conceptMapCache])
+
+    useEffect(() => {
+        if (responseCache != '') {
+            const chatHistoryCopy = [...chatHistory];
+            chatHistoryCopy.filter(c => c.streaming)[0].text = responseCache;
+            setChatHistory(chatHistoryCopy);
+        }
+    }, [responseCache])
+
+    useEffect(() => {
+        if (streamingState.cmapStreamingComplete && streamingState.descStreamingComplete) {
+            const chatHistoryCopy = [...chatHistory];
+            chatHistoryCopy.filter(c => c.streaming)[0].streaming = false;
+            setChatHistory(chatHistoryCopy);
+        }
+    }, [streamingState])
+
+    async function handleExplore(topic: string, field: string) {
+		showSafetyToast();
+
+		await validateInput(topic, field, async () => {
+			await GraphSubject.notify();
+		});
+	}
+
+    async function setGraphInitialState(topic: string, field: string) {
+        setTopic(topic);
+        setField(field);
+        await handleExplore(topic, field)
+    }
 
     return (
     <>
         <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
             <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
                 {
-                    chatHistory.map((entry, i) => (
-                        <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
+                    chatHistory.map((entry, i, arr) => (
+                        <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({topic, field}, i) => <Link key={i} to='/explore' state={{ topic: topic, field: field } as TopicFieldPair}><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
+                            entry.conceptMaps?.map(({topic, field}, i) => <Link onClick={() => setGraphInitialState(topic, field)} key={i} to='/explore'><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )
