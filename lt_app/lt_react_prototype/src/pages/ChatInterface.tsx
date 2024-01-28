@@ -55,9 +55,12 @@ export default function ChatInterface() {
         const explorSubscriber = subscribe('explore', ({detail}) => {
             refreshCache();
             setChatHistory(prev => [...prev, { fromUser: true, streaming: false, text: detail.prompt }])
-            getShortDef(detail.prompt, cacheResponse).then(res => setStreamingState(state => ({...state, descStreamingComplete: res})));
-            getConceptMaps(detail.prompt, cacheConceptMaps).then(res => setStreamingState(state => ({...state, cmapStreamingComplete: res})));
             setChatHistory(prev => [...prev, { fromUser: false, streaming: true, text: '' }])
+            getShortDef(detail.prompt, cacheResponse).then(res => setStreamingState(state => ({...state, descStreamingComplete: res})));
+            const to = setTimeout(() => {
+                getConceptMaps(detail.prompt, cacheConceptMaps).then(res => setStreamingState(state => ({...state, cmapStreamingComplete: res})));
+                clearTimeout(to);
+            }, 1250);
         });
 
         return () => {
