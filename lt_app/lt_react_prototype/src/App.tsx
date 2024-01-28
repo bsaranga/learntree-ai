@@ -14,7 +14,7 @@ function App() {
   return (
     // App Shell
     <div className="relative flex flex-col h-screen">
-      <div id='header' className="px-8 py-2 shadow-md">
+      <div id='header' className="px-8 py-2 shadow-md z-10">
         <LearnTreeLogo size={0.24} />
       </div>
       <Toaster/>

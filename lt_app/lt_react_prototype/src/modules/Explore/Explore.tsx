@@ -36,7 +36,7 @@ export default function Explore() {
 					{ graphBusy && <div id="graphBlocker" className="absolute inset-0 z-50"></div> }
 					{ 
 						<div className="absolute top-0 z-10">
-							<div className="flex flex-col ml-2">
+							<div className="flex flex-col ml-2 select-none">
 								<div className="big-title">{topic}</div>
 								<div className="small-subtitle -mt-3">
 									in the context of{" "}
