@@ -25,17 +25,19 @@ export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<
             if (cache.includes('\\n')) {
                 let element = cache.split('\\n');
                 const matchResult = regexPattern.exec(element[0]);
-                yield {
-                    topic: matchResult![1],
-                    field: matchResult![2],
-                };
+                if (matchResult != null)
+                    yield {
+                        topic: matchResult![1],
+                        field: matchResult![2],
+                    };
                 cache = ''
             } else if (cache.endsWith(']')) {
                 const matchResult = regexPattern.exec(cache);
-                yield {
-                    topic: matchResult![1],
-                    field: matchResult![2],
-                }
+                if (matchResult != null)
+                    yield {
+                        topic: matchResult![1],
+                        field: matchResult![2],
+                    }
             }
         }
 	}
