@@ -12,7 +12,7 @@ import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validat
 import GraphSubject from "../events/GraphSubject";
 
 export default function ChatInterface() {
-
+    document.title = 'LearnTree | Chat';
     const [messageContainerHeight, setMessageContainerHeight] = useState<number>(0);
     
     const setTopic = useStore(({ setTopic }) => setTopic);

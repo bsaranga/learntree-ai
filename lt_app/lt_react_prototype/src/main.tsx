@@ -2,7 +2,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { StrictMode } from 'react'
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import { RouterProvider, createBrowserRouter, redirect } from 'react-router-dom'
 import Error from './components/UtilPages/Error.tsx'
 import DesignSystem from './components/UtilPages/DesignSys.tsx'
 import Login from './pages/Login.tsx'
@@ -10,6 +10,8 @@ import Experiments from './components/UtilPages/Experiments.tsx'
 import { __initializeGlobalState } from './globalState.ts'
 import ChatInterface from './pages/ChatInterface.tsx'
 import Explore from './modules/Explore/Explore.tsx'
+import { protectedLoader } from './services/protectedLoader.ts'
+import { authProvider } from './services/authProvider.ts'
 
 (window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }
 
@@ -27,6 +29,8 @@ if ((window as any).__vars__.ISDEV) {
 
 __initializeGlobalState();
 
+console.log(document.cookie)
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -34,18 +38,27 @@ const router = createBrowserRouter([
     errorElement: <Error/>,
     children: [
       {
-        path: "/explore",
-        element: <Explore/>,
+        index: true,
+        element: <ChatInterface/>,
+        loader: protectedLoader
       },
       {
-        path: "/chat",
-        element: <ChatInterface/>
-      }
-    ]
+        path: "explore",
+        element: <Explore/>,
+        loader: protectedLoader
+      },
+    ],
   },
   {
-    path: "/login",
+    path: "login",
     element: <Login/>,
+    action: async ({request}) => {
+      const formData = await request.formData();
+      const username = formData.get('username');
+      const password = formData.get('password');
+      await authProvider.signin(username as string, password as string);
+      return redirect('/')
+    }
   },
   {
     path: "/design",

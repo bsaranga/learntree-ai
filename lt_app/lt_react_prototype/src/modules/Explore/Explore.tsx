@@ -10,6 +10,8 @@ import Graph from "./sub/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
 
 export default function Explore() {
+	document.title = 'LearnTree | Explore';
+
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);
 	const field = useStore(({ field }) => field);

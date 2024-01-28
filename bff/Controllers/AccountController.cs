@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+﻿using lt_bff.Models.Response;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -11,13 +12,13 @@ namespace lt_bff.Controllers
     {
         private readonly SignInManager<IdentityUser> signInManager;
         private readonly UserManager<IdentityUser> userManager;
-        private readonly IDataProtectionProvider dataProtectionProvider;
+        private readonly ILogger<AccountController> logger;
 
-        public AccountController(SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager, IDataProtectionProvider dataProtectionProvider)
+        public AccountController(SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager, ILogger<AccountController> logger)
         {
             this.signInManager = signInManager;
             this.userManager = userManager;
-            this.dataProtectionProvider = dataProtectionProvider;
+            this.logger = logger;
         }
 
         [HttpGet("logout")]
@@ -54,16 +55,30 @@ namespace lt_bff.Controllers
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                Dictionary<string,string> allClaims = new();
-
-                foreach (var claim in User.Claims)
+                try
                 {
-                    allClaims.Add(claim.Type, claim.Value);
-                }
+                    Dictionary<string, string> allClaims = new();
 
-                return allClaims.Any() ? Ok(allClaims.Select(k => new { Type = k.Key, Value = k.Value })) : Ok("No claims");
+                    foreach (var claim in User.Claims)
+                    {
+                        allClaims.Add(claim.Type, claim.Value);
+                    }
+
+                    return allClaims.Any() ? Ok(allClaims.Select(k => new { Type = k.Key, Value = k.Value })) : Ok("No claims");
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, ex.Message);
+                    return Problem(statusCode: 500, detail: ex.Message);
+                }
             }
-                return BadRequest();
+                return Unauthorized();
+        }
+
+        [HttpGet("authstatus")]
+        public IActionResult AuthenticationStatus()
+        {
+            return (User.Identity != null && User.Identity.IsAuthenticated) ? Ok(new AuthStatus(true, User.Identity.Name)) : Ok(new AuthStatus(false, null));
         }
     }
 }
