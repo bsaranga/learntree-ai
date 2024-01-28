@@ -98,7 +98,7 @@ async function getNodeDefinition(
 
 async function getConceptMaps(
     prompt: string, stateSetter: Dispatch<SetStateAction<TopicFieldPair[]>>
-): Promise<void> {
+): Promise<boolean> {
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -127,6 +127,9 @@ async function getConceptMaps(
 
     reader.releaseLock();
     console.log("Lock released...");
+    return new Promise((resolve) => {
+        resolve(true);
+    });
 }
 
 

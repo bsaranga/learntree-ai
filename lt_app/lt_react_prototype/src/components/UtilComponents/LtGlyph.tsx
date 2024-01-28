@@ -1,11 +1,13 @@
-export default function LtGlyph({ scale, color }: {scale: number, color: string}) {
+export default function LtGlyph({ scale, color, isBusy }: {scale: number, color: string, isBusy: boolean}) {
     
     if (scale < 0 || scale > 1) {
         throw new Error("Scale must be between 0 and 1");
     }
 
+    color = isBusy ? 'rgb(200,25,40)' : color;
+
     return (
-        <svg width={142 * scale} height={159 * scale} viewBox={`0 0 142 159`} fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg className={isBusy ? 'animate-pulse' : ''} width={142 * scale} height={159 * scale} viewBox={`0 0 142 159`} fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M95.6815 123.481C95.6815 121.825 97.0247 120.481 98.6815 120.481C100.338 120.481 101.682 121.825 101.682 123.481C101.682 125.138 100.338 126.481 98.6815 126.481C97.0247 126.481 95.6815 125.138 95.6815 123.481Z" fill={color}/>
             <path d="M115.666 77.878C115.666 76.2211 117.009 74.878 118.666 74.878C120.323 74.878 121.666 76.2211 121.666 77.878C121.666 79.5348 120.323 80.878 118.666 80.878C117.009 80.878 115.666 79.5348 115.666 77.878Z" fill={color}/>
             <path d="M120.281 61.9152C120.281 60.2583 121.624 58.9152 123.281 58.9152C124.938 58.9152 126.281 60.2583 126.281 61.9152C126.281 63.572 124.938 64.9152 123.281 64.9152C121.624 64.9152 120.281 63.572 120.281 61.9152Z" fill={color}/>

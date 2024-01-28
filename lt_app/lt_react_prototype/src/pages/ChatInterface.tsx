@@ -43,14 +43,15 @@ export default function ChatInterface() {
     </>
 
     const [conceptMapCache, cacheConceptMaps] = useState<TopicFieldPair[]>([]);
-    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, text: defaultResponse }]);
+    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, streaming: false, text: defaultResponse }]);
+    const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
 
     useEffect(() => {
         const explorSubscriber = subscribe('explore', ({detail}) => {
             cacheConceptMaps([]);
-            setChatHistory(prev => [...prev, { fromUser: true, text: detail.prompt }])
-            getConceptMaps(detail.prompt, cacheConceptMaps);
-            setChatHistory(prev => [...prev, { fromUser: false, text: 'Here are some concept maps that you can explore...' }])
+            setChatHistory(prev => [...prev, { fromUser: true, streaming: false, text: detail.prompt }])
+            getConceptMaps(detail.prompt, cacheConceptMaps).then(res => setStreamingState(state => ({...state, cmapStreamingComplete: res})));
+            setChatHistory(prev => [...prev, { fromUser: false, streaming: true, text: 'Here are some concept maps that you can explore...' }])
         });
 
         return () => {
@@ -65,6 +66,14 @@ export default function ChatInterface() {
             setChatHistory(chatHistoryCopy);
         }
     }, [conceptMapCache])
+
+    useEffect(() => {
+        if (streamingState.cmapStreamingComplete) {
+            const chatHistoryCopy = [...chatHistory];
+            chatHistoryCopy.filter(c => c.streaming)[0].streaming = false;
+            setChatHistory(chatHistoryCopy);
+        }
+    }, [streamingState])
 
     async function handleExplore(topic: string, field: string) {
 		showSafetyToast();
@@ -86,7 +95,7 @@ export default function ChatInterface() {
             <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
                 {
                     chatHistory.map((entry, i) => (
-                        <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
+                        <ResponseCard key={i} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
                         {
                             entry.conceptMaps?.map(({topic, field}, i) => <Link onClick={() => setGraphInitialState(topic, field)} key={i} to='/explore'><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
                         }
