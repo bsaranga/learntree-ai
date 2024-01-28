@@ -30,10 +30,8 @@ export default function ChatInterface() {
     })
 
     const defaultResponse = <>
-    LearnTree is all about exploring knowledge with the use of <strong>concept maps</strong>. 
-    Concept maps are quite similar to mind maps but they are laid out differently.
-    Concepts are represented as nodes on an interactive graph.
-    Links are made between related nodes with descriptions about their relationship.
+    LearnTree focuses on visually exploring knowledge through the use of <strong>concept maps</strong>, 
+    which share similarities with mind maps but excel in depicting intricate relationships.
     </>
 
     const disclaimer = <>
