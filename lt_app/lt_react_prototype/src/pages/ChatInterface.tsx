@@ -7,10 +7,16 @@ import { getConceptMaps } from "../modules/Explore/Services/LLMCalls";
 import { TopicFieldPair } from "../types/LLMResponses";
 import { IChatEntry } from "../types/ChatInterface";
 import { Link } from "react-router-dom";
+import useStore from "../stores/store";
+import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validator";
+import GraphSubject from "../events/GraphSubject";
 
 export default function ChatInterface() {
 
     const [messageContainerHeight, setMessageContainerHeight] = useState<number>(0);
+    
+    const setTopic = useStore(({ setTopic }) => setTopic);
+	const setField = useStore(({ setField }) => setField);
 
     useLayoutEffect(() => {
         const header = document.getElementById('header');
@@ -60,6 +66,20 @@ export default function ChatInterface() {
         }
     }, [conceptMapCache])
 
+    async function handleExplore(topic: string, field: string) {
+		showSafetyToast();
+
+		await validateInput(topic, field, async () => {
+			await GraphSubject.notify();
+		});
+	}
+
+    async function setGraphInitialState(topic: string, field: string) {
+        setTopic(topic);
+        setField(field);
+        await handleExplore(topic, field)
+    }
+
     return (
     <>
         <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
@@ -68,7 +88,7 @@ export default function ChatInterface() {
                     chatHistory.map((entry, i) => (
                         <ResponseCard key={i} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({topic, field}, i) => <Link key={i} to='/explore' state={{ topic: topic, field: field } as TopicFieldPair}><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
+                            entry.conceptMaps?.map(({topic, field}, i) => <Link onClick={() => setGraphInitialState(topic, field)} key={i} to='/explore'><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )
