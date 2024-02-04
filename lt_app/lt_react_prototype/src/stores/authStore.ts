@@ -11,13 +11,8 @@ interface AuthStoreAction {
     clearUserIdentity: () => void;
 }
 
-function userIdentityInitializer() {
-    console.log('getting user identity...')
-    return null;
-}
-
 const useAuthStore = create(devtools<AuthStoreState & AuthStoreAction>((set) => ({
-    userIdentity: userIdentityInitializer(),
+    userIdentity: null,
     setUserIdentity: (userIdentity: IUserIdentity) => set({ userIdentity: userIdentity }),
     clearUserIdentity: () => set({ userIdentity: null })
 }), {

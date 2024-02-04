@@ -5,13 +5,27 @@ import { useEffect } from "react";
 import runMutationObserver from "./mutationObserver";
 import Button from "./components/UtilComponents/Button";
 import { authProvider } from "./services/authProvider";
+import { getUserInfo } from "./services/authService";
+import useAuthStore from "./stores/authStore";
+import IUserIdentity from "./types/UserIdentity";
 
 function App() {
   let location = useLocation();
   const navigate = useNavigate();
+  const userIdentity = useAuthStore(state => state.userIdentity);
 
   useEffect(() => {
     runMutationObserver();
+    
+    // Initialize auth state from server
+    getUserInfo()
+      .then((user: IUserIdentity | null) => {
+        useAuthStore.setState({userIdentity: user})
+      })
+      .catch(error => {
+        console.error(error);
+      });
+
   }, [location]);
 
   return (
@@ -19,10 +33,13 @@ function App() {
     <div className="relative flex flex-col h-screen">
       <div id='header' className="flex justify-between px-8 py-2 shadow-md z-10">
         <LearnTreeLogo size={0.24} />
-        <Button onClick={async () => {
-          await authProvider.signout();
-          navigate('/', { replace: true });
-        }} type="text">Logout</Button>
+        <div className="flex">
+          <img className="rounded-full w-11 h-11" src={userIdentity?.pictureUrl}></img>
+          <Button onClick={async () => {
+            await authProvider.signout();
+            navigate('/', { replace: true });
+          }} type="text">Logout</Button>
+        </div>
       </div>
       <Toaster/>
       <Outlet/>
