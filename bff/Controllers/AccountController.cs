@@ -97,8 +97,56 @@ namespace lt_bff.Controllers
                 // If email exists, go ahead and sign in
                 var identityUser = await userManager.FindByEmailAsync(payload.Email);
                 if (identityUser != null)
+                {
+                    // check if google-related claims exists, if not add
+                    var currentUserClaims = await userManager.GetClaimsAsync(identityUser);
+                    var claimKeyList = currentUserClaims.Select(c => c.Type);
+                    
+                    if (!claimKeyList.Contains("picture"))
+                        await userManager.AddClaimAsync(identityUser, new Claim("picture", payload.Picture));
+
+                    if (!claimKeyList.Contains("name"))
+                        await userManager.AddClaimAsync(identityUser, new Claim("name", payload.Name));
+
                     await signInManager.SignInAsync(identityUser, true);
-                // If email doesn't exist, create user, and sign in
+                }
+                else
+                {
+                    // If email doesn't exist, create user, and sign in
+                    var newIdentityUser = new IdentityUser
+                    {
+                        Email = payload.Email,
+                        EmailConfirmed = payload.EmailVerified,
+                        NormalizedEmail = payload.Email.ToUpper(),
+                        UserName = payload.Email,
+                        NormalizedUserName = payload.Email.ToUpper(),
+                        TwoFactorEnabled = false,
+                    };
+
+                    var createdResult = await userManager.CreateAsync(newIdentityUser);
+                    if (createdResult.Succeeded)
+                    {
+                        var newSigningInUser = await userManager.FindByEmailAsync(payload.Email);
+
+                        if (newSigningInUser != null)
+                        {
+                            // Add new claims
+                            await userManager.AddClaimsAsync(newSigningInUser, new List<Claim>
+                            {
+                                new Claim("picture", payload.Picture),
+                                new Claim("name", payload.Name)
+                            });
+
+                            // Sign in
+                            await signInManager.SignInAsync(newSigningInUser, true);
+                        }
+                        else throw new Exception("Unable retreiving newly registered user.");
+                    } else
+                    {
+                        var message = createdResult.Errors.Select(e => $"{e.Code}_{e.Description}\n");
+                        return BadRequest(message);
+                    }
+                }
 
                 return Ok(payload);
             }
