@@ -13,6 +13,7 @@ import Explore from './modules/Explore/Explore.tsx'
 import { protectedLoader } from './services/protectedLoader.ts'
 import { authProvider } from './services/authProvider.ts'
 
+const STRICTMODE: boolean = false;
 (window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }
 
 // eslint-disable-next-line
@@ -28,8 +29,6 @@ if ((window as any).__vars__.ISDEV) {
 }
 
 __initializeGlobalState();
-
-console.log(document.cookie)
 
 const router = createBrowserRouter([
   {
@@ -71,7 +70,5 @@ const router = createBrowserRouter([
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+  STRICTMODE ? <StrictMode><RouterProvider router={router} /></StrictMode> : <RouterProvider router={router} />,
 )

@@ -1,5 +1,6 @@
-﻿using lt_bff.Models.Response;
-using Microsoft.AspNetCore.DataProtection;
+﻿using Google.Apis.Auth;
+using lt_bff.Models.Request;
+using lt_bff.Models.Response;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -79,6 +80,27 @@ namespace lt_bff.Controllers
         public IActionResult AuthenticationStatus()
         {
             return (User.Identity != null && User.Identity.IsAuthenticated) ? Ok(new AuthStatus(true, User.Identity.Name)) : Ok(new AuthStatus(false, null));
+        }
+
+        [HttpPost("google-auth")]
+        public async Task<IActionResult> GoogleAuthentication([FromBody] GoogleIdentityToken googleIdentityToken)
+        {
+            if (googleIdentityToken != null)
+            {
+                var gjws = new GoogleJsonWebSignature.ValidationSettings
+                {
+                    Audience = new List<string> { googleIdentityToken.ClientId }
+                };
+
+                var payload = await GoogleJsonWebSignature.ValidateAsync(googleIdentityToken.IdentityToken, gjws);
+
+                // If email exists, go ahead and sign in
+                // If email doesn't exist, create user, and sign in
+
+                return Ok(payload);
+            }
+
+            return BadRequest();
         }
     }
 }
