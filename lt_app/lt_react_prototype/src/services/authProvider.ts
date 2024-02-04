@@ -1,3 +1,4 @@
+import useAuthStore from "../stores/authStore";
 import AuthStatus from "../types/AuthStatus";
 
 interface AuthProvider {
@@ -37,5 +38,6 @@ export const authProvider: AuthProvider = {
     },
     async signout() {
         await fetch('/id/logout');
+        useAuthStore.setState({ userIdentity: null });
     },
 };
