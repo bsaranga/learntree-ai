@@ -95,6 +95,9 @@ namespace lt_bff.Controllers
                 var payload = await GoogleJsonWebSignature.ValidateAsync(googleIdentityToken.IdentityToken, gjws);
 
                 // If email exists, go ahead and sign in
+                var identityUser = await userManager.FindByEmailAsync(payload.Email);
+                if (identityUser != null)
+                    await signInManager.SignInAsync(identityUser, true);
                 // If email doesn't exist, create user, and sign in
 
                 return Ok(payload);

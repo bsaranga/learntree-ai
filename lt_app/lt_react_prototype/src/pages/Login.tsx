@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef } from 'react';
 import logo from '../assets/logo.png';
-import { Form } from 'react-router-dom';
+import { Form, useNavigate } from 'react-router-dom';
+import useAuthStore from '../stores/authStore';
 
 export default function Login() {
 	document.title = 'Login | LearnTree';
 	const googleBtnRef = useRef<HTMLDivElement | null>(null);
+	const { setUserIdentity } = useAuthStore();
+	const navigate = useNavigate();
 
 	function handleCredentialResponse(response: google.accounts.id.CredentialResponse) {
 		const clientId = (response as any).clientId;
@@ -19,8 +22,15 @@ export default function Login() {
 			headers: {
 				'Content-Type': 'application/json'
 			}
-		}).then((res: any) => {
-			console.log(res)
+		}).then(async res => {
+			const payload = await res.json();
+			setUserIdentity({
+				email: payload.email,
+				name: payload.name,
+				pictureUrl: payload.picture
+			})
+
+			navigate('/', { replace: true })
 		})
 	}
 
@@ -36,7 +46,11 @@ export default function Login() {
 				locale: 'en'
 			});
 
-			google.accounts.id.prompt();
+			//google.accounts.id.prompt();
+			/*
+			Uncomment above if prompting is necessary. It will display
+			a small card saying, Continue as <user>?
+			*/
 		}
 	});
 
