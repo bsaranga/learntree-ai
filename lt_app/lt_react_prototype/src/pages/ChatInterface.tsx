@@ -10,6 +10,8 @@ import { Link } from "react-router-dom";
 import useStore from "../stores/store";
 import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validator";
 import GraphSubject from "../events/GraphSubject";
+import { GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
+import useAuthStore from "../stores/authStore";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -17,6 +19,7 @@ export default function ChatInterface() {
     
     const setTopic = useStore(({ setTopic }) => setTopic);
 	const setField = useStore(({ setField }) => setField);
+    const userId = useAuthStore(state => state.userIdentity?.userId ?? null);
 
     useLayoutEffect(() => {
         const header = document.getElementById('header');
@@ -52,7 +55,34 @@ export default function ChatInterface() {
     }
 
     useEffect(() => {
+        if (userId != null) {
+            GetChatHistory(userId).then(res => {
+                const chatHistories: IChatEntry[] = res.map(c => ({
+                    fromUser: !c.isSystemMessage,
+                    streaming: false,
+                    text: c.description,
+                    conceptMaps: c.conceptMaps
+                } as IChatEntry))
+
+                setChatHistory(chatHistories);
+            })
+        }
+    }, [userId])
+
+    useEffect(() => {
         const explorSubscriber = subscribe('explore', ({detail}) => {
+            
+            PostChatEntry({
+                userId: useAuthStore.getState().userIdentity?.userId ?? "",
+                description: detail.prompt,
+                conceptMaps: [],
+                entryDateTimeStamp: new Date().toISOString(),
+                isSystemMessage: false,
+            }).then(res => {
+                if (res != 204)
+                    throw new Error("Failed to post chat entry");
+            })
+            
             refreshCache();
             setChatHistory(prev => [...prev, { fromUser: true, streaming: false, text: detail.prompt }])
             setChatHistory(prev => [...prev, { fromUser: false, streaming: true, text: '' }])
@@ -89,6 +119,16 @@ export default function ChatInterface() {
             const chatHistoryCopy = [...chatHistory];
             chatHistoryCopy.filter(c => c.streaming)[0].streaming = false;
             setChatHistory(chatHistoryCopy);
+
+            PostChatEntry({
+                userId: useAuthStore.getState().userIdentity?.userId ?? "",
+                conceptMaps: conceptMapCache,
+                description: responseCache,
+                entryDateTimeStamp: new Date().toISOString(),
+                isSystemMessage: true,
+            }).then(res => {
+                console.log(res);
+            })
         }
     }, [streamingState])
 
