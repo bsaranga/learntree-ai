@@ -1,8 +1,8 @@
 ﻿using lt_api.DbAbstractions.Models;
 
-namespace lt_api.Models.Request
+namespace lt_api.DTOs
 {
-    public class ChatEntryRequest
+    public class ChatEntryDTO
     {
         public string UserId { get; set; }
         public DateTime EntryDateTimeStamp { get; set; }
@@ -10,7 +10,7 @@ namespace lt_api.Models.Request
         public string? Description { get; set; }
         public List<ConceptMap>? ConceptMaps { get; set; }
 
-        public ChatEntryRequest(string UserId, DateTime EntryDateTimeStamp, bool IsSystemMessage, string? Description, List<ConceptMap> ConceptMaps)
+        public ChatEntryDTO(string UserId, DateTime EntryDateTimeStamp, bool IsSystemMessage, string? Description, List<ConceptMap> ConceptMaps)
         {
             this.UserId = UserId;
             this.EntryDateTimeStamp = EntryDateTimeStamp;
@@ -33,7 +33,7 @@ namespace lt_api.Models.Request
 
     public static class ChatEntryRequestExtensions
     {
-        public static ChatEntry ToChatEntry(this ChatEntryRequest chatEntryRequest)
+        public static ChatEntry ToChatEntryDBModel(this ChatEntryDTO chatEntryRequest)
         {
             return new ChatEntry
             {
@@ -49,6 +49,19 @@ namespace lt_api.Models.Request
         public static string ToConceptMapString(this List<ConceptMap> conceptMaps)
         {
             return string.Join(", ", conceptMaps.Select(c => $"{c.Topic}:{c.Field}"));
+        }
+
+        public static List<ConceptMap>? ToConceptMapList(this string conceptMaps)
+        {
+            var commaSeparatedValues = conceptMaps.Split(", ");
+            if (commaSeparatedValues.Length > 1 && commaSeparatedValues[0] != "")
+                return commaSeparatedValues.Select(c => new ConceptMap(c.Split(":")[0], c.Split(":")[1])).ToList();
+            else return null;
+        }
+
+        public static ChatHistoryEntryDTO ToChatHistoryEntry(this ChatEntryDTO chatEntryDTO)
+        {
+            return new ChatHistoryEntryDTO(chatEntryDTO.IsSystemMessage, chatEntryDTO.Description, chatEntryDTO.ConceptMaps);
         }
     }
 }

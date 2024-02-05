@@ -1,5 +1,5 @@
 ﻿using lt_api.DbAbstractions.Repositories;
-using lt_api.Models.Request;
+using lt_api.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace lt_api.Controllers
@@ -18,11 +18,11 @@ namespace lt_api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddChatEntry([FromBody] ChatEntryRequest chatEntryRequest)
+        public async Task<IActionResult> AddChatEntry([FromBody] ChatEntryDTO chatEntryDTO)
         {
             try
             {
-                await chatRepository.AddChatEntry(chatEntryRequest);
+                await chatRepository.AddChatEntry(chatEntryDTO);
                 return Created();
             }
             catch (Exception ex)
@@ -30,6 +30,12 @@ namespace lt_api.Controllers
                 logger.LogError(ex, ex.Message);
                 return BadRequest();
             }
+        }
+
+        [HttpGet]
+        public async Task<List<ChatHistoryEntryDTO>> GetChatHistoriesForUser([FromQuery] string userId)
+        {
+            return await chatRepository.GetChatHistoryForUser(userId);
         }
     }
 }
