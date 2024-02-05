@@ -148,7 +148,15 @@ namespace lt_bff.Controllers
                     }
                 }
 
-                return Ok(payload);
+                // if the name claim is different from the existing name, update it
+                var nameClaim = User.Claims.FirstOrDefault(c => c.Type == "name");
+                var currentUser = await userManager.GetUserAsync(User);
+                if (currentUser != null && nameClaim != null && nameClaim.Value != payload.Name)
+                {
+                    await userManager.ReplaceClaimAsync(currentUser, nameClaim, new Claim("name", payload.Name));
+                }
+
+                return Ok(new GoogleLoginSuccess(currentUser!.Id, payload.Name, payload.Email, payload.Picture));
             }
 
             return BadRequest();

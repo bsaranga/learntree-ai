@@ -20,7 +20,8 @@ function App() {
     // Initialize auth state from server
     getUserInfo()
       .then((user: IUserIdentity | null) => {
-        useAuthStore.setState({userIdentity: user})
+        console.log(user)
+        useAuthStore.setState({ userIdentity: user })
       })
       .catch(error => {
         console.error(error);
