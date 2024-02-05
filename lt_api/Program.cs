@@ -1,3 +1,6 @@
+using lt_api.DbAbstractions;
+using Microsoft.EntityFrameworkCore;
+
 namespace lt_api
 {
     public class Program
@@ -10,6 +13,11 @@ namespace lt_api
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                options.UseNpgsql(builder.Configuration.GetConnectionString("LtAppDb"));
+            }); 
 
             var app = builder.Build();
 

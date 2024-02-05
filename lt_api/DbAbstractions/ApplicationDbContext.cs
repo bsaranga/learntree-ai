@@ -49,11 +49,6 @@ namespace lt_api.DbAbstractions
             return await base.SaveChangesAsync(cancellationToken);
         }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            optionsBuilder.UseNpgsql(configuration.GetConnectionString("LtAppDb"));
-        }
-
         private void OnBeforeSaving()
         {
             var entries = ChangeTracker.Entries();
