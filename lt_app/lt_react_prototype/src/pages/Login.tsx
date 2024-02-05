@@ -25,6 +25,7 @@ export default function Login() {
 		}).then(async res => {
 			const payload = await res.json();
 			setUserIdentity({
+				userId: payload.userId,
 				email: payload.email,
 				name: payload.name,
 				pictureUrl: payload.picture

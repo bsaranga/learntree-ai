@@ -1,3 +1,6 @@
+using lt_api.DbAbstractions;
+using lt_api.DbAbstractions.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace lt_api
 {
@@ -11,6 +14,15 @@ namespace lt_api
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                options.EnableDetailedErrors(true);
+                options.EnableSensitiveDataLogging(true);
+                options.UseNpgsql(builder.Configuration.GetConnectionString("LtAppDb"));
+            });
+
+            builder.Services.AddScoped<ChatRepository>();
 
             var app = builder.Build();
 
