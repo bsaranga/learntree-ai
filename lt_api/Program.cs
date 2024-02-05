@@ -16,6 +16,8 @@ namespace lt_api
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
             {
+                options.EnableDetailedErrors(true);
+                options.EnableSensitiveDataLogging(true);
                 options.UseNpgsql(builder.Configuration.GetConnectionString("LtAppDb"));
             }); 
 
