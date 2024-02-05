@@ -33,7 +33,7 @@ function App() {
     <div className="relative flex flex-col h-screen">
       <div id='header' className="flex justify-between px-8 py-2 shadow-md z-10">
         <LearnTreeLogo size={0.24} />
-        <div className="flex">
+        <div className="flex items-center">
           <img className="rounded-full w-11 h-11" src={userIdentity?.pictureUrl}></img>
           <Button onClick={async () => {
             await authProvider.signout();
