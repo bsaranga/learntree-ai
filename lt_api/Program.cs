@@ -1,4 +1,3 @@
-
 namespace lt_api
 {
     public class Program
