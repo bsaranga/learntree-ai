@@ -48,6 +48,30 @@ namespace lt_api.DbAbstractions
                         .IsRequired();
 
             #endregion ConceptMap
+
+            #region GraphData
+
+            modelBuilder.Entity<GraphData>()
+                        .HasKey(g => g.Id);
+
+            modelBuilder.Entity<GraphData>()
+                        .Property(g => g.Id)
+                        .UseIdentityColumn();
+
+            modelBuilder.Entity<GraphData>()
+                        .Property(g => g.Timestamp)
+                        .IsRequired();
+
+            modelBuilder.Entity<GraphData>()
+                        .Property(g => g.GraphJson)
+                        .IsRequired();
+
+            modelBuilder.Entity<GraphData>()
+                        .HasOne(g => g.ConceptMap)
+                        .WithMany(c => c.GraphData)
+                        .HasForeignKey(g => g.FkConceptMapId)
+                        .IsRequired();
+            #endregion
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
