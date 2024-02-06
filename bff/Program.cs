@@ -1,6 +1,10 @@
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace lt_bff
 {
@@ -47,7 +51,32 @@ namespace lt_bff
 
             app.MapControllers();
 
-            app.MapReverseProxy();
+            app.MapReverseProxy(builder =>
+            {
+                builder.Use((context, next) =>
+                {
+                    if (context.User.Identity != null && context.User.Identity.IsAuthenticated)
+                    {
+                        string tokenSecret = "as98sduahsda89s7d9ayshda9sd98adu";
+                        var tokenHandler = new JwtSecurityTokenHandler();
+                        var key = Encoding.ASCII.GetBytes(tokenSecret);
+
+                        var tokenDescriptor = new SecurityTokenDescriptor
+                        {
+                            Issuer = "http://localhost:5000",
+                            Subject = new ClaimsIdentity(context.User.Claims),
+                            Expires = DateTime.UtcNow.AddMinutes(5),
+                            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+                        };
+
+                        var securityToken = tokenHandler.CreateToken(tokenDescriptor);
+                        var token = tokenHandler.WriteToken(securityToken);
+                        context.Request.Headers.Remove("Cookie");
+                        context.Request.Headers.Append("Authorization", $"Bearer {token}");
+                    }
+                    return next();
+                });
+            });
 
             app.Run();
         }
