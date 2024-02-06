@@ -55,22 +55,6 @@ export default function ChatInterface() {
     }
 
     useEffect(() => {
-        if (userId != null) {
-            GetChatHistory(userId).then(res => {
-                const chatHistories: IChatEntry[] = res.map(c => ({
-                    fromUser: !c.isSystemMessage,
-                    streaming: false,
-                    text: c.description,
-                    conceptMaps: c.conceptMaps
-                } as IChatEntry))
-
-                if (chatHistories.length > 0)
-                    setChatHistory(chatHistories);
-            })
-        }
-    }, [userId])
-
-    useEffect(() => {
         const explorSubscriber = subscribe('explore', ({detail}) => {
             
             PostChatEntry({
@@ -93,6 +77,18 @@ export default function ChatInterface() {
                 clearTimeout(to);
             }, 1250);
         });
+
+        GetChatHistory().then(res => {
+            const chatHistories: IChatEntry[] = res.map(c => ({
+                fromUser: !c.isSystemMessage,
+                streaming: false,
+                text: c.description,
+                conceptMaps: c.conceptMaps
+            } as IChatEntry))
+
+            if (chatHistories.length > 0)
+                setChatHistory(chatHistories);
+        })
 
         return () => {
             explorSubscriber.unsubscribe();
