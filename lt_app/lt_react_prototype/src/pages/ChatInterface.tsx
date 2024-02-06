@@ -64,7 +64,8 @@ export default function ChatInterface() {
                     conceptMaps: c.conceptMaps
                 } as IChatEntry))
 
-                setChatHistory(chatHistories);
+                if (chatHistories.length > 0)
+                    setChatHistory(chatHistories);
             })
         }
     }, [userId])
