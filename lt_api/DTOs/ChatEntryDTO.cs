@@ -8,9 +8,9 @@ namespace lt_api.DTOs
         public DateTime EntryDateTimeStamp { get; set; }
         public bool IsSystemMessage { get; set; }
         public string? Description { get; set; }
-        public List<ConceptMap>? ConceptMaps { get; set; }
+        public List<ConceptMapDTO>? ConceptMaps { get; set; }
 
-        public ChatEntryDTO(string UserId, DateTime EntryDateTimeStamp, bool IsSystemMessage, string? Description, List<ConceptMap> ConceptMaps)
+        public ChatEntryDTO(string UserId, DateTime EntryDateTimeStamp, bool IsSystemMessage, string? Description, List<ConceptMapDTO> ConceptMaps)
         {
             this.UserId = UserId;
             this.EntryDateTimeStamp = EntryDateTimeStamp;
@@ -20,11 +20,11 @@ namespace lt_api.DTOs
         }
     }
 
-    public class ConceptMap
+    public class ConceptMapDTO
     {
         public string Topic { get; set; }
         public string Field { get; set; }
-        public ConceptMap(string Topic, string Field)
+        public ConceptMapDTO(string Topic, string Field)
         {
             this.Topic = Topic;
             this.Field = Field;
@@ -46,16 +46,16 @@ namespace lt_api.DTOs
             };
         }
 
-        public static string ToConceptMapString(this List<ConceptMap> conceptMaps)
+        public static string ToConceptMapString(this List<ConceptMapDTO> conceptMaps)
         {
             return string.Join(", ", conceptMaps.Select(c => $"{c.Topic}:{c.Field}"));
         }
 
-        public static List<ConceptMap>? ToConceptMapList(this string conceptMaps)
+        public static List<ConceptMapDTO>? ToConceptMapDTOList(this string conceptMaps)
         {
             var commaSeparatedValues = conceptMaps.Split(", ");
             if (commaSeparatedValues.Length > 1 && commaSeparatedValues[0] != "")
-                return commaSeparatedValues.Select(c => new ConceptMap(c.Split(":")[0], c.Split(":")[1])).ToList();
+                return commaSeparatedValues.Select(c => new ConceptMapDTO(c.Split(":")[0], c.Split(":")[1])).ToList();
             else return null;
         }
 

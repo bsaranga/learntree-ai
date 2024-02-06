@@ -4,9 +4,9 @@
     {
         public bool IsSystemMessage { get; }
         public string? Description { get; }
-        public List<ConceptMap>? ConceptMaps { get; }
+        public List<ConceptMapDTO>? ConceptMaps { get; }
 
-        public ChatHistoryEntryDTO(bool isSysMessage, string? desc, List<ConceptMap>? conceptMaps)
+        public ChatHistoryEntryDTO(bool isSysMessage, string? desc, List<ConceptMapDTO>? conceptMaps)
         {
             IsSystemMessage = isSysMessage;
             Description = desc;

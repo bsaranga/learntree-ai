@@ -12,8 +12,8 @@ async function PostChatEntry(chatEntry: ChatEntryDTO): Promise<number> {
     return response.status;
 }
 
-async function GetChatHistory(userId: string): Promise<ChatHistoryDTO[]> {
-    const chatHistoriesResponse = await fetch(`/api/chat?userId=${userId}`);
+async function GetChatHistory(): Promise<ChatHistoryDTO[]> {
+    const chatHistoriesResponse = await fetch(`/api/chat`);
     const chatHistoriesJson: ChatHistoryDTO[] = await chatHistoriesResponse.json();
 
     return chatHistoriesJson;

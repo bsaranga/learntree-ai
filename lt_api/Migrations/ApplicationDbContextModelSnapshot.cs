@@ -54,6 +54,82 @@ namespace lt_api.Migrations
 
                     b.ToTable("ChatEntries");
                 });
+
+            modelBuilder.Entity("lt_api.DbAbstractions.Models.ConceptMap", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ConceptMaps");
+                });
+
+            modelBuilder.Entity("lt_api.DbAbstractions.Models.GraphData", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FkConceptMapId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GraphJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FkConceptMapId");
+
+                    b.ToTable("GraphData");
+                });
+
+            modelBuilder.Entity("lt_api.DbAbstractions.Models.GraphData", b =>
+                {
+                    b.HasOne("lt_api.DbAbstractions.Models.ConceptMap", "ConceptMap")
+                        .WithMany("GraphData")
+                        .HasForeignKey("FkConceptMapId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ConceptMap");
+                });
+
+            modelBuilder.Entity("lt_api.DbAbstractions.Models.ConceptMap", b =>
+                {
+                    b.Navigation("GraphData");
+                });
 #pragma warning restore 612, 618
         }
     }

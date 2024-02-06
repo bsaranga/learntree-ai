@@ -13,9 +13,12 @@ namespace lt_api.DbAbstractions
         }
 
         public DbSet<ChatEntry> ChatEntries { get; set; }
+        public DbSet<ConceptMap> ConceptMaps { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            #region ChatEntry
+
             modelBuilder.Entity<ChatEntry>()
                         .Property(c => c.Id)
                         .IsRequired();
@@ -23,6 +26,52 @@ namespace lt_api.DbAbstractions
             modelBuilder.Entity<ChatEntry>()
                         .Property(c => c.UserId)
                         .IsRequired();
+
+            #endregion ChatEntry
+
+            #region ConceptMap
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.Id)
+                        .IsRequired();
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.UserId)
+                        .IsRequired();
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.Topic)
+                        .IsRequired();
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.Field)
+                        .IsRequired();
+
+            #endregion ConceptMap
+
+            #region GraphData
+
+            modelBuilder.Entity<GraphData>()
+                        .HasKey(g => g.Id);
+
+            modelBuilder.Entity<GraphData>()
+                        .Property(g => g.Id)
+                        .UseIdentityColumn();
+
+            modelBuilder.Entity<GraphData>()
+                        .Property(g => g.Timestamp)
+                        .IsRequired();
+
+            modelBuilder.Entity<GraphData>()
+                        .Property(g => g.GraphJson)
+                        .IsRequired();
+
+            modelBuilder.Entity<GraphData>()
+                        .HasOne(g => g.ConceptMap)
+                        .WithMany(c => c.GraphData)
+                        .HasForeignKey(g => g.FkConceptMapId)
+                        .IsRequired();
+            #endregion
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)

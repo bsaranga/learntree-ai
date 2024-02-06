@@ -1,19 +1,24 @@
 ﻿using lt_api.DbAbstractions.Repositories;
 using lt_api.DTOs;
+using lt_api.Utilities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace lt_api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ChatController : ControllerBase
     {
         private readonly ILogger<ChatController> logger;
+        private readonly AuthorizationUtils authorizationUtils;
         private readonly ChatRepository chatRepository;
 
-        public ChatController(ILogger<ChatController> logger, ChatRepository chatRepository)
+        public ChatController(ILogger<ChatController> logger, AuthorizationUtils authorizationUtils, ChatRepository chatRepository)
         {
             this.logger = logger;
+            this.authorizationUtils = authorizationUtils;
             this.chatRepository = chatRepository;
         }
 
@@ -33,9 +38,9 @@ namespace lt_api.Controllers
         }
 
         [HttpGet]
-        public async Task<List<ChatHistoryEntryDTO>> GetChatHistoriesForUser([FromQuery] string userId)
+        public async Task<List<ChatHistoryEntryDTO>> GetChatHistoriesForUser()
         {
-            return await chatRepository.GetChatHistoryForUser(userId);
+            return await chatRepository.GetChatHistoryForUser(authorizationUtils.GetUserId());
         }
     }
 }
