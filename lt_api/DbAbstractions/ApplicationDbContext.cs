@@ -13,9 +13,12 @@ namespace lt_api.DbAbstractions
         }
 
         public DbSet<ChatEntry> ChatEntries { get; set; }
+        public DbSet<ConceptMap> ConceptMaps { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            #region ChatEntry
+
             modelBuilder.Entity<ChatEntry>()
                         .Property(c => c.Id)
                         .IsRequired();
@@ -23,6 +26,28 @@ namespace lt_api.DbAbstractions
             modelBuilder.Entity<ChatEntry>()
                         .Property(c => c.UserId)
                         .IsRequired();
+
+            #endregion ChatEntry
+
+            #region ConceptMap
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.Id)
+                        .IsRequired();
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.UserId)
+                        .IsRequired();
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.Topic)
+                        .IsRequired();
+
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.Field)
+                        .IsRequired();
+
+            #endregion ConceptMap
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)

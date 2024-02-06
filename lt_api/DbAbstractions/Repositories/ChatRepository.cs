@@ -23,7 +23,7 @@ namespace lt_api.DbAbstractions.Repositories
         public async Task<List<ChatHistoryEntryDTO>> GetChatHistoryForUser(string userId)
         {
             var chatEntries = await _context.ChatEntries.Where(c => c.UserId == userId).OrderBy(c => c.EntryDateTimeStamp).ToListAsync();
-            return chatEntries.Select(c => new ChatHistoryEntryDTO(c.IsSystemMessage, c.Description, c.ConceptMaps?.ToConceptMapList())).ToList();
+            return chatEntries.Select(c => new ChatHistoryEntryDTO(c.IsSystemMessage, c.Description, c.ConceptMaps?.ToConceptMapDTOList())).ToList();
         }
     }
 }
