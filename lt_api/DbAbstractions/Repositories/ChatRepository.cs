@@ -1,4 +1,5 @@
-﻿using lt_api.DTOs;
+﻿using lt_api.DbAbstractions.Models;
+using lt_api.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace lt_api.DbAbstractions.Repositories
@@ -6,15 +7,22 @@ namespace lt_api.DbAbstractions.Repositories
     public class ChatRepository
     {
         private readonly ApplicationDbContext _context;
+        private readonly ConceptMapRepository conceptMapRepository;
 
-        public ChatRepository(ApplicationDbContext context)
+        public ChatRepository(ApplicationDbContext context, ConceptMapRepository conceptMapRepository)
         {
             _context = context;
+            this.conceptMapRepository = conceptMapRepository;
         }
 
         public async Task AddChatEntry(ChatEntryDTO chatEntryDTO)
         {
-            var chatEntry = chatEntryDTO.ToChatEntryDBModel();
+            string? conceptMapGuids = null;
+            // save the concept maps first and then pass the list of ids here
+            if (chatEntryDTO.ConceptMaps != null && chatEntryDTO.ConceptMaps.Count > 0)
+                conceptMapGuids = string.Join(";", conceptMapRepository.AddConceptMaps(chatEntryDTO.ConceptMaps));
+
+            var chatEntry = chatEntryDTO.ToChatEntryDBModel(conceptMapGuids);
 
             _context.ChatEntries.Add(chatEntry);
             await _context.SaveChangesAsync();
@@ -22,8 +30,25 @@ namespace lt_api.DbAbstractions.Repositories
 
         public async Task<List<ChatHistoryEntryDTO>> GetChatHistoryForUser(string userId)
         {
-            var chatEntries = await _context.ChatEntries.Where(c => c.UserId == userId).OrderBy(c => c.EntryDateTimeStamp).ToListAsync();
-            return chatEntries.Select(c => new ChatHistoryEntryDTO(c.IsSystemMessage, c.Description, c.ConceptMaps?.ToConceptMapDTOList())).ToList();
+            // chat entries have pointers to concept maps in the conceptmaps column which is nullable
+            List<ChatHistoryEntryDTO> result = new ();
+            var chatEntriesByUser = await _context.ChatEntries.Where(ce => ce.UserId == userId).ToListAsync();
+
+            foreach (var chatEntry in chatEntriesByUser)
+            {
+                if (chatEntry.ConceptMaps != null)
+                {
+                    var conceptMapGuids = chatEntry.ConceptMaps.Split(";").Select(guid => Guid.Parse(guid));
+                    var conceptMaps = await _context.ConceptMaps.Where(cm => conceptMapGuids.Contains(cm.Id)).Select(cm => new ConceptMapDTO(cm.Topic, cm.Field)).ToListAsync();
+                    result.Add(new ChatHistoryEntryDTO(chatEntry.IsSystemMessage, chatEntry.Description, conceptMaps));
+                }
+                else
+                {
+                    result.Add(new ChatHistoryEntryDTO(chatEntry.IsSystemMessage, chatEntry.Description, null));
+                }
+            }
+
+            return result;
         }
     }
 }
