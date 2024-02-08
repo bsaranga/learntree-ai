@@ -19,7 +19,6 @@ export default function ChatInterface() {
     
     const setTopic = useStore(({ setTopic }) => setTopic);
 	const setField = useStore(({ setField }) => setField);
-    const userId = useAuthStore(state => state.userIdentity?.userId ?? null);
 
     useLayoutEffect(() => {
         const header = document.getElementById('header');

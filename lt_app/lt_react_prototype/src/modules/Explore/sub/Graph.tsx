@@ -19,6 +19,7 @@ import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
+import Buttton from "../../../components/UtilComponents/Button";
 
 const useSample = false;
 
@@ -96,8 +97,12 @@ export default function Graph() {
 		height: 0,
 	});
 
+	const nodeCache = useRef<NodeShape[]>([]);
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
+
+	const linkCache = useRef<LinkShape[]>([]);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
+
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 	const nodeLabelOpacity = useRef<number | null>(null);
 
@@ -106,6 +111,14 @@ export default function Graph() {
 
 	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
 	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr });
+
+	function addNodeToCache(node: NodeShape) {
+		nodeCache.current.push(node);
+	}
+
+	function addLinkToCache(link: LinkShape) {
+		linkCache.current.push(link);
+	}
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -454,15 +467,18 @@ export default function Graph() {
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
+		addNodeToCache(rootNode);
 		return rootNode;
 	}
 
 	function addNodes(node: NodeShape) {
 		setNodes((n) => [...n, node]);
+		addNodeToCache(node);
 	}
 
 	function addLink(target: string, activeNodeId: string, crossLink: boolean = false) {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
+		addLinkToCache({ source: activeNodeId, target: target, crossLink: crossLink });
 	}
 
 	// ZOOM Functions
@@ -682,8 +698,33 @@ export default function Graph() {
 		return 'Shift + Click or select `Define` from context menu'
 	}
 
+	function handleSave() {
+		const graphData = {
+			nodes: nodeCache.current,
+			edges: linkCache.current
+		}
+		console.log(graphData)
+
+		fetch('/api/conceptmap', {
+			method: 'POST',
+			body: JSON.stringify(graphData),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		}).then(res => {
+			console.log(res.status)
+		}).catch(err => console.error(err))
+		
+		console.log('clearing...')
+		nodeCache.current = [];
+		linkCache.current = [];
+	}
+
 	return (
 		<div className="relative">
+			<div className="absolute z-10 right-2 top-2">
+				<Buttton type="text" onClick={handleSave}>Save</Buttton>
+			</div>
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
 			</div>

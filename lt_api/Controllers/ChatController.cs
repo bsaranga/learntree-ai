@@ -38,9 +38,17 @@ namespace lt_api.Controllers
         }
 
         [HttpGet]
-        public async Task<List<ChatHistoryEntryDTO>> GetChatHistoriesForUser()
+        public async Task<IActionResult> GetChatHistoriesForUser()
         {
-            return await chatRepository.GetChatHistoryForUser(authorizationUtils.GetUserId());
+            try
+            {
+                return Ok(await chatRepository.GetChatHistoryForUser(authorizationUtils.GetUserId()));
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
         }
     }
 }

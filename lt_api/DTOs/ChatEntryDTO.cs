@@ -20,20 +20,9 @@ namespace lt_api.DTOs
         }
     }
 
-    public class ConceptMapDTO
-    {
-        public string Topic { get; set; }
-        public string Field { get; set; }
-        public ConceptMapDTO(string Topic, string Field)
-        {
-            this.Topic = Topic;
-            this.Field = Field;
-        }
-    }
-
     public static class ChatEntryRequestExtensions
     {
-        public static ChatEntry ToChatEntryDBModel(this ChatEntryDTO chatEntryRequest)
+        public static ChatEntry ToChatEntryDBModel(this ChatEntryDTO chatEntryRequest, string? conceptMapList)
         {
             return new ChatEntry
             {
@@ -42,21 +31,8 @@ namespace lt_api.DTOs
                 EntryDateTimeStamp = chatEntryRequest.EntryDateTimeStamp,
                 IsSystemMessage = chatEntryRequest.IsSystemMessage,
                 Description = chatEntryRequest.Description,
-                ConceptMaps = chatEntryRequest.ConceptMaps?.ToConceptMapString()
+                ConceptMaps = conceptMapList
             };
-        }
-
-        public static string ToConceptMapString(this List<ConceptMapDTO> conceptMaps)
-        {
-            return string.Join(", ", conceptMaps.Select(c => $"{c.Topic}:{c.Field}"));
-        }
-
-        public static List<ConceptMapDTO>? ToConceptMapDTOList(this string conceptMaps)
-        {
-            var commaSeparatedValues = conceptMaps.Split(", ");
-            if (commaSeparatedValues.Length > 1 && commaSeparatedValues[0] != "")
-                return commaSeparatedValues.Select(c => new ConceptMapDTO(c.Split(":")[0], c.Split(":")[1])).ToList();
-            else return null;
         }
 
         public static ChatHistoryEntryDTO ToChatHistoryEntry(this ChatEntryDTO chatEntryDTO)

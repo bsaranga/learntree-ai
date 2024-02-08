@@ -61,6 +61,7 @@ namespace lt_api
 
             builder.Services.AddScoped<AuthorizationUtils>();
             builder.Services.AddScoped<ChatRepository>();
+            builder.Services.AddScoped<ConceptMapRepository>();
 
             var app = builder.Build();
 
