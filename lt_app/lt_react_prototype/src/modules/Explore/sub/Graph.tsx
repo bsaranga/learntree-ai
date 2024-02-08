@@ -704,6 +704,17 @@ export default function Graph() {
 			edges: linkCache.current
 		}
 		console.log(graphData)
+
+		fetch('/api/conceptmap', {
+			method: 'POST',
+			body: JSON.stringify(graphData),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		}).then(res => {
+			console.log(res.status)
+		}).catch(err => console.error(err))
+		
 		console.log('clearing...')
 		nodeCache.current = [];
 		linkCache.current = [];
