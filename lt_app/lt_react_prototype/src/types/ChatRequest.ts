@@ -1,15 +1,15 @@
-import { TopicFieldPair } from "./LLMResponses";
+import { ConceptMap } from "./LLMResponses";
 
 export default interface ChatEntryDTO {
     userId: string;
     entryDateTimeStamp: string;
     isSystemMessage: boolean;
     description: string;
-    conceptMaps?: TopicFieldPair[];
+    conceptMaps?: ConceptMap[];
 }
 
 export interface ChatHistoryDTO {
     isSystemMessage: boolean,
     description: string,
-    conceptMaps?: TopicFieldPair[]
+    conceptMaps?: ConceptMap[]
 }

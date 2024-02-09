@@ -8,9 +8,13 @@ import {
 } from "react-resizable-panels";
 import Graph from "./sub/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
+import { useParams } from "react-router-dom";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
+
+	const { cmapId } = useParams();
+	console.log(cmapId)
 
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);

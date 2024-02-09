@@ -1,6 +1,8 @@
-interface TopicFieldPair {
+interface ConceptMap {
+    conceptMapId: string,
     topic: string,
-    field: string
+    field: string,
+    explored: boolean,
 }
 
-export type { TopicFieldPair }
+export type { ConceptMap }

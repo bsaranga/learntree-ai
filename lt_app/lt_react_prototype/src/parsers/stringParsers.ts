@@ -1,4 +1,5 @@
-import { TopicFieldPair } from "../types/LLMResponses";
+import { ConceptMap } from "../types/LLMResponses";
+import { v4 as uuidv4 } from 'uuid';
 
 export async function* stringParser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<string> {
 	while (true) {
@@ -12,7 +13,7 @@ export async function* stringParser(reader: ReadableStreamDefaultReader<string>)
 	}
 }
 
-export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<TopicFieldPair> {
+export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<ConceptMap> {
 	let cache = "";
     const regexPattern = /\[topic: '([^']+)', field: '([^']+)'\]/;
     while (true) {
@@ -27,16 +28,20 @@ export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<
                 const matchResult = regexPattern.exec(element[0]);
                 if (matchResult != null)
                     yield {
+                        conceptMapId: uuidv4(),
                         topic: matchResult![1],
                         field: matchResult![2],
+                        explored: false,
                     };
                 cache = ''
             } else if (cache.endsWith(']')) {
                 const matchResult = regexPattern.exec(cache);
                 if (matchResult != null)
                     yield {
+                        conceptMapId: uuidv4(),
                         topic: matchResult![1],
                         field: matchResult![2],
+                        explored: false,
                     }
             }
         }

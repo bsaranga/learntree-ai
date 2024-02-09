@@ -1,5 +1,5 @@
 export default function runMutationObserver() {
-	if (location.pathname == "/explore") {
+	if (location.pathname.includes("/explore")) {
 		console.log('Running mutation observer')
 		const targetNode = document.getElementById("root");
 		const config = { attributes: true, childList: true, subtree: true };

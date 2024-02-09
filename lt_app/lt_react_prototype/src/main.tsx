@@ -23,16 +23,15 @@ const router = createBrowserRouter([
     path: "/",
     element: <App/>,
     errorElement: <Error/>,
+    loader: protectedLoader,
     children: [
       {
         index: true,
         element: <ChatInterface/>,
-        loader: protectedLoader
       },
       {
-        path: "explore",
+        path: "explore/:cmapId",
         element: <Explore/>,
-        loader: protectedLoader
       },
     ],
   },

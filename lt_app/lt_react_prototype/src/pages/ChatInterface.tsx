@@ -4,7 +4,7 @@ import Prompter from "../components/UtilComponents/Prompter";
 import ResponseCard from "../components/UtilComponents/ResponseCard";
 import { subscribe } from "../events/PubSub";
 import { getConceptMaps, getShortDef } from "../modules/Explore/Services/LLMCalls";
-import { TopicFieldPair } from "../types/LLMResponses";
+import { ConceptMap } from "../types/LLMResponses";
 import { IChatEntry } from "../types/ChatInterface";
 import { Link } from "react-router-dom";
 import useStore from "../stores/store";
@@ -43,7 +43,7 @@ export default function ChatInterface() {
     </>
 
     const [responseCache, cacheResponse] = useState<string>('');
-    const [conceptMapCache, cacheConceptMaps] = useState<TopicFieldPair[]>([]);
+    const [conceptMapCache, cacheConceptMaps] = useState<ConceptMap[]>([]);
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, streaming: false, text: defaultResponse }]);
     const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
 
@@ -136,10 +136,14 @@ export default function ChatInterface() {
 		});
 	}
 
-    async function setGraphInitialState(topic: string, field: string) {
+    async function goToGraph(topic: string, field: string, isExplored: boolean, conceptMapId: string) {
         setTopic(topic);
         setField(field);
-        await handleExplore(topic, field)
+        if (!isExplored) {
+            await handleExplore(topic, field)
+        } else {
+            console.log('Calling LT API for persisted graph' + conceptMapId)
+        }
     }
 
     return (
@@ -150,7 +154,7 @@ export default function ChatInterface() {
                     chatHistory.map((entry, i, arr) => (
                         <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({topic, field}, i) => <Link onClick={() => setGraphInitialState(topic, field)} key={i} to='/explore'><ConceptMapLink key={i} topic={topic} field={field}/></Link>)
+                            entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )
