@@ -1,6 +1,5 @@
 ﻿using lt_api.DTOs;
 using lt_api.Utilities;
-using Microsoft.EntityFrameworkCore;
 
 namespace lt_api.DbAbstractions.Repositories
 {
@@ -39,6 +38,19 @@ namespace lt_api.DbAbstractions.Repositories
         {
             var conceptMaps = _context.ConceptMaps.Where(c => c.UserId == authorizationUtils.GetUserId()).ToList();
             return conceptMaps.Select(c => new ConceptMapDTO(c.Id.ToString(), c.Topic, c.Field, c.Explored)).ToList();
+        }
+
+        public bool MarkConceptMapAsExplored(Guid conceptMapId)
+        {
+            var conceptMap = _context.ConceptMaps.SingleOrDefault(c => c.Id == conceptMapId && c.UserId == authorizationUtils.GetUserId());
+            if (conceptMap == null)
+                return false;
+            else
+            {
+                conceptMap.Explored = true;
+                _context.SaveChanges();
+                return true;
+            }
         }
     }
 }

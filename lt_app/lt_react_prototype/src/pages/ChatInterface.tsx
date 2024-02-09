@@ -12,6 +12,7 @@ import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validat
 import GraphSubject from "../events/GraphSubject";
 import { GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
 import useAuthStore from "../stores/authStore";
+import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -128,19 +129,25 @@ export default function ChatInterface() {
         }
     }, [streamingState])
 
-    async function handleExplore(topic: string, field: string) {
+    async function handleExplore(topic: string, field: string, conceptMapId: string) {
 		showSafetyToast();
 
 		await validateInput(topic, field, async () => {
 			await GraphSubject.notify();
 		});
+
+        const result = await MarkConceptMapAsExplored(conceptMapId);
+        console.log(result);
+        if (result == null || result == false) {
+            throw new Error('Failed to mark concept map as explored');
+        }
 	}
 
     async function goToGraph(topic: string, field: string, isExplored: boolean, conceptMapId: string) {
         setTopic(topic);
         setField(field);
         if (!isExplored) {
-            await handleExplore(topic, field)
+            await handleExplore(topic, field, conceptMapId)
         } else {
             console.log('Calling LT API for persisted graph' + conceptMapId)
         }
