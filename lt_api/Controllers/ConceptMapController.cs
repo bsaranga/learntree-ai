@@ -2,6 +2,7 @@
 using lt_api.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text;
 
 namespace lt_api.Controllers
 {
@@ -20,9 +21,18 @@ namespace lt_api.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddConceptMap([FromBody] ConceptMapDTO conceptMapDTO)
+        public async Task<IActionResult> AddGraphDataToConceptMap([FromQuery] string conceptMapId)
         {
-            return Created();
+            string data;
+            
+            using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
+            {
+                data =  await reader.ReadToEndAsync();
+            }
+
+            bool result = await conceptMapRepository.AddGraphData(Guid.Parse(conceptMapId), data);
+
+            return result ? Created() : Problem(statusCode: 500);
         }
 
         [HttpGet("mark-as-explored")]

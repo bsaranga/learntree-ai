@@ -28,7 +28,7 @@ function hideGraphLabel() {
 	(element as HTMLDivElement).style.visibility = 'hidden';
 }
 
-export default function Graph() {
+export default function Graph({ conceptMapId }: { conceptMapId: string }) {
     const sha256 = new hashes.SHA256;
 	const graphRef = useRef<any | null>(null);
 	const internalCanvasOffset = useRef<{top: number, left: number}>({top: 0, left: 0});
@@ -109,8 +109,11 @@ export default function Graph() {
 	const nodeAttr = useRef<NodeAttributes[]>([]);
 	const linkAttr = useRef<LinkAttributes[]>([]);
 
-	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
-	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr });
+	const nodeAttrCache = useRef<NodeAttributes[]>([]);
+	const linkAttrCache = useRef<LinkAttributes[]>([]);
+
+	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr, cache: nodeAttrCache });
+	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr, cache: linkAttrCache });
 
 	function addNodeToCache(node: NodeShape) {
 		nodeCache.current.push(node);
@@ -701,23 +704,27 @@ export default function Graph() {
 	function handleSave() {
 		const graphData = {
 			nodes: nodeCache.current,
-			edges: linkCache.current
+			edges: linkCache.current,
+			nodeAttr: nodeAttrCache.current,
+			linkAttr: linkAttrCache.current.map(l => ({ source: (l.source as any).id, target: (l.target as any).id, definition: l.definition }))
 		}
 		console.log(graphData)
 
-		fetch('/api/conceptmap', {
+		fetch(`/api/conceptmap?conceptMapId=${conceptMapId}`, {
 			method: 'POST',
-			body: JSON.stringify(graphData),
+			body: `${JSON.stringify(graphData)}`,
 			headers: {
-				'Content-Type': 'application/json'
+				'Content-Type': 'text/plain'
 			}
 		}).then(res => {
 			console.log(res.status)
 		}).catch(err => console.error(err))
 		
 		console.log('clearing...')
-		nodeCache.current = [];
+		/* nodeCache.current = [];
 		linkCache.current = [];
+		nodeAttrCache.current = [];
+		linkAttrCache.current = []; */
 	}
 
 	return (
