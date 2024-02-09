@@ -38,7 +38,7 @@ namespace lt_api.DbAbstractions.Repositories
         public List<ConceptMapDTO> GetConceptMapsForUser()
         {
             var conceptMaps = _context.ConceptMaps.Where(c => c.UserId == authorizationUtils.GetUserId()).ToList();
-            return conceptMaps.Select(c => new ConceptMapDTO(c.Topic, c.Field)).ToList();
+            return conceptMaps.Select(c => new ConceptMapDTO(c.Id.ToString(), c.Topic, c.Field, c.Explored)).ToList();
         }
     }
 }

@@ -64,6 +64,9 @@ namespace lt_api.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("Explored")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Field")
                         .IsRequired()
                         .HasColumnType("text");
