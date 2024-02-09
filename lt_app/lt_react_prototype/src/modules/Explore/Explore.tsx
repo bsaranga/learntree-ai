@@ -60,7 +60,7 @@ export default function Explore() {
 							<div>Thinking</div>
 						</div>
 					}
-					<Graph />
+					{ cmapId != null && <Graph conceptMapId={cmapId} />}
 				</Panel>
 				<PanelResizeHandle
 					onDoubleClick={collapseHandler}

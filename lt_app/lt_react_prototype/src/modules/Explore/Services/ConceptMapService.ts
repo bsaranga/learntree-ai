@@ -3,4 +3,9 @@ async function MarkConceptMapAsExplored(conceptMapId: string): Promise<boolean> 
     return response.json();
 }
 
-export { MarkConceptMapAsExplored }
+async function GetGraphData(conceptMapId: string) {
+    const response = await fetch(`/api/conceptmap/graph-data?conceptMapId=${conceptMapId}`);
+    return await response.json();
+}
+
+export { MarkConceptMapAsExplored, GetGraphData }

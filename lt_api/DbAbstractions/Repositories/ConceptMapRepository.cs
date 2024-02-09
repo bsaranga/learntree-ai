@@ -1,5 +1,7 @@
-﻿using lt_api.DTOs;
+﻿using lt_api.DbAbstractions.Models;
+using lt_api.DTOs;
 using lt_api.Utilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace lt_api.DbAbstractions.Repositories
 {
@@ -7,9 +9,11 @@ namespace lt_api.DbAbstractions.Repositories
     {
         private readonly ApplicationDbContext _context;
         private readonly AuthorizationUtils authorizationUtils;
+        private readonly ILogger<ConceptMapRepository> logger;
 
-        public ConceptMapRepository(ApplicationDbContext context, AuthorizationUtils authorizationUtils)
+        public ConceptMapRepository(ILogger<ConceptMapRepository> logger, ApplicationDbContext context, AuthorizationUtils authorizationUtils)
         {
+            this.logger = logger;
             _context = context;
             this.authorizationUtils = authorizationUtils;
         }
@@ -50,6 +54,42 @@ namespace lt_api.DbAbstractions.Repositories
                 conceptMap.Explored = true;
                 _context.SaveChanges();
                 return true;
+            }
+        }
+
+        public async Task<bool> AddGraphData(Guid conceptMapId, string graphData)
+        {
+            try
+            {
+                var _graphData = new GraphData
+                {
+                    FkConceptMapId = conceptMapId,
+                    GraphJson = graphData,
+                    Timestamp = DateTime.UtcNow
+                };
+
+                _context.GraphData.Add(_graphData);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return false;
+            }
+        }
+
+        public async Task<List<GraphDataDTO>> GetGraphData(Guid guid)
+        {
+            try
+            {
+                var graphDataList = await _context.GraphData.Where(g => g.FkConceptMapId == guid).OrderBy(g => g.Timestamp).ToListAsync();
+                return graphDataList.Select(g => new GraphDataDTO { GraphJson = g.GraphJson, Timestamp = g.Timestamp }).ToList();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                throw;
             }
         }
     }

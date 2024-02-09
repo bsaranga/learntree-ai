@@ -14,6 +14,7 @@ namespace lt_api.DbAbstractions
 
         public DbSet<ChatEntry> ChatEntries { get; set; }
         public DbSet<ConceptMap> ConceptMaps { get; set; }
+        public DbSet<GraphData> GraphData { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
