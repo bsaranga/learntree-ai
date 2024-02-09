@@ -35,6 +35,21 @@ namespace lt_api.Controllers
             return result ? Created() : Problem(statusCode: 500);
         }
 
+        [HttpGet("graph-data")]
+        public async Task<IActionResult> GetGraphData([FromQuery] string conceptMapId)
+        {
+            try
+            {
+                 var graphData = await conceptMapRepository.GetGraphData(Guid.Parse(conceptMapId));
+                return Ok(graphData);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
+        }
+
         [HttpGet("mark-as-explored")]
         public IActionResult MarkAsExplored([FromQuery] string conceptMapId)
         {

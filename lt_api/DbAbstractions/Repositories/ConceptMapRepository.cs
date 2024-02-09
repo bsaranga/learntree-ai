@@ -1,6 +1,7 @@
 ﻿using lt_api.DbAbstractions.Models;
 using lt_api.DTOs;
 using lt_api.Utilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace lt_api.DbAbstractions.Repositories
 {
@@ -75,6 +76,20 @@ namespace lt_api.DbAbstractions.Repositories
             {
                 logger.LogError(ex, ex.Message);
                 return false;
+            }
+        }
+
+        public async Task<List<GraphDataDTO>> GetGraphData(Guid guid)
+        {
+            try
+            {
+                var graphDataList = await _context.GraphData.Where(g => g.FkConceptMapId == guid).OrderBy(g => g.Timestamp).ToListAsync();
+                return graphDataList.Select(g => new GraphDataDTO { GraphJson = g.GraphJson, Timestamp = g.Timestamp }).ToList();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                throw;
             }
         }
     }
