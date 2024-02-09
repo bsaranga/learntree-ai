@@ -52,4 +52,11 @@ interface BoundingBox {
     y2: number,
 }
 
-export type { NodeShape, NodeAttributes, LinkAttributes, LinkShape, SimpleLink, PathObject, GraphShape, Point, BoundingBox }
+interface GraphData {
+    nodes: NodeShape[],
+    edges: LinkShape[],
+    nodeAttr: NodeAttributes[],
+    linkAttr: LinkAttributes[]
+}
+
+export type { NodeShape, NodeAttributes, LinkAttributes, LinkShape, SimpleLink, PathObject, GraphShape, Point, BoundingBox, GraphData }

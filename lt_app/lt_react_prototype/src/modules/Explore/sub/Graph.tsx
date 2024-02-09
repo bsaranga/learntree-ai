@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphShape, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
+import { GraphData, GraphShape, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
@@ -20,6 +20,7 @@ import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 import Buttton from "../../../components/UtilComponents/Button";
+import { GetGraphData } from "../Services/ConceptMapService";
 
 const useSample = false;
 
@@ -166,6 +167,41 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			canvasElement?.removeEventListener("pointermove", pointerMoveListener);
 		}
 	});
+
+	useEffect(() => {
+		// Fetch GraphData
+		if (nodes.length == 0 && links.length == 0) {
+			GetGraphData(conceptMapId).then((data: {graphJson: string, timestamp: string}[]) => {
+				const allNodes = data.reduce((acc, curr) => {
+					const node = JSON.parse(curr.graphJson).nodes;
+					return acc.concat(node);
+				}, []);
+
+				const allEdges = data.reduce((acc, curr) => {
+					const edge = JSON.parse(curr.graphJson).edges;
+					return acc.concat(edge);
+				}, []);
+
+				const allNodeAttrs = data.reduce((acc, curr) => {
+					const nodeAttr = JSON.parse(curr.graphJson).nodeAttr;
+					return acc.concat(nodeAttr);
+				}, []);
+
+				const allLinkAttrs = data.reduce((acc, curr) => {
+					const linkAttr = JSON.parse(curr.graphJson).linkAttr;
+					return acc.concat(linkAttr);
+				}, []);
+
+				console.log(allNodes)
+
+				setNodes(allNodes);
+				setLinks(allEdges);
+				nodeAttr.current = allNodeAttrs;
+				linkAttr.current = allLinkAttrs;
+			})
+		}
+
+	}, [nodes, links])
 
 	// ALL EVENT LISTENERS
 	useEffect(() => {
@@ -593,8 +629,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		setStreaming(false);
 
 		addLinkAttr({
-			source: link.source,
-			target: link.target,
+			source: link.source.id,
+			target: link.target.id,
 			definition: description
 		})
 	}
@@ -652,7 +688,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		if (link == highlightedLink.current || (activeLink.current != null && link == activeLink.current)) {
 			return 4
 		}
-		if (linkAttr.current.findIndex(l => l.source === link.source && l.target === link.target) != -1) {
+		if (linkAttr.current.findIndex(l => l.source === link.source.id && l.target === link.target.id) != -1) {
 			return 2.5;
 		}
 		return 1;
@@ -681,7 +717,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	}
 
 	function getLinkLabel(link: LinkShape): string {
-		const i = linkAttr.current.findIndex(l => l.source === link.source && l.target === link.target);
+		const i = linkAttr.current.findIndex(l => l.source === link.source.id && l.target === link.target.id);
 		if (i != -1)
 			return linkAttr.current[i]['definition'];
 
@@ -702,13 +738,12 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	}
 
 	function handleSave() {
-		const graphData = {
+		const graphData: GraphData = {
 			nodes: nodeCache.current,
 			edges: linkCache.current,
 			nodeAttr: nodeAttrCache.current,
-			linkAttr: linkAttrCache.current.map(l => ({ source: (l.source as any).id, target: (l.target as any).id, definition: l.definition }))
+			linkAttr: linkAttrCache.current
 		}
-		console.log(graphData)
 
 		fetch(`/api/conceptmap?conceptMapId=${conceptMapId}`, {
 			method: 'POST',
@@ -720,11 +755,10 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			console.log(res.status)
 		}).catch(err => console.error(err))
 		
-		console.log('clearing...')
-		/* nodeCache.current = [];
+		nodeCache.current = [];
 		linkCache.current = [];
 		nodeAttrCache.current = [];
-		linkAttrCache.current = []; */
+		linkAttrCache.current = [];
 	}
 
 	return (

@@ -137,7 +137,7 @@ export default function ChatInterface() {
 		});
 
         const result = await MarkConceptMapAsExplored(conceptMapId);
-        console.log(result);
+        
         if (result == null || result == false) {
             throw new Error('Failed to mark concept map as explored');
         }
