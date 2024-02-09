@@ -39,7 +39,7 @@ namespace lt_api.DbAbstractions.Repositories
                 if (chatEntry.ConceptMaps != null)
                 {
                     var conceptMapGuids = chatEntry.ConceptMaps.Split(";").Select(guid => Guid.Parse(guid));
-                    var conceptMaps = await _context.ConceptMaps.Where(cm => conceptMapGuids.Contains(cm.Id)).Select(cm => new ConceptMapDTO(cm.Topic, cm.Field)).ToListAsync();
+                    var conceptMaps = await _context.ConceptMaps.Where(cm => conceptMapGuids.Contains(cm.Id)).Select(cm => new ConceptMapDTO(cm.Id.ToString(), cm.Topic, cm.Field, cm.Explored)).ToListAsync();
                     result.Add(new ChatHistoryEntryDTO(chatEntry.IsSystemMessage, chatEntry.Description, conceptMaps));
                 }
                 else

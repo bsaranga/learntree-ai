@@ -1,10 +1,10 @@
-import { TopicFieldPair } from "./LLMResponses";
+import { ConceptMap } from "./LLMResponses";
 
 interface IChatEntry {
     fromUser: boolean;
     text: string | JSX.Element;
     streaming: boolean;
-    conceptMaps?: TopicFieldPair[];
+    conceptMaps?: ConceptMap[];
 }
 
 export type { IChatEntry }

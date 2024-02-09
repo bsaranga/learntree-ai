@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { conceptMapPairParser, stringParser } from "../../../parsers/stringParsers";
-import { TopicFieldPair } from "../../../types/LLMResponses";
+import { ConceptMap } from "../../../types/LLMResponses";
 
 async function getLinkRelationship(
     field: string,
@@ -97,7 +97,7 @@ async function getNodeDefinition(
 }
 
 async function getConceptMaps(
-    prompt: string, stateSetter: Dispatch<SetStateAction<TopicFieldPair[]>>
+    prompt: string, stateSetter: Dispatch<SetStateAction<ConceptMap[]>>
 ): Promise<boolean> {
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");

@@ -4,12 +4,16 @@ namespace lt_api.DTOs
 {
     public class ConceptMapDTO
     {
+        public string ConceptMapId { get; set; }
         public string Topic { get; set; }
         public string Field { get; set; }
-        public ConceptMapDTO(string Topic, string Field)
+        public bool Explored { get; set; }
+        public ConceptMapDTO(string ConceptMapId, string Topic, string Field, bool Explored)
         {
+            this.ConceptMapId = ConceptMapId;
             this.Topic = Topic;
             this.Field = Field;
+            this.Explored = Explored;
         }
     }
 
@@ -19,7 +23,7 @@ namespace lt_api.DTOs
         {
             return new ConceptMap
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Parse(conceptMapRequest.ConceptMapId),
                 UserId = UserId,
                 Topic = conceptMapRequest.Topic,
                 Field = conceptMapRequest.Field,
