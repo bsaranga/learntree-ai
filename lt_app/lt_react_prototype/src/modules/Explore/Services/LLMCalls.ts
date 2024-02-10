@@ -7,7 +7,10 @@ async function getLinkRelationship(
     source: string,
     target: string,
     linkCardDescriptionSetter: (description: string) => void,
+    setGraphBusyState: (busy: boolean) => void
 ): Promise<string> {
+    setGraphBusyState(true);
+
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -41,6 +44,7 @@ async function getLinkRelationship(
     console.log("Lock released...");
     return new Promise((resolve) => {
         resolve(description);
+        setGraphBusyState(false);
     });
 }
 
@@ -50,7 +54,9 @@ async function getNodeDefinition(
     parentTopic: string,
     relatedTopics: string | null,
     nodeCardDescriptionSetter: (description: string) => void,
+    setGraphBusyState: (busy: boolean) => void
 ): Promise<string> {
+    setGraphBusyState(true);
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -93,6 +99,7 @@ async function getNodeDefinition(
     
     return new Promise((resolve) => {
         resolve(description);
+        setGraphBusyState(false);
     });
 }
 
