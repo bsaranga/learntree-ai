@@ -8,9 +8,12 @@ async function GetGraphData(conceptMapId: string) {
     return await response.json();
 }
 
-async function GetConceptMapMetaData(conceptMapId:string) {
+async function GetConceptMapMetaData(conceptMapId: string) {
     const response = await fetch(`/api/conceptmap/cmap-meta?conceptMapId=${conceptMapId}`);
-    return await response.json();
+    if (response.status != 400)
+        return await response.json();
+    
+    return null;
 }
 
 export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData }
