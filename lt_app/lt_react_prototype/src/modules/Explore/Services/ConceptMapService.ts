@@ -1,3 +1,7 @@
+import { MutableRefObject } from "react";
+import { GraphData, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
+import { debounce } from "../../../utilities";
+
 async function MarkConceptMapAsExplored(conceptMapId: string): Promise<boolean> {
     const response = await fetch(`/api/conceptmap/mark-as-explored?conceptMapId=${conceptMapId}`);
     return response.json();
@@ -18,4 +22,55 @@ async function GetConceptMapMetaData(conceptMapId: string) {
     return null;
 }
 
-export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData }
+function SaveGraphData(
+    conceptMapId: string, 
+    _nodes: NodeShape[], 
+    _edges: LinkShape[], 
+    _nodeAttr: MutableRefObject<NodeAttributes[]>, 
+    _linkAttr: MutableRefObject<LinkAttributes[]>,
+    callBack?: () => void){
+
+	const graphData: GraphData = {
+		nodes: _nodes.map(n => ({
+			id: n.id,
+			name: n.name,
+			incoming: n.incoming,
+			outgoing: n.outgoing,
+			sharedNode: n.sharedNode,
+			x: n.x,
+			y: n.y
+		})),
+		edges: _edges.map(l => ({
+			source: l.source.id,
+			target: l.target.id,
+			crossLink: l.crossLink
+		})),
+		nodeAttr: _nodeAttr.current,
+		linkAttr: _linkAttr.current
+	}
+
+    console.log(graphData);
+
+	fetch(`/api/conceptmap?conceptMapId=${conceptMapId}`, {
+		method: 'POST',
+		body: `${JSON.stringify(graphData)}`,
+		headers: {
+			'Content-Type': 'text/plain'
+		}
+	}).then(res => {
+		if (res.status == 200) {
+            if (callBack) 
+                callBack();
+        }
+	}).catch(err => console.error(err))
+}
+
+const SaveGraphDataDebounced = debounce((
+    conceptMapId: string, 
+    nodes: NodeShape[], 
+    edges: LinkShape[], 
+    nodeAttr: MutableRefObject<NodeAttributes[]>, 
+    linkAttr: MutableRefObject<LinkAttributes[]>,
+    callBack?: () => void) => SaveGraphData(conceptMapId, nodes, edges, nodeAttr, linkAttr, callBack), 500);
+
+export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData, SaveGraphDataDebounced }

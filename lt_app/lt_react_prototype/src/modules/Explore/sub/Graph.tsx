@@ -19,8 +19,7 @@ import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
-import Buttton from "../../../components/UtilComponents/Button";
-import { GetGraphData, MarkConceptMapAsExplored } from "../Services/ConceptMapService";
+import { GetGraphData, MarkConceptMapAsExplored, SaveGraphDataDebounced } from "../Services/ConceptMapService";
 import { useLocation } from "react-router-dom";
 
 const useSample = false;
@@ -113,8 +112,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const nodeAttr = useRef<NodeAttributes[]>([]);
 	const linkAttr = useRef<LinkAttributes[]>([]);
 
-	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
-	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr });
+	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr, callback: () => SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr) });
+	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr, callback: () => SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr)});
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -125,6 +124,9 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	// Set Graphology Graph On Init
 	useEffect(() => {
 		setGraphologyGraph();
+		if (conceptMapId != '' && nodes.length > 0 && links.length > 0) {
+			SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr);
+		}
 	}, [nodes, links, setGraphologyGraph])
 
 	// Canvas pan external event listeners
@@ -479,7 +481,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
 
 			setStreaming(true);
-			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription);
+			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription, setGraphBusyState);
 			setStreaming(false);
 			
 			addNodeAttr({
@@ -609,7 +611,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		toggleLinkCardVisibility();
 
 		setStreaming(true);
-		const description = await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription);
+		const description = await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription, setGraphBusyState);
 		setStreaming(false);
 
 		addLinkAttr({
@@ -721,42 +723,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		return 'Shift + Click or select `Define` from context menu'
 	}
 
-	function handleSave() {
-		const graphData: GraphData = {
-			nodes: nodes.map(n => ({
-				id: n.id,
-				name: n.name,
-				incoming: n.incoming,
-				outgoing: n.outgoing,
-				sharedNode: n.sharedNode,
-				x: n.x,
-				y: n.y
-			})),
-			edges: links.map(l => ({
-				source: l.source.id,
-				target: l.target.id,
-				crossLink: l.crossLink
-			})),
-			nodeAttr: nodeAttr.current,
-			linkAttr: linkAttr.current
-		}
-
-		fetch(`/api/conceptmap?conceptMapId=${conceptMapId}`, {
-			method: 'POST',
-			body: `${JSON.stringify(graphData)}`,
-			headers: {
-				'Content-Type': 'text/plain'
-			}
-		}).then(res => {
-			console.log(res.status)
-		}).catch(err => console.error(err))
-	}
-
 	return (
 		<div className="relative">
-			<div className="absolute z-10 right-2 top-2">
-				<Buttton type="text" onClick={handleSave}>Save</Buttton>
-			</div>
 			{ noData && <div className="absolute z-10 top-[50%] left-[50%] select-none">No Data</div> }
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
