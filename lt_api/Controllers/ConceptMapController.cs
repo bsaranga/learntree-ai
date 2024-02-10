@@ -64,5 +64,20 @@ namespace lt_api.Controllers
                 return BadRequest();
             }
         }
+
+        [HttpGet("cmap-meta")]
+        public async Task<IActionResult> GetConceptMapMeta([FromQuery] string conceptMapId)
+        {
+            try
+            {
+                var cmapMeta = await conceptMapRepository.GetConceptMapMeta(Guid.Parse(conceptMapId));
+                return Ok(cmapMeta);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
+        }
     }
 }

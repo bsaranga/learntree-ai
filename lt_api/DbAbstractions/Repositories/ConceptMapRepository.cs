@@ -111,5 +111,23 @@ namespace lt_api.DbAbstractions.Repositories
                 throw;
             }
         }
+
+        public async Task<ConceptMapDTO> GetConceptMapMeta(Guid guid)
+        {
+            try
+            {
+                var conceptMap = await _context.ConceptMaps.SingleOrDefaultAsync(c => c.Id == guid);
+                
+                if (conceptMap == null)
+                    throw new Exception("Concept map not found");
+                
+                return conceptMap.ToDTO();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                throw;
+            }
+        }
     }
 }
