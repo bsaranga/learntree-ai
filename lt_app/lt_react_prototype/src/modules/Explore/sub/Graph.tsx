@@ -21,6 +21,7 @@ import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEv
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 import Buttton from "../../../components/UtilComponents/Button";
 import { GetGraphData } from "../Services/ConceptMapService";
+import { useLocation } from "react-router-dom";
 
 const useSample = false;
 
@@ -30,6 +31,8 @@ function hideGraphLabel() {
 }
 
 export default function Graph({ conceptMapId }: { conceptMapId: string }) {
+	const { state } = useLocation();
+
     const sha256 = new hashes.SHA256;
 	const graphRef = useRef<any | null>(null);
 	const internalCanvasOffset = useRef<{top: number, left: number}>({top: 0, left: 0});
@@ -158,12 +161,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	// LOAD Data
 	useEffect(() => {
-		if (dataLoaded.current == false && (nodes.length == 0 && links.length == 0)) {
+		if (((state == null || state.isExplored) && dataLoaded.current == false) && (nodes.length == 0 && links.length == 0)) {
+			console.log('Loading data');
 			GetGraphData(conceptMapId).then((data: {graphJson: string, timestamp: string}) => {
 				if (data != null) {
 					const graphData: GraphData = JSON.parse(data.graphJson);
-					console.log(graphData);
-
 					setNodes(graphData.nodes);
 					setLinks(graphData.edges);
 					nodeAttr.current = graphData.nodeAttr;

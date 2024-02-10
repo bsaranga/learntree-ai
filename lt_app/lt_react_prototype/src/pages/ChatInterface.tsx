@@ -148,8 +148,6 @@ export default function ChatInterface() {
         setField(field);
         if (!isExplored) {
             await handleExplore(topic, field, conceptMapId)
-        } else {
-            console.log('Calling LT API for persisted graph' + conceptMapId)
         }
     }
 
@@ -161,7 +159,7 @@ export default function ChatInterface() {
                     chatHistory.map((entry, i, arr) => (
                         <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
+                            entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )

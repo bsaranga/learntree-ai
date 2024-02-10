@@ -9,12 +9,12 @@ import {
 import Graph from "./sub/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
+import { GetConceptMapMetaData } from "./Services/ConceptMapService";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
 
 	const { cmapId } = useParams();
-	console.log(cmapId)
 
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);
@@ -29,6 +29,17 @@ export default function Explore() {
 			panel?.collapse();
 		}
 	}
+
+	useEffect(() => {
+		if (cmapId != null || cmapId != '') {
+			GetConceptMapMetaData(cmapId!).then((data) => {
+				if (topic === '') 
+					useStore.getState().setTopic(data.topic);
+				if (field === '') 
+					useStore.getState().setField(data.field);
+			})
+		}
+	}, [cmapId])
 
 	useEffect(() => { ref.current?.collapse(); }, [])
 
