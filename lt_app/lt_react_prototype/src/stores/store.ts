@@ -100,8 +100,8 @@ const useStore = create(devtools<IState>((set) => ({
   },
 
   // Fields
-  topic: "atoms",
-  field: "physics",
+  topic: "",
+  field: "",
   setTopic: (topic) => set({ topic: topic }, false, { type: 'set-topic', topic }),
   setField: (field) => set({ field: field }, false, { type: 'set-field', field }),
   clearAll: () => set({ topic: '', field: '' }),

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import useStore from "../../stores/store";
 import {
 	ImperativePanelHandle,
@@ -9,17 +9,18 @@ import {
 import Graph from "./sub/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
+import { GetConceptMapMetaData } from "./Services/ConceptMapService";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
 
 	const { cmapId } = useParams();
-	console.log(cmapId)
 
 	const ref = useRef<ImperativePanelHandle>(null);
 	const topic = useStore(({ topic }) => topic);
 	const field = useStore(({ field }) => field);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
+	const [dataAvailable, setDataAvailable] = useState(true);
 
 	function collapseHandler() {
 		const panel = ref.current;
@@ -29,6 +30,22 @@ export default function Explore() {
 			panel?.collapse();
 		}
 	}
+
+	useEffect(() => {
+		if (cmapId != null || cmapId != '') {
+			GetConceptMapMetaData(cmapId!).then((data) => {
+				if (data != null) {
+					if (topic === '') 
+						useStore.getState().setTopic(data.topic);
+
+					if (field === '') 
+						useStore.getState().setField(data.field);
+				} else {
+					setDataAvailable(false);
+				}
+			})
+		}
+	}, [cmapId])
 
 	useEffect(() => { ref.current?.collapse(); }, [])
 
@@ -41,6 +58,7 @@ export default function Explore() {
 				>
 					{ graphBusy && <div id="graphBlocker" className="absolute inset-0 z-50"></div> }
 					{ 
+						(topic !== '' && field !== '') &&
 						<div className="absolute top-0 z-10">
 							<div className="flex flex-col ml-2 select-none">
 								<div className="big-title">{topic}</div>
@@ -60,20 +78,27 @@ export default function Explore() {
 							<div>Thinking</div>
 						</div>
 					}
-					{ cmapId != null && <Graph conceptMapId={cmapId} />}
+					{ (cmapId != null && dataAvailable) && <Graph conceptMapId={cmapId} /> }
+					{ (!dataAvailable) && <div className="flex justify-center items-center h-full text-white select-none">Concept map not found. Maybe it doesn't exist or you don't have access.</div> }
 				</Panel>
-				<PanelResizeHandle
-					onDoubleClick={collapseHandler}
-					className="flex flex-col justify-center w-[5px] bg-slate-200 hover:bg-slate-500"
-				/>
-				<Panel
-					ref={ref}
-					collapsible={true}
-					minSize={20}
-					defaultSize={30}
-				>
-					<div>Description area</div>
-				</Panel>
+				{
+					dataAvailable &&
+					<>
+						<PanelResizeHandle
+						onDoubleClick={collapseHandler}
+						className="flex flex-col justify-center w-[5px] bg-slate-200 hover:bg-slate-500"
+						/>
+						<Panel
+							ref={ref}
+							collapsible={true}
+							minSize={20}
+							defaultSize={30}
+						>
+							<div>Description area</div>
+						</Panel>
+					</>	
+				}
+				
 			</PanelGroup>
 		</div>
 	);

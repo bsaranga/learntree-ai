@@ -5,7 +5,17 @@ async function MarkConceptMapAsExplored(conceptMapId: string): Promise<boolean> 
 
 async function GetGraphData(conceptMapId: string) {
     const response = await fetch(`/api/conceptmap/graph-data?conceptMapId=${conceptMapId}`);
-    return await response.json();
+    if (response.status == 200)
+        return await response.json();
+    else return null;
 }
 
-export { MarkConceptMapAsExplored, GetGraphData }
+async function GetConceptMapMetaData(conceptMapId: string) {
+    const response = await fetch(`/api/conceptmap/cmap-meta?conceptMapId=${conceptMapId}`);
+    if (response.status != 400)
+        return await response.json();
+    
+    return null;
+}
+
+export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData }

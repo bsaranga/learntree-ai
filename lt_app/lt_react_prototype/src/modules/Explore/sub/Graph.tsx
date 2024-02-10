@@ -21,6 +21,7 @@ import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEv
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 import Buttton from "../../../components/UtilComponents/Button";
 import { GetGraphData } from "../Services/ConceptMapService";
+import { useLocation } from "react-router-dom";
 
 const useSample = false;
 
@@ -30,6 +31,9 @@ function hideGraphLabel() {
 }
 
 export default function Graph({ conceptMapId }: { conceptMapId: string }) {
+	const { state } = useLocation();
+
+	const [noData, setNoData] = useState(false);
     const sha256 = new hashes.SHA256;
 	const graphRef = useRef<any | null>(null);
 	const internalCanvasOffset = useRef<{top: number, left: number}>({top: 0, left: 0});
@@ -88,6 +92,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
 	);
 
+	const dataLoaded = useRef<boolean>(false);
+
 	const topic = useStore((state) => state.topic);
 	const field = useStore((state) => state.field);
 	const setGraphBusyState = useStore(({setGraphBusyState}) => setGraphBusyState);
@@ -98,10 +104,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		height: 0,
 	});
 
-	const nodeCache = useRef<NodeShape[]>([]);
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
-
-	const linkCache = useRef<LinkShape[]>([]);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
 
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
@@ -110,19 +113,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const nodeAttr = useRef<NodeAttributes[]>([]);
 	const linkAttr = useRef<LinkAttributes[]>([]);
 
-	const nodeAttrCache = useRef<NodeAttributes[]>([]);
-	const linkAttrCache = useRef<LinkAttributes[]>([]);
-
-	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr, cache: nodeAttrCache });
-	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr, cache: linkAttrCache });
-
-	function addNodeToCache(node: NodeShape) {
-		nodeCache.current.push(node);
-	}
-
-	function addLinkToCache(link: LinkShape) {
-		linkCache.current.push(link);
-	}
+	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr });
+	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr });
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -168,40 +160,26 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		}
 	});
 
+	// LOAD Data
 	useEffect(() => {
-		// Fetch GraphData
-		if (nodes.length == 0 && links.length == 0) {
-			GetGraphData(conceptMapId).then((data: {graphJson: string, timestamp: string}[]) => {
-				const allNodes = data.reduce((acc, curr) => {
-					const node = JSON.parse(curr.graphJson).nodes;
-					return acc.concat(node);
-				}, []);
+		if (((state == null || state.isExplored) && dataLoaded.current == false) && (nodes.length == 0 && links.length == 0)) {
+			console.log('Loading data');
+			GetGraphData(conceptMapId).then((data: {graphJson: string, timestamp: string}) => {
+				if (data != null) {
+					const graphData: GraphData = JSON.parse(data.graphJson);
+					setNodes(graphData.nodes);
+					setLinks(graphData.edges);
+					nodeAttr.current = graphData.nodeAttr;
+					linkAttr.current = graphData.linkAttr;
 
-				const allEdges = data.reduce((acc, curr) => {
-					const edge = JSON.parse(curr.graphJson).edges;
-					return acc.concat(edge);
-				}, []);
-
-				const allNodeAttrs = data.reduce((acc, curr) => {
-					const nodeAttr = JSON.parse(curr.graphJson).nodeAttr;
-					return acc.concat(nodeAttr);
-				}, []);
-
-				const allLinkAttrs = data.reduce((acc, curr) => {
-					const linkAttr = JSON.parse(curr.graphJson).linkAttr;
-					return acc.concat(linkAttr);
-				}, []);
-
-				console.log(allNodes)
-
-				setNodes(allNodes);
-				setLinks(allEdges);
-				nodeAttr.current = allNodeAttrs;
-				linkAttr.current = allLinkAttrs;
+					dataLoaded.current = true;
+				} else {
+					setNoData(true);
+				}
 			})
 		}
 
-	}, [nodes, links])
+	}, [nodes, links, dataLoaded.current])
 
 	// ALL EVENT LISTENERS
 	useEffect(() => {
@@ -506,18 +484,15 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
 		setNodes((n) => [...n, rootNode]);
-		addNodeToCache(rootNode);
 		return rootNode;
 	}
 
 	function addNodes(node: NodeShape) {
 		setNodes((n) => [...n, node]);
-		addNodeToCache(node);
 	}
 
 	function addLink(target: string, activeNodeId: string, crossLink: boolean = false) {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
-		addLinkToCache({ source: activeNodeId, target: target, crossLink: crossLink });
 	}
 
 	// ZOOM Functions
@@ -739,10 +714,22 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	function handleSave() {
 		const graphData: GraphData = {
-			nodes: nodeCache.current,
-			edges: linkCache.current,
-			nodeAttr: nodeAttrCache.current,
-			linkAttr: linkAttrCache.current
+			nodes: nodes.map(n => ({
+				id: n.id,
+				name: n.name,
+				incoming: n.incoming,
+				outgoing: n.outgoing,
+				sharedNode: n.sharedNode,
+				x: n.x,
+				y: n.y
+			})),
+			edges: links.map(l => ({
+				source: l.source.id,
+				target: l.target.id,
+				crossLink: l.crossLink
+			})),
+			nodeAttr: nodeAttr.current,
+			linkAttr: linkAttr.current
 		}
 
 		fetch(`/api/conceptmap?conceptMapId=${conceptMapId}`, {
@@ -754,11 +741,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		}).then(res => {
 			console.log(res.status)
 		}).catch(err => console.error(err))
-		
-		nodeCache.current = [];
-		linkCache.current = [];
-		nodeAttrCache.current = [];
-		linkAttrCache.current = [];
 	}
 
 	return (
@@ -766,6 +748,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			<div className="absolute z-10 right-2 top-2">
 				<Buttton type="text" onClick={handleSave}>Save</Buttton>
 			</div>
+			{ noData && <div className="absolute z-10 top-[50%] left-[50%] select-none">No Data</div> }
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
 			</div>
