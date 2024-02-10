@@ -57,18 +57,29 @@ namespace lt_api.DbAbstractions.Repositories
             }
         }
 
-        public async Task<bool> AddGraphData(Guid conceptMapId, string graphData)
+        public async Task<bool> UpsertGraphData(Guid conceptMapId, string graphData)
         {
             try
             {
-                var _graphData = new GraphData
+                var existingEntry = await _context.GraphData.FirstOrDefaultAsync(g => g.FkConceptMapId == conceptMapId);
+                if (existingEntry != null)
                 {
-                    FkConceptMapId = conceptMapId,
-                    GraphJson = graphData,
-                    Timestamp = DateTime.UtcNow
-                };
+                    existingEntry.GraphJson = graphData;
+                    existingEntry.Timestamp = DateTime.UtcNow;
 
-                _context.GraphData.Add(_graphData);
+                    _context.GraphData.Update(existingEntry);
+                } else
+                {
+                    var _graphData = new GraphData
+                    {
+                        FkConceptMapId = conceptMapId,
+                        GraphJson = graphData,
+                        Timestamp = DateTime.UtcNow
+                    };
+
+                    _context.GraphData.Add(_graphData);
+                }
+
                 await _context.SaveChangesAsync();
                 return true;
             }
@@ -79,12 +90,20 @@ namespace lt_api.DbAbstractions.Repositories
             }
         }
 
-        public async Task<List<GraphDataDTO>> GetGraphData(Guid guid)
+        public async Task<GraphDataDTO?> GetGraphData(Guid guid)
         {
             try
             {
-                var graphDataList = await _context.GraphData.Where(g => g.FkConceptMapId == guid).OrderBy(g => g.Timestamp).ToListAsync();
-                return graphDataList.Select(g => new GraphDataDTO { GraphJson = g.GraphJson, Timestamp = g.Timestamp }).ToList();
+                var graphData = await _context.GraphData.SingleOrDefaultAsync(g => g.FkConceptMapId == guid);
+
+                if (graphData != null)
+                    return new GraphDataDTO
+                    {
+                        GraphJson = graphData?.GraphJson,
+                        Timestamp = graphData!.Timestamp
+                    };
+
+                return null;
             }
             catch (Exception ex)
             {

@@ -21,7 +21,7 @@ namespace lt_api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddGraphDataToConceptMap([FromQuery] string conceptMapId)
+        public async Task<IActionResult> UpsertGraphDataToConceptMap([FromQuery] string conceptMapId)
         {
             string data;
             
@@ -30,7 +30,7 @@ namespace lt_api.Controllers
                 data =  await reader.ReadToEndAsync();
             }
 
-            bool result = await conceptMapRepository.AddGraphData(Guid.Parse(conceptMapId), data);
+            bool result = await conceptMapRepository.UpsertGraphData(Guid.Parse(conceptMapId), data);
 
             return result ? Created() : Problem(statusCode: 500);
         }
