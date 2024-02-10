@@ -15,7 +15,7 @@ function App() {
   const userIdentity = useAuthStore(state => state.userIdentity);
 
   useEffect(() => {
-    runMutationObserver();
+    runMutationObserver(location.pathname);
     
     // Initialize auth state from server
     getUserInfo()

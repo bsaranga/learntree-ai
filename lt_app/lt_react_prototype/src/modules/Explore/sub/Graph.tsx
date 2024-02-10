@@ -106,7 +106,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
 
-	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 	const nodeLabelOpacity = useRef<number | null>(null);
 
 	const nodeAttr = useRef<NodeAttributes[]>([]);
@@ -261,10 +260,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	// Graph busy side effects (zoom & center)
 	useEffect(() => {
+		const graphBusy = useStore.getState().graphBusy;
 		if (graphBusy == true && activeNode.current != null) {
 			zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
 		} else zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
-	}, [graphBusy])
+	})
 
 	// Zoom trigger
 	useEffect(() => {
