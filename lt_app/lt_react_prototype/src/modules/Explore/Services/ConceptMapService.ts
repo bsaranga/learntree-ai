@@ -5,7 +5,9 @@ async function MarkConceptMapAsExplored(conceptMapId: string): Promise<boolean> 
 
 async function GetGraphData(conceptMapId: string) {
     const response = await fetch(`/api/conceptmap/graph-data?conceptMapId=${conceptMapId}`);
-    return await response.json();
+    if (response.status == 200)
+        return await response.json();
+    else return null;
 }
 
 async function GetConceptMapMetaData(conceptMapId: string) {

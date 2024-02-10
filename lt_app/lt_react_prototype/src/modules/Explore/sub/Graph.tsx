@@ -33,6 +33,7 @@ function hideGraphLabel() {
 export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const { state } = useLocation();
 
+	const [noData, setNoData] = useState(false);
     const sha256 = new hashes.SHA256;
 	const graphRef = useRef<any | null>(null);
 	const internalCanvasOffset = useRef<{top: number, left: number}>({top: 0, left: 0});
@@ -172,6 +173,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 					linkAttr.current = graphData.linkAttr;
 
 					dataLoaded.current = true;
+				} else {
+					setNoData(true);
 				}
 			})
 		}
@@ -745,6 +748,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			<div className="absolute z-10 right-2 top-2">
 				<Buttton type="text" onClick={handleSave}>Save</Buttton>
 			</div>
+			{ noData && <div className="absolute z-10 top-[50%] left-[50%] select-none">No Data</div> }
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
 			</div>
