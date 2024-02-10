@@ -20,7 +20,7 @@ import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 import Buttton from "../../../components/UtilComponents/Button";
-import { GetGraphData } from "../Services/ConceptMapService";
+import { GetGraphData, MarkConceptMapAsExplored } from "../Services/ConceptMapService";
 import { useLocation } from "react-router-dom";
 
 const useSample = false;
@@ -89,7 +89,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	}
 
 	GraphSubject.subscribe(() =>
-		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false })
+		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false }, null, null, true)
 	);
 
 	const dataLoaded = useRef<boolean>(false);
@@ -358,7 +358,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		field: string,
 		_activeNode: NodeShape | null,
 		firstAncestor: string | null = null,
-		topicHierarchy: string | null = null
+		topicHierarchy: string | null = null,
+		firstCall = false,
 	) {
 		setGraphBusyState(true);
 		console.log(`Current active node is: ${_activeNode?.name}`);
@@ -444,6 +445,14 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		console.log("Lock released...");
 		setGraphBusyState(false);
 		clearActiveNode();
+
+		if (firstCall) {
+			const result = await MarkConceptMapAsExplored(conceptMapId);
+        
+			if (result == null || result == false) {
+				throw new Error('Failed to mark concept map as explored');
+			}
+		}
 	}
 
 	async function fetchNodeDefinition(activeNode: NodeShape) {

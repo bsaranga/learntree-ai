@@ -129,25 +129,19 @@ export default function ChatInterface() {
         }
     }, [streamingState])
 
-    async function handleExplore(topic: string, field: string, conceptMapId: string) {
+    async function handleExplore(topic: string, field: string) {
 		showSafetyToast();
 
 		await validateInput(topic, field, async () => {
 			await GraphSubject.notify();
 		});
-
-        const result = await MarkConceptMapAsExplored(conceptMapId);
-        
-        if (result == null || result == false) {
-            throw new Error('Failed to mark concept map as explored');
-        }
 	}
 
-    async function goToGraph(topic: string, field: string, isExplored: boolean, conceptMapId: string) {
+    async function goToGraph(topic: string, field: string, isExplored: boolean) {
         setTopic(topic);
         setField(field);
         if (!isExplored) {
-            await handleExplore(topic, field, conceptMapId)
+            await handleExplore(topic, field)
         }
     }
 
@@ -159,7 +153,7 @@ export default function ChatInterface() {
                     chatHistory.map((entry, i, arr) => (
                         <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
                         {
-                            entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
+                            entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
                         }
                         </ResponseCard>)
                     )
