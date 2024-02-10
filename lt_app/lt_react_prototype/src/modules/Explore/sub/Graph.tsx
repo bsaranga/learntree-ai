@@ -744,6 +744,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 					nodeCanvasObject={nodeCanvasCustomizer}
 					nodeRelSize={10}
 					nodeLabel={getNodeLabel}
+					maxZoom={10}
+					minZoom={0.15}
 
 					onLinkHover={linkHoverHandler}
 					onLinkClick={linkClickHandler}
