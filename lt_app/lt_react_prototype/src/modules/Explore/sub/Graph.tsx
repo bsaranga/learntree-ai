@@ -6,7 +6,7 @@ import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import { findAncestors, getGraphologyGraph, getLengthBetween, getMidPoint, isPointInBoundingBox, levenshteinDistance, normalize, randomPointOnCircle } from "../../../utilities";
+import { findAncestors, getGraphologyGraph, getMidPoint, isPointInBoundingBox, levenshteinDistance, randomPointOnCircle } from "../../../utilities";
 import toast from "react-hot-toast";
 import Toast from "../../../components/UtilComponents/Toast";
 import './graphtooltip.css'
@@ -14,7 +14,6 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import useCanvasStore, { usePanStateSetter } from "../../../stores/canvasStore";
 import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
@@ -48,14 +47,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const activeLinkNodes = useRef<string[]>([]);
 	const setActiveLinkNodes = (source: string, target: string) => activeLinkNodes.current = [source, target];
 	const clearActiveLinkNodes = () => activeLinkNodes.current = [];
-	
-	// Used to track nodes going off the canvas boundary
-	// value = 1 when node is off boundary, value = 0 within
-	const [bboxOff, setBBoxOff] = useState<number>(0);
-
-	// Canvas State
-	const setPanState = usePanStateSetter();
-	const setRelativePanCoord = useCanvasStore(state => state.setRelativePanCoord);
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -137,28 +128,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		internalCanvasOffset.current.left = canvasBoundingClientRect?.left ?? 0
 		internalCanvasOffset.current.top += internalCanvasOffsetPadding;
 		internalCanvasOffset.current.left += internalCanvasOffsetPadding;
-
-		canvasElement?.addEventListener('pointerdown', pointerDownListener);
-		function pointerDownListener(event: PointerEvent) {
-			setPanState('panning', {x: event.x, y: event.y});
-			
-		}
-
-		canvasElement?.addEventListener("pointerup", pointerUpListener);
-		function pointerUpListener(event: PointerEvent) {
-			setPanState('not-panning', {x: event.x, y: event.y});
-		}
-
-		canvasElement?.addEventListener('pointermove', pointerMoveListener);
-		function pointerMoveListener(event: PointerEvent) {
-			setRelativePanCoord(event.x, event.y);
-		}
-
-		return () => {
-			canvasElement?.removeEventListener('pointerdown', pointerDownListener);
-			canvasElement?.removeEventListener("pointerup", pointerUpListener);
-			canvasElement?.removeEventListener("pointermove", pointerMoveListener);
-		}
 	});
 
 	// LOAD Data
@@ -226,7 +195,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();
-				zoomBy(1000, 1.8);
 		});
 
 		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
@@ -257,22 +225,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			contextMenuSub.unsubscribe();
 		};
 	});
-
-	// Graph busy side effects (zoom & center)
-	useEffect(() => {
-		const graphBusy = useStore.getState().graphBusy;
-		if (graphBusy == true && activeNode.current != null) {
-			zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
-		} else zoomToPos(activeNode.current?.x as number, activeNode.current?.y as number, 1500);
-	})
-
-	// Zoom trigger
-	useEffect(() => {
-		if (bboxOff == 1 && activeNode.current != null) {
-			console.log('ZOOM TRIGGER')
-			zoomToPos(activeNode.current.x as number, activeNode.current.y  as number, 1000);
-		}
-	}, [bboxOff])
 
 	function onActiveLink(node: NodeShape, callback: () => void) {
 		if (activeLinkNodes.current.length == 2) {
@@ -465,8 +417,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
 			setCtxMenuPos(position[0], position[1]);
 
-			zoomToFitWithParams(2000, [activeNode], 450, 1);
-
 			setNodeCardTitle(activeNode.name);
 			setNodeCardVisibility(true);
 			
@@ -504,34 +454,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	function addLink(target: string, activeNodeId: string, crossLink: boolean = false) {
 		setLinks((l) => [...l, { source: activeNodeId, target: target, crossLink: crossLink }]);
-	}
-
-	// ZOOM Functions
-	function zoomToPos(x: number, y: number, duration: number) {
-		if (graphRef.current != null) {
-			graphRef.current.centerAt(x, y, duration);
-			graphRef.current.zoom(2, duration);
-		}
-	}
-
-	function zoomToPosBy(x: number, y: number, duration: number, scale: number) {
-		if (graphRef.current != null) {
-			const graphCoords = graphRef.current.screen2GraphCoords(x, y);
-			graphRef.current.centerAt(graphCoords.x, graphCoords.y, duration);
-			graphRef.current.zoom(scale, duration);
-		}
-	}
-
-	function zoomBy(duration: number, scale: number) {
-		if (graphRef.current != null) {
-			graphRef.current.zoom(scale, duration);
-		}
-	}
-
-	function zoomToFitWithParams(duration: number, focusedNodes:NodeShape[], padding: number, paddingFactor: number) {
-		if (graphRef.current != null) {
-			graphRef.current.zoomToFit(duration, paddingFactor * padding, (n: NodeShape) => focusedNodes.map(_ => _.id).includes(n.id));
-		}
 	}
 
 	// Handlers
@@ -591,15 +513,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		const screenCoords = graphRef.current.graph2ScreenCoords(midPoint.x, midPoint.y)
 		const position = randomPointOnCircle(screenCoords.x, screenCoords.y, 100);
 		setCtxMenuPos(position[0], position[1]);
-
-		//zoomToPos(linkMidPoint.x, linkMidPoint.y, 1500);
-		const bbox = graphRef.current.getGraphBbox();
-		const length = getLengthBetween({ x: link.source.x, y: link.source.y }, { x: link.target.x, y: link.target.y });
-		const paddingFactor = normalize(length, getLengthBetween({ x: bbox.x[0], y: bbox.y[0] }, { x: bbox.x[1], y: bbox.y[1] })/2);
-		//zoomToFit(1500, [link.source, link.target]);
-		console.log(paddingFactor)
-		zoomToFitWithParams(2000, [link.source, link.target], 400, (paddingFactor >= 0 && paddingFactor <= 0.5) ? 0.8 : 1);
-		console.log(`Padding Factor: ${paddingFactor}\nFinal Padding: ${0.1 * paddingFactor * 200}`)
 
 		setActiveLink(link);
 		setActiveLinkNodes(link.source.id, link.target.id);
@@ -682,7 +595,15 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	function backgroundClickHandler(event: MouseEvent) {
 		clearDescriptionMode();
-		zoomToPosBy(event.x, event.y, 1000, 2.0);
+		zoom(1, 1000);
+	}
+
+	function centerToPoint(x: number, y: number) {
+		graphRef.current.centerAt(x, y, 1000);
+	}
+
+	function zoom(scale: number, duration: number | null = null) {
+		graphRef.current.zoom(scale, duration != null ? duration : 2000);
 	}
 
 	function detectOffScreenActiveNode(): void {
@@ -696,9 +617,13 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				x2: graphShape.width, y2: graphShape.height
 			});
 
+			centerToPoint(activeNode.current.x as number, activeNode.current.y as number);
+			zoom(4);
+
 			if (!withinBB) {
-				setBBoxOff(1);
-			} else setBBoxOff(0);
+				console.log('OFF SCREEN')
+				
+			}
 		}
 	}
 
@@ -756,7 +681,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 					linkLabel={getLinkLabel}
 
 					graphData={{ nodes: nodes, links: links }}
-					onRenderFramePre={() => {
+					onRenderFramePost={() => {
 						detectOffScreenActiveNode();
 					}}
 				/>
