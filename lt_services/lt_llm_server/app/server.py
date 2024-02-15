@@ -45,9 +45,7 @@ system_message = SystemMessagePromptTemplate.from_template("""you are a helpful 
 # Functional messages
 #original_prompt = "give 5 to 10 constituent topics of {topic} belonging to {field}. the topics should be relevant and focused.";
 
-initializingMessage = HumanMessagePromptTemplate.from_template("""expand the topic `{topic}` into 5 to 10 topics/concepts that are conceptually related to `{topic}`,
-                                                               or are conceptual pre-requisites of `{topic}`. The topics/concepts should strictly belong to the field of `{field}`.
-                                                               
+initializingMessage = HumanMessagePromptTemplate.from_template("""expand the topic `{topic}` into 5 to 10 topics/concepts that are conceptually related to `{topic}`. The topics/concepts should strictly belong to the field of `{field}`.
                                                                eg: topic=momentum, field=physics, `response: mass, velocity, vectors, newton's second law of motion, reference frames, collisions, force`
                                                                """)
 #original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor} that belongs to {field}. the topics should NOT be long sentences, instead they should be short and domain specific."
@@ -59,18 +57,18 @@ firstLevelMessage = HumanMessagePromptTemplate.from_template("""expand the topic
                                                              the response should be a list of topics such as:
                                                              protons, neutrons, gluons, isotopes, atomic forces
                                                              
-                                                             do not give long sentences or phrases as topics.
+                                                             ideally topics/concepts should be less than 4 words and they should not be phrases or sentences. return nothing if brevity cannot be maintained.
                                                              """)
 #original_prompt = "give 5 to 10 constituent topics of {topic} with respect to {firstAncestor}. Use the following chain of topic(s) {topicHierarchy} that belongs to {field} as context. the topics should NOT be long sentences, instead they should be short and domain specific."
 subsequentMessage = HumanMessagePromptTemplate.from_template("""expand the topic `{topic}` into 5 to 10 topics/concepts that are conceptually related to the parent topic
                                                              `{firstAncestor}', but also should share a conceptual relationship with the following list of topics: `{topicHierarchy}`.
-                                                             all topics/concepts returned must belongs to the field `{field}`.
+                                                             all topics/concepts returned must belong to the field `{field}`.
                                                              
                                                              think of the list of topics/concepts above as interrelated. {topic} has
                                                              a child relationship with {firstAncestor}, and {firstAncestor} is a child of the first element
                                                              in the given list of topics/concepts, and the first element is a child of the second element and so on.
                                                              
-                                                             do not give long sentences or phrases as topics.
+                                                             ideally topics/concepts should be less than 4 words and they should not be phrases or sentences. return nothing if brevity cannot be maintained.
                                                              """)
 
 # Validation messages
