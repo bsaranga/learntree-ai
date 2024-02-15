@@ -1,5 +1,4 @@
 ﻿using lt_api.DbAbstractions.Repositories;
-using lt_api.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
