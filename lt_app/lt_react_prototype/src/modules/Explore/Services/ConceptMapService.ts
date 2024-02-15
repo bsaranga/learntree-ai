@@ -58,7 +58,7 @@ function SaveGraphData(
 			'Content-Type': 'text/plain'
 		}
 	}).then(res => {
-		if (res.status == 200) {
+		if (res.status == 200 || res.status == 204) {
             if (callBack) 
                 callBack();
         }

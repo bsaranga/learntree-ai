@@ -20,6 +20,8 @@ import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEv
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
 import { GetGraphData, MarkConceptMapAsExplored, SaveGraphDataDebounced } from "../Services/ConceptMapService";
 import { useLocation } from "react-router-dom";
+import useShellStore from "../../../stores/shellStore";
+import { graphSaveEvent } from "./GraphSaver";
 
 const useSample = false;
 
@@ -47,6 +49,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const activeLinkNodes = useRef<string[]>([]);
 	const setActiveLinkNodes = (source: string, target: string) => activeLinkNodes.current = [source, target];
 	const clearActiveLinkNodes = () => activeLinkNodes.current = [];
+
+	// Shell State
+	const incChangeIteration = useShellStore(state => state.incrementGraphChangeIteration);
+	const clearChangeIteration = useShellStore(state => state.clearGraphChangeIteration);
+	const setGraphIsSaving = useShellStore(state => state.setGraphIsSaving);
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -88,7 +95,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const field = useStore((state) => state.field);
 	const setGraphBusyState = useStore(({setGraphBusyState}) => setGraphBusyState);
 
-	const [graphVisible, setGraphVisible] = useState(false);
 	const [graphShape, setGraphShape] = useState<GraphShape>({
 		width: 0,
 		height: 0,
@@ -102,8 +108,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const nodeAttr = useRef<NodeAttributes[]>([]);
 	const linkAttr = useRef<LinkAttributes[]>([]);
 
-	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr, callback: () => SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr) });
-	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr, callback: () => SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr)});
+	const addNodeAttr = withContext(__addNodeAttr, { nodeAttr: nodeAttr, callback: incChangeIteration });
+	const addLinkAttr = withContext(__addLinkAttr, { linkAttr: linkAttr, callback: incChangeIteration });
 
 	const setGraphologyGraph = useCallback(() => {
 		if (nodes.length > 0 && links.length > 0) {
@@ -114,10 +120,17 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	// Set Graphology Graph On Init
 	useEffect(() => {
 		setGraphologyGraph();
-		if (conceptMapId != '' && nodes.length > 0 && links.length > 0) {
-			SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr);
-		}
 	}, [nodes, links, setGraphologyGraph])
+
+	function graphSaveHandler() {
+
+		const postSaveCallback = () => {
+			setGraphIsSaving(false);
+			clearChangeIteration();
+		}
+
+		SaveGraphDataDebounced(conceptMapId, nodes, links, nodeAttr, linkAttr, postSaveCallback);
+	}
 
 	// Canvas pan external event listeners
 	useLayoutEffect(() => {
@@ -161,32 +174,21 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 		// Panel/Device Resize Handlers
 		function panelResizeHandler(payload: Event) {
-			if (!graphVisible) {
-				setGraphVisible(true);
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-			} else
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
+			setGraphShape({
+				width: ((payload as CustomEvent).detail as GraphShape)
+					.width,
+				height: ((payload as CustomEvent).detail as GraphShape)
+					.height,
+			});
 		}
 
 		function deviceResizeHandler(payload: Event) {
-			if (graphVisible) {
-				setGraphShape({
-					width: ((payload as CustomEvent).detail as GraphShape)
-						.width,
-					height: ((payload as CustomEvent).detail as GraphShape)
-						.height,
-				});
-			}
+			setGraphShape({
+				width: ((payload as CustomEvent).detail as GraphShape)
+					.width,
+				height: ((payload as CustomEvent).detail as GraphShape)
+					.height,
+			});
 		}
 
 		// Custom event subscriptions
@@ -218,11 +220,14 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			clearActiveNode();
 		});
 
+		const graphSaveEventSub = subscribe(graphSaveEvent.type, graphSaveHandler);
+
 		return () => {
 			graphContainerResizeSub.unsubscribe();
 			graphContainerDeviceResizeSub.unsubscribe();
 			descriptionClosedSub.unsubscribe();
 			contextMenuSub.unsubscribe();
+			graphSaveEventSub.unsubscribe();
 		};
 	});
 
@@ -438,6 +443,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				id: activeNode.id,
 				definition: description
 			});
+			incChangeIteration();
 		}
 	}
 
@@ -469,6 +475,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		}
 		
 		getTopics(node.name as string, field, node, params.firstAncestor, params.topicHierarchy);
+		incChangeIteration();
 	}
 
 	function nodeRightClickHandle(node: NodeShape, event: MouseEvent) {
@@ -531,7 +538,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			source: link.source.id,
 			target: link.target.id,
 			definition: description
-		})
+		});
+		incChangeIteration();
 	}
 
 	// Debug
@@ -654,38 +662,36 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			<div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
 			</div>
-			{graphVisible && (
-				<ForceGraph2D
-					ref={graphRef}
-					autoPauseRedraw={false}
-					width={graphShape.width}
-					height={graphShape.height}
-					backgroundColor="#FCFAF8"
-					onBackgroundClick={backgroundClickHandler}
+			<ForceGraph2D
+				ref={graphRef}
+				autoPauseRedraw={false}
+				width={graphShape.width}
+				height={graphShape.height}
+				backgroundColor="#FCFAF8"
+				onBackgroundClick={backgroundClickHandler}
 
-					onNodeClick={nodeClickHandler}
-					onNodeRightClick={nodeRightClickHandle}
-					onNodeHover={nodeHoverHandler}
-					nodeCanvasObject={nodeCanvasCustomizer}
-					nodeRelSize={10}
-					nodeLabel={getNodeLabel}
-					maxZoom={10}
-					minZoom={0.15}
+				onNodeClick={nodeClickHandler}
+				onNodeRightClick={nodeRightClickHandle}
+				onNodeHover={nodeHoverHandler}
+				nodeCanvasObject={nodeCanvasCustomizer}
+				nodeRelSize={10}
+				nodeLabel={getNodeLabel}
+				maxZoom={10}
+				minZoom={0.15}
 
-					onLinkHover={linkHoverHandler}
-					onLinkClick={linkClickHandler}
-					linkCurvature={l => l.crossLink ? 0.18 : 0}
-					linkColor={getLinkColor}
-					linkHoverPrecision={6}
-					linkWidth={getLinkWidth}
-					linkLabel={getLinkLabel}
+				onLinkHover={linkHoverHandler}
+				onLinkClick={linkClickHandler}
+				linkCurvature={l => l.crossLink ? 0.18 : 0}
+				linkColor={getLinkColor}
+				linkHoverPrecision={6}
+				linkWidth={getLinkWidth}
+				linkLabel={getLinkLabel}
 
-					graphData={{ nodes: nodes, links: links }}
-					onRenderFramePost={() => {
-						detectOffScreenActiveNode();
-					}}
-				/>
-			)}
+				graphData={{ nodes: nodes, links: links }}
+				onRenderFramePost={() => {
+					detectOffScreenActiveNode();
+				}}
+			/>
 			<SubContainer/>
 		</div>
 	);

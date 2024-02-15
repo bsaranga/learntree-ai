@@ -18,7 +18,7 @@ export default function ResponseCard({ response, userQuestion, busy, lastCard, c
                 <div style={{ lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{ response }</div>
                 {
                     children != null &&
-                    <div className="mt-6 flex flex-col gap-2">
+                    <div className="mt-6 flex flex-wrap gap-2">
                         { children }
                     </div>
                 }
