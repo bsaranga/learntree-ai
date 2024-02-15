@@ -10,6 +10,7 @@ import Graph from "./sub/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
 import { GetConceptMapMetaData } from "./Services/ConceptMapService";
+import GraphSaver from "./sub/GraphSaver";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
@@ -80,6 +81,9 @@ export default function Explore() {
 					}
 					{ (cmapId != null && dataAvailable) && <Graph conceptMapId={cmapId} /> }
 					{ (!dataAvailable) && <div className="flex justify-center items-center h-full text-white select-none">Concept map not found. Maybe it doesn't exist or you don't have access.</div> }
+					<div className="absolute top-5 right-5">
+						<GraphSaver/>
+					</div>
 				</Panel>
 				{
 					dataAvailable &&
