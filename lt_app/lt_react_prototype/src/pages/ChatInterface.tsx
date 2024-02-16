@@ -15,6 +15,7 @@ import useAuthStore from "../stores/authStore";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
+import ConceptMapHistory, { reloadHistoryEvent } from "../modules/Chat/sub/ConceptMapHistory";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -57,6 +58,22 @@ export default function ChatInterface() {
         setStreamingState({cmapStreamingComplete: false, descStreamingComplete: false});
     }
 
+    function getChatHistory() {
+        console.log('loading chat history...');
+
+        GetChatHistory().then(res => {
+            const chatHistories: IChatEntry[] = res.map(c => ({
+                fromUser: !c.isSystemMessage,
+                streaming: false,
+                text: c.description,
+                conceptMaps: c.conceptMaps
+            } as IChatEntry))
+
+            if (chatHistories.length > 0)
+                setChatHistory(chatHistories);
+        })
+    }
+
     useEffect(() => {
         const explorSubscriber = subscribe('explore', ({detail}) => {
             
@@ -81,20 +98,13 @@ export default function ChatInterface() {
             }, 1250);
         });
 
-        GetChatHistory().then(res => {
-            const chatHistories: IChatEntry[] = res.map(c => ({
-                fromUser: !c.isSystemMessage,
-                streaming: false,
-                text: c.description,
-                conceptMaps: c.conceptMaps
-            } as IChatEntry))
+        const reloadHistorySubscriber = subscribe(reloadHistoryEvent.type, getChatHistory);
 
-            if (chatHistories.length > 0)
-                setChatHistory(chatHistories);
-        })
+        getChatHistory();
 
         return () => {
             explorSubscriber.unsubscribe();
+            reloadHistorySubscriber.unsubscribe();
         }
     }, [])
 
@@ -163,16 +173,9 @@ export default function ChatInterface() {
     <>
         <PanelGroup direction="horizontal" className="flex-1">
             <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
-                {
-                    !panelCollapsed &&
-                    <div className="h-full">
-                        <div className="mt-4 ml-4">
-                            <div className="text-lg font-medium">Concept Map History</div>
-                        </div>
-                    </div>
-                }
+                <ConceptMapHistory visible={!panelCollapsed} />
             </Panel>
-            <PanelResizeHandle className="relative w-[1px] bg-slate-200">
+            <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">
                 <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
                     {   
                         !panelCollapsed ?
