@@ -82,7 +82,7 @@ export default function Explore() {
 					{ (cmapId != null && dataAvailable) && <Graph conceptMapId={cmapId} /> }
 					{ (!dataAvailable) && <div className="flex justify-center items-center h-full text-white select-none">Concept map not found. Maybe it doesn't exist or you don't have access.</div> }
 					<div className="absolute top-5 right-5">
-						<GraphSaver/>
+						<GraphSaver autoSaveThreshold={10}/>
 					</div>
 				</Panel>
 				{
