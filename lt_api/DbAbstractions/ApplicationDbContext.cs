@@ -48,6 +48,10 @@ namespace lt_api.DbAbstractions
                         .Property(c => c.Field)
                         .IsRequired();
 
+            modelBuilder.Entity<ConceptMap>()
+                        .Property(c => c.LastExplored)
+                        .HasDefaultValue(null);
+
             #endregion ConceptMap
 
             #region GraphData

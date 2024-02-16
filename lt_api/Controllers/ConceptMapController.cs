@@ -78,5 +78,20 @@ namespace lt_api.Controllers
                 return BadRequest();
             }
         }
+
+        [HttpGet("explored-cmaps")]
+        public async Task<IActionResult> GetExploredConceptMaps()
+        {
+            try
+            {
+                var exploredConceptMaps = await conceptMapRepository.GetExploredConceptMaps();
+                return Ok(exploredConceptMaps);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
+        }
     }
 }
