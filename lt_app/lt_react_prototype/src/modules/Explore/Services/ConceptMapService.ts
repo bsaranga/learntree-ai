@@ -73,4 +73,11 @@ const SaveGraphDataDebounced = debounce((
     linkAttr: MutableRefObject<LinkAttributes[]>,
     callBack?: () => void) => SaveGraphData(conceptMapId, nodes, edges, nodeAttr, linkAttr, callBack), 500);
 
-export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData, SaveGraphDataDebounced }
+async function GetExploredConcepMaps() {
+	const exploredCMaps = await fetch(`/api/conceptmap/explored-cmaps`);
+	const exploredCMapsJson: ExploredConceptMap[] = await exploredCMaps.json();
+
+	return exploredCMapsJson;
+}
+
+export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData, SaveGraphDataDebounced, GetExploredConcepMaps }

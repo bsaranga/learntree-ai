@@ -15,6 +15,7 @@ import useAuthStore from "../stores/authStore";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
+import ConceptMapHistory from "../modules/Chat/sub/ConceptMapHistory";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -163,16 +164,9 @@ export default function ChatInterface() {
     <>
         <PanelGroup direction="horizontal" className="flex-1">
             <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
-                {
-                    !panelCollapsed &&
-                    <div className="h-full">
-                        <div className="mt-4 ml-4">
-                            <div className="text-lg font-medium">Concept Map History</div>
-                        </div>
-                    </div>
-                }
+                <ConceptMapHistory visible={!panelCollapsed} />
             </Panel>
-            <PanelResizeHandle className="relative w-[1px] bg-slate-200">
+            <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">
                 <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
                     {   
                         !panelCollapsed ?
