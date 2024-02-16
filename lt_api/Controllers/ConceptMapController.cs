@@ -93,5 +93,20 @@ namespace lt_api.Controllers
                 return BadRequest();
             }
         }
+
+        [HttpDelete("unexplore-cmap")]
+        public async Task<IActionResult> UnexploreConceptMap([FromQuery] string conceptMapId)
+        {
+            try
+            {
+                bool result = await conceptMapRepository.UnexploreConceptMap(Guid.Parse(conceptMapId));
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
+        }
     }
 }

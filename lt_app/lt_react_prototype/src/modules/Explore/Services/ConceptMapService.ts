@@ -80,4 +80,12 @@ async function GetExploredConcepMaps() {
 	return exploredCMapsJson;
 }
 
-export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData, SaveGraphDataDebounced, GetExploredConcepMaps }
+async function UnexploreConceptMap(conceptMapId: string) {
+	const response = await fetch(`/api/conceptmap/unexplore-cmap?conceptMapId=${conceptMapId}`, {
+		method: 'DELETE'
+	});
+
+	return await response.json();
+}
+
+export { MarkConceptMapAsExplored, GetGraphData, GetConceptMapMetaData, SaveGraphDataDebounced, GetExploredConcepMaps, UnexploreConceptMap }

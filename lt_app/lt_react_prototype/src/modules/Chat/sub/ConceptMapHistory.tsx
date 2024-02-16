@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
-import { GetExploredConcepMaps } from "../../Explore/Services/ConceptMapService";
+import { GetExploredConcepMaps, UnexploreConceptMap } from "../../Explore/Services/ConceptMapService";
 import { TrashIcon } from "@heroicons/react/24/outline";
+import { createCustomEvent, publishEvent } from "../../../events/PubSub";
+
+const reloadHistoryEvent = createCustomEvent('reload-history', {});
+export { reloadHistoryEvent }
 
 function NoConceptMapHistoryNotice({visible}: {visible: boolean}) {
     return (
@@ -11,10 +15,16 @@ function NoConceptMapHistoryNotice({visible}: {visible: boolean}) {
     )
 }
 
-function ExploredConcepMaps({exploredConceptMaps}: {exploredConceptMaps: ExploredConceptMap[]}) {
+function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter }: { exploredConceptMaps: ExploredConceptMap[] , deleteCountSetter: React.Dispatch<React.SetStateAction<number>>}) {
     
     function handleConceptMapDelete(conceptMapId: string) {
         console.log(`Deleting concept map with id: ${conceptMapId}`);
+        UnexploreConceptMap(conceptMapId).then(resp => {
+            if (resp) {
+                publishEvent(reloadHistoryEvent);
+                deleteCountSetter(prev => prev + 1);
+            }
+        })
     }
 
     return (
@@ -38,12 +48,13 @@ export default function ConceptMapHistory({visible}: {visible: boolean}) {
 
     const [history, setHistory] = useState<ExploredConceptMap[]>([]);
     const noHistory = () => history.length == 0;
+    const [deleteCount, setDeleteCount] = useState(0);
 
     useEffect(() => {
         GetExploredConcepMaps().then(data => {
             setHistory(data);
         })
-    }, [])
+    }, [deleteCount])
 
     return (
         visible &&
@@ -52,7 +63,7 @@ export default function ConceptMapHistory({visible}: {visible: boolean}) {
                 <div className="text-lg font-medium">Concept Map History</div>
             </div>
             <NoConceptMapHistoryNotice visible={noHistory()}/>
-            <ExploredConcepMaps exploredConceptMaps={history} />
+            <ExploredConcepMaps exploredConceptMaps={history} deleteCountSetter={setDeleteCount} />
         </div>
     )
 }

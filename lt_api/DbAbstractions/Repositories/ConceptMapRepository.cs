@@ -144,5 +144,35 @@ namespace lt_api.DbAbstractions.Repositories
                 throw;
             }
         }
+
+        public async Task<bool> UnexploreConceptMap(Guid conceptMapId)
+        {
+            try
+            {
+                var cmapToBeDeleted = await _context.ConceptMaps.Where(cmap => cmap.Id == conceptMapId && cmap.UserId == authorizationUtils.GetUserId())
+                                                                .SingleOrDefaultAsync();
+                
+                var graphData = await _context.GraphData.Where(g => g.FkConceptMapId == conceptMapId).SingleOrDefaultAsync();
+
+                if (cmapToBeDeleted != null)
+                {
+                    cmapToBeDeleted.Explored = false;
+                    cmapToBeDeleted.LastExplored = null;
+
+                    if (graphData != null)
+                        _context.GraphData.Remove(graphData);
+
+                    await _context.SaveChangesAsync();
+                    return true;
+                }
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                throw;
+            }
+        }
     }
 }
