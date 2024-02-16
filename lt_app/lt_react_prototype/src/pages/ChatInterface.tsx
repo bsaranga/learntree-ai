@@ -12,8 +12,9 @@ import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validat
 import GraphSubject from "../events/GraphSubject";
 import { GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
 import useAuthStore from "../stores/authStore";
-import { ArrowLeftIcon, ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -139,12 +140,13 @@ export default function ChatInterface() {
 		});
 	}
 
-    async function goToGraph(topic: string, field: string, isExplored: boolean) {
+    async function goToGraph(topic: string, field: string, isExplored: boolean, conceptMapId: string) {
         setTopic(topic);
         setField(field);
         if (!isExplored) {
             await handleExplore(topic, field)
         }
+        MarkConceptMapAsExplored(conceptMapId);
     }
 
     const panelHandleRef = useRef<ImperativePanelHandle>(null);
@@ -163,7 +165,7 @@ export default function ChatInterface() {
             <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
                 {
                     !panelCollapsed &&
-                    <div className="border-2 h-full">
+                    <div className="h-full">
                         <div className="mt-4 ml-4">
                             <div className="text-lg font-medium">Concept Map History</div>
                         </div>
@@ -186,7 +188,7 @@ export default function ChatInterface() {
                             chatHistory.map((entry, i, arr) => (
                                 <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
                                 {
-                                    entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
+                                    entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
                                 }
                                 </ResponseCard>)
                             )
