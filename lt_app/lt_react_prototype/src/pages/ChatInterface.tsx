@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
 import Prompter from "../components/UtilComponents/Prompter";
 import ResponseCard from "../components/UtilComponents/ResponseCard";
@@ -12,6 +12,8 @@ import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validat
 import GraphSubject from "../events/GraphSubject";
 import { GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
 import useAuthStore from "../stores/authStore";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
 
 export default function ChatInterface() {
@@ -43,6 +45,7 @@ export default function ChatInterface() {
      best for exploring academic fields of study, it may not perform well for news and current events.
     </>
 
+    const [panelCollapsed, setPanelCollapsed] = useState<boolean>(false);
     const [responseCache, cacheResponse] = useState<string>('');
     const [conceptMapCache, cacheConceptMaps] = useState<ConceptMap[]>([]);
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, streaming: false, text: defaultResponse }]);
@@ -137,32 +140,66 @@ export default function ChatInterface() {
 		});
 	}
 
-    async function goToGraph(topic: string, field: string, isExplored: boolean) {
+    async function goToGraph(topic: string, field: string, isExplored: boolean, conceptMapId: string) {
         setTopic(topic);
         setField(field);
         if (!isExplored) {
             await handleExplore(topic, field)
         }
+        MarkConceptMapAsExplored(conceptMapId);
     }
+
+    const panelHandleRef = useRef<ImperativePanelHandle>(null);
+    useLayoutEffect(() => panelHandleRef.current?.collapse(), []);
+
+    function collapseHandler() {
+		const panel = panelHandleRef.current;
+		if (panel?.isCollapsed()) 
+            panel.expand();
+		else panel?.collapse();
+	}
 
     return (
     <>
-        <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
-            <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
+        <PanelGroup direction="horizontal" className="flex-1">
+            <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
                 {
-                    chatHistory.map((entry, i, arr) => (
-                        <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
-                        {
-                            entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
-                        }
-                        </ResponseCard>)
-                    )
+                    !panelCollapsed &&
+                    <div className="h-full">
+                        <div className="mt-4 ml-4">
+                            <div className="text-lg font-medium">Concept Map History</div>
+                        </div>
+                    </div>
                 }
-            </div>
-            <div id="promptArea" className="mb-8 flex flex-col items-center">
-                <Prompter/>
-                <div className="w-[900px] text-sm px-12 mt-4 text-slate-400 text-center">{disclaimer}</div>
-            </div>
-        </div>
+            </Panel>
+            <PanelResizeHandle className="relative w-[1px] bg-slate-200">
+                <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
+                    {   
+                        !panelCollapsed ?
+                        <ChevronLeftIcon className="text-slate-700" width={16}/> :
+                        <ChevronRightIcon className="text-slate-700" width={16}/>
+                    }
+                </button>
+            </PanelResizeHandle>
+            <Panel>
+                <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
+                    <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
+                        {
+                            chatHistory.map((entry, i, arr) => (
+                                <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
+                                {
+                                    entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
+                                }
+                                </ResponseCard>)
+                            )
+                        }
+                    </div>
+                    <div id="promptArea" className="mb-8 flex flex-col items-center">
+                        <Prompter/>
+                        <div className="w-[900px] text-sm px-12 mt-4 text-slate-400 text-center">{disclaimer}</div>
+                    </div>
+                </div>
+            </Panel>
+        </PanelGroup>
     </>)
 }

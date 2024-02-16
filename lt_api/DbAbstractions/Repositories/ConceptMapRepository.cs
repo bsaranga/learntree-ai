@@ -52,6 +52,7 @@ namespace lt_api.DbAbstractions.Repositories
             else
             {
                 conceptMap.Explored = true;
+                conceptMap.LastExplored = DateTime.UtcNow;
                 _context.SaveChanges();
                 return true;
             }
@@ -122,6 +123,20 @@ namespace lt_api.DbAbstractions.Repositories
                     throw new Exception("Concept map not found");
                 
                 return conceptMap.ToDTO();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<List<ExploredConceptMapDTO>> GetExploredConceptMaps()
+        {
+            try
+            {
+                var exploredCmaps = await _context.ConceptMaps.Where(c => c.UserId == authorizationUtils.GetUserId() && c.Explored).ToListAsync();
+                return exploredCmaps.Select(c => new ExploredConceptMapDTO(c.Id, c.Topic, c.Field, c.LastExplored, c.CreatedOn)).ToList();
             }
             catch (Exception ex)
             {

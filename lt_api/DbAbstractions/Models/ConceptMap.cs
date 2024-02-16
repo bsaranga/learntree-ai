@@ -9,6 +9,7 @@ namespace lt_api.DbAbstractions.Models
         public string Topic { get; set; } = null!;
         public string Field { get; set; } = null!;
         public bool Explored { get; set; }
+        public DateTime? LastExplored { get; set; }
 
         /// <summary>
         /// Contains the graph data associated with this concept map.

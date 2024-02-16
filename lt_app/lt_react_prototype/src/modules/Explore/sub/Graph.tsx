@@ -18,7 +18,7 @@ import { getLinkRelationship, getNodeDefinition } from "../Services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../Utils/GraphAttrStore";
-import { GetGraphData, MarkConceptMapAsExplored, SaveGraphDataDebounced } from "../Services/ConceptMapService";
+import { GetGraphData, SaveGraphDataDebounced } from "../Services/ConceptMapService";
 import { useLocation } from "react-router-dom";
 import useShellStore from "../../../stores/shellStore";
 import { graphSaveEvent } from "./GraphSaver";
@@ -86,7 +86,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	}
 
 	GraphSubject.subscribe(() =>
-		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false }, null, null, true)
+		getTopics(topic, field, { id: "root", name: topic, incoming: 0, outgoing: 0, sharedNode: false }, null, null)
 	);
 
 	const dataLoaded = useRef<boolean>(false);
@@ -317,8 +317,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		field: string,
 		_activeNode: NodeShape | null,
 		firstAncestor: string | null = null,
-		topicHierarchy: string | null = null,
-		firstCall = false,
+		topicHierarchy: string | null = null
 	) {
 		setGraphBusyState(true);
 		console.log(`Current active node is: ${_activeNode?.name}`);
@@ -404,14 +403,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		console.log("Lock released...");
 		setGraphBusyState(false);
 		clearActiveNode();
-
-		if (firstCall) {
-			const result = await MarkConceptMapAsExplored(conceptMapId);
-        
-			if (result == null || result == false) {
-				throw new Error('Failed to mark concept map as explored');
-			}
-		}
 	}
 
 	async function fetchNodeDefinition(activeNode: NodeShape) {
@@ -602,6 +593,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	}
 
 	function backgroundClickHandler(event: MouseEvent) {
+		event.stopPropagation();
 		clearDescriptionMode();
 		zoom(1, 1000);
 	}

@@ -71,6 +71,9 @@ namespace lt_api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("LastExplored")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Topic")
                         .IsRequired()
                         .HasColumnType("text");
