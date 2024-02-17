@@ -4,6 +4,21 @@ import { allSimplePaths } from "graphology-library/simple-path";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
 
+// Graph Container
+function graphContainerResizeCallback () {
+	const graphContainer = document.getElementsByClassName("__graphContainer")[0];
+	const graphContainerDeviceResize = new CustomEvent(
+		"graphContainerDeviceResize",
+		{
+			detail: {
+				width: graphContainer.clientWidth,
+				height: graphContainer.clientHeight,
+			},
+		}
+	);
+	document.dispatchEvent(graphContainerDeviceResize);
+}
+
 // Time based
 function debounce<T extends (...args: any[]) => any>(func: T, delay: number): DebouncedFunction<T> {
   let timeoutId: number;
@@ -285,7 +300,6 @@ function autoCapitalizePhrase(input: string): string {
     return capitalizedPhrase;
 }
 
-
 export { 
 	debounce, 
 	findAncestors, 
@@ -298,5 +312,6 @@ export {
 	isPointInBoundingBox, 
 	getMidPoint,
 	getLengthBetween,
-	normalize
+	normalize,
+	graphContainerResizeCallback
 }
