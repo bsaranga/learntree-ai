@@ -50,5 +50,33 @@ namespace lt_api.Controllers
                 return BadRequest();
             }
         }
+
+        [HttpDelete]
+        public async Task<IActionResult> RemoveChatEntry([FromBody] ChatEntryDeleteDTO chatEntryDeleteDTO)
+        {
+            try
+            {
+                return Ok(await chatRepository.RemoveChatEntry(chatEntryDeleteDTO));
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
+        }
+
+        [HttpDelete("clear")]
+        public async Task<IActionResult> ClearAllChatEntries()
+        {
+            try
+            {
+                return Ok(await chatRepository.ClearAllChatEntries());
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+                return BadRequest();
+            }
+        }
     }
 }

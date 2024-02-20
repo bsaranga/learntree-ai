@@ -32,7 +32,7 @@ namespace lt_api.DbAbstractions.Repositories
         {
             // chat entries have pointers to concept maps in the conceptmaps column which is nullable
             List<ChatHistoryEntryDTO> result = new ();
-            var chatEntriesByUser = await _context.ChatEntries.Where(ce => ce.UserId == userId).ToListAsync();
+            var chatEntriesByUser = await _context.ChatEntries.Where(ce => ce.UserId == userId).OrderBy(ce => ce.CreatedOn).ToListAsync();
 
             foreach (var chatEntry in chatEntriesByUser)
             {
@@ -40,15 +40,28 @@ namespace lt_api.DbAbstractions.Repositories
                 {
                     var conceptMapGuids = chatEntry.ConceptMaps.Split(";").Select(guid => Guid.Parse(guid));
                     var conceptMaps = await _context.ConceptMaps.Where(cm => conceptMapGuids.Contains(cm.Id)).Select(cm => new ConceptMapDTO(cm.Id.ToString(), cm.Topic, cm.Field, cm.Explored)).ToListAsync();
-                    result.Add(new ChatHistoryEntryDTO(chatEntry.IsSystemMessage, chatEntry.Description, conceptMaps));
+                    result.Add(new ChatHistoryEntryDTO(chatEntry.Id, chatEntry.RelatedUserChatEntryId, chatEntry.IsSystemMessage, chatEntry.Description, conceptMaps));
                 }
                 else
                 {
-                    result.Add(new ChatHistoryEntryDTO(chatEntry.IsSystemMessage, chatEntry.Description, null));
+                    result.Add(new ChatHistoryEntryDTO(chatEntry.Id, chatEntry.RelatedUserChatEntryId, chatEntry.IsSystemMessage, chatEntry.Description, null));
                 }
             }
 
             return result;
+        }
+
+        public async Task<bool> RemoveChatEntry(ChatEntryDeleteDTO chatEntryDeleteDTO)
+        {
+            var chatEntriesToBeRemoved = await _context.ChatEntries.Where(c => c.Id == chatEntryDeleteDTO.UserMessageGuid || c.Id == chatEntryDeleteDTO.SystemMessageGuid).ToListAsync();
+            _context.ChatEntries.RemoveRange(chatEntriesToBeRemoved);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> ClearAllChatEntries()
+        {
+            _context.ChatEntries.RemoveRange(_context.ChatEntries);
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

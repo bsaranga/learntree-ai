@@ -10,12 +10,13 @@ import { Link } from "react-router-dom";
 import useStore from "../stores/store";
 import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validator";
 import GraphSubject from "../events/GraphSubject";
-import { GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
+import { ClearChatHistory, GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
 import useAuthStore from "../stores/authStore";
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, ChevronRightIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
 import ConceptMapHistory, { reloadHistoryEvent } from "../modules/Chat/sub/ConceptMapHistory";
+import Button from "../components/UtilComponents/Button";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -49,8 +50,9 @@ export default function ChatInterface() {
     const [panelCollapsed, setPanelCollapsed] = useState<boolean>(false);
     const [responseCache, cacheResponse] = useState<string>('');
     const [conceptMapCache, cacheConceptMaps] = useState<ConceptMap[]>([]);
-    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, streaming: false, text: defaultResponse }]);
+    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ id: '', fromUser: false, streaming: false, text: defaultResponse }]);
     const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
+    const [hoverState, setHoverState] = useState<string | null>(null);
 
     function refreshCache() {
         cacheConceptMaps([]);
@@ -62,15 +64,20 @@ export default function ChatInterface() {
         console.log('loading chat history...');
 
         GetChatHistory().then(res => {
-            const chatHistories: IChatEntry[] = res.map(c => ({
-                fromUser: !c.isSystemMessage,
-                streaming: false,
-                text: c.description,
-                conceptMaps: c.conceptMaps
-            } as IChatEntry))
+            const chatHistories: IChatEntry[] = res
+                .map(c => ({
+                    id: c.id,
+                    userMsgRef: c.userMessageRef,
+                    fromUser: !c.isSystemMessage,
+                    streaming: false,
+                    text: c.description,
+                    conceptMaps: c.conceptMaps
+                }))
 
             if (chatHistories.length > 0)
                 setChatHistory(chatHistories);
+            else
+                setChatHistory([{ id: '', fromUser: false, streaming: false, text: defaultResponse }])
         })
     }
 
@@ -89,8 +96,8 @@ export default function ChatInterface() {
             })
             
             refreshCache();
-            setChatHistory(prev => [...prev, { fromUser: true, streaming: false, text: detail.prompt }])
-            setChatHistory(prev => [...prev, { fromUser: false, streaming: true, text: '' }])
+            setChatHistory(prev => [...prev, { id: '', fromUser: true, streaming: false, text: detail.prompt }])
+            setChatHistory(prev => [...prev, { id: '', fromUser: false, streaming: true, text: '' }])
             getShortDef(detail.prompt, cacheResponse).then(res => setStreamingState(state => ({...state, descStreamingComplete: res})));
             const to = setTimeout(() => {
                 getConceptMaps(detail.prompt, cacheConceptMaps).then(res => setStreamingState(state => ({...state, cmapStreamingComplete: res})));
@@ -155,12 +162,11 @@ export default function ChatInterface() {
         setField(field);
         if (!isExplored) {
             await handleExplore(topic, field)
+            MarkConceptMapAsExplored(conceptMapId);
         }
-        MarkConceptMapAsExplored(conceptMapId);
     }
 
     const panelHandleRef = useRef<ImperativePanelHandle>(null);
-    useLayoutEffect(() => panelHandleRef.current?.collapse(), []);
 
     function collapseHandler() {
 		const panel = panelHandleRef.current;
@@ -169,11 +175,23 @@ export default function ChatInterface() {
 		else panel?.collapse();
 	}
 
+    function getSystemMessageGuid(userChatGuid: string): string | null {
+        return chatHistory.filter(c => c.userMsgRef != null && c.userMsgRef == userChatGuid)[0]?.id ?? null;
+    }
+
+    function clearChatHistoryHandler() {
+        ClearChatHistory().then(res => {
+            if (res) {
+                setChatHistory([{ id: '', fromUser: false, streaming: false, text: defaultResponse }]);
+            }
+        })
+    }
+
     return (
     <>
         <PanelGroup direction="horizontal" className="flex-1">
-            <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
-                <ConceptMapHistory visible={!panelCollapsed} />
+            <Panel maxSize={28} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
+                <ConceptMapHistory visible={!panelCollapsed} goToGraph={goToGraph} />
             </Panel>
             <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">
                 <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
@@ -185,11 +203,24 @@ export default function ChatInterface() {
                 </button>
             </PanelResizeHandle>
             <Panel>
-                <div id="chatInterface" className="h-screen flex flex-col justify-end items-center">
+                <div id="chatInterface" className="h-full flex flex-col justify-end items-center relative">
+                    <div className="absolute top-2 right-2">
+                        <Button onClick={clearChatHistoryHandler} type="text" icon={<XCircleIcon/>}>Clear Chat</Button>
+                    </div>
                     <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
                         {
                             chatHistory.map((entry, i, arr) => (
-                                <ResponseCard key={i} lastCard={i === arr.length - 1} busy={entry.streaming} userQuestion={entry.fromUser} response={entry.text}>
+                                <ResponseCard 
+                                    key={i} 
+                                    id={entry.id} 
+                                    hovered={ entry.id == hoverState || (hoverState != null && entry.userMsgRef == hoverState) } 
+                                    lastCard={i === arr.length - 1} 
+                                    busy={entry.streaming} 
+                                    userQuestion={entry.fromUser} 
+                                    response={entry.text} 
+                                    hoverStateFn={ setHoverState }
+                                    systemMessageGuid={getSystemMessageGuid(entry.id)}
+                                >
                                 {
                                     entry.conceptMaps?.map(({conceptMapId, topic, field, explored}, i) => <Link onClick={() => goToGraph(topic, field, explored, conceptMapId)} state={{ isExplored: explored }} key={i} to={`/explore/${conceptMapId}`}><ConceptMapLink key={i} explored={explored} topic={topic} field={field}/></Link>)
                                 }

@@ -15,6 +15,7 @@
     "@heroicons/react": "^2.1.1",
     "@types/google.accounts": "^0.0.14",
     "@types/uuid": "^9.0.8",
+    "dayjs": "^1.11.10",
     "graphology": "^0.25.4",
     "graphology-library": "^0.8.0",
     "jshashes": "^1.0.8",

@@ -384,7 +384,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			};
             
 			if (!nodes.map(node => node.id).includes(node.id)) {
-				if (nodes.map(node => levenshteinDistance((node as any).name, topic)).every(lvD => lvD >= 4)) {
+				if (nodes.map(node => levenshteinDistance((node as any).name, topic)).every(lvD => lvD >= 2)) {
 					addNodes(node);
 					_activeNode!.outgoing += 1;
 					addLink(node.id, _activeNode!.id);

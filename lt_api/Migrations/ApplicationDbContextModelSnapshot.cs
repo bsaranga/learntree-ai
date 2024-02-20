@@ -43,6 +43,9 @@ namespace lt_api.Migrations
                     b.Property<bool>("IsSystemMessage")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("RelatedUserChatEntryId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("UpdatedOn")
                         .HasColumnType("timestamp with time zone");
 

@@ -1,4 +1,4 @@
-import ChatEntryDTO, { ChatHistoryDTO } from "../../../types/ChatRequest";
+import ChatEntryDTO, { ChatEntryDeleteDTO, ChatHistoryDTO } from "../../../types/ChatRequest";
 
 async function PostChatEntry(chatEntry: ChatEntryDTO): Promise<number> {
     const response = await fetch('/api/chat', {
@@ -19,4 +19,24 @@ async function GetChatHistory(): Promise<ChatHistoryDTO[]> {
     return chatHistoriesJson;
 }
 
-export { GetChatHistory, PostChatEntry }
+async function RemoveChatEntry(deleteDto: ChatEntryDeleteDTO): Promise<boolean> {
+    const chatEntryDeleteResponse = await fetch('/api/chat', {
+        method: 'DELETE',
+        body: JSON.stringify(deleteDto),
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    });
+
+    return chatEntryDeleteResponse.json();
+}
+
+async function ClearChatHistory(): Promise<boolean> {
+    const clearChatHistoryResponse = await fetch('/api/chat/clear', {
+        method: 'DELETE'
+    });
+
+    return clearChatHistoryResponse.json();
+}
+
+export { GetChatHistory, PostChatEntry, RemoveChatEntry, ClearChatHistory }
