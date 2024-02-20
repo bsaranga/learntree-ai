@@ -9,6 +9,8 @@ export default interface ChatEntryDTO {
 }
 
 export interface ChatHistoryDTO {
+    id: string,
+    userMessageRef?: string,
     isSystemMessage: boolean,
     description: string,
     conceptMaps?: ConceptMap[]

@@ -49,7 +49,7 @@ export default function ChatInterface() {
     const [panelCollapsed, setPanelCollapsed] = useState<boolean>(false);
     const [responseCache, cacheResponse] = useState<string>('');
     const [conceptMapCache, cacheConceptMaps] = useState<ConceptMap[]>([]);
-    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ fromUser: false, streaming: false, text: defaultResponse }]);
+    const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ id: '', fromUser: false, streaming: false, text: defaultResponse }]);
     const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
 
     function refreshCache() {
@@ -62,12 +62,15 @@ export default function ChatInterface() {
         console.log('loading chat history...');
 
         GetChatHistory().then(res => {
-            const chatHistories: IChatEntry[] = res.map(c => ({
-                fromUser: !c.isSystemMessage,
-                streaming: false,
-                text: c.description,
-                conceptMaps: c.conceptMaps
-            } as IChatEntry))
+            const chatHistories: IChatEntry[] = res
+                .map(c => ({
+                    id: c.id,
+                    userMsgRef: c.userMessageRef,
+                    fromUser: !c.isSystemMessage,
+                    streaming: false,
+                    text: c.description,
+                    conceptMaps: c.conceptMaps
+                }))
 
             if (chatHistories.length > 0)
                 setChatHistory(chatHistories);
@@ -89,8 +92,8 @@ export default function ChatInterface() {
             })
             
             refreshCache();
-            setChatHistory(prev => [...prev, { fromUser: true, streaming: false, text: detail.prompt }])
-            setChatHistory(prev => [...prev, { fromUser: false, streaming: true, text: '' }])
+            setChatHistory(prev => [...prev, { id: '', fromUser: true, streaming: false, text: detail.prompt }])
+            setChatHistory(prev => [...prev, { id: '', fromUser: false, streaming: true, text: '' }])
             getShortDef(detail.prompt, cacheResponse).then(res => setStreamingState(state => ({...state, descStreamingComplete: res})));
             const to = setTimeout(() => {
                 getConceptMaps(detail.prompt, cacheConceptMaps).then(res => setStreamingState(state => ({...state, cmapStreamingComplete: res})));
