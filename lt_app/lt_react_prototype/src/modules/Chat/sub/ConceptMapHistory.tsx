@@ -28,7 +28,7 @@ function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter }: { explor
     }
 
     return (
-        <div className="flex-grow flex flex-col mt-4 gap-4 px-4">
+        <div className="flex-grow flex flex-col mt-4 gap-4 px-4 overflow-y-scroll">
             {
                 exploredConceptMaps.map((cmap, i) => (
                     <div key={i} className="group flex items-center justify-between bg-white shadow-sm ring-2 ring-slate-100 rounded-md py-2 px-4">
