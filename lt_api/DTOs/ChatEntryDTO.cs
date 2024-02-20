@@ -34,10 +34,5 @@ namespace lt_api.DTOs
                 ConceptMaps = conceptMapList
             };
         }
-
-        public static ChatHistoryEntryDTO ToChatHistoryEntry(this ChatEntryDTO chatEntryDTO)
-        {
-            return new ChatHistoryEntryDTO(chatEntryDTO.IsSystemMessage, chatEntryDTO.Description, chatEntryDTO.ConceptMaps);
-        }
     }
 }
