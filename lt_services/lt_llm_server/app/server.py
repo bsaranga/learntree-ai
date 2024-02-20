@@ -7,7 +7,6 @@ from langchain.prompts import ChatPromptTemplate
 from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.output_parsers import StrOutputParser
-from langchain.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
 from prompts.system_prompts import system_message
 from prompts.conceptmapping_prompts import initializingMessage, firstLevelMessage, subsequentMessage
 from prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
