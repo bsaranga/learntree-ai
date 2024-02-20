@@ -15,3 +15,8 @@ export interface ChatHistoryDTO {
     description: string,
     conceptMaps?: ConceptMap[]
 }
+
+export interface ChatEntryDeleteDTO {
+    userMessageGuid: string,
+    systemMessageGuid: string
+}
