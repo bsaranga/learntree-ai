@@ -45,8 +45,6 @@ function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter, goToGraph 
         return dd;
     }
 
-    //console.log(Object.entries(groupByDate(exploredConceptMaps)))
-
     return (
         <div className="flex-grow flex flex-col mt-4 gap-4 px-4 overflow-y-scroll">
             {

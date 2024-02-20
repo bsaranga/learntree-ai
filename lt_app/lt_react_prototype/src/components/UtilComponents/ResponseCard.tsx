@@ -1,15 +1,21 @@
 import { ReactElement, useEffect, useRef } from "react";
 import LtGlyph from "./LtGlyph";
-import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
+import { QuestionMarkCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 export default function ResponseCard({ response, userQuestion, busy, lastCard, children }: { response: string | ReactElement, userQuestion: boolean, busy: boolean, lastCard: boolean, children?: any | any[] }) {
 
     const itemRef = useRef<HTMLDivElement | null>(null);
+    
     useEffect(() => {
         if (itemRef.current && lastCard) {
             itemRef.current.scrollIntoView({ behavior: 'smooth' });
         }
-    })
+    });
+
+    // To be implemented
+    function handleDeleteChatEntry() {
+        console.log('deleting chat entry...')
+    }
 
     return (
         <div ref={itemRef} className="bg-white shadow-md pl-7 py-6 rounded-md flex items-center gap-6 mb-4 border-[1.5px] border-slate-100">
@@ -23,6 +29,7 @@ export default function ResponseCard({ response, userQuestion, busy, lastCard, c
                     </div>
                 }
             </div>
+            { userQuestion && <XMarkIcon onClick={handleDeleteChatEntry} width={20} className="mr-6 hover:text-red-500 hover:cursor-pointer"/> }
         </div>
     )
 }
