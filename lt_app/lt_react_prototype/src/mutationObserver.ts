@@ -1,5 +1,7 @@
-export default function runMutationObserver(path: string) {
+import { graphContainerResizeCallback as resizeCb } from "./utilities";
 
+export default function runMutationObserver(path: string) {
+	
 	const targetNode = document.getElementById("root");
 	const config = { attributes: true, childList: true, subtree: true };
 
@@ -29,31 +31,21 @@ export default function runMutationObserver(path: string) {
 		}
 	};
 
-	function resizeCb () {
-		const graphContainer = document.getElementsByClassName("__graphContainer")[0];
-		const graphContainerDeviceResize = new CustomEvent(
-			"graphContainerDeviceResize",
-			{
-				detail: {
-					width: graphContainer.clientWidth,
-					height: graphContainer.clientHeight,
-				},
-			}
-		);
-		document.dispatchEvent(graphContainerDeviceResize);
-	}
-
 	if (!window.hasOwnProperty("mutationObserver")) {
 		(window as any).mutationObserver = new MutationObserver(callback);
 	} else {
 		if (path.includes('/explore')) {
 			console.log('starting mutation observer');
 			(window as any).mutationObserver.observe(targetNode as Node, config);
-			window.addEventListener("resize", resizeCb);
+			window.addEventListener("resize", resizeCb, {
+				capture: true
+			});
 		} else {
 			console.log('stopping mutation observer');
 			(window as any).mutationObserver.disconnect();
-			window.removeEventListener("resize", resizeCb);
+			window.removeEventListener("resize", resizeCb, {
+				capture: true,
+			});
 		}
 	}
 }
