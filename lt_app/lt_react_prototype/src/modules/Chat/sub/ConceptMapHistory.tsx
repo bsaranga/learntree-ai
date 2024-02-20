@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { GetExploredConcepMaps, UnexploreConceptMap } from "../../Explore/Services/ConceptMapService";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import { createCustomEvent, publishEvent } from "../../../events/PubSub";
+import { Link } from "react-router-dom";
 
 const reloadHistoryEvent = createCustomEvent('reload-history', {});
 export { reloadHistoryEvent }
@@ -15,7 +16,7 @@ function NoConceptMapHistoryNotice({visible}: {visible: boolean}) {
     )
 }
 
-function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter }: { exploredConceptMaps: ExploredConceptMap[] , deleteCountSetter: React.Dispatch<React.SetStateAction<number>>}) {
+function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter, goToGraph }: { exploredConceptMaps: ExploredConceptMap[] , deleteCountSetter: React.Dispatch<React.SetStateAction<number>>, goToGraph: (topic: string, field: string, isExplored: boolean, conceptMapId: string) => Promise<void>}) {
     
     function handleConceptMapDelete(conceptMapId: string) {
         console.log(`Deleting concept map with id: ${conceptMapId}`);
@@ -31,20 +32,22 @@ function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter }: { explor
         <div className="flex-grow flex flex-col mt-4 gap-4 px-4 overflow-y-scroll">
             {
                 exploredConceptMaps.map((cmap, i) => (
-                    <div key={i} className="group flex items-center justify-between bg-white shadow-sm ring-2 ring-slate-100 rounded-md py-2 px-4">
-                        <div className="flex flex-col gap-1">
-                            <div className="text-slate-500 text-sm select-none">#{cmap.field}</div>
-                            <div className="font-medium select-none">{cmap.topic}</div>
+                    <Link onClick={() => goToGraph(cmap.topic, cmap.field, true, cmap.conceptMapId)} state={{ isExplored: true }} key={i} to={`/explore/${cmap.conceptMapId}`}>
+                        <div key={i} className="group flex items-center justify-between bg-white shadow-sm ring-2 ring-slate-100 rounded-md py-2 px-4">
+                            <div className="flex flex-col gap-1">
+                                <div className="text-slate-500 text-sm select-none">#{cmap.field}</div>
+                                <div className="font-medium select-none">{cmap.topic}</div>
+                            </div>
+                            <TrashIcon onClick={() => handleConceptMapDelete(cmap.conceptMapId)} className="text-slate-400 hover:text-red-500 active:text-red-800 opacity-0 group-hover:opacity-100" width={16}/>
                         </div>
-                        <TrashIcon onClick={() => handleConceptMapDelete(cmap.conceptMapId)} className="text-slate-400 hover:text-red-500 active:text-red-800 opacity-0 group-hover:opacity-100" width={16}/>
-                    </div>
+                    </Link>
                 ))
             }
         </div>
     )
 }
 
-export default function ConceptMapHistory({visible}: {visible: boolean}) {
+export default function ConceptMapHistory({ visible, goToGraph }: { visible: boolean, goToGraph: (topic: string, field: string, isExplored: boolean, conceptMapId: string) => Promise<void> }) {
 
     const [history, setHistory] = useState<ExploredConceptMap[]>([]);
     const noHistory = () => history.length == 0;
@@ -63,7 +66,7 @@ export default function ConceptMapHistory({visible}: {visible: boolean}) {
                 <div className="text-lg font-medium">Concept Map History</div>
             </div>
             <NoConceptMapHistoryNotice visible={noHistory()}/>
-            <ExploredConcepMaps exploredConceptMaps={history} deleteCountSetter={setDeleteCount} />
+            <ExploredConcepMaps goToGraph={goToGraph} exploredConceptMaps={history} deleteCountSetter={setDeleteCount} />
         </div>
     )
 }

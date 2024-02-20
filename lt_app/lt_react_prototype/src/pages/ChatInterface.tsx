@@ -155,12 +155,11 @@ export default function ChatInterface() {
         setField(field);
         if (!isExplored) {
             await handleExplore(topic, field)
+            MarkConceptMapAsExplored(conceptMapId);
         }
-        MarkConceptMapAsExplored(conceptMapId);
     }
 
     const panelHandleRef = useRef<ImperativePanelHandle>(null);
-    useLayoutEffect(() => panelHandleRef.current?.collapse(), []);
 
     function collapseHandler() {
 		const panel = panelHandleRef.current;
@@ -173,7 +172,7 @@ export default function ChatInterface() {
     <>
         <PanelGroup direction="horizontal" className="flex-1">
             <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
-                <ConceptMapHistory visible={!panelCollapsed} />
+                <ConceptMapHistory visible={!panelCollapsed} goToGraph={goToGraph} />
             </Panel>
             <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">
                 <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
