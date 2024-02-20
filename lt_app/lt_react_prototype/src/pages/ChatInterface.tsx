@@ -171,7 +171,7 @@ export default function ChatInterface() {
     return (
     <>
         <PanelGroup direction="horizontal" className="flex-1">
-            <Panel maxSize={20} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
+            <Panel maxSize={28} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
                 <ConceptMapHistory visible={!panelCollapsed} goToGraph={goToGraph} />
             </Panel>
             <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">

@@ -1,6 +1,7 @@
 import Graph from "graphology";
 import { BoundingBox, LinkShape, NodeShape, PathObject, Point, SimpleLink } from "./types/GraphTypes";
 import { allSimplePaths } from "graphology-library/simple-path";
+import dayjs, { Dayjs } from "dayjs";
 
 type DebouncedFunction<T extends (...args: any[]) => any> = (...args: Parameters<T>) => void;
 
@@ -300,6 +301,39 @@ function autoCapitalizePhrase(input: string): string {
     return capitalizedPhrase;
 }
 
+// DateTime
+const timeCategoryKeys = {
+	'today': 'Today',
+	'yesterday': 'Yesterday',
+	'last7days': 'Last 7 days',
+	'thisMonth': 'This month',
+	'lastFewMonths': 'Last few months',
+	'overAYearAgo': 'Over a year ago'
+}
+
+const timeCategoryOrder = [ timeCategoryKeys.today, timeCategoryKeys.yesterday, 
+	timeCategoryKeys.last7days, timeCategoryKeys.thisMonth, 
+	timeCategoryKeys.lastFewMonths, timeCategoryKeys.overAYearAgo ]
+
+function categorizeTimeFromNow(date: Dayjs) {
+    const now = dayjs();
+    const diffInDays = now.diff(date, 'day');
+
+    if (diffInDays === 0) {
+        return timeCategoryKeys.today;
+    } else if (diffInDays === 1) {
+        return timeCategoryKeys.yesterday;
+    } else if (diffInDays <= 7) {
+        return timeCategoryKeys.last7days;
+    } else if (now.month() === date.month()) {
+        return timeCategoryKeys.thisMonth;
+    } else if (now.year() === date.year()) {
+        return timeCategoryKeys.lastFewMonths;
+    } else {
+        return timeCategoryKeys.overAYearAgo;
+    }
+}
+
 export { 
 	debounce, 
 	findAncestors, 
@@ -313,5 +347,7 @@ export {
 	getMidPoint,
 	getLengthBetween,
 	normalize,
-	graphContainerResizeCallback
+	graphContainerResizeCallback,
+	categorizeTimeFromNow,
+	timeCategoryOrder
 }
