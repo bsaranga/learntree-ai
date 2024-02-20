@@ -50,5 +50,18 @@ namespace lt_api.DbAbstractions.Repositories
 
             return result;
         }
+
+        public async Task<bool> RemoveChatEntry(ChatEntryDeleteDTO chatEntryDeleteDTO)
+        {
+            var chatEntriesToBeRemoved = await _context.ChatEntries.Where(c => c.Id == chatEntryDeleteDTO.UserMessageGuid || c.Id == chatEntryDeleteDTO.SystemMessageGuid).ToListAsync();
+            _context.ChatEntries.RemoveRange(chatEntriesToBeRemoved);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> ClearAllChatEntries()
+        {
+            _context.ChatEntries.RemoveRange(_context.ChatEntries);
+            return await _context.SaveChangesAsync() > 0;
+        }
     }
 }
