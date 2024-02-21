@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
 import Prompter from "../components/UtilComponents/Prompter";
 import ResponseCard from "../components/UtilComponents/ResponseCard";
-import { subscribe } from "../events/PubSub";
+import { publishEvent, subscribe } from "../events/PubSub";
 import { getConceptMaps, getShortDef } from "../modules/Explore/Services/LLMCalls";
 import { ConceptMap } from "../types/LLMResponses";
 import { IChatEntry } from "../types/ChatInterface";
@@ -53,6 +53,7 @@ export default function ChatInterface() {
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ id: '', fromUser: false, streaming: false, text: defaultResponse }]);
     const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
     const [hoverState, setHoverState] = useState<string | null>(null);
+    const [userMessageGuid, setUserMessageGuid] = useState<string | null>(null);
 
     function refreshCache() {
         cacheConceptMaps([]);
@@ -91,8 +92,14 @@ export default function ChatInterface() {
                 entryDateTimeStamp: new Date().toISOString(),
                 isSystemMessage: false,
             }).then(res => {
-                if (res != 204)
+                if (res.status != 200)
                     throw new Error("Failed to post chat entry");
+                else {
+                    res.text().then(guid => {
+                        console.log(guid);
+                        setUserMessageGuid(guid);
+                    })
+                }
             })
             
             refreshCache();
@@ -143,8 +150,11 @@ export default function ChatInterface() {
                 description: responseCache,
                 entryDateTimeStamp: new Date().toISOString(),
                 isSystemMessage: true,
+                userMessageRef: userMessageGuid
             }).then(res => {
-                console.log(res);
+                if (res.status == 200) {
+                    publishEvent(reloadHistoryEvent);
+                }
             })
         }
     }, [streamingState])
