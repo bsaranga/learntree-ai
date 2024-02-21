@@ -190,10 +190,10 @@ export default function ChatInterface() {
     return (
     <>
         <PanelGroup direction="horizontal" className="flex-1">
-            <Panel maxSize={28} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
+            <Panel defaultSize={22} maxSize={28} minSize={18} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
                 <ConceptMapHistory visible={!panelCollapsed} goToGraph={goToGraph} />
             </Panel>
-            <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">
+            <PanelResizeHandle className="relative w-[12.5px] bg-slate-100 border-r-2 border-slate-200">
                 <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
                     {   
                         !panelCollapsed ?
@@ -204,9 +204,12 @@ export default function ChatInterface() {
             </PanelResizeHandle>
             <Panel>
                 <div id="chatInterface" className="h-full flex flex-col justify-end items-center relative">
-                    <div className="absolute top-2 right-2">
-                        <Button onClick={clearChatHistoryHandler} type="text" icon={<XCircleIcon/>}>Clear Chat</Button>
-                    </div>
+                    {
+                        chatHistory.length > 1 &&
+                        <div className="absolute top-2 right-2">
+                            <Button onClick={clearChatHistoryHandler} type="text" icon={<XCircleIcon/>}>Clear Chat</Button>
+                        </div>
+                    }
                     <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
                         {
                             chatHistory.map((entry, i, arr) => (
