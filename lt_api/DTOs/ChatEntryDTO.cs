@@ -9,14 +9,16 @@ namespace lt_api.DTOs
         public bool IsSystemMessage { get; set; }
         public string? Description { get; set; }
         public List<ConceptMapDTO>? ConceptMaps { get; set; }
+        public Guid? UserMessageRef { get; set; }
 
-        public ChatEntryDTO(string UserId, DateTime EntryDateTimeStamp, bool IsSystemMessage, string? Description, List<ConceptMapDTO> ConceptMaps)
+        public ChatEntryDTO(string UserId, DateTime EntryDateTimeStamp, bool IsSystemMessage, string? Description, List<ConceptMapDTO> ConceptMaps, Guid? userMessageRef)
         {
             this.UserId = UserId;
             this.EntryDateTimeStamp = EntryDateTimeStamp;
             this.IsSystemMessage = IsSystemMessage;
             this.Description = Description;
             this.ConceptMaps = ConceptMaps;
+            UserMessageRef = userMessageRef;
         }
     }
 
@@ -31,7 +33,8 @@ namespace lt_api.DTOs
                 EntryDateTimeStamp = chatEntryRequest.EntryDateTimeStamp,
                 IsSystemMessage = chatEntryRequest.IsSystemMessage,
                 Description = chatEntryRequest.Description,
-                ConceptMaps = conceptMapList
+                ConceptMaps = conceptMapList,
+                RelatedUserChatEntryId = chatEntryRequest.UserMessageRef
             };
         }
     }
