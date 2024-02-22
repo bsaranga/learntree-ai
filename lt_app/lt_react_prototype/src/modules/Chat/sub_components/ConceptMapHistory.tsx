@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { GetExploredConcepMaps, UnexploreConceptMap } from "../../Explore/Services/ConceptMapService";
+import { GetExploredConcepMaps, UnexploreConceptMap } from "../../Explore/services/ConceptMapService";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import { createCustomEvent, publishEvent } from "../../../events/PubSub";
 import { Link } from "react-router-dom";

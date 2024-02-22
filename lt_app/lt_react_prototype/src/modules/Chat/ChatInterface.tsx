@@ -1,22 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
-import Prompter from "../components/UtilComponents/Prompter";
-import ResponseCard from "../components/UtilComponents/ResponseCard";
-import { publishEvent, subscribe } from "../events/PubSub";
-import { getConceptMaps, getShortDef } from "../modules/Explore/Services/LLMCalls";
-import { ConceptMap } from "../types/LLMResponses";
-import { IChatEntry } from "../types/ChatInterface";
+import ConceptMapLink from "../../components/UtilComponents/ConceptMapLink";
+import Prompter from "../../components/UtilComponents/Prompter";
+import ResponseCard from "../../components/UtilComponents/ResponseCard";
+import { publishEvent, subscribe } from "../../events/PubSub";
+import { getConceptMaps, getShortDef } from "../Explore/services/LLMCalls";
+import { ConceptMap } from "../../types/LLMResponses";
+import { IChatEntry } from "../../types/ChatInterface";
 import { Link } from "react-router-dom";
-import useStore from "../stores/store";
-import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validator";
-import GraphSubject from "../events/GraphSubject";
-import { ClearChatHistory, GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
-import useAuthStore from "../stores/authStore";
+import useStore from "../../stores/store";
+import validateInput, { showSafetyToast } from "../Explore/utilities/Validator";
+import GraphSubject from "../../events/GraphSubject";
+import { ClearChatHistory, GetChatHistory, PostChatEntry } from "./services/ChatService";
+import useAuthStore from "../../stores/authStore";
 import { ChevronLeftIcon, ChevronRightIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
-import ConceptMapHistory, { reloadHistoryEvent } from "../modules/Chat/sub/ConceptMapHistory";
-import Button from "../components/UtilComponents/Button";
+import { MarkConceptMapAsExplored } from "../Explore/services/ConceptMapService";
+import ConceptMapHistory, { reloadHistoryEvent } from "./sub_components/ConceptMapHistory";
+import Button from "../../components/UtilComponents/Button";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';

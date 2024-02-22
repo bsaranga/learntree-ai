@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
-import logo from '../assets/logo.png';
+import logo from '../../assets/logo.png';
 import { Form, useNavigate } from 'react-router-dom';
-import useAuthStore from '../stores/authStore';
+import useAuthStore from '../../stores/authStore';
 
 export default function Login() {
 	document.title = 'Login | LearnTree';

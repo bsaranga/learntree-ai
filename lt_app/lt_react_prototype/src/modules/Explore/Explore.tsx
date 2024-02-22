@@ -6,11 +6,11 @@ import {
 	PanelGroup,
 	PanelResizeHandle,
 } from "react-resizable-panels";
-import Graph from "./sub/Graph";
+import Graph from "./sub_components/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
-import { GetConceptMapMetaData } from "./Services/ConceptMapService";
-import GraphSaver from "./sub/GraphSaver";
+import { GetConceptMapMetaData } from "./services/ConceptMapService";
+import GraphSaver from "./sub_components/GraphSaver";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
