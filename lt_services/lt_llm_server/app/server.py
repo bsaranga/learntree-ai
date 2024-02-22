@@ -1,12 +1,15 @@
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from langserve import add_routes
-from langchain.chat_models import ChatOpenAI
+from langchain_openai.chat_models import ChatOpenAI
+from langchain_community.chat_models import ChatCohere
+
 from fastapi.middleware.cors import CORSMiddleware
 from langchain.prompts import ChatPromptTemplate
 from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.output_parsers import StrOutputParser
+
 from prompts.system_prompts import system_message
 from prompts.conceptmapping_prompts import initializingMessage, firstLevelMessage, subsequentMessage
 from prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
@@ -76,12 +79,15 @@ validationPrompt = ChatPromptTemplate.from_template(
     """
 )
 
+cohereTest = ChatPromptTemplate.from_template("""{message}""")
+
 starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMessage])
 firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
 subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
 
 model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0.25)
 temp0_model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0)
+cohere = ChatCohere(model="command", max_tokens=1024, temperature=0.75)
 
 add_routes(app, validationPrompt | temp0_model | JsonOutputParser(), path="/validation")
 add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
