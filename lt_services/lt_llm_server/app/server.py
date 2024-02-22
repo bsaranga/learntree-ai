@@ -3,9 +3,6 @@ from fastapi import FastAPI
 from langserve import add_routes
 from langchain_openai.chat_models import ChatOpenAI
 from langchain_community.chat_models import ChatCohere
-from langchain_community.retrievers import CohereRagRetriever
-
-from langchain_core.runnables import chain
 
 from fastapi.middleware.cors import CORSMiddleware
 from langchain.prompts import ChatPromptTemplate
@@ -91,7 +88,6 @@ subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentM
 model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0.25)
 temp0_model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0)
 cohere = ChatCohere(model="command", max_tokens=1024, temperature=0.75)
-cohere_rag = CohereRagRetriever(llm=cohere, connectors=[{"id": "web-search"}])
 
 add_routes(app, validationPrompt | temp0_model | JsonOutputParser(), path="/validation")
 add_routes(app, starterPrompt | model | output_parser | clean_and_lowercase, path="/topics")
@@ -103,13 +99,6 @@ add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition"
 add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
 add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/from-prompt")
 add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def")
-
-@chain
-def cohereWeb(query):
-    return cohere_rag.get_relevant_documents(query)
-
-# THIS DOESNT WORK!!!
-#add_routes(app, cohereTest | cohereWeb | StrOutputParser(), path="/cohere")
 
 if __name__ == "__main__":
     import uvicorn
