@@ -1,6 +1,6 @@
 import ChatEntryDTO, { ChatEntryDeleteDTO, ChatHistoryDTO } from "../../../types/ChatRequest";
 
-async function PostChatEntry(chatEntry: ChatEntryDTO): Promise<number> {
+async function PostChatEntry(chatEntry: ChatEntryDTO): Promise<Response> {
     const response = await fetch('/api/chat', {
         body: JSON.stringify(chatEntry),
         method: 'POST',
@@ -9,7 +9,7 @@ async function PostChatEntry(chatEntry: ChatEntryDTO): Promise<number> {
         }
     });
 
-    return response.status;
+    return response;
 }
 
 async function GetChatHistory(): Promise<ChatHistoryDTO[]> {

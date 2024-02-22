@@ -27,8 +27,8 @@ namespace lt_api.Controllers
         {
             try
             {
-                await chatRepository.AddChatEntry(chatEntryDTO);
-                return Created();
+                var chatEntryGuid = await chatRepository.AddChatEntry(chatEntryDTO);
+                return Ok(chatEntryGuid.ToString());
             }
             catch (Exception ex)
             {

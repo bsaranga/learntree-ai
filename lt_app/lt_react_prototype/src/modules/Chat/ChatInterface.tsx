@@ -1,22 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import ConceptMapLink from "../components/UtilComponents/ConceptMapLink";
-import Prompter from "../components/UtilComponents/Prompter";
-import ResponseCard from "../components/UtilComponents/ResponseCard";
-import { subscribe } from "../events/PubSub";
-import { getConceptMaps, getShortDef } from "../modules/Explore/Services/LLMCalls";
-import { ConceptMap } from "../types/LLMResponses";
-import { IChatEntry } from "../types/ChatInterface";
+import ConceptMapLink from "../../components/UtilComponents/ConceptMapLink";
+import Prompter from "../../components/UtilComponents/Prompter";
+import ResponseCard from "../../components/UtilComponents/ResponseCard";
+import { publishEvent, subscribe } from "../../events/PubSub";
+import { getConceptMaps, getShortDef } from "../Explore/services/LLMCalls";
+import { ConceptMap } from "../../types/LLMResponses";
+import { IChatEntry } from "../../types/ChatInterface";
 import { Link } from "react-router-dom";
-import useStore from "../stores/store";
-import validateInput, { showSafetyToast } from "../modules/Explore/Utils/Validator";
-import GraphSubject from "../events/GraphSubject";
-import { ClearChatHistory, GetChatHistory, PostChatEntry } from "../modules/Chat/Services/ChatService";
-import useAuthStore from "../stores/authStore";
+import useStore from "../../stores/store";
+import validateInput, { showSafetyToast } from "../Explore/utilities/Validator";
+import GraphSubject from "../../events/GraphSubject";
+import { ClearChatHistory, GetChatHistory, PostChatEntry } from "./services/ChatService";
+import useAuthStore from "../../stores/authStore";
 import { ChevronLeftIcon, ChevronRightIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import { MarkConceptMapAsExplored } from "../modules/Explore/Services/ConceptMapService";
-import ConceptMapHistory, { reloadHistoryEvent } from "../modules/Chat/sub/ConceptMapHistory";
-import Button from "../components/UtilComponents/Button";
+import { MarkConceptMapAsExplored } from "../Explore/services/ConceptMapService";
+import ConceptMapHistory, { reloadHistoryEvent } from "./sub_components/ConceptMapHistory";
+import Button from "../../components/UtilComponents/Button";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';
@@ -53,6 +53,7 @@ export default function ChatInterface() {
     const [chatHistory, setChatHistory] = useState<IChatEntry[]>([{ id: '', fromUser: false, streaming: false, text: defaultResponse }]);
     const [streamingState, setStreamingState] = useState<{cmapStreamingComplete: boolean, descStreamingComplete: boolean}>({cmapStreamingComplete: false, descStreamingComplete: false});
     const [hoverState, setHoverState] = useState<string | null>(null);
+    const [userMessageGuid, setUserMessageGuid] = useState<string | null>(null);
 
     function refreshCache() {
         cacheConceptMaps([]);
@@ -91,8 +92,14 @@ export default function ChatInterface() {
                 entryDateTimeStamp: new Date().toISOString(),
                 isSystemMessage: false,
             }).then(res => {
-                if (res != 204)
+                if (res.status != 200)
                     throw new Error("Failed to post chat entry");
+                else {
+                    res.text().then(guid => {
+                        console.log(guid);
+                        setUserMessageGuid(guid);
+                    })
+                }
             })
             
             refreshCache();
@@ -143,8 +150,11 @@ export default function ChatInterface() {
                 description: responseCache,
                 entryDateTimeStamp: new Date().toISOString(),
                 isSystemMessage: true,
+                userMessageRef: userMessageGuid
             }).then(res => {
-                console.log(res);
+                if (res.status == 200) {
+                    publishEvent(reloadHistoryEvent);
+                }
             })
         }
     }, [streamingState])
@@ -190,10 +200,10 @@ export default function ChatInterface() {
     return (
     <>
         <PanelGroup direction="horizontal" className="flex-1">
-            <Panel maxSize={28} minSize={20} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
+            <Panel defaultSize={22} maxSize={28} minSize={18} ref={panelHandleRef} collapsible={true} onCollapse={() => setPanelCollapsed(true)} onExpand={() => setPanelCollapsed(false)}>
                 <ConceptMapHistory visible={!panelCollapsed} goToGraph={goToGraph} />
             </Panel>
-            <PanelResizeHandle className="relative w-[2.5px] bg-slate-200">
+            <PanelResizeHandle className="relative w-[12.5px] bg-slate-100 border-r-2 border-slate-200">
                 <button onClick={collapseHandler} className="absolute top-[50%] left-[0] w-[14px] bg-white rounded-sm h-8 ring-[2.5px] ring-slate-200 flex justify-center items-center">
                     {   
                         !panelCollapsed ?
@@ -204,9 +214,12 @@ export default function ChatInterface() {
             </PanelResizeHandle>
             <Panel>
                 <div id="chatInterface" className="h-full flex flex-col justify-end items-center relative">
-                    <div className="absolute top-2 right-2">
-                        <Button onClick={clearChatHistoryHandler} type="text" icon={<XCircleIcon/>}>Clear Chat</Button>
-                    </div>
+                    {
+                        chatHistory.length > 1 &&
+                        <div className="absolute top-2 right-2">
+                            <Button onClick={clearChatHistoryHandler} type="text" icon={<XCircleIcon/>}>Clear Chat</Button>
+                        </div>
+                    }
                     <div style={{ maxHeight: messageContainerHeight }} className="overflow-auto rounded-md w-[750px] px-6 pb-4">
                         {
                             chatHistory.map((entry, i, arr) => (

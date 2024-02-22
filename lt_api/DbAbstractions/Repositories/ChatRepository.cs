@@ -15,7 +15,7 @@ namespace lt_api.DbAbstractions.Repositories
             this.conceptMapRepository = conceptMapRepository;
         }
 
-        public async Task AddChatEntry(ChatEntryDTO chatEntryDTO)
+        public async Task<Guid> AddChatEntry(ChatEntryDTO chatEntryDTO)
         {
             string? conceptMapGuids = null;
             // save the concept maps first and then pass the list of ids here
@@ -26,6 +26,8 @@ namespace lt_api.DbAbstractions.Repositories
 
             _context.ChatEntries.Add(chatEntry);
             await _context.SaveChangesAsync();
+
+            return chatEntry.Id;
         }
 
         public async Task<List<ChatHistoryEntryDTO>> GetChatHistoryForUser(string userId)
