@@ -15,6 +15,9 @@ from prompts.conceptmapping_prompts import initializingMessage, firstLevelMessag
 from prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
 from prompts.chat_prompts import resolveTopicFieldFromPrompt, shortDefPrompt
 
+#from .web_scraping_tests import rag_chain
+from langchain_core.runnables import RunnablePassthrough
+
 from signal import signal, SIGTERM
 signal(SIGTERM, 0)
 
@@ -99,6 +102,12 @@ add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition"
 add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
 add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/from-prompt")
 add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def")
+
+async def foo(input: str):
+    print(input)
+    yield input
+
+add_routes(app, ChatPromptTemplate.from_template("{context}") | foo, path="/rag")
 
 if __name__ == "__main__":
     import uvicorn
