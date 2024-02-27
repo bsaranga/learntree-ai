@@ -6,10 +6,10 @@ from langchain_community.document_loaders import BraveSearchLoader
 load_dotenv()
 apikey = os.getenv("BRAVE_API_KEY")
 
+def web_search(query: str, num_results: int = 3):
+    loader = BraveSearchLoader(query=query, api_key=apikey, search_kwargs={ "count": num_results, "offset": 0 })
+    docs = loader.load()
+    links = [doc.metadata['link'] for doc in docs]
+    return links
 
-loader = BraveSearchLoader(query="what is quantum mechanics", api_key=apikey, search_kwargs={ "count": 20, "offset": 0 })
-docs = loader.load()
-
-first_doc = docs[0]
-print(first_doc.metadata)
-print(len(first_doc.page_content))
+print(web_search('atomic structure', 5))

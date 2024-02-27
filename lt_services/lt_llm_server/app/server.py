@@ -17,7 +17,7 @@ from prompts.chat_prompts import resolveTopicFieldFromPrompt, shortDefPrompt
 
 #from .web_scraping_tests import rag_chain
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda
-from .agent import choose_agent
+from .agent import web_search_chain
 
 from signal import signal, SIGTERM
 signal(SIGTERM, 0)
@@ -105,7 +105,7 @@ add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/
 add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def")
 
 
-#add_routes(app, choose_agent, path="/rag")
+add_routes(app, web_search_chain, path="/rag")
 
 if __name__ == "__main__":
     import uvicorn
