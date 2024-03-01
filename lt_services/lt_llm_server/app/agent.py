@@ -11,6 +11,8 @@ from langchain_community.document_loaders import BraveSearchLoader
 from langchain_core.runnables import RunnablePassthrough, RunnableParallel, Runnable, RunnableLambda
 import requests
 
+from langchain.chains import SimpleSequentialChain
+
 load_dotenv()
 
 apikey = os.getenv("BRAVE_API_KEY")
