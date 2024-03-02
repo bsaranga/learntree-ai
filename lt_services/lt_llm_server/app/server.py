@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from langserve import add_routes
+from fastapi import FastAPI, Request
+from sse_starlette import EventSourceResponse
+from langserve import add_routes, APIHandler
 from langchain_openai.chat_models import ChatOpenAI
 from langchain_community.chat_models import ChatCohere
 
@@ -102,10 +103,20 @@ add_routes(app, relationshipPrompt | model | StrOutputParser(), path="/relations
 add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition")
 add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
 add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/from-prompt")
-add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def")
-
-
 add_routes(app, web_search_chain, path="/rag")
+
+#add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def") // Use this for demoing playground
+short_def_handler = APIHandler(shortDefPrompt | model | StrOutputParser(), path="/short-def")
+
+@app.post("/short-def/stream", include_in_schema=False)
+async def short_def_stream(request: Request) -> EventSourceResponse:
+    try:
+        return await short_def_handler.stream(request)
+    except Exception as e:
+        print(f"Error: {e}")
+    finally:
+        pass
+
 
 if __name__ == "__main__":
     import uvicorn
