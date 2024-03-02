@@ -12,4 +12,4 @@ def web_search(query: str, num_results: int = 3):
     links = [doc.metadata['link'] for doc in docs]
     return links
 
-print(web_search('atomic structure', 5))
+print(web_search('photons', 5))
