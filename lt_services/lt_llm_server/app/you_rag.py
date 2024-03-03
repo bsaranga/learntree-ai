@@ -2,16 +2,13 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_community.retrievers.you import YouRetriever
+from custom_you_retreiver.you_retreiver import YouRetriever
 from langchain_core.runnables import RunnablePassthrough
 
 load_dotenv()
 
-# set up runnable
-runnable = RunnablePassthrough
-
 # set up retriever, limit sources to one
-retriever = YouRetriever(num_web_results=5, endpoint_type="rag")
+retriever = YouRetriever(num_web_results=1, endpoint_type="rag")
 
 # set up model
 model = ChatOpenAI(model="gpt-4-1106-preview")
@@ -21,9 +18,7 @@ output_parser = StrOutputParser()
 
 # set up prompt that expects one question
 prompt = ChatPromptTemplate.from_template(
-    """Based on the context provided, explain the topic in detail.
-Context: {context}
-Topic: {topic}"""
+    """In less than 25 words. Explain '{topic}' in 1 sentence based on the context.\nContext: {context}"""
 )
 
 def format_docs(docs):
@@ -31,15 +26,13 @@ def format_docs(docs):
 
 # set up chain - same as above
 chain = (
-    runnable.assign(context=(lambda x: x["topic"]) | retriever | format_docs)
+    RunnablePassthrough.assign(context=(lambda x: x["topic"]) | retriever | format_docs)
     | prompt
     | model
     | output_parser
 )
 
-docs = retriever.get_relevant_documents("angular momentum")
+#docs = retriever.get_relevant_documents('heisenberg\'s uncertainty principle')
 
-print(format_docs(docs))
-
-""" for s in chain.stream({"topic": "angular momentum"}):
-    print(s, end="", flush=True) """
+for s in chain.stream({"topic": "classical mechanics"}):
+    print(s, end="", flush=True)
