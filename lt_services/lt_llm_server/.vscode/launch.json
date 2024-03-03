@@ -5,7 +5,7 @@
             "name": "Python Debugger: Current File",
             "type": "debugpy",
             "request": "launch",
-            "program": "app/you_retreiver.py",
+            "program": "app/you_rag.py",
             "console": "integratedTerminal",
             "justMyCode": false
         }
