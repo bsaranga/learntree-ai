@@ -17,6 +17,7 @@ cohere = "^4.48"
 bs4 = "^0.0.2"
 langchainhub = "^0.1.14"
 chromadb = "^0.4.23"
+playwright = "^1.41.2"
 
 
 [tool.poetry.group.dev.dependencies]
