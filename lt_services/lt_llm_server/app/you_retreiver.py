@@ -11,7 +11,7 @@ load_dotenv()
 runnable = RunnablePassthrough
 
 # set up retriever, limit sources to one
-retriever = YouRetriever(num_web_results=12, endpoint_type="rag")
+retriever = YouRetriever(num_web_results=5, endpoint_type="rag")
 
 # set up model
 model = ChatOpenAI(model="gpt-4-1106-preview")
@@ -27,8 +27,7 @@ Topic: {topic}"""
 )
 
 def format_docs(docs):
-    print("".join(doc.page_content for doc in docs))
-    return "\n\n".join(doc.page_content for doc in docs)
+    return "".join(doc.page_content for doc in docs)
 
 # set up chain - same as above
 chain = (
@@ -38,5 +37,9 @@ chain = (
     | output_parser
 )
 
-for s in chain.stream({"topic": "angular momentum"}):
-    print(s, end="", flush=True)
+docs = retriever.get_relevant_documents("angular momentum")
+
+print(format_docs(docs))
+
+""" for s in chain.stream({"topic": "angular momentum"}):
+    print(s, end="", flush=True) """
