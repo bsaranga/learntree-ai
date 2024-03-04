@@ -8,7 +8,7 @@ from langchain_core.runnables import RunnablePassthrough
 load_dotenv()
 
 # set up retriever, limit sources to one
-retriever = YouRetriever(num_web_results=1, endpoint_type="rag")
+retriever = YouRetriever(num_web_results=12, endpoint_type="rag", offset=2)
 
 # set up model
 model = ChatOpenAI(model="gpt-4-1106-preview")
@@ -18,7 +18,7 @@ output_parser = StrOutputParser()
 
 # set up prompt that expects one question
 prompt = ChatPromptTemplate.from_template(
-    """In less than 25 words. Explain '{topic}' in 1 sentence based on the context.\nContext: {context}"""
+    """Explain {topic} based on the context.\nContext: {context}"""
 )
 
 def format_docs(docs):

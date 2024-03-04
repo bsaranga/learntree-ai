@@ -113,20 +113,19 @@ class YouSearchAPIWrapper(BaseModel):
 
         docs = []
         for hit in raw_search_results["hits"]:
-            n_snippets_per_hit = self.n_snippets_per_hit or len(hit["snippet"])
-            for snippet in hit["snippet"][:n_snippets_per_hit]:
-                docs.append(
-                    Document(
-                        page_content=snippet,
-                        metadata={
-                            "url": hit["url"],
-                            "title": hit["title"],
-                            "description": hit["description"],
-                        },
-                    )
+            docs.append(
+                Document(
+                    page_content=hit["snippet"],
+                    metadata={
+                        "url": hit["url"],
+                        "title": hit["title"],
+                        "description": hit["description"],
+                    },
                 )
-                if self.k is not None and len(docs) >= self.k:
-                    return docs
+            )
+            if self.k is not None and len(docs) >= self.k:
+                return docs
+                
         return docs
 
     def raw_results(
