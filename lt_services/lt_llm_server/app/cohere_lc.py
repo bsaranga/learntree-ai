@@ -7,9 +7,9 @@ from langchain_community.retrievers import CohereRagRetriever
 load_dotenv()
 
 chat = ChatCohere(model="command-nightly", max_tokens=2056, temperature=0.75)
-prompt = ChatPromptTemplate.from_template("Explain {topic} in detail.")
+prompt = ChatPromptTemplate.from_template("Explain {topic} in the context of {field} comprehensively.")
 
 chain = prompt | chat | StrOutputParser()
 
-for t in chain.stream({"topic": "momentum"}):
+for t in chain.stream({"topic": "momentum", "field": "basic physics"}):
     print(t, end='')

@@ -16,9 +16,7 @@ from prompts.conceptmapping_prompts import initializingMessage, firstLevelMessag
 from prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
 from prompts.chat_prompts import resolveTopicFieldFromPrompt, shortDefPrompt
 
-#from .web_scraping_tests import rag_chain
-from langchain_core.runnables import RunnablePassthrough, RunnableLambda
-from .agent import web_search_chain
+from app.you_rag import YouRagChain
 
 from signal import signal, SIGTERM
 signal(SIGTERM, 0)
@@ -103,7 +101,7 @@ add_routes(app, relationshipPrompt | model | StrOutputParser(), path="/relations
 add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition")
 add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
 add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/from-prompt")
-add_routes(app, web_search_chain, path="/rag")
+add_routes(app, YouRagChain, path="/rag")
 
 #add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def") // Use this for demoing playground
 short_def_handler = APIHandler(shortDefPrompt | model | StrOutputParser(), path="/short-def")

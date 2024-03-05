@@ -112,6 +112,7 @@ class YouSearchAPIWrapper(BaseModel):
                 for result in raw_search_results["news"]["results"]
             ]
 
+        print("Parsing...")
         docs = []
         for hit in raw_search_results["hits"]:
             docs.append(
@@ -164,6 +165,8 @@ class YouSearchAPIWrapper(BaseModel):
         # @todo deprecate `snippet`, not part of API
         if self.endpoint_type == "snippet":
             self.endpoint_type = "search"
+        
+        print('Searching the web...')
         
         response = requests.get(
             # type: ignore

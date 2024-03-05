@@ -3,7 +3,7 @@ from typing import Any, List
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
-from custom_you_retreiver.you_searchapi_wrapper import YouSearchAPIWrapper
+from app.custom_you_retreiver.you_searchapi_wrapper import YouSearchAPIWrapper
 
 
 class YouRetriever(BaseRetriever, YouSearchAPIWrapper):
