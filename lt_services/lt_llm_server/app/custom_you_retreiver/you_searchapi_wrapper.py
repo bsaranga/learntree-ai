@@ -86,6 +86,7 @@ class YouSearchAPIWrapper(BaseModel):
     endpoint_type: Literal["search", "news", "rag", "snippet"] = "search"
     # should deprecate n_hits
     n_hits: Optional[int] = None
+    offset: Optional[int] = None
 
     @root_validator(pre=True)
     def validate_environment(cls, values: Dict) -> Dict:
@@ -131,6 +132,7 @@ class YouSearchAPIWrapper(BaseModel):
     def raw_results(
         self,
         query: str,
+        offset: Optional[int] = 1,
         **kwargs: Any,
     ) -> Dict:
         """Run query through you.com Search and return hits.
@@ -149,7 +151,8 @@ class YouSearchAPIWrapper(BaseModel):
             "num_web_results": self.num_web_results,
             "safesearch": self.safesearch,
             "country": self.country,
-            **kwargs,
+            "offset": offset,
+            **kwargs
         }
 
         params = {k: v for k, v in params.items() if v is not None}
@@ -161,6 +164,7 @@ class YouSearchAPIWrapper(BaseModel):
         # @todo deprecate `snippet`, not part of API
         if self.endpoint_type == "snippet":
             self.endpoint_type = "search"
+        
         response = requests.get(
             # type: ignore
             f"{YOU_API_URL}/{self.endpoint_type}",
@@ -176,12 +180,16 @@ class YouSearchAPIWrapper(BaseModel):
         **kwargs: Any,
     ) -> List[Document]:
         """Run query through you.com Search and parses results into Documents."""
-
-        raw_search_results = self.raw_results(
-            query,
-            **{key: value for key, value in kwargs.items() if value is not None},
-        )
-        return self._parse_results(raw_search_results)
+        
+        multiple_results = {"hits": []}
+        for offset in range(1, self.offset + 1):
+            raw_search_results = self.raw_results(
+                query,
+                offset,
+                **{key: value for key, value in kwargs.items() if value is not None})
+            multiple_results["hits"].extend(raw_search_results["hits"])
+        
+        return self._parse_results(multiple_results)
 
     async def raw_results_async(
         self,
