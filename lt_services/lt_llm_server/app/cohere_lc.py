@@ -2,7 +2,6 @@ from langchain_community.chat_models import ChatCohere
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
-from langchain_community.retrievers import CohereRagRetriever
 
 load_dotenv()
 
