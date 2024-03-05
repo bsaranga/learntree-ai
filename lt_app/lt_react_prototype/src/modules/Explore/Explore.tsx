@@ -11,6 +11,7 @@ import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
 import { GetConceptMapMetaData } from "./services/ConceptMapService";
 import GraphSaver from "./sub_components/GraphSaver";
+import DescriptionPanel from "./sub_components/DescriptionPanel";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
@@ -46,7 +47,7 @@ export default function Explore() {
 				}
 			})
 		}
-	}, [cmapId])
+	}, [cmapId, field, topic])
 
 	useEffect(() => { ref.current?.collapse(); }, [])
 
@@ -98,7 +99,7 @@ export default function Explore() {
 							minSize={20}
 							defaultSize={30}
 						>
-							<div>Description area</div>
+							<DescriptionPanel panelRef={ref} />
 						</Panel>
 					</>	
 				}

@@ -38,7 +38,7 @@ export default function SubContainer() {
                 <div onPointerLeave={handlePointerLeave} style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
                     <ContextMenu entries={[
                         { displayName: 'Define', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().define)) },
-                        { displayName: 'Generate explanation', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().explain)) },
+                        { displayName: 'Explain', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().explain)) },
                         { displayName: 'Explain like I\'m 5', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().eli5)) },
                         { displayName: 'Delete', type: 'warning', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().delete)) },
                     ]} show={contextVisibility} toggleDisplayState={toggleCtxMenu} />
