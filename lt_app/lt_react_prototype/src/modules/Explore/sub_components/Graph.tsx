@@ -22,6 +22,7 @@ import { GetGraphData, SaveGraphDataDebounced } from "../services/ConceptMapServ
 import { useLocation } from "react-router-dom";
 import useShellStore from "../../../stores/shellStore";
 import { graphSaveEvent } from "./GraphSaver";
+import useKnowledgeStore from "../../../stores/knowledgeStore";
 
 const useSample = false;
 
@@ -55,6 +56,10 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const clearChangeIteration = useShellStore(state => state.clearGraphChangeIteration);
 	const setGraphIsSaving = useShellStore(state => state.setGraphIsSaving);
 	const workingAreaSize = useShellStore(state => ({ width: state.workingAreaWidth, height: state.workingAreaHeight }));
+
+	// Knowledge State
+	const setKnowledgeTopic = useKnowledgeStore(state => state.setTopic);
+	const setExplanation = useKnowledgeStore(state => state.setExplanationBuffer);
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -425,7 +430,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			console.log(relatedTopicString);
 
 			setStreaming(true);
-			const explanation = await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState);
+			setKnowledgeTopic(activeNode.name);
+			const explanation = await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState, setExplanation);
 			setStreaming(false);
 
 			console.log(explanation)

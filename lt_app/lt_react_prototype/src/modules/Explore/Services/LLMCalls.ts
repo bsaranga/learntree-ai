@@ -174,7 +174,7 @@ async function getShortDef(
     });
 }
 
-async function getExplanation(field: string, topic: string, parentTopic: string, setGraphBusyState: (busy: boolean) => void): Promise<string> {
+async function getExplanation(field: string, topic: string, parentTopic: string, setGraphBusyState: (busy: boolean) => void, setExplanation: (desc: string) => void): Promise<string> {
     
     setGraphBusyState(true);
     const headers = new Headers();
@@ -203,7 +203,7 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
     let description = "";
     for await (const result of stringParser(reader)) {
         description += result;
-        console.log(description)
+        setExplanation(description);
     }
 
     reader.releaseLock();
