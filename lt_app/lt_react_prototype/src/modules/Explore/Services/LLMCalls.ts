@@ -201,7 +201,13 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
         .getReader();
 
     let description = "";
+    let citationStatus = false;
     for await (const result of stringParser(reader)) {
+        const regex = /^#+/;
+        if (regex.test(result)) {
+            console.log(result);
+            citationStatus = !citationStatus;
+        }
         description += result;
         setExplanation(description);
     }
