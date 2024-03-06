@@ -11,13 +11,13 @@ uvicorn = "^0.23.2"
 langserve = {extras = ["server"], version = ">=0.0.22"}
 openai = "^1.12.0"
 pydantic = "1.10.13"
-langchain-community = "^0.0.21"
 langchain-openai = "^0.0.6"
 bs4 = "^0.0.2"
 langchainhub = "^0.1.14"
 chromadb = "^0.4.23"
 playwright = "^1.41.2"
 cohere = "^4.52"
+langchain-community = "^0.0.25"
 
 
 [tool.poetry.group.dev.dependencies]
