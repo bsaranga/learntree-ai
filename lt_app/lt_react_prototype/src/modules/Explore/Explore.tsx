@@ -26,6 +26,7 @@ export default function Explore() {
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 	const [dataAvailable, setDataAvailable] = useState(true);
 	const setWorkingAreaSize = useShellStore(state => state.setWorkingAreaSize);
+	const workingAreaHeight = useShellStore(state => state.workingAreaHeight);
 
 	function collapseHandler() {
 		const panel = ref.current;
@@ -118,7 +119,8 @@ export default function Explore() {
 							collapsible={true}
 							minSize={20}
 							defaultSize={30}
-							className="flex flex-col h-[500px]"
+							style={{height: workingAreaHeight + 'px'}}
+							className='flex flex-col'
 						>
 							<DescriptionPanel panelRef={ref} />
 						</Panel>
