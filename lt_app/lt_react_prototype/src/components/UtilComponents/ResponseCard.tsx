@@ -1,9 +1,9 @@
 import { Dispatch, ReactElement, useEffect, useRef } from "react";
 import LtGlyph from "./LtGlyph";
 import { QuestionMarkCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { RemoveChatEntry } from "../../modules/Chat/services/ChatService";
+import { RemoveChatEntry } from "../../modules/Chat/services/chatService";
 import { publishEvent } from "../../events/PubSub";
-import { reloadHistoryEvent } from "../../modules/Chat/sub_components/ConceptMapHistory";
+import { reloadHistoryEvent } from "../../events/TypedEvents";
 
 export default function ResponseCard({ id, systemMessageGuid, response, userQuestion, busy, lastCard, hovered, hoverStateFn, children }: { id: string, systemMessageGuid: string | null, response: string | ReactElement, userQuestion: boolean, busy: boolean, lastCard: boolean, hovered: boolean, hoverStateFn: Dispatch<React.SetStateAction<string | null>>, children?: any | any[] }) {
 
