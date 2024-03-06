@@ -173,16 +173,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		}
 
 		// Panel/Device Resize Handlers
-		function panelResizeHandler(payload: Event) {
-			setGraphShape({
-				width: ((payload as CustomEvent).detail as GraphShape)
-					.width,
-				height: ((payload as CustomEvent).detail as GraphShape)
-					.height,
-			});
-		}
-
-		function deviceResizeHandler(payload: Event) {
+		function resizeHandler(payload: Event) {
+			console.log('graph resize event')
 			setGraphShape({
 				width: ((payload as CustomEvent).detail as GraphShape)
 					.width,
@@ -192,8 +184,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		}
 
 		// Custom event subscriptions
-		const graphContainerResizeSub = subscribe("graphContainerResize", panelResizeHandler);
-		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", deviceResizeHandler);
+		const graphContainerResizeSub = subscribe("graphContainerResize", resizeHandler);
+		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", resizeHandler);
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();

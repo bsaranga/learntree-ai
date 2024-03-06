@@ -15,8 +15,9 @@ import useAuthStore from "../../stores/authStore";
 import { ChevronLeftIcon, ChevronRightIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { ImperativePanelHandle, Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { MarkConceptMapAsExplored } from "../Explore/services/ConceptMapService";
-import ConceptMapHistory, { reloadHistoryEvent } from "./sub_components/ConceptMapHistory";
+import ConceptMapHistory from "./sub_components/ConceptMapHistory";
 import Button from "../../components/UtilComponents/Button";
+import { reloadHistoryEvent } from "../../events/TypedEvents";
 
 export default function ChatInterface() {
     document.title = 'LearnTree | Chat';

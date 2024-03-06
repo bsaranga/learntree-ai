@@ -9,9 +9,10 @@ import {
 import Graph from "./sub_components/Graph";
 import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
-import { GetConceptMapMetaData } from "./services/ConceptMapService";
 import GraphSaver from "./sub_components/GraphSaver";
 import DescriptionPanel from "./sub_components/DescriptionPanel";
+import { GetConceptMapMetaData } from "./services/ConceptMapService";
+import { subscribe } from "../../events/PubSub";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
@@ -49,7 +50,25 @@ export default function Explore() {
 		}
 	}, [cmapId, field, topic])
 
-	useEffect(() => { ref.current?.collapse(); }, [])
+	useEffect(() => { 
+		ref.current?.collapse();
+
+		// Panel/Device Resize Handlers
+		function resizeHandler(payload: CustomEvent) {
+			const { detail } = payload;
+			console.log(detail)
+			console.log('graph resize event')
+		}
+
+		// Custom event subscriptions
+		const graphContainerResizeSub = subscribe("graphContainerResize", resizeHandler);
+		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", resizeHandler);
+
+		return () => {
+			graphContainerResizeSub.unsubscribe();
+			graphContainerDeviceResizeSub.unsubscribe();
+		}
+	}, [])
 
 	return (
 		<div id="viewRoot" className="px-2 flex flex-col h-screen">
@@ -98,6 +117,7 @@ export default function Explore() {
 							collapsible={true}
 							minSize={20}
 							defaultSize={30}
+							className="flex flex-col h-[500px]"
 						>
 							<DescriptionPanel panelRef={ref} />
 						</Panel>

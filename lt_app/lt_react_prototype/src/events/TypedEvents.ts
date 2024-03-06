@@ -34,5 +34,7 @@ const descriptionClosed: ICustomEvent = {
     event: createCustomEvent<boolean>('descriptionClosed', true)
 }
 
+const reloadHistoryEvent = createCustomEvent('reload-history', {});
+
 export { onContextMenuAction, contextMenuActionTypes, type contextMenuActions }
-export { firstTokenReceived, resetFirstTokenListeners, descriptionClosed }
+export { firstTokenReceived, resetFirstTokenListeners, descriptionClosed, reloadHistoryEvent }

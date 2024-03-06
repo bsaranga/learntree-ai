@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react"
-import { GetExploredConcepMaps, UnexploreConceptMap } from "../../Explore/services/ConceptMapService";
+import { useEffect, useState, MouseEvent } from "react"
+import { GetExploredConcepMaps, UnexploreConceptMap } from "../../Explore/services/conceptMapService"
 import { TrashIcon } from "@heroicons/react/24/outline";
-import { createCustomEvent, publishEvent } from "../../../events/PubSub";
+import { publishEvent } from "../../../events/PubSub";
 import { Link } from "react-router-dom";
 import dayjs from "dayjs";
 import { categorizeTimeFromNow, timeCategoryOrder } from "../../../utilities";
-
-const reloadHistoryEvent = createCustomEvent('reload-history', {});
-export { reloadHistoryEvent }
+import { reloadHistoryEvent } from "../../../events/TypedEvents";
 
 function NoConceptMapHistoryNotice({visible}: {visible: boolean}) {
     return (
@@ -20,7 +18,9 @@ function NoConceptMapHistoryNotice({visible}: {visible: boolean}) {
 
 function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter, goToGraph }: { exploredConceptMaps: ExploredConceptMap[] , deleteCountSetter: React.Dispatch<React.SetStateAction<number>>, goToGraph: (topic: string, field: string, isExplored: boolean, conceptMapId: string) => Promise<void>}) {
     
-    function handleConceptMapDelete(conceptMapId: string) {
+    function handleConceptMapDelete(event: MouseEvent, conceptMapId: string) {
+        event.preventDefault();
+        event.stopPropagation();
         UnexploreConceptMap(conceptMapId).then(resp => {
             if (resp) {
                 publishEvent(reloadHistoryEvent);
@@ -32,7 +32,7 @@ function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter, goToGraph 
     function groupByDate(conceptMaps: ExploredConceptMap[]) {
         const dd: { [key: string]: ExploredConceptMap[] } = {};
 
-        for (let cmap of conceptMaps) {
+        for (const cmap of conceptMaps) {
             const d = dayjs(cmap.lastExploredOn);
             const date = categorizeTimeFromNow(d);
             if (dd[date]) {
@@ -70,7 +70,7 @@ function ExploredConcepMaps({ exploredConceptMaps, deleteCountSetter, goToGraph 
                                                     <div className="text-slate-500 text-sm select-none">#{cmap.field}</div>
                                                     <div className="font-medium select-none">{cmap.topic}</div>
                                                 </div>
-                                                <TrashIcon onClick={() => handleConceptMapDelete(cmap.conceptMapId)} className="text-slate-400 hover:text-red-500 active:text-red-800 opacity-0 group-hover:opacity-100" width={16}/>
+                                                <TrashIcon onClick={(event) => handleConceptMapDelete(event, cmap.conceptMapId)} className="text-slate-400 hover:text-red-500 active:text-red-800 opacity-0 group-hover:opacity-100" width={16}/>
                                             </div>
                                         </Link>
                                     })
