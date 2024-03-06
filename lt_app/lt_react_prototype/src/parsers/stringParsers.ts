@@ -24,7 +24,7 @@ export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<
         while ((match = regex.exec(value)) !== null) {
             cache += match[1];
             if (cache.includes('\\n')) {
-                let element = cache.split('\\n');
+                const element = cache.split('\\n');
                 const matchResult = regexPattern.exec(element[0]);
                 if (matchResult != null)
                     yield {

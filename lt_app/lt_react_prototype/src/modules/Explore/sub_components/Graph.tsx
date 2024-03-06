@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphData, GraphShape, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
+import { GraphData, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
@@ -14,7 +14,7 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import { getLinkRelationship, getNodeDefinition } from "../services/LLMCalls";
+import { getExplanation, getLinkRelationship, getNodeDefinition } from "../services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../utilities/graphAttributeStoreExtensions";
@@ -22,6 +22,7 @@ import { GetGraphData, SaveGraphDataDebounced } from "../services/ConceptMapServ
 import { useLocation } from "react-router-dom";
 import useShellStore from "../../../stores/shellStore";
 import { graphSaveEvent } from "./GraphSaver";
+import useKnowledgeStore from "../../../stores/knowledgeStore";
 
 const useSample = false;
 
@@ -54,6 +55,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const incChangeIteration = useShellStore(state => state.incrementGraphChangeIteration);
 	const clearChangeIteration = useShellStore(state => state.clearGraphChangeIteration);
 	const setGraphIsSaving = useShellStore(state => state.setGraphIsSaving);
+	const workingAreaSize = useShellStore(state => ({ width: state.workingAreaWidth, height: state.workingAreaHeight }));
+
+	// Knowledge State
+	const setKnowledgeTopic = useKnowledgeStore(state => state.setTopic);
+	const setExplanation = useKnowledgeStore(state => state.setExplanationBuffer);
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -94,11 +100,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const topic = useStore((state) => state.topic);
 	const field = useStore((state) => state.field);
 	const setGraphBusyState = useStore(({setGraphBusyState}) => setGraphBusyState);
-
-	const [graphShape, setGraphShape] = useState<GraphShape>({
-		width: 0,
-		height: 0,
-	});
 
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
@@ -172,20 +173,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			graphRef.current.d3Force('charge').strength(-150);
 		}
 
-		// Panel/Device Resize Handlers
-		function resizeHandler(payload: Event) {
-			console.log('graph resize event')
-			setGraphShape({
-				width: ((payload as CustomEvent).detail as GraphShape)
-					.width,
-				height: ((payload as CustomEvent).detail as GraphShape)
-					.height,
-			});
-		}
-
-		// Custom event subscriptions
-		const graphContainerResizeSub = subscribe("graphContainerResize", resizeHandler);
-		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", resizeHandler);
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();
@@ -198,6 +185,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 					break;
 				case 'explain':
 					console.log(`Explain ${activeNode.current?.name}`);
+					if (activeNode.current != null) 
+						explainNode(activeNode.current);
 					break;
 				case 'eli5':
 					console.log(`Explain ${activeNode.current?.name} like I'm 5`);
@@ -215,8 +204,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		const graphSaveEventSub = subscribe(graphSaveEvent.type, graphSaveHandler);
 
 		return () => {
-			graphContainerResizeSub.unsubscribe();
-			graphContainerDeviceResizeSub.unsubscribe();
 			descriptionClosedSub.unsubscribe();
 			contextMenuSub.unsubscribe();
 			graphSaveEventSub.unsubscribe();
@@ -430,6 +417,27 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		}
 	}
 
+	async function explainNode(activeNode: NodeShape) {
+		if (graphologyGraph.current != null) {
+			
+			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, _, attr) => {
+				acc.push(attr.name);
+				return acc;
+			}, [] as string[]);
+
+			const parentTopic = relatedTopics[0];
+			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
+			console.log(relatedTopicString);
+
+			setStreaming(true);
+			setKnowledgeTopic(activeNode.name);
+			const explanation = await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState, setExplanation);
+			setStreaming(false);
+
+			console.log(explanation)
+		}
+	}
+
 	// Graph ops
 	function addRootNode(name: string): NodeShape {
 		const rootNode: NodeShape = { id: "root", name: name, incoming: 0, outgoing: 0, sharedNode: false };
@@ -606,7 +614,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				y: ptScreenCoords.y
 			}, {
 				x1: 0, y1: 0,
-				x2: graphShape.width, y2: graphShape.height
+				x2: workingAreaSize.width, y2: workingAreaSize.height
 			});
 
 			centerToPoint(activeNode.current.x as number, activeNode.current.y as number);
@@ -649,8 +657,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			<ForceGraph2D
 				ref={graphRef}
 				autoPauseRedraw={false}
-				width={graphShape.width}
-				height={graphShape.height}
+				width={workingAreaSize.width}
+				height={workingAreaSize.height}
 				backgroundColor="#FCFAF8"
 				onBackgroundClick={backgroundClickHandler}
 

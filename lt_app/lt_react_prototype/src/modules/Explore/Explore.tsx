@@ -13,6 +13,7 @@ import GraphSaver from "./sub_components/GraphSaver";
 import DescriptionPanel from "./sub_components/DescriptionPanel";
 import { GetConceptMapMetaData } from "./services/ConceptMapService";
 import { subscribe } from "../../events/PubSub";
+import useShellStore from "../../stores/shellStore";
 
 export default function Explore() {
 	document.title = 'LearnTree | Explore';
@@ -24,6 +25,8 @@ export default function Explore() {
 	const field = useStore(({ field }) => field);
 	const graphBusy = useStore(({ graphBusy }) => graphBusy);
 	const [dataAvailable, setDataAvailable] = useState(true);
+	const setWorkingAreaSize = useShellStore(state => state.setWorkingAreaSize);
+	const workingAreaHeight = useShellStore(state => state.workingAreaHeight);
 
 	function collapseHandler() {
 		const panel = ref.current;
@@ -56,8 +59,7 @@ export default function Explore() {
 		// Panel/Device Resize Handlers
 		function resizeHandler(payload: CustomEvent) {
 			const { detail } = payload;
-			console.log(detail)
-			console.log('graph resize event')
+			setWorkingAreaSize(detail.width, detail.height);
 		}
 
 		// Custom event subscriptions
@@ -68,7 +70,7 @@ export default function Explore() {
 			graphContainerResizeSub.unsubscribe();
 			graphContainerDeviceResizeSub.unsubscribe();
 		}
-	}, [])
+	}, [setWorkingAreaSize])
 
 	return (
 		<div id="viewRoot" className="px-2 flex flex-col h-screen">
@@ -117,7 +119,8 @@ export default function Explore() {
 							collapsible={true}
 							minSize={20}
 							defaultSize={30}
-							className="flex flex-col h-[500px]"
+							style={{height: workingAreaHeight + 'px'}}
+							className='flex flex-col'
 						>
 							<DescriptionPanel panelRef={ref} />
 						</Panel>

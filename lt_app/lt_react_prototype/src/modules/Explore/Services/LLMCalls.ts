@@ -174,5 +174,46 @@ async function getShortDef(
     });
 }
 
+async function getExplanation(field: string, topic: string, parentTopic: string, setGraphBusyState: (busy: boolean) => void, setExplanation: (desc: string) => void): Promise<string> {
+    
+    setGraphBusyState(true);
+    const headers = new Headers();
+    headers.set("Content-Type", "text/event-stream");
 
-export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps }
+    const path: string = "/gpt/rag/stream";
+
+    const bodyStr: string = JSON.stringify({
+        input: {
+            parentTopic: parentTopic,
+            field: field,
+            topic: topic,
+        },
+    });
+
+    const response = await fetch(path, {
+        method: "POST",
+        headers: headers,
+        body: bodyStr,
+    });
+
+    const reader = response
+        .body!.pipeThrough(new TextDecoderStream())
+        .getReader();
+
+    let description = "";
+    for await (const result of stringParser(reader)) {
+        description += result;
+        setExplanation(description);
+    }
+
+    reader.releaseLock();
+    console.log("Lock released...");
+    
+    return new Promise((resolve) => {
+        resolve(description);
+        setGraphBusyState(false);
+    });
+}
+
+
+export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps, getExplanation }
