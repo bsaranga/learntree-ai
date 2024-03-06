@@ -67,11 +67,17 @@ prompt = ChatPromptTemplate.from_template(
     # code goes here
     ```
     
+    Further follow these instructions for the structure of the response:
+    - The first part should be a brief explanation following the USER INPUT
+    - The second part should use the context to provide a comprehensive explanation
+    - Do not title the parts, just separate them with a new line.
+    - Do not summarize at the end of the response.
+    
     END OF MAIN INSTRUCTIONS.
     
     USER INPUT:
     
-    Explain {topic} in the context of {field} based on the context.
+    Based on the context, comprehensively explain {topic} with respect to {field}, align the explanation to {parentTopic} so that it conceptually relates to it.
     Context: {context}
     
     END OF USER INPUT
@@ -84,7 +90,7 @@ def format_docs(docs):
 
 # set up chain - same as above
 YouRagChain = (
-    RunnablePassthrough.assign(context=(lambda x: f"{x["topic"]} related to {x["field"]}") | retriever | format_docs)
+    RunnablePassthrough.assign(context=(lambda x: f"explain {x["topic"]} related to {x["parentTopic"]} and {x["field"]}") | retriever | format_docs)
     | prompt
     | model
     | output_parser
