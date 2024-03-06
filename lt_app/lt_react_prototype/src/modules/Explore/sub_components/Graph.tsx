@@ -14,7 +14,7 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import { getLinkRelationship, getNodeDefinition } from "../services/LLMCalls";
+import { getExplanation, getLinkRelationship, getNodeDefinition } from "../services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../utilities/graphAttributeStoreExtensions";
@@ -180,6 +180,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 					break;
 				case 'explain':
 					console.log(`Explain ${activeNode.current?.name}`);
+					if (activeNode.current != null) 
+						explainNode(activeNode.current);
 					break;
 				case 'eli5':
 					console.log(`Explain ${activeNode.current?.name} like I'm 5`);
@@ -407,6 +409,26 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				definition: description
 			});
 			incChangeIteration();
+		}
+	}
+
+	async function explainNode(activeNode: NodeShape) {
+		if (graphologyGraph.current != null) {
+			
+			const relatedTopics = graphologyGraph.current.reduceInNeighbors(activeNode.id, (acc, _, attr) => {
+				acc.push(attr.name);
+				return acc;
+			}, [] as string[]);
+
+			const parentTopic = relatedTopics[0];
+			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
+			console.log(relatedTopicString);
+
+			setStreaming(true);
+			const explanation = await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState);
+			setStreaming(false);
+
+			console.log(explanation)
 		}
 	}
 
