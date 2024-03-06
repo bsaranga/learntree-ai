@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ForceGraph2D } from "react-force-graph";
-import { GraphData, GraphShape, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
+import { GraphData, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
 import { stringArrayParser } from "../../../parsers/topicParser";
 import useStore from "../../../stores/store";
 import GraphSubject from "../../../events/GraphSubject";
@@ -54,6 +54,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const incChangeIteration = useShellStore(state => state.incrementGraphChangeIteration);
 	const clearChangeIteration = useShellStore(state => state.clearGraphChangeIteration);
 	const setGraphIsSaving = useShellStore(state => state.setGraphIsSaving);
+	const workingAreaSize = useShellStore(state => ({ width: state.workingAreaWidth, height: state.workingAreaHeight }));
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -94,11 +95,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const topic = useStore((state) => state.topic);
 	const field = useStore((state) => state.field);
 	const setGraphBusyState = useStore(({setGraphBusyState}) => setGraphBusyState);
-
-	const [graphShape, setGraphShape] = useState<GraphShape>({
-		width: 0,
-		height: 0,
-	});
 
 	const [nodes, setNodes] = useState<NodeShape[]>(useSample ? [...__nodes] : []);
 	const [links, setLinks] = useState<LinkShape[]>(useSample ? [...__links] : []);
@@ -172,20 +168,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			graphRef.current.d3Force('charge').strength(-150);
 		}
 
-		// Panel/Device Resize Handlers
-		function resizeHandler(payload: Event) {
-			console.log('graph resize event')
-			setGraphShape({
-				width: ((payload as CustomEvent).detail as GraphShape)
-					.width,
-				height: ((payload as CustomEvent).detail as GraphShape)
-					.height,
-			});
-		}
-
-		// Custom event subscriptions
-		const graphContainerResizeSub = subscribe("graphContainerResize", resizeHandler);
-		const graphContainerDeviceResizeSub = subscribe("graphContainerDeviceResize", resizeHandler);
 		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
 			if (payload.detail == true)
 				clearDescriptionMode();
@@ -215,8 +197,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		const graphSaveEventSub = subscribe(graphSaveEvent.type, graphSaveHandler);
 
 		return () => {
-			graphContainerResizeSub.unsubscribe();
-			graphContainerDeviceResizeSub.unsubscribe();
 			descriptionClosedSub.unsubscribe();
 			contextMenuSub.unsubscribe();
 			graphSaveEventSub.unsubscribe();
@@ -606,7 +586,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				y: ptScreenCoords.y
 			}, {
 				x1: 0, y1: 0,
-				x2: graphShape.width, y2: graphShape.height
+				x2: workingAreaSize.width, y2: workingAreaSize.height
 			});
 
 			centerToPoint(activeNode.current.x as number, activeNode.current.y as number);
@@ -649,8 +629,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			<ForceGraph2D
 				ref={graphRef}
 				autoPauseRedraw={false}
-				width={graphShape.width}
-				height={graphShape.height}
+				width={workingAreaSize.width}
+				height={workingAreaSize.height}
 				backgroundColor="#FCFAF8"
 				onBackgroundClick={backgroundClickHandler}
 
