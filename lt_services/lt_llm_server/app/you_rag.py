@@ -77,7 +77,7 @@ prompt = ChatPromptTemplate.from_template(
     
     USER INPUT:
     
-    Based on the context, comprehensively explain {topic} with respect to {field}, align the explanation to {parentTopic} so that it conceptually relates to it.
+    Based on the context, comprehensively explain {topic} with respect to {field}, further explain how {topic} relates to {parentTopic}.
     Context: {context}
     
     END OF USER INPUT
