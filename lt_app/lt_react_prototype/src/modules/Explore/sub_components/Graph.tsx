@@ -431,10 +431,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 			setStreaming(true);
 			setKnowledgeTopic(activeNode.name);
-			const explanation = await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState, setExplanation);
+			await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState, setExplanation);
 			setStreaming(false);
-
-			console.log(explanation)
 		}
 	}
 

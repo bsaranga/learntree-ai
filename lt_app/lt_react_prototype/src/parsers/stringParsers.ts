@@ -47,3 +47,19 @@ export async function* conceptMapPairParser(reader: ReadableStreamDefaultReader<
         }
 	}
 }
+
+export async function* jsonParser(reader: ReadableStreamDefaultReader<string>): AsyncGenerator<any> {
+    while (true) {
+		const { value, done } = await reader.read();
+		if (done) break;
+        const data = value.split('data: ');
+        const json = data[data.length - 1]
+        const regex = /{.*}/g;
+        const match = regex.exec(json);
+        if (match) {
+            const jsonObject = JSON.parse(match[0]);
+            console.log(jsonObject)
+            yield jsonObject;
+        }
+	}
+}
