@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { conceptMapPairParser, stringParser } from "../../../parsers/stringParsers";
+import { conceptMapPairParser, jsonParser, stringParser } from "../../../parsers/stringParsers";
 import { ConceptMap } from "../../../types/LLMResponses";
 
 async function getLinkRelationship(
@@ -201,14 +201,9 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
         .getReader();
 
     let description = "";
-    let citationStatus = false;
-    for await (const result of stringParser(reader)) {
-        const regex = /^#+/;
-        if (regex.test(result)) {
-            console.log(result);
-            citationStatus = !citationStatus;
-        }
-        description += result;
+    
+    for await (const result of jsonParser(reader)) {
+        description = result.explanation;
         setExplanation(description);
     }
 
