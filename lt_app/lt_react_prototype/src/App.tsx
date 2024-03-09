@@ -2,7 +2,7 @@ import { Toaster } from "react-hot-toast";
 import LearnTreeLogo from "./components/UtilComponents/LtLogo";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import runMutationObserver from "./mutationObserver";
+import runMutationObserver from "./utilities/mutationObserver";
 import Button from "./components/UtilComponents/Button";
 import { authProvider } from "./utilities/auth/authProvider";
 import { getUserInfo } from "./services/authService";

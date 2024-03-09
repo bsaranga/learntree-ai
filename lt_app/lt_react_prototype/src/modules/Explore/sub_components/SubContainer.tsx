@@ -1,10 +1,10 @@
 import ContextMenu from "../../../components/UtilComponents/ContextMenu";
 import DescriptionCard from "../../../components/UtilComponents/DescriptionCard";
 import Draggable from "../../../components/UtilComponents/Draggable";
-import { contextMenuActionTypes, descriptionClosed, onContextMenuAction } from "../../../events/TypedEvents";
-import { createCustomEvent, publishEvent } from "../../../events/PubSub";
+import { publishEvent } from "../../../events/PubSub";
 import useStore from "../../../stores/store"
 import useKnowledgeStore from "../../../stores/knowledgeStore";
+import { defineCtxMenuAction, deleteCtxMenuAction, descriptionClosed, eli5CtxMenuAction, explainCtxMenuAction } from "../../../events/TypedEvents";
 
 export default function SubContainer() {
     const contextMenuPos = useStore(state => ({ x: state.ctxX, y: state.ctxY }))
@@ -41,13 +41,13 @@ export default function SubContainer() {
                 contextVisibility &&
                 <div onPointerLeave={handlePointerLeave} style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
                     <ContextMenu entries={[
-                        { displayName: 'Define', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().define)) },
+                        { displayName: 'Define', callback: () => publishEvent(defineCtxMenuAction)},
                         { displayName: 'Explain', callback: () => {
                             setExplanationBuffer('');
-                            publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().explain))
+                            publishEvent(explainCtxMenuAction)
                         }},
-                        { displayName: 'Explain like I\'m 5', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().eli5)) },
-                        { displayName: 'Delete', type: 'warning', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().delete)) },
+                        { displayName: 'Explain like I\'m 5', callback: () => publishEvent(eli5CtxMenuAction) },
+                        { displayName: 'Delete', type: 'warning', callback: () => publishEvent(deleteCtxMenuAction) },
                     ]} show={contextVisibility} toggleDisplayState={toggleCtxMenu} />
                 </div>
             }
@@ -57,7 +57,7 @@ export default function SubContainer() {
                     <DescriptionCard source={linkRelationTitle.source} target={linkRelationTitle.target} description={activeLinkDesc} toggleVisibility={() => {
                         toggleActiveLinkDescVisibility();
                         setTempLinkDescription('');
-                        publishEvent(descriptionClosed.event)
+                        publishEvent(descriptionClosed)
                     }} />
                 </Draggable>
             }
@@ -67,7 +67,7 @@ export default function SubContainer() {
                     <DescriptionCard source={nodeCardTitle} target={''} description={nodeCardDescription} toggleVisibility={() => {
                         setNodeCardVisibility(false);
                         setNodeCardDescription('');
-                        publishEvent(descriptionClosed.event)
+                        publishEvent(descriptionClosed)
                     }} />
                 </Draggable>
             }
