@@ -4,6 +4,7 @@ import Draggable from "../../../components/UtilComponents/Draggable";
 import { contextMenuActionTypes, descriptionClosed, onContextMenuAction } from "../../../events/TypedEvents";
 import { createCustomEvent, publishEvent } from "../../../events/PubSub";
 import useStore from "../../../stores/store"
+import useKnowledgeStore from "../../../stores/knowledgeStore";
 
 export default function SubContainer() {
     const contextMenuPos = useStore(state => ({ x: state.ctxX, y: state.ctxY }))
@@ -26,6 +27,9 @@ export default function SubContainer() {
     const setNodeCardVisibility = useStore(state => state.setNodeCardVisibility)
     const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
 
+    // Knowledge Store
+    const setExplanationBuffer = useKnowledgeStore(state => state.setExplanationBuffer);
+
     function handlePointerLeave() {
         console.log('pointer left');
         toggleCtxMenu();
@@ -38,7 +42,10 @@ export default function SubContainer() {
                 <div onPointerLeave={handlePointerLeave} style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
                     <ContextMenu entries={[
                         { displayName: 'Define', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().define)) },
-                        { displayName: 'Explain', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().explain)) },
+                        { displayName: 'Explain', callback: () => {
+                            setExplanationBuffer('');
+                            publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().explain))
+                        }},
                         { displayName: 'Explain like I\'m 5', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().eli5)) },
                         { displayName: 'Delete', type: 'warning', callback: () => publishEvent(createCustomEvent(onContextMenuAction, contextMenuActionTypes().delete)) },
                     ]} show={contextVisibility} toggleDisplayState={toggleCtxMenu} />

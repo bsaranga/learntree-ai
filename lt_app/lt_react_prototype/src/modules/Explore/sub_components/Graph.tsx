@@ -16,7 +16,7 @@ import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import { getExplanation, getLinkRelationship, getNodeDefinition } from "../services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
-import { contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
+import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../utilities/graphAttributeStoreExtensions";
 import { GetGraphData, SaveGraphDataDebounced } from "../services/ConceptMapService";
 import { useLocation } from "react-router-dom";
@@ -63,6 +63,9 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
+
+	// Abort Controllers
+	const explanationAbortController = new AbortController();
 
 	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
@@ -203,12 +206,20 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 		const graphSaveEventSub = subscribe(graphSaveEvent.type, graphSaveHandler);
 
+		const explanationCancellationSub = subscribe(cancelExplanation.type, explantionCancellationHandler);
+
 		return () => {
 			descriptionClosedSub.unsubscribe();
 			contextMenuSub.unsubscribe();
 			graphSaveEventSub.unsubscribe();
+			explanationCancellationSub.unsubscribe();
 		};
 	});
+
+	function explantionCancellationHandler() {
+		console.log('Canceling explanation');
+		explanationAbortController.abort();
+	}
 
 	function onActiveLink(node: NodeShape, callback: () => void) {
 		if (activeLinkNodes.current.length == 2) {
@@ -430,9 +441,15 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			console.log(relatedTopicString);
 
 			setStreaming(true);
+			setGraphBusyState(true);
+
 			setKnowledgeTopic(activeNode.name);
-			await getExplanation(field, activeNode.name, parentTopic, setGraphBusyState, setExplanation);
+			const { signal } = explanationAbortController;
+			signal.addEventListener('abort', () => console.log("ABORTED"))
+			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
+
 			setStreaming(false);
+			setGraphBusyState(false);
 		}
 	}
 
