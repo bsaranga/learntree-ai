@@ -15,48 +15,24 @@ retriever = YouRetriever(num_web_results=10, endpoint_type="search")
 
 # set up model
 model = ChatOpenAI(model="gpt-4-1106-preview")
-#model = ChatAnthropic(temperature=0, model_name='claude-3-opus-20240229', max_tokens=4096,)
 
 # set up output parser
-output_parser = JsonOutputParser()
+output_parser = StrOutputParser()
 
 prompt = ChatPromptTemplate.from_template(
     """
     Based on the context, explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
-    
-    Structure the response as JSON following the format below:
-    IMPORTANT: Snippets in citations should be quoted from the explanation that you generated. They should match what's in the explanation.
-    {{
-        explanation: 'the explanation of the topic...',
-        citations: [
-            {{
-                snippet: 'a snippet of text quoted from the explanation that you generated',
-                Url: 'the url of the source'
-            }},
-            {{
-                snippet: 'a snippet of text quoted from the explanation that you generated',
-                Url: 'the url of the source'
-            }},...
-        ],
-        references: [
-            {{
-                title: 'the title of the source',
-                Url: 'the url of the source'
-            }},
-            {{
-                title: 'the title of the source',
-                Url: 'the url of the source'
-            }},...
-        ]
-    }}
-    
-    
     Context: {context}
+    
+    ----------------------------------------
+    
+    Additionally follow the following formatting instructions:
+    Subtitles or text with emphasis should be wrapped by <strong> tags.
     """
 )
 
 def format_docs(docs):
-    return "\n\n".join(f"description: [{doc.page_content.replace('[', '\\[').replace(']', '\\]').replace('{', '\\{').replace('}', '\\}')}],\nurl:[{doc.metadata['url'].replace('[', '\\[').replace(']', '\\]').replace('{', '\\{').replace('}', '\\}')}]" for doc in docs)
+    return "\n\n".join(f"description: [{doc.page_content}],\nurl:[{doc.metadata['url']}]" for doc in docs)
 
 compression_retreiver = ContextualCompressionRetriever(base_compressor=CohereRerank(top_n=5), base_retriever=retriever)
 
