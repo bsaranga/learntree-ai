@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
-import { conceptMapPairParser, stringParser } from "../../../parsers/stringParsers";
-import { ConceptMap } from "../../../types/LLMResponses";
+import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
+import { ConceptMap } from "../types/LLMResponses";
 
 async function getLinkRelationship(
     field: string,

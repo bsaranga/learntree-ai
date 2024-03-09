@@ -1,5 +1,5 @@
-import useAuthStore from "../stores/authStore";
-import AuthStatus from "../types/AuthStatus";
+import useAuthStore from "../../stores/authStore";
+import AuthStatus from "../../types/AuthStatus";
 
 interface AuthProvider {
     authStatus(): Promise<AuthStatus>;

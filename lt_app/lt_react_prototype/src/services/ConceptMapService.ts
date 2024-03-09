@@ -1,6 +1,6 @@
 import { MutableRefObject } from "react";
-import { GraphData, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../../../types/GraphTypes";
-import { debounce } from "../../../utilities";
+import { GraphData, LinkAttributes, LinkShape, NodeAttributes, NodeShape } from "../types/GraphTypes";
+import { debounce } from "../utilities";
 
 async function MarkConceptMapAsExplored(conceptMapId: string): Promise<boolean> {
     const response = await fetch(`/api/conceptmap/mark-as-explored?conceptMapId=${conceptMapId}`);

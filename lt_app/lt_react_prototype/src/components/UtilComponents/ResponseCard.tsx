@@ -1,7 +1,7 @@
 import { Dispatch, ReactElement, useEffect, useRef } from "react";
 import LtGlyph from "./LtGlyph";
 import { QuestionMarkCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { RemoveChatEntry } from "../../modules/Chat/services/chatService";
+import { RemoveChatEntry } from "../../services/chatService";
 import { publishEvent } from "../../events/PubSub";
 import { reloadHistoryEvent } from "../../events/TypedEvents";
 

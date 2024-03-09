@@ -14,11 +14,11 @@ import './graphtooltip.css'
 import { nodes as __nodes, links as __links } from '../../../assets/sample_datasets/atomic_structure_tp';
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
-import { getExplanation, getLinkRelationship, getNodeDefinition } from "../services/LLMCalls";
+import { getExplanation, getLinkRelationship, getNodeDefinition } from "../../../services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
 import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../utilities/graphAttributeStoreExtensions";
-import { GetGraphData, SaveGraphDataDebounced } from "../services/ConceptMapService";
+import { GetGraphData, SaveGraphDataDebounced } from "../../../services/ConceptMapService";
 import { useLocation } from "react-router-dom";
 import useShellStore from "../../../stores/shellStore";
 import { graphSaveEvent } from "./GraphSaver";

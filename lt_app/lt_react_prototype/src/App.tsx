@@ -4,13 +4,13 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import runMutationObserver from "./mutationObserver";
 import Button from "./components/UtilComponents/Button";
-import { authProvider } from "./services/authProvider";
+import { authProvider } from "./utilities/auth/authProvider";
 import { getUserInfo } from "./services/authService";
 import useAuthStore from "./stores/authStore";
 import IUserIdentity from "./types/UserIdentity";
 
 function App() {
-  let location = useLocation();
+  const location = useLocation();
   const navigate = useNavigate();
   const userIdentity = useAuthStore(state => state.userIdentity);
 
