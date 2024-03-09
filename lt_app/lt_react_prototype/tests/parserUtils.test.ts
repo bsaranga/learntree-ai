@@ -11,7 +11,7 @@ test('Test 1', () => {
     let boldTrigger = false;
     let boldBuffer = '';
     let consecutiveHashCount = 0
-    let normalChunk = ''
+    let plainBuffer = ''
     for (const chunk of streamer(meiosis)) {
         
         chunk.split('').forEach((char) => {
@@ -29,17 +29,16 @@ test('Test 1', () => {
             if (boldBuffer.length > 0 && !boldTrigger) {
                 formatted.push({type: 'bold', value: boldBuffer})
                 boldBuffer = ''
-                boldTrigger = false
             }
 
             if (char !== '#' && consecutiveHashCount === 0 && boldBuffer.length === 0 && !boldTrigger) {
-                normalChunk += char
+                plainBuffer += char
             }
         })
 
-        if (normalChunk !== '')
-            formatted.push({type: 'plain', value: normalChunk})
-            normalChunk = ''
+        if (plainBuffer !== '')
+            formatted.push({type: 'plain', value: plainBuffer})
+            plainBuffer = ''
     }
     console.log(formatted)
     expect(1).toBe(1)
