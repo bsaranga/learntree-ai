@@ -21,18 +21,22 @@ output_parser = StrOutputParser()
 
 prompt = ChatPromptTemplate.from_template(
     """
+    {id}
     Based on the context, explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
     Context: {context}
     
     ----------------------------------------
     
-    Additionally follow the following formatting instructions:
-    Subtitles or text with emphasis should be wrapped by <strong> tags.
+    Additionally follow these formatting instructions:
+    The explanation shouldn't contain any titles, subtitles, or any other metadata. It should be a continuous piece of text.
+    The explanation can have multiple paragraphs for clarity.
+    Do not summarize at the end of the explanation.
     """
 )
 
 def format_docs(docs):
-    return "\n\n".join(f"description: [{doc.page_content}],\nurl:[{doc.metadata['url']}]" for doc in docs)
+    context = "\n\n".join(f"description: [{doc.page_content}],\nurl:[{doc.metadata['url']}]" for doc in docs)
+    return context
 
 compression_retreiver = ContextualCompressionRetriever(base_compressor=CohereRerank(top_n=5), base_retriever=retriever)
 
