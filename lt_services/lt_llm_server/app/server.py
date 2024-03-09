@@ -11,12 +11,11 @@ from langchain.output_parsers import CommaSeparatedListOutputParser
 from langchain_core.output_parsers import JsonOutputParser
 from langchain_core.output_parsers import StrOutputParser
 
-from prompts.system_prompts import system_message
-from prompts.conceptmapping_prompts import initializingMessage, firstLevelMessage, subsequentMessage
-from prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
-from prompts.chat_prompts import resolveTopicFieldFromPrompt, shortDefPrompt
+from app.prompts.system_prompts import system_message
+from app.prompts.conceptmapping_prompts import initializingMessage, firstLevelMessage, subsequentMessage
+from app.prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
+from app.prompts.chat_prompts import resolveTopicFieldFromPrompt, shortDefPrompt
 
-from app.you_rag import YouRagChain
 from app.you_search import YouSearchChain
 
 from signal import signal, SIGTERM
