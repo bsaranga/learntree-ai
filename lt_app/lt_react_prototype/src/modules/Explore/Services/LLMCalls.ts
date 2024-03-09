@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { conceptMapPairParser, jsonParser, stringParser } from "../../../parsers/stringParsers";
+import { conceptMapPairParser, stringParser } from "../../../parsers/stringParsers";
 import { ConceptMap } from "../../../types/LLMResponses";
 
 async function getLinkRelationship(
@@ -201,15 +201,13 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
         .getReader();
 
     let description = "";
-    
-    for await (const result of jsonParser(reader)) {
-        description = result.explanation;
+    for await (const result of stringParser(reader)) {
+        description += result;
         setExplanation(description);
     }
 
     reader.releaseLock();
     console.log("Lock released...");
-    
     return new Promise((resolve) => {
         resolve(description);
         setGraphBusyState(false);
