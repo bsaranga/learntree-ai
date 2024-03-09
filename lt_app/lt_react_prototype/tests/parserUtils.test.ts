@@ -1,4 +1,3 @@
-import { b } from 'vitest/dist/suite-WwpgKT7k'
 import { meiosis } from '../data/sample_llm_stream_chunks/Explanations'
 import { test, expect } from 'vitest'
 
@@ -38,8 +37,9 @@ test('Test 1', () => {
             }
         })
 
-        formatted.push({type: 'plain', value: normalChunk})
-        normalChunk = ''
+        if (normalChunk !== '')
+            formatted.push({type: 'plain', value: normalChunk})
+            normalChunk = ''
     }
     console.log(formatted)
     expect(1).toBe(1)
