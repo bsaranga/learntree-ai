@@ -201,13 +201,16 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
         .getReader();
 
     let description = "";
+    const collected = [];
     for await (const result of stringParser(reader)) {
         description += result;
+        collected.push(result);
         setExplanation(description);
     }
 
     reader.releaseLock();
     console.log("Lock released...");
+    console.log(collected);
     return new Promise((resolve) => {
         resolve(description);
         setGraphBusyState(false);
