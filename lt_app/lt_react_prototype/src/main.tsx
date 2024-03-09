@@ -10,8 +10,8 @@ import Experiments from './components/UtilPages/Experiments.tsx'
 import { __initializeGlobalState } from './globalState.ts'
 import ChatInterface from './modules/Chat/ChatInterface.tsx'
 import Explore from './modules/Explore/Explore.tsx'
-import { protectedLoader } from './services/protectedLoader.ts'
-import { authProvider } from './services/authProvider.ts'
+import { protectedLoader } from './utilities/auth/protectedLoader.ts'
+import { authProvider } from './utilities/auth/authProvider.ts'
 
 const STRICTMODE: boolean = false;
 (window as any).__vars__ = { ISDEV: true, DEBUG_PARSER: false }

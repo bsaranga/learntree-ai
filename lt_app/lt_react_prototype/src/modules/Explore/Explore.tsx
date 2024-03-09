@@ -11,7 +11,7 @@ import Spinner from "../../components/UtilComponents/Spinner";
 import { useParams } from "react-router-dom";
 import GraphSaver from "./sub_components/GraphSaver";
 import DescriptionPanel from "./sub_components/DescriptionPanel";
-import { GetConceptMapMetaData } from "./services/ConceptMapService";
+import { GetConceptMapMetaData } from "../../services/ConceptMapService";
 import { subscribe } from "../../events/PubSub";
 import useShellStore from "../../stores/shellStore";
 

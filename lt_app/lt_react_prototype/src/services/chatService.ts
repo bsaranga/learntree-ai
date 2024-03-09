@@ -1,4 +1,4 @@
-import ChatEntryDTO, { ChatEntryDeleteDTO, ChatHistoryDTO } from "../../../types/ChatRequest";
+import ChatEntryDTO, { ChatEntryDeleteDTO, ChatHistoryDTO } from "../types/ChatRequest";
 
 async function PostChatEntry(chatEntry: ChatEntryDTO): Promise<Response> {
     const response = await fetch('/api/chat', {

@@ -1,4 +1,4 @@
-import { graphContainerResizeCallback as resizeCb } from "./utilities";
+import { graphContainerResizeCallback as resizeCb } from "../utilities";
 
 export default function runMutationObserver(path: string) {
 	
@@ -31,7 +31,7 @@ export default function runMutationObserver(path: string) {
 		}
 	};
 
-	if (!window.hasOwnProperty("mutationObserver")) {
+	if (!(window as any).hasOwnProperty("mutationObserver")) {
 		(window as any).mutationObserver = new MutationObserver(callback);
 	} else {
 		if (path.includes('/explore')) {

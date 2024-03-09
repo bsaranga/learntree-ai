@@ -2,23 +2,14 @@ interface ISubscriber {
     unsubscribe: () => void;
 }
 
-interface IFollowupWork {
-    withCallback: (cb: () => void) => void;
-}
-
 function createCustomEvent<T>(eventType: string, payload: T): CustomEvent<T> {
     return new CustomEvent<T>(eventType, {
         detail: payload
     });
 }
 
-function publishEvent<T>(event: CustomEvent<T>): IFollowupWork {
+function publishEvent<T>(event: CustomEvent<T>): void {
     document.dispatchEvent(event);
-    return {
-        withCallback: (cb: () => void) => {
-            cb();
-        }
-    }
 }
 
 function subscribe(eventType: string, eventHandler: (...args: any[]) => void): ISubscriber {

@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
-import { conceptMapPairParser, stringParser } from "../../../parsers/stringParsers";
-import { ConceptMap } from "../../../types/LLMResponses";
+import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
+import { ConceptMap } from "../types/LLMResponses";
 
 async function getLinkRelationship(
     field: string,
@@ -174,9 +174,13 @@ async function getShortDef(
     });
 }
 
-async function getExplanation(field: string, topic: string, parentTopic: string, setGraphBusyState: (busy: boolean) => void, setExplanation: (desc: string) => void): Promise<string> {
+async function getExplanation(
+    field: string, 
+    topic: string, 
+    parentTopic: string, 
+    setExplanation: (desc: string) => void, 
+    abortSignal: AbortSignal): Promise<string> {
     
-    setGraphBusyState(true);
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -194,6 +198,7 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
         method: "POST",
         headers: headers,
         body: bodyStr,
+        signal: abortSignal
     });
 
     const reader = response
@@ -213,7 +218,6 @@ async function getExplanation(field: string, topic: string, parentTopic: string,
     console.log(collected);
     return new Promise((resolve) => {
         resolve(description);
-        setGraphBusyState(false);
     });
 }
 
