@@ -55,7 +55,8 @@ async function getNodeDefinition(
     parentTopic: string,
     relatedTopics: string | null,
     nodeCardDescriptionSetter: (description: string) => void,
-    setGraphBusyState: (busy: boolean) => void
+    setGraphBusyState: (busy: boolean) => void,
+    abortSignal: AbortSignal
 ): Promise<string> {
     setGraphBusyState(true);
     const headers = new Headers();
@@ -83,6 +84,7 @@ async function getNodeDefinition(
         method: "POST",
         headers: headers,
         body: bodyStr,
+        signal: abortSignal,
     });
 
     const reader = response
