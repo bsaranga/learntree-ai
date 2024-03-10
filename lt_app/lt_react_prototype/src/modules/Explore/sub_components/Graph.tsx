@@ -445,9 +445,17 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 			setKnowledgeTopic(activeNode.name);
 			const { signal } = explanationAbortController.current;
-			signal.addEventListener('abort', () => console.log("ABORTED"))
-			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
+			
+			signal.addEventListener('abort', () => {
+				setStreaming(false);
+				setGraphBusyState(false);
+				// renew abort controller
+				explanationAbortController.current = new AbortController();
+				setKnowledgeTopic('');
+				setExplanation('');
+			})
 
+			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
 			setStreaming(false);
 			setGraphBusyState(false);
 		}

@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
 import { ConceptMap } from "../types/LLMResponses";
+//import useStore from "../stores/store";
 
 async function getLinkRelationship(
     field: string,
@@ -175,51 +176,75 @@ async function getShortDef(
 }
 
 async function getExplanation(
-    field: string, 
-    topic: string, 
-    parentTopic: string, 
-    setExplanation: (desc: string) => void, 
-    abortSignal: AbortSignal): Promise<string> {
-    
-    const headers = new Headers();
-    headers.set("Content-Type", "text/event-stream");
+	field: string,
+	topic: string,
+	parentTopic: string,
+	setExplanation: (desc: string) => void,
+	abortSignal: AbortSignal
+): Promise<string> {
+	let description = "";
+	try {
+		const headers = new Headers();
+		headers.set("Content-Type", "text/event-stream");
 
-    const path: string = "/gpt/rag/stream";
+		const path: string = "/gpt/rag/stream";
 
-    const bodyStr: string = JSON.stringify({
-        input: {
-            parentTopic: parentTopic,
-            field: field,
-            topic: topic,
-        },
-    });
+		const bodyStr: string = JSON.stringify({
+			input: {
+				parentTopic: parentTopic,
+				field: field,
+				topic: topic,
+			},
+		});
 
-    const response = await fetch(path, {
-        method: "POST",
-        headers: headers,
-        body: bodyStr,
-        signal: abortSignal
-    });
+		const response = await fetch(path, {
+			method: "POST",
+			headers: headers,
+			body: bodyStr,
+			signal: abortSignal,
+		});
 
-    const reader = response
-        .body!.pipeThrough(new TextDecoderStream())
-        .getReader();
+		const reader = response
+			.body!.pipeThrough(new TextDecoderStream())
+			.getReader();
 
-    let description = "";
-    const collected = [];
-    for await (const result of stringParser(reader)) {
-        description += result;
-        collected.push(result);
-        setExplanation(description);
-    }
+		const collected = [];
 
-    reader.releaseLock();
-    console.log("Lock released...");
-    console.log(collected);
-    return new Promise((resolve) => {
-        resolve(description);
-    });
+		for await (const result of stringParser(reader)) {
+			description += result;
+			collected.push(result);
+			setExplanation(description);
+		}
+
+		reader.releaseLock();
+		console.log("Lock released...");
+		console.log(collected);
+	} catch (error: any) {
+		console.error("Error in executing asynchronous operation: ", error);
+	}
+
+	return new Promise((resolve) => {
+		resolve(description);
+	});
 }
 
 
-export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps, getExplanation }
+async function asyncOperationWrapper(
+    operation: (...args: any[]) => Promise<any>
+) {
+    //const state = useStore.getState();
+    try {
+        //state.setStreaming(true);
+        //state.setGraphBusyState(true);
+
+        console.log(operation.arguments)
+    } catch (error) {
+        console.error("Error in executing asynchronous operation: ", error);
+    } finally {
+        //state.setStreaming(false);
+        //state.setGraphBusyState(false);
+    }
+}
+
+
+export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps, getExplanation, asyncOperationWrapper }
