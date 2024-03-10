@@ -65,7 +65,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const setStreaming = useStore(state => state.setStreaming);
 
 	// Abort Controllers
-	const explanationAbortController = new AbortController();
+	const explanationAbortController = useRef(new AbortController());
 
 	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
@@ -218,7 +218,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	function explantionCancellationHandler() {
 		console.log('Canceling explanation');
-		explanationAbortController.abort();
+		explanationAbortController.current.abort();
 	}
 
 	function onActiveLink(node: NodeShape, callback: () => void) {
@@ -444,7 +444,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			setGraphBusyState(true);
 
 			setKnowledgeTopic(activeNode.name);
-			const { signal } = explanationAbortController;
+			const { signal } = explanationAbortController.current;
 			signal.addEventListener('abort', () => console.log("ABORTED"))
 			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
 
