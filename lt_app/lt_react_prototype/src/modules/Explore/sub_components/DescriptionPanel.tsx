@@ -25,12 +25,17 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 			contextMenuActionSub.unsubscribe();
 		}
 	}, [panelRef])
+
+	function handleCancelExplanation() {
+		publishEvent(cancelExplanation);
+		panelRef.current?.collapse();
+	}
     
     return (
         <div className="pt-8 px-6 grow overflow-y-scroll">
 			{ isStreaming && 
 				<div className="flex justify-end">
-					<Buttton onClick={() => publishEvent(cancelExplanation)} >Cancel</Buttton>
+					<Buttton onClick={handleCancelExplanation} >Cancel</Buttton>
 				</div>
 			}
             <div id="explanation_block" className="flex flex-col gap-4">

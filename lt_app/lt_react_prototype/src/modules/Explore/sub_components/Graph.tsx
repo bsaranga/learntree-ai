@@ -16,7 +16,7 @@ import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import { getExplanation, getLinkRelationship, getNodeDefinition } from "../../../services/LLMCalls";
 import { subscribe } from "../../../events/PubSub";
-import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
+import { cancelExplanation, contextMenuActions, descriptionClosed, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../utilities/graphAttributeStoreExtensions";
 import { GetGraphData, SaveGraphDataDebounced } from "../../../services/ConceptMapService";
 import { useLocation } from "react-router-dom";
@@ -65,7 +65,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	const setStreaming = useStore(state => state.setStreaming);
 
 	// Abort Controllers
-	const explanationAbortController = new AbortController();
+	const explanationAbortController = useRef(new AbortController());
+	const nodeDefinitionAbortController = useRef(new AbortController());
 
 	// Context menu state
 	const setCtxMenuPos = useStore(state => state.setContextMenuPos);
@@ -176,9 +177,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			graphRef.current.d3Force('charge').strength(-150);
 		}
 
-		const descriptionClosedSub = subscribe("descriptionClosed", payload => {
-			if (payload.detail == true)
+		const descriptionClosedSub = subscribe(descriptionClosed.type, payload => {
+			if (payload.detail == true) {
 				clearDescriptionMode();
+				nodeDefinitionAbortController.current.abort();
+			}
 		});
 
 		const contextMenuSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
@@ -218,7 +221,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	function explantionCancellationHandler() {
 		console.log('Canceling explanation');
-		explanationAbortController.abort();
+		explanationAbortController.current.abort();
 	}
 
 	function onActiveLink(node: NodeShape, callback: () => void) {
@@ -416,15 +419,25 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 			console.log(`parent_topic: ${parentTopic}\nrelated_topics: ${relatedTopicString}`);
 
+			const { signal } = nodeDefinitionAbortController.current;
+			signal.addEventListener('abort', () => {
+				setStreaming(false);
+				nodeDefinitionAbortController.current = new AbortController();
+			})
+
 			setStreaming(true);
-			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, setNodeCardDescription, setGraphBusyState);
+			const description = await getNodeDefinition(
+				field, activeNode.name, parentTopic, relatedTopicString, 
+				setNodeCardDescription, setGraphBusyState, signal);
 			setStreaming(false);
 			
-			addNodeAttr({
-				id: activeNode.id,
-				definition: description
-			});
-			incChangeIteration();
+			if (!signal.aborted) {
+				addNodeAttr({
+					id: activeNode.id,
+					definition: description
+				});
+				incChangeIteration();
+			}
 		}
 	}
 
@@ -444,10 +457,18 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			setGraphBusyState(true);
 
 			setKnowledgeTopic(activeNode.name);
-			const { signal } = explanationAbortController;
-			signal.addEventListener('abort', () => console.log("ABORTED"))
-			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
+			const { signal } = explanationAbortController.current;
+			
+			signal.addEventListener('abort', () => {
+				setStreaming(false);
+				setGraphBusyState(false);
+				// renew abort controller
+				explanationAbortController.current = new AbortController();
+				setKnowledgeTopic('');
+				setExplanation('');
+			})
 
+			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
 			setStreaming(false);
 			setGraphBusyState(false);
 		}
