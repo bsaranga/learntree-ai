@@ -37,7 +37,9 @@ def format_docs(docs):
 compression_retreiver = ContextualCompressionRetriever(base_compressor=CohereRerank(top_n=5), base_retriever=retriever)
 
 YouSearchChain = (
-    RunnablePassthrough.assign(context=(lambda x: f"explain {x["topic"]} related to {x["parentTopic"]} and {x["field"]}") | compression_retreiver | format_docs)
+    RunnablePassthrough.assign(
+        context=(lambda x: f"explain {x['topic']} related to {x['parentTopic']} and {x['field']}") | compression_retreiver | format_docs
+    )
     | prompt
     | model
     | output_parser
