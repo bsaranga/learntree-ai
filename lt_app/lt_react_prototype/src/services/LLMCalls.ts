@@ -2,6 +2,7 @@ import { Dispatch, SetStateAction } from "react";
 import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
 import { ConceptMap } from "../types/LLMResponses";
 import { transformer } from "../parsers/transformers";
+import useKnowledgeStore from "../stores/knowledgeStore";
 //import useStore from "../stores/store";
 
 async function getLinkRelationship(
@@ -186,6 +187,10 @@ async function getExplanation(
 	abortSignal: AbortSignal
 ): Promise<string> {
 	let description = "";
+    
+    const knowledgeState = useKnowledgeStore.getState();
+    knowledgeState.resetExplanationSections();
+
 	try {
 		const headers = new Headers();
 		headers.set("Content-Type", "text/event-stream");
@@ -211,25 +216,29 @@ async function getExplanation(
 			.body!.pipeThrough(new TextDecoderStream())
 			.getReader();
 
-        let index = 0;
-		const collected = [['div', '']];
+        let currentType = 'plaintext';
+		
+        for await (const result of transformer(stringParser(reader))) {
+			description += result.value;
+            setExplanation(description);
 
-		for await (const result of transformer(stringParser(reader))) {
-			if (result.type != "newline") {
-                description += result.value;
-                setExplanation(description);
+            if (currentType !== result.type) {
+                if (result.type === 'newline') {
+                    knowledgeState.setNewExplanationSection('br');
+                    currentType = 'newline';
+                }
 
-                collected[index][1] += result.value;
-            } else {
-                index += 2;
-                collected.push(['br', '']);
-                collected.push(['div', '']);
+                if (result.type === 'plaintext') {
+                    knowledgeState.setNewExplanationSection('div');
+                    currentType = 'plaintext';
+                }
             }
+
+            // TODO: PASS THIS FROM THE PARENT COMPONENT
+            knowledgeState.setExplanationSection(result);
 		}
 
 		reader.releaseLock();
-		console.log("Lock released...");
-		console.log(collected);
 	} catch (error: any) {
 		console.error("Error in executing asynchronous operation: ", error);
 	}
