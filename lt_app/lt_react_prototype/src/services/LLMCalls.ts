@@ -212,17 +212,18 @@ async function getExplanation(
 			.getReader();
 
         let index = 0;
-		const collected = [''];
+		const collected = [['div', '']];
 
 		for await (const result of transformer(stringParser(reader))) {
 			if (result.type != "newline") {
                 description += result.value;
                 setExplanation(description);
 
-                collected[index] += result.value;
+                collected[index][1] += result.value;
             } else {
-                index += 1;
-                collected.push('');
+                index += 2;
+                collected.push(['br', '']);
+                collected.push(['div', '']);
             }
 		}
 
