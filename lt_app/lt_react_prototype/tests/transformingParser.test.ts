@@ -6,15 +6,17 @@ interface ITransformedChunk {
     value: string | null
 }
 
-function* transformer(stream: Generator<string>): Generator<ITransformedChunk> {
-    for (const value of stream) {
+async function* transformer(stream: AsyncGenerator<string>): AsyncGenerator<ITransformedChunk> {
+    for await (const value of stream) {
         let buffer = ''
         const outputBuffer: ITransformedChunk[] = []
 
         for (const char of value) {
             if (char !== '\n') {
                 buffer += char
-            } else outputBuffer.push({ type: 'newline', value: null })
+            } else if (outputBuffer[outputBuffer.length - 1]?.type !== 'newline') {
+                outputBuffer.push({ type: 'newline', value: null })
+            }
         }
 
         if (buffer !== '')
@@ -26,19 +28,19 @@ function* transformer(stream: Generator<string>): Generator<ITransformedChunk> {
     }
 }
 
-test('Streamer outputs all chunks of data', () => {
+test('Streamer outputs all chunks of data', async () => {
     const dataToBeStreamed = ['chunk1', 'chunk2', 'chunk3']
     const stream = streamer(dataToBeStreamed)
     const streamedData: string[] = []
 
-    for (const chunk of stream) {
+    for await (const chunk of stream) {
         streamedData.push(chunk)
     }
 
     expect(streamedData).toEqual(dataToBeStreamed)
 })
 
-test('Streamer transforms all chunks of data', () => {
+test('Streamer transforms all chunks of data', async () => {
     const dataToBeStreamed = ['chunk1', 'chunk2', 'chunk3']
 
     const stream = transformer(streamer(dataToBeStreamed))
@@ -49,15 +51,15 @@ test('Streamer transforms all chunks of data', () => {
         { type: 'plaintext', value: 'chunk3' }
     ]
 
-    for (const chunk of stream) {
+    for await (const chunk of stream) {
         streamedData.push(chunk)
     }
 
     expect(streamedData).toEqual(expectedData)
 })
 
-test('Streamer detects newlines', () => {
-    const dataToBeStreamed = ['chunk1', '\n', 'chunk2', 'chunk3']
+test('Streamer detects newlines', async () => {
+    const dataToBeStreamed = ['chunk1', '\n\n', 'chunk2', 'chunk3']
 
     const stream = transformer(streamer(dataToBeStreamed))
     const streamedData: ITransformedChunk[] = []
@@ -68,7 +70,7 @@ test('Streamer detects newlines', () => {
         { type: 'plaintext', value: 'chunk3' }
     ]
 
-    for (const chunk of stream) {
+    for await (const chunk of stream) {
         streamedData.push(chunk)
     }
 
