@@ -10,7 +10,8 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 
 	// State
 	const topic = useKnowledgeStore(state => state.topic.replace(/\b\w/g, (match) => match.toUpperCase()));
-	const explanationBuffer = useKnowledgeStore(state => state.explanationBuffer);
+	//const explanationBuffer = useKnowledgeStore(state => state.explanationBuffer);
+	const explanationSections = useKnowledgeStore(state => state.explanationSections);
 	const isStreaming = useStore(state => state.streaming);
     
     useEffect(() => {
@@ -41,9 +42,21 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
             <div id="explanation_block" className="flex flex-col gap-4">
                 <div className="text-3xl">{topic}</div>
                 {
-					isStreaming && explanationBuffer === '' ?
+					isStreaming && explanationSections[0].value === '' ?
 					<div className="text-base self-center">Loading...</div> :
-					<div className="text-base whitespace-pre-wrap">{explanationBuffer}</div>
+					(
+						explanationSections.map((section, index) => {
+							if (section.type === 'div') {
+								return <div key={index} className="text-base">{section.value}</div>
+							} else if (section.type === 'br') {
+								return <br key={index} />
+							} else if (section.type === 'eqn') {
+								return <div key={index} className="text-base">{section.value}</div>
+							} else if (section.type === 'exp') {
+								return <div key={index} className="text-base">{section.value}</div>
+							}
+						})
+					)
 				}
             </div>
         </div>
