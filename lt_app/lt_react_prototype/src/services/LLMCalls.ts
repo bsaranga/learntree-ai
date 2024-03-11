@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
 import { ConceptMap } from "../types/LLMResponses";
+import { transformer } from "../parsers/transformers";
 //import useStore from "../stores/store";
 
 async function getLinkRelationship(
@@ -210,12 +211,19 @@ async function getExplanation(
 			.body!.pipeThrough(new TextDecoderStream())
 			.getReader();
 
-		const collected = [];
+        let index = 0;
+		const collected = [''];
 
-		for await (const result of stringParser(reader)) {
-			description += result;
-			collected.push(result);
-			setExplanation(description);
+		for await (const result of transformer(stringParser(reader))) {
+			if (result.type != "newline") {
+                description += result.value;
+                setExplanation(description);
+
+                collected[index] += result.value;
+            } else {
+                index += 1;
+                collected.push('');
+            }
 		}
 
 		reader.releaseLock();

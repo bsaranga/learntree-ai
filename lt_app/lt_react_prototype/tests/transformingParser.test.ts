@@ -1,6 +1,7 @@
 import { transformer, ITransformedChunk } from '../src/parsers/transformers'
 import { test, expect } from 'vitest'
 import streamer from './testUtils'
+import { pockels } from '../data/sample_llm_stream_chunks/Explanations'
 
 test('Streamer outputs all chunks of data', async () => {
     const dataToBeStreamed = ['chunk1', 'chunk2', 'chunk3']
@@ -39,11 +40,34 @@ test('Streamer detects newlines', async () => {
     const streamedData: ITransformedChunk[] = []
     const expectedData: ITransformedChunk[] = [
         { type: 'plaintext', value: 'chunk1' },
-        { type: 'newline', value: null },
+        { type: 'newline', value: '\n' },
         { type: 'plaintext', value: 'chunk2' },
         { type: 'plaintext', value: 'chunk3' },
-        { type: 'newline', value: null },
+        { type: 'newline', value: '\n' },
         { type: 'plaintext', value: 'chunk4' },
+    ]
+
+    for await (const chunk of stream) {
+        streamedData.push(chunk)
+    }
+
+    expect(streamedData).toEqual(expectedData)
+})
+
+test('Streamer detects newlines and plaintext', async () => {
+    const dataToBeStreamed = pockels;
+
+    const stream = transformer(streamer(dataToBeStreamed))
+    const streamedData: ITransformedChunk[] = []
+    const expectedData: ITransformedChunk[] = [
+        { type: 'plaintext', value: ' control' },
+        { type: 'plaintext', value: ' light' },
+        { type: 'plaintext', value: ' polarization' },
+        { type: 'plaintext', value: '.' },
+        { type: 'newline', value: '\n' },
+        { type: 'plaintext', value: 'Math' },
+        { type: 'plaintext', value: 'em' },
+        { type: 'plaintext', value: 'atically' },
     ]
 
     for await (const chunk of stream) {

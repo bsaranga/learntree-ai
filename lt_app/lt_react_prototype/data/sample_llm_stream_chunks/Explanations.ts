@@ -75,3 +75,13 @@ export const wavefronts = [
     " two",
     " media"
 ]
+
+export const pockels = [
+    " control",
+    " light",
+    " polarization",
+    ".\n\n",
+    "Math",
+    "em",
+    "atically",
+]
