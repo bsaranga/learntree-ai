@@ -28,7 +28,7 @@ export default function SubContainer() {
     const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
 
     // Knowledge Store
-    const setExplanationBuffer = useKnowledgeStore(state => state.setExplanationBuffer);
+    const resetExplanationSections = useKnowledgeStore(state => state.resetExplanationSections);
 
     function handlePointerLeave() {
         console.log('pointer left');
@@ -43,7 +43,7 @@ export default function SubContainer() {
                     <ContextMenu entries={[
                         { displayName: 'Define', callback: () => publishEvent(defineCtxMenuAction)},
                         { displayName: 'Explain', callback: () => {
-                            setExplanationBuffer('');
+                            resetExplanationSections();
                             publishEvent(explainCtxMenuAction)
                         }},
                         { displayName: 'Explain like I\'m 5', callback: () => publishEvent(eli5CtxMenuAction) },
