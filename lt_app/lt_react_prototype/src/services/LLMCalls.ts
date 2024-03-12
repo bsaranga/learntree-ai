@@ -236,6 +236,11 @@ async function getExplanation(
                     knowledgeStore.setNewExplanationSection('div');
                     currentType = 'plaintext';
                 }
+
+                if (result.type === 'math') {
+                    knowledgeStore.setNewExplanationSection('math');
+                    currentType = 'math';
+                }
             }
 
             knowledgeStore.setExplanationSection(result);

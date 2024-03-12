@@ -30,8 +30,6 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		publishEvent(cancelExplanation);
 		panelRef.current?.collapse();
 	}
-
-	console.log('RENDERED DESCRIPTION PANEL')
     
     return (
         <div className="pt-8 px-6 grow overflow-y-scroll">
@@ -47,14 +45,12 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 					<div className="text-base self-center">Loading...</div> :
 					(
 						explanationSections.map((section, index) => {
-							if (section.type === 'div') {
-								return <div key={index} className="text-base">{section.value}</div>
+							if (section.type === 'div' || section.type === 'math') {
+								return <div key={index} className="text-base">
+									{ section.type === 'div' ? section.value : section.type === 'math' ? <span>{section.value}</span> : ''}
+								</div>
 							} else if (section.type === 'br') {
 								return <br key={index} />
-							} else if (section.type === 'eqn') {
-								return <div key={index} className="text-base">{section.value}</div>
-							} else if (section.type === 'exp') {
-								return <div key={index} className="text-base">{section.value}</div>
 							}
 						})
 					)

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { ITransformedChunk } from "../parsers/transformers";
 
-type TextSectionType = 'div' | 'br' | 'eqn' | 'exp';
+type TextSectionType = 'div' | 'br' | 'math';
 
 interface TextSection {
     type: TextSectionType,
@@ -37,6 +37,8 @@ const useKnowledgeStore = create(devtools<KnowledgeStoreState & KnowledgeStoreAc
                 explnSect[state.sectionIndex].type = "br";
             if (chunk.type === 'plaintext')
                 explnSect[state.sectionIndex].type = "div";
+            if (chunk.type === 'math')
+                explnSect[state.sectionIndex].type = "math";
 
             explnSect[state.sectionIndex].value += chunk.value;
             return { explanationSections: explnSect }

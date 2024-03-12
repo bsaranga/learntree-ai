@@ -1,10 +1,27 @@
+export type ITextType = 'plaintext' | 'newline' | 'math'
+
 export interface ITransformedChunk {
-    type: 'plaintext' | 'newline',
+    type: ITextType,
     value: string
 }
 
 export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerator<ITransformedChunk> {
     const rawChunks = []; //DEBUG ONLY
+    const referenceChars = ['\n', '$'];
+    const charTable = {
+        '$': 0,
+        updateState: function (char: string) {
+            if (char === '$' && this['$'] < 1) {
+                this['$'] += 1;
+            } else if (char === '$' && this['$'] > 0) {
+                this['$'] -= 1;
+            }
+        },
+        getStreamState(): ITextType {
+            if (this['$'] === 1) return 'math'
+            else return 'plaintext'
+        }
+    }
     
     for await (const value of stream) {
         rawChunks.push(value); //DEBUG ONLY
@@ -13,10 +30,12 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
         const outputBuffer: ITransformedChunk[] = []
 
         for (const char of value) {
-            if (char !== '\n') {
+            charTable.updateState(char)
+
+            if (!referenceChars.includes(char)) {
                 buffer += char
             } else if (buffer !== '') {
-                outputBuffer.push({ type: 'plaintext', value: buffer })
+                outputBuffer.push({ type: charTable.getStreamState(), value: buffer })
                 buffer = ''
             } else if (char === '\n') {
                 if (outputBuffer[outputBuffer.length - 1]?.type !== 'newline')
@@ -25,7 +44,7 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
         }
 
         if (buffer !== '')
-            outputBuffer.push({ type: 'plaintext', value: buffer })
+            outputBuffer.push({ type: charTable.getStreamState(), value: buffer })
         
         for (const chunk of outputBuffer) {
             yield chunk
