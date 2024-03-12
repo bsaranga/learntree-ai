@@ -26,6 +26,22 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		}
 	}, [panelRef])
 
+	useEffect(() => {
+		const data: any[][] = [[]];
+
+		explanationSections.map(section => {
+			if (section.type === 'br')
+				data.push([]);
+			else {
+				if (section.type === 'div') {
+					data[data.length - 1].push(<div>{section.value}</div>);
+				}
+			}
+		})
+
+		console.log(data);
+	}, [explanationSections])
+
 	function handleCancelExplanation() {
 		publishEvent(cancelExplanation);
 		panelRef.current?.collapse();
@@ -43,17 +59,18 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
                 {
 					isStreaming && explanationSections[0].value === '' ?
 					<div className="text-base self-center">Loading...</div> :
-					(
+					<div>No Data</div>
+					/* (
 						explanationSections.map((section, index) => {
 							if (section.type === 'div' || section.type === 'math') {
-								return <div key={index} className="text-base">
+								return <div id={`section_${index}`} key={index} className="text-base">
 									{ section.type === 'div' ? section.value : section.type === 'math' ? <span>{section.value}</span> : ''}
 								</div>
 							} else if (section.type === 'br') {
 								return <br key={index} />
 							}
 						})
-					)
+					) */
 				}
             </div>
         </div>
