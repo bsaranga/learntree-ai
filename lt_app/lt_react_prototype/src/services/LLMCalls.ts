@@ -3,15 +3,18 @@ import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
 import { ConceptMap } from "../types/LLMResponses";
 import { transformer } from "../parsers/transformers";
 import useKnowledgeStore from "../stores/knowledgeStore";
+import useStore from "../stores/store";
 
+// Get's node to node relationship
 async function getLinkRelationship(
     field: string,
     source: string,
-    target: string,
-    linkCardDescriptionSetter: (description: string) => void,
-    setGraphBusyState: (busy: boolean) => void
+    target: string
 ): Promise<string> {
-    setGraphBusyState(true);
+    
+    const store = useStore.getState();
+    store.setGraphBusyState(true);
+    store.setStreaming(true);
 
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
@@ -39,27 +42,30 @@ async function getLinkRelationship(
     let description = "";
     for await (const result of stringParser(reader)) {
         description += result;
-        linkCardDescriptionSetter(description);
+        store.setLinkCardDescription(description);
     }
 
     reader.releaseLock();
-    console.log("Lock released...");
+    store.setGraphBusyState(false);
+    store.setStreaming(false);
+
     return new Promise((resolve) => {
-        resolve(description);
-        setGraphBusyState(false);
+        resolve(description);        
     });
 }
 
+// Get's the peek definition of a node
 async function getNodeDefinition(
     field: string,
     subtopic: string,
     parentTopic: string,
     relatedTopics: string | null,
-    nodeCardDescriptionSetter: (description: string) => void,
-    setGraphBusyState: (busy: boolean) => void,
     abortSignal: AbortSignal
 ): Promise<string> {
-    setGraphBusyState(true);
+    const store = useStore.getState();
+    store.setGraphBusyState(true);
+    store.setStreaming(true);
+
     const headers = new Headers();
     headers.set("Content-Type", "text/event-stream");
 
@@ -95,18 +101,19 @@ async function getNodeDefinition(
     let description = "";
     for await (const result of stringParser(reader)) {
         description += result;
-        nodeCardDescriptionSetter(description);
+        store.setNodeCardDescription(description);
     }
 
     reader.releaseLock();
-    console.log("Lock released...");
-    
+    store.setGraphBusyState(false);
+    store.setStreaming(false);
+
     return new Promise((resolve) => {
         resolve(description);
-        setGraphBusyState(false);
     });
 }
 
+// Get's a list of concept maps
 async function getConceptMaps(
     prompt: string, stateSetter: Dispatch<SetStateAction<ConceptMap[]>>
 ): Promise<boolean> {
@@ -143,6 +150,7 @@ async function getConceptMaps(
     });
 }
 
+// Generates a short definition of a topic for the chat interface
 async function getShortDef(
     prompt: string, stateSetter: Dispatch<SetStateAction<string>>
 ): Promise<boolean> {
@@ -178,14 +186,18 @@ async function getShortDef(
     });
 }
 
+// Generates the explanation of a selected topic
 async function getExplanation(
 	field: string,
 	topic: string,
 	parentTopic: string,
 	abortSignal: AbortSignal
 ): Promise<boolean> {
+    const store = useStore.getState();
     const knowledgeStore = useKnowledgeStore.getState();
 
+    store.setStreaming(true);
+    store.setGraphBusyState(true);
 	try {
 		const headers = new Headers();
 		headers.set("Content-Type", "text/event-stream");
@@ -230,6 +242,8 @@ async function getExplanation(
 		}
 
 		reader.releaseLock();
+        store.setStreaming(false);
+        store.setGraphBusyState(false);
 	} catch (error: any) {
 		console.error("Error in executing asynchronous operation: ", error);
 	}
@@ -240,22 +254,4 @@ async function getExplanation(
 }
 
 
-async function asyncOperationWrapper(
-    operation: (...args: any[]) => Promise<any>
-) {
-    //const state = useStore.getState();
-    try {
-        //state.setStreaming(true);
-        //state.setGraphBusyState(true);
-
-        console.log(operation.arguments)
-    } catch (error) {
-        console.error("Error in executing asynchronous operation: ", error);
-    } finally {
-        //state.setStreaming(false);
-        //state.setGraphBusyState(false);
-    }
-}
-
-
-export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps, getExplanation, asyncOperationWrapper }
+export { getLinkRelationship, getNodeDefinition, getShortDef, getConceptMaps, getExplanation }
