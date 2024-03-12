@@ -178,7 +178,9 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		const descriptionClosedSub = subscribe(descriptionClosed.type, payload => {
 			if (payload.detail == true) {
 				clearDescriptionMode();
+				// Abort current controller and renew
 				nodeDefinitionAbortController.current.abort();
+				nodeDefinitionAbortController.current = new AbortController();
 			}
 		});
 
@@ -218,7 +220,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	});
 
 	function explantionCancellationHandler() {
-		console.log('Canceling explanation');
 		explanationAbortController.current.abort();
 	}
 
