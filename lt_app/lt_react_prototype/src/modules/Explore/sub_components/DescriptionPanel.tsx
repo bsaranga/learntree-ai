@@ -10,7 +10,6 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 
 	// State
 	const topic = useKnowledgeStore(state => state.topic.replace(/\b\w/g, (match) => match.toUpperCase()));
-	//const explanationBuffer = useKnowledgeStore(state => state.explanationBuffer);
 	const explanationSections = useKnowledgeStore(state => state.explanationSections);
 	const isStreaming = useStore(state => state.streaming);
     
@@ -31,6 +30,8 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		publishEvent(cancelExplanation);
 		panelRef.current?.collapse();
 	}
+
+	console.log('RENDERED DESCRIPTION PANEL')
     
     return (
         <div className="pt-8 px-6 grow overflow-y-scroll">
@@ -39,8 +40,8 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 					<Buttton onClick={handleCancelExplanation} >Cancel</Buttton>
 				</div>
 			}
-            <div id="explanation_block" className="flex flex-col gap-4">
-                <div className="text-3xl">{topic}</div>
+            <div id="explanation_block" className="flex flex-col gap-2">
+                <div className="text-3xl mb-6">{topic}</div>
                 {
 					isStreaming && explanationSections[0].value === '' ?
 					<div className="text-base self-center">Loading...</div> :

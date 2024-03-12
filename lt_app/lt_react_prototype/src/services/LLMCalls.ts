@@ -3,7 +3,6 @@ import { conceptMapPairParser, stringParser } from "../parsers/stringParsers";
 import { ConceptMap } from "../types/LLMResponses";
 import { transformer } from "../parsers/transformers";
 import useKnowledgeStore from "../stores/knowledgeStore";
-//import useStore from "../stores/store";
 
 async function getLinkRelationship(
     field: string,
@@ -183,13 +182,9 @@ async function getExplanation(
 	field: string,
 	topic: string,
 	parentTopic: string,
-	setExplanation: (desc: string) => void,
 	abortSignal: AbortSignal
-): Promise<string> {
-	let description = "";
-    
-    const knowledgeState = useKnowledgeStore.getState();
-    knowledgeState.resetExplanationSections();
+): Promise<boolean> {
+    const knowledgeStore = useKnowledgeStore.getState();
 
 	try {
 		const headers = new Headers();
@@ -219,23 +214,19 @@ async function getExplanation(
         let currentType = 'plaintext';
 		
         for await (const result of transformer(stringParser(reader))) {
-			description += result.value;
-            setExplanation(description);
-
             if (currentType !== result.type) {
                 if (result.type === 'newline') {
-                    knowledgeState.setNewExplanationSection('br');
+                    knowledgeStore.setNewExplanationSection('br');
                     currentType = 'newline';
                 }
 
                 if (result.type === 'plaintext') {
-                    knowledgeState.setNewExplanationSection('div');
+                    knowledgeStore.setNewExplanationSection('div');
                     currentType = 'plaintext';
                 }
             }
 
-            // TODO: PASS THIS FROM THE PARENT COMPONENT
-            knowledgeState.setExplanationSection(result);
+            knowledgeStore.setExplanationSection(result);
 		}
 
 		reader.releaseLock();
@@ -244,7 +235,7 @@ async function getExplanation(
 	}
 
 	return new Promise((resolve) => {
-		resolve(description);
+		resolve(true);
 	});
 }
 

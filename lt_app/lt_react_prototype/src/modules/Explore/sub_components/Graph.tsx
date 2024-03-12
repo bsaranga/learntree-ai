@@ -59,7 +59,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	// Knowledge State
 	const setKnowledgeTopic = useKnowledgeStore(state => state.setTopic);
-	const setExplanation = useKnowledgeStore(state => state.setExplanationBuffer);
+	const resetExplanationSections = useKnowledgeStore(state => state.resetExplanationSections);
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -455,6 +455,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 			setStreaming(true);
 			setGraphBusyState(true);
+			resetExplanationSections();
 
 			setKnowledgeTopic(activeNode.name);
 			const { signal } = explanationAbortController.current;
@@ -465,10 +466,10 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				// renew abort controller
 				explanationAbortController.current = new AbortController();
 				setKnowledgeTopic('');
-				setExplanation('');
+				resetExplanationSections();
 			})
 
-			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
+			await getExplanation(field, activeNode.name, parentTopic, signal);
 			setStreaming(false);
 			setGraphBusyState(false);
 		}
