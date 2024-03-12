@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { ITransformedChunk } from "../parsers/transformers";
 
-type TextSectionType = 'div' | 'br' | 'eqn' | 'exp';
+type TextSectionType = 'div' | 'br' | 'math';
 
 interface TextSection {
     type: TextSectionType,
@@ -11,14 +11,12 @@ interface TextSection {
 
 interface KnowledgeStoreState {
     topic: string,
-    explanationBuffer: string,
     sectionIndex: number,
     explanationSections: TextSection[],
 }
 
 interface KnowledgeStoreActions {
     setTopic: (topic: string) => void;
-    setExplanationBuffer: (desc: string) => void;
     setNewExplanationSection: (type: TextSectionType) => void;
     setExplanationSection: (chunk: ITransformedChunk) => void;
     resetExplanationSections: () => void;
@@ -27,19 +25,20 @@ interface KnowledgeStoreActions {
 const useKnowledgeStore = create(devtools<KnowledgeStoreState & KnowledgeStoreActions>((set) => ({
     topic: "",
     setTopic: (topic: string) => set({ topic: topic }),
-    explanationBuffer: "",
-    setExplanationBuffer: (desc: string) => set({ explanationBuffer: desc }),
 
     sectionIndex: 0,
+    
     explanationSections: [{ type: 'div', value: ''}],
     setExplanationSection: (chunk: ITransformedChunk) => {
         return set((state) => {
-            const explnSect = state.explanationSections;
+            const explnSect = [...state.explanationSections];
             
             if (chunk.type === 'newline')
                 explnSect[state.sectionIndex].type = "br";
             if (chunk.type === 'plaintext')
                 explnSect[state.sectionIndex].type = "div";
+            if (chunk.type === 'math')
+                explnSect[state.sectionIndex].type = "math";
 
             explnSect[state.sectionIndex].value += chunk.value;
             return { explanationSections: explnSect }

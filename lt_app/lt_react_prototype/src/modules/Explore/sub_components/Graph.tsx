@@ -59,7 +59,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 
 	// Knowledge State
 	const setKnowledgeTopic = useKnowledgeStore(state => state.setTopic);
-	const setExplanation = useKnowledgeStore(state => state.setExplanationBuffer);
+	const resetExplanationSections = useKnowledgeStore(state => state.resetExplanationSections);
 
 	// API State
 	const setStreaming = useStore(state => state.setStreaming);
@@ -75,13 +75,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	// Node def card state
 	const setNodeCardVisibility = useStore(state => state.setNodeCardVisibility);
 	const setNodeCardTitle = useStore(state => state.setNodeCardTitle);
-	const setNodeCardDescription = useStore(state => state.setNodeCardDescription);
 	const resetNodeCard = useStore(state => state.resetNodeCard);
 
 	// Link relationship card state
 	const toggleLinkCardVisibility = useStore(state => state.toggleLinkCardVisibility);
 	const setLinkCardTitle = useStore(state => state.setLinkCardTitle);
-	const setLinkCardDescription = useStore(state => state.setLinkCardDescription);
 	const resetLinkCard = useStore(state => state.resetLinkCard);
 
 	function clearDescriptionMode() {
@@ -180,7 +178,9 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		const descriptionClosedSub = subscribe(descriptionClosed.type, payload => {
 			if (payload.detail == true) {
 				clearDescriptionMode();
+				// Abort current controller and renew
 				nodeDefinitionAbortController.current.abort();
+				nodeDefinitionAbortController.current = new AbortController();
 			}
 		});
 
@@ -220,7 +220,6 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	});
 
 	function explantionCancellationHandler() {
-		console.log('Canceling explanation');
 		explanationAbortController.current.abort();
 	}
 
@@ -425,11 +424,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				nodeDefinitionAbortController.current = new AbortController();
 			})
 
-			setStreaming(true);
-			const description = await getNodeDefinition(
-				field, activeNode.name, parentTopic, relatedTopicString, 
-				setNodeCardDescription, setGraphBusyState, signal);
-			setStreaming(false);
+			const description = await getNodeDefinition(field, activeNode.name, parentTopic, relatedTopicString, signal);
 			
 			if (!signal.aborted) {
 				addNodeAttr({
@@ -453,8 +448,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 			const relatedTopicString = relatedTopics.length > 1 ? relatedTopics.join(', ') : null;
 			console.log(relatedTopicString);
 
-			setStreaming(true);
-			setGraphBusyState(true);
+			resetExplanationSections();
 
 			setKnowledgeTopic(activeNode.name);
 			const { signal } = explanationAbortController.current;
@@ -465,12 +459,10 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				// renew abort controller
 				explanationAbortController.current = new AbortController();
 				setKnowledgeTopic('');
-				setExplanation('');
+				resetExplanationSections();
 			})
 
-			await getExplanation(field, activeNode.name, parentTopic, setExplanation, signal);
-			setStreaming(false);
-			setGraphBusyState(false);
+			await getExplanation(field, activeNode.name, parentTopic, signal);
 		}
 	}
 
@@ -557,9 +549,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 		setLinkCardTitle(sourceNodeName, targetNodeName);
 		toggleLinkCardVisibility();
 
-		setStreaming(true);
-		const description = await getLinkRelationship(field, sourceNodeName, targetNodeName, setLinkCardDescription, setGraphBusyState);
-		setStreaming(false);
+		const description = await getLinkRelationship(field, sourceNodeName, targetNodeName);
 
 		addLinkAttr({
 			source: link.source.id,
