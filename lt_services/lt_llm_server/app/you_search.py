@@ -22,15 +22,18 @@ output_parser = StrOutputParser()
 prompt = ChatPromptTemplate.from_template(
     """
     {id}
-    Based on the context, explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
+    Based on the context, in 100 words explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
+    
     Context: {context}
     
     ----------------------------------------
     
     Additionally follow these formatting instructions:
-    The explanation shouldn't contain any titles, subtitles, or any other metadata. It should be a continuous piece of text.
-    The explanation can have multiple paragraphs for clarity.
-    Do not summarize at the end of the explanation.
+    
+    1. Mathematical notation should be formatted as LateX code enclosed by $ characters.
+    2. The explanation shouldn't contain any titles, subtitles.
+    3. The explanation can have multiple paragraphs for clarity.
+    4. Do not summarize at the end of the explanation.
     """
 )
 
