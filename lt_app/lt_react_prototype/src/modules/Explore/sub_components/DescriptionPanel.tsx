@@ -1,4 +1,4 @@
-import { RefObject, useEffect } from "react";
+import { RefObject, useEffect, useState } from "react";
 import { ImperativePanelHandle } from "react-resizable-panels";
 import { publishEvent, subscribe } from "../../../events/PubSub";
 import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
@@ -12,6 +12,8 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 	const topic = useKnowledgeStore(state => state.topic.replace(/\b\w/g, (match) => match.toUpperCase()));
 	const explanationSections = useKnowledgeStore(state => state.explanationSections);
 	const isStreaming = useStore(state => state.streaming);
+
+	const [explanation, setExplanation] = useState<JSX.Element[]>([]);
     
     useEffect(() => {
 		// Subscriptions
@@ -27,19 +29,30 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 	}, [panelRef])
 
 	useEffect(() => {
-		const data: any[][] = [[]];
 
-		explanationSections.map(section => {
-			if (section.type === 'br')
-				data.push([]);
-			else {
+		const divSections: JSX.Element[] = [];
+		let currentDiv: (JSX.Element | string)[] = [];
+
+		explanationSections.forEach(section => {
+			if (section.type === 'br') {
+				if (currentDiv.length > 0) {
+					divSections.push(<div>{currentDiv}</div>);
+					currentDiv = [];
+				}
+			} else {
 				if (section.type === 'div') {
-					data[data.length - 1].push(<div>{section.value}</div>);
+					currentDiv.push(section.value);
+				} else if (section.type === 'math') {
+					currentDiv.push(<span>{section.value}</span>);
 				}
 			}
-		})
+		});
 
-		console.log(data);
+		if (currentDiv.length > 0) {
+			divSections.push(<div>{currentDiv}</div>);
+		}
+
+		setExplanation(divSections);
 	}, [explanationSections])
 
 	function handleCancelExplanation() {
@@ -59,18 +72,11 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
                 {
 					isStreaming && explanationSections[0].value === '' ?
 					<div className="text-base self-center">Loading...</div> :
-					<div>No Data</div>
-					/* (
-						explanationSections.map((section, index) => {
-							if (section.type === 'div' || section.type === 'math') {
-								return <div id={`section_${index}`} key={index} className="text-base">
-									{ section.type === 'div' ? section.value : section.type === 'math' ? <span>{section.value}</span> : ''}
-								</div>
-							} else if (section.type === 'br') {
-								return <br key={index} />
-							}
-						})
-					) */
+					<div className="flex flex-col gap-6">
+						{
+							...explanation
+						}
+					</div>
 				}
             </div>
         </div>
