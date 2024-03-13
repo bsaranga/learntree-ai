@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
-export default function MathExp({ expression, index }: {expression: string, index: number}) {
+export default function MathExp({ expression, index }: {expression: string, index: any}) {
     
     const elementRef = useRef<HTMLSpanElement>(null);
     const katexLib = useRef((window as any).katex);
