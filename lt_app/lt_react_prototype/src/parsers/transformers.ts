@@ -6,7 +6,7 @@ export interface ITransformedChunk {
 }
 
 export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerator<ITransformedChunk> {
-    const rawChunks = []; //DEBUG ONLY
+    let rawChunks = ''; //DEBUG ONLY
     const referenceChars = ['\n', '$'];
     const charTable = {
         '$': 0,
@@ -23,11 +23,14 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
         }
     }
     
-    for await (const value of stream) {
-        rawChunks.push(value); //DEBUG ONLY
+    for await (let value of stream) {
+        rawChunks += value; //DEBUG ONLY
 
         let buffer = ''
         const outputBuffer: ITransformedChunk[] = []
+
+        if (charTable.getStreamState() === 'math')
+            value = value.replace(/\n/g, '\\n');
 
         for (const char of value) {
 
