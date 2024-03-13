@@ -33,17 +33,17 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		const divSections: JSX.Element[] = [];
 		let currentDiv: (JSX.Element | string)[] = [];
 
-		explanationSections.forEach(section => {
+		explanationSections.forEach((section, index) => {
 			if (section.type === 'br') {
 				if (currentDiv.length > 0) {
-					divSections.push(<div>{currentDiv}</div>);
+					divSections.push(<div key={index}>{currentDiv}</div>);
 					currentDiv = [];
 				}
 			} else {
 				if (section.type === 'div') {
 					currentDiv.push(section.value);
 				} else if (section.type === 'math') {
-					currentDiv.push(<span>{section.value}</span>);
+					currentDiv.push(<span key={index}>{section.value}</span>);
 				}
 			}
 		});

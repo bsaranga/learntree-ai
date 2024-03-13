@@ -30,17 +30,18 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
         const outputBuffer: ITransformedChunk[] = []
 
         for (const char of value) {
-            charTable.updateState(char)
 
             if (!referenceChars.includes(char)) {
                 buffer += char
             } else if (buffer !== '') {
                 outputBuffer.push({ type: charTable.getStreamState(), value: buffer })
                 buffer = ''
-            } else if (char === '\n') {
+            } else if (charTable.getStreamState() != 'math' && char === '\n') {
                 if (outputBuffer[outputBuffer.length - 1]?.type !== 'newline')
                     outputBuffer.push({ type: 'newline', value: '\n' })
             }
+
+            charTable.updateState(char)
         }
 
         if (buffer !== '')

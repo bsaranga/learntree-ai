@@ -1,7 +1,7 @@
 import { transformer, ITransformedChunk } from '../src/parsers/transformers'
 import { test, expect } from 'vitest'
 import streamer from './testUtils'
-import { pockels } from '../data/sample_llm_stream_chunks/Explanations'
+import { electric_fields_1, pockels } from '../data/sample_llm_stream_chunks/Explanations'
 
 test('Streamer outputs all chunks of data', async () => {
     const dataToBeStreamed = ['chunk1', 'chunk2', 'chunk3']
@@ -68,6 +68,39 @@ test('Streamer detects newlines and plaintext', async () => {
         { type: 'plaintext', value: 'Math' },
         { type: 'plaintext', value: 'em' },
         { type: 'plaintext', value: 'atically' },
+    ]
+
+    for await (const chunk of stream) {
+        streamedData.push(chunk)
+    }
+
+    expect(streamedData).toEqual(expectedData)
+})
+
+test('Streamer detects math', async () => {
+    const dataToBeStreamed = electric_fields_1;
+
+    const stream = transformer(streamer(dataToBeStreamed))
+    const streamedData: ITransformedChunk[] = []
+    const expectedData: ITransformedChunk[] = [
+        { type: 'plaintext', value: 'An' },
+        { type: 'plaintext', value: ' electric' },
+        { type: 'plaintext', value: ' field' },
+        { type: 'plaintext', value: ',' },
+        { type: 'plaintext', value: ' den' },
+        { type: 'plaintext', value: 'oted' },
+        { type: 'plaintext', value: ' as' },
+        { type: 'plaintext', value: ' ' },
+        { type: 'math', value: '\\\\' },
+        { type: 'math', value: 'vec' },
+        { type: 'math', value: '{' },
+        { type: 'math', value: 'E' },
+        { type: 'math', value: '}' },
+        { type: 'plaintext', value: ',' },
+        { type: 'plaintext', value: ' is' },
+        { type: 'plaintext', value: ' a' },
+        { type: 'plaintext', value: ' vector' },
+        { type: 'plaintext', value: ' field' },
     ]
 
     for await (const chunk of stream) {
