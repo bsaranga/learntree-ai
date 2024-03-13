@@ -10,9 +10,11 @@ import { Input } from "../UtilComponents/Input";
 import ContextMenu from "../UtilComponents/ContextMenu";
 import DescriptionCard from "../UtilComponents/DescriptionCard";
 import Draggable from "../UtilComponents/Draggable";
+import MathExp from "../UtilComponents/MathExp";
 
 export default function DesignSystem() {
 	document.title = "Design System";
+
 	const [busyState, setBusyState] = useState(false);
 	const draggableContainer = useRef<HTMLDivElement | null>(null);
 	const [draggableContainerBoundary, setDraggableContainerBoundary] = useState<DOMRect | undefined>(draggableContainer.current?.getBoundingClientRect());
@@ -329,6 +331,7 @@ export default function DesignSystem() {
 						</Draggable>
 					</div>
 				</div>
+				<MathExp index={1} expression={"n = \\frac{c}{v}"}/>
 			</div>
 		</div>
 	);

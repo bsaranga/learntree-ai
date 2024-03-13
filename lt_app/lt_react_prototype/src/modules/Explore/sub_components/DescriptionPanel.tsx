@@ -5,6 +5,7 @@ import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../.
 import useKnowledgeStore from "../../../stores/knowledgeStore";
 import useStore from "../../../stores/store";
 import Buttton from "../../../components/UtilComponents/Button";
+import MathExp from "../../../components/UtilComponents/MathExp";
 
 export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<ImperativePanelHandle>}) {
 
@@ -43,7 +44,7 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 				if (section.type === 'div') {
 					currentDiv.push(section.value);
 				} else if (section.type === 'math') {
-					currentDiv.push(<span key={index}>{section.value}</span>);
+					currentDiv.push(<MathExp expression={section.value} index={index} />);
 				}
 			}
 		});
@@ -72,11 +73,7 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
                 {
 					isStreaming && explanationSections[0].value === '' ?
 					<div className="text-base self-center">Loading...</div> :
-					<div className="flex flex-col gap-6">
-						{
-							...explanation
-						}
-					</div>
+					<div className="flex flex-col gap-6 leading-6">{...explanation}</div>
 				}
             </div>
         </div>
