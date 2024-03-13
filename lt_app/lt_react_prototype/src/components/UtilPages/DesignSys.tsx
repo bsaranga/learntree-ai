@@ -5,7 +5,7 @@ import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
 import Spinner from "../UtilComponents/Spinner";
 import Toast from "../UtilComponents/Toast";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "../UtilComponents/Input";
 import ContextMenu from "../UtilComponents/ContextMenu";
 import DescriptionCard from "../UtilComponents/DescriptionCard";
