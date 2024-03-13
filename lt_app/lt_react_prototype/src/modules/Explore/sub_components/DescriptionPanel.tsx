@@ -5,6 +5,7 @@ import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../.
 import useKnowledgeStore from "../../../stores/knowledgeStore";
 import useStore from "../../../stores/store";
 import Buttton from "../../../components/UtilComponents/Button";
+import MathExp from "../../../components/UtilComponents/MathExp";
 
 export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<ImperativePanelHandle>}) {
 
@@ -43,7 +44,7 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 				if (section.type === 'div') {
 					currentDiv.push(section.value);
 				} else if (section.type === 'math') {
-					currentDiv.push(<span className="rounded-sm ring-1 ring-slate-100 shadow-md px-[4px] py-[1.5px]" key={index}>{section.value}</span>);
+					currentDiv.push(<MathExp expression={section.value} index={index} />);
 				}
 			}
 		});
