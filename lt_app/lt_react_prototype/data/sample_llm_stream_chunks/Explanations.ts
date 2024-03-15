@@ -216,3 +216,22 @@ export const photon_energy_2 = [
     " photon",
     ".",
 ]
+
+export const photon_energy_double_dollar = [
+    " the",
+    " formula",
+    " $$",
+    "E",
+    " =",
+    " h",
+    "\\\n",
+    "u",
+    "$$,",
+    " where",
+    " $",
+    "E",
+    "$",
+    " is",
+    " the",
+    " energy",
+]

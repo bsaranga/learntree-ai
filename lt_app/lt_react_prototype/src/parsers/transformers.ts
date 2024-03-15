@@ -10,15 +10,27 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
     const referenceChars = ['\n', '$'];
     const charTable = {
         '$': 0,
+        singleNotation: false,
+        decrement: false,
         updateState: function (char: string) {
-            if (char === '$' && this['$'] < 1) {
+            if (this['$'] === 2 || (this.singleNotation && this['$'] === 1))
+                this.decrement = true;
+
+            if (this['$'] === 1 && char != '$')
+                this.singleNotation = true;
+
+            if (!this.decrement && !this.singleNotation && char === '$' && this['$'] < 2) {
                 this['$'] += 1;
-            } else if (char === '$' && this['$'] > 0) {
+            } else if (this.decrement && char === '$' && this['$'] > 0) {
                 this['$'] -= 1;
+                if (this['$'] === 0) {
+                    this.singleNotation = false;
+                    this.decrement = false;
+                }
             }
         },
         getStreamState(): ITextType {
-            if (this['$'] === 1) return 'math'
+            if (this['$'] > 0) return 'math'
             else return 'plaintext'
         }
     }
