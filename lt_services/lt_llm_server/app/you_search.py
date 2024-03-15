@@ -26,33 +26,18 @@ classification_prompt = ChatPromptTemplate.from_template(
     """
 )
 
-standard_prompt = ChatPromptTemplate.from_template(
-    """
-    You are a helpful agent that will generate explanations of academic topics. Please follow the following instructions:
-    1. The explanation shouldn't contain any titles, subtitles.
-    2. The explanation should have multiple paragraphs for clarity.
-    3. Do not summarize or conclude at the end of the explanation.
-    4. Do not include any mathematical notation.
-    
-    Based on the context explain in 200 words {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
-    
-    Context: {context}
-    """
-)
-
-eqn_prompt = ChatPromptTemplate.from_template(
-    """
-    You are a helpful agent that will generate explanations of academic topics. Please follow the following instructions:
-    1. Always include mathematical equations and expressions as LateX code enclosed by a single $ character.
-    2. The explanation shouldn't contain any titles, subtitles.
+system_message = """You are a helpful assistant that will generate explanations for academic topics based on given contexts. Please follow the following instructions:
+    1. ALWAYS format all mathematical equations and expressions as LateX code enclosed by a $ character.
+    2. The explanation should not contain any titles, subtitles.
     3. The explanation should have multiple paragraphs for clarity.
-    4. Do not summarize or conclude at the end of the explanation.
+    4. Do not write a conclusion at the end.
+    5. Limit the response to about 200 words."""
     
-    Based on the context explain in 200 words {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
+human_message = """Based on the context explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
     
-    Context: {context}
-    """
-)
+    Context: {context}"""
+    
+improved_prompt = ChatPromptTemplate.from_messages([("system", system_message), ("human", human_message)])
 
 compression_retreiver = ContextualCompressionRetriever(base_compressor=CohereRerank(top_n=5), base_retriever=retriever)
 
@@ -65,16 +50,15 @@ def format_docs(docs):
 
 def router(info):
     if "yes" in info["classification"]:
-        return eqn_prompt
+        return "eqn_prompt"
     else:
-        return standard_prompt
+        return "standard_prompt"
 
-classification_chain = classification_prompt | model | output_parser | lower_case
+#classification_chain = classification_prompt | model | output_parser | lower_case
 
-chosen_chain = { "classification": classification_chain, "topic": lambda x: x["topic"], "field": lambda x: x["field"], "parentTopic": lambda x: x["parentTopic"], "context": lambda x: x["context"] } | RunnableLambda(router)
+#chosen_chain = { "classification": classification_chain, "topic": lambda x: x["topic"], "field": lambda x: x["field"], "parentTopic": lambda x: x["parentTopic"], "context": lambda x: x["context"] } | RunnableLambda(router)
 
 YouSearchChain = (RunnablePassthrough.assign( context=(lambda x: f"explain {x['topic']} related to {x['parentTopic']} and {x['field']}") | compression_retreiver | format_docs) 
-            | chosen_chain
+            | improved_prompt
             | model
-            | output_parser
-        )
+            | output_parser)
