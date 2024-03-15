@@ -216,3 +216,41 @@ export const photon_energy_2 = [
     " photon",
     ".",
 ]
+
+export const photon_energy_double_dollar = [
+    " the",
+    " formula",
+    " $$",
+    "E",
+    " =",
+    " h",
+    "\\\n",
+    "u",
+    "$$,",
+    " where",
+    " $",
+    "E",
+    "$",
+    " is",
+    " the",
+    " energy",
+]
+
+// TEST FOR THIS
+export const field_equations = [
+    "The equations ",
+    "can be ",
+    "written compactly ",
+    "as:",
+    "$$\n",
+    "G_{\\mu\\nu}",
+    " + \\Lambda g_{\\mu\\nu}",
+    " = \\frac{8 \\pi G}{c^4} T_{\\mu\\nu}",
+    "\n$$",
+    "Here, ",
+    "$\\Lambda$",
+    " is",
+    " the",
+    " cosmological",
+    " constant"
+]

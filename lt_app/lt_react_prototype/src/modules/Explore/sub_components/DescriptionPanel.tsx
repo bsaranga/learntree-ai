@@ -6,6 +6,7 @@ import useKnowledgeStore from "../../../stores/knowledgeStore";
 import useStore from "../../../stores/store";
 import Buttton from "../../../components/UtilComponents/Button";
 import MathExp from "../../../components/UtilComponents/MathExp";
+import { v4 as uuidv4 } from 'uuid';
 
 export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<ImperativePanelHandle>}) {
 
@@ -34,23 +35,23 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		const divSections: JSX.Element[] = [];
 		let currentDiv: (JSX.Element | string)[] = [];
 
-		explanationSections.forEach((section, index) => {
+		explanationSections.forEach(section => {
 			if (section.type === 'br') {
 				if (currentDiv.length > 0) {
-					divSections.push(<div key={index}>{currentDiv}</div>);
+					divSections.push(<div key={uuidv4()}>{currentDiv}</div>);
 					currentDiv = [];
 				}
 			} else {
 				if (section.type === 'div') {
 					currentDiv.push(section.value);
 				} else if (section.type === 'math') {
-					currentDiv.push(<MathExp expression={section.value} index={index} />);
+					currentDiv.push(<MathExp expression={section.value} index={uuidv4()} />);
 				}
 			}
 		});
 
 		if (currentDiv.length > 0) {
-			divSections.push(<div>{currentDiv}</div>);
+			divSections.push(<div key={uuidv4()}>{currentDiv}</div>);
 		}
 
 		setExplanation(divSections);
