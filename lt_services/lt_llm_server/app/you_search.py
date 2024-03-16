@@ -2,9 +2,8 @@ from dotenv import load_dotenv
 from langchain_community.retrievers.you import YouRetriever
 from langchain_openai.chat_models import ChatOpenAI
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough, RunnableLambda
+from langchain_core.runnables import RunnableParallel
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_anthropic import ChatAnthropic
 from langchain.retrievers.document_compressors import CohereRerank
 from langchain.retrievers import ContextualCompressionRetriever
 
@@ -19,27 +18,31 @@ model = ChatOpenAI(model="gpt-4-1106-preview")
 # set up output parser
 output_parser = StrOutputParser()
 
-classification_prompt = ChatPromptTemplate.from_template(
-    """
-    Will an explanation about {topic} and {parentTopic} with respect to {field} contain any mathematical equations?
-    Respond with only `yes` or `no`.
-    """
-)
+compression_retreiver = ContextualCompressionRetriever(base_compressor=CohereRerank(top_n=5), base_retriever=retriever)
 
-system_message = """You are a helpful assistant that will generate explanations for academic topics based on given contexts. Please follow the following instructions:
-    1. ALWAYS format all mathematical equations and expressions as LateX code enclosed by a $ character.
+def get_prompt(params):
+    
+    system_message_1 = """You are a helpful assistant that will generate explanations for academic topics based on a given context. Please follow these instructions:
+    1. The explanation should not contain any titles, subtitles.
+    2. The explanation should have multiple paragraphs for clarity.
+    3. Do not write a conclusion at the end.
+    4. Limit the explanation to about 100 words."""
+    
+    system_message_2 = """You are a helpful assistant that will generate explanations for academic topics based on a given context. Please follow these instructions:
+    1. ALWAYS format mathematical equations and expressions as LateX markdown between $ characters.
     2. The explanation should not contain any titles, subtitles.
     3. The explanation should have multiple paragraphs for clarity.
     4. Do not write a conclusion at the end.
-    5. Limit the response to about 200 words."""
+    5. Limit the explanation to about 100 words."""
     
-human_message = """Based on the context explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
+    human_message = """Based on the context explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
     
     Context: {context}"""
     
-improved_prompt = ChatPromptTemplate.from_messages([("system", system_message), ("human", human_message)])
-
-compression_retreiver = ContextualCompressionRetriever(base_compressor=CohereRerank(top_n=5), base_retriever=retriever)
+    if "yes" in params["include_math"]:
+        ChatPromptTemplate.from_messages([("system", system_message_2), ("human", human_message)])
+        
+    return ChatPromptTemplate.from_messages([("system", system_message_1), ("human", human_message)])
 
 def lower_case(output: str):
     return output.strip().lower().replace(".", "")
@@ -48,17 +51,15 @@ def format_docs(docs):
     context = "\n\n".join(f"description: [{doc.page_content}],\nurl:[{doc.metadata['url']}]" for doc in docs)
     return context
 
-def router(info):
-    if "yes" in info["classification"]:
-        return "eqn_prompt"
-    else:
-        return "standard_prompt"
-
-#classification_chain = classification_prompt | model | output_parser | lower_case
-
-#chosen_chain = { "classification": classification_chain, "topic": lambda x: x["topic"], "field": lambda x: x["field"], "parentTopic": lambda x: x["parentTopic"], "context": lambda x: x["context"] } | RunnableLambda(router)
-
-YouSearchChain = (RunnablePassthrough.assign( context=(lambda x: f"explain {x['topic']} related to {x['parentTopic']} and {x['field']}") | compression_retreiver | format_docs) 
-            | improved_prompt
-            | model
-            | output_parser)
+YouSearchChain = (
+    RunnableParallel(
+        topic = lambda x: x["topic"],
+        parentTopic = lambda x: x["parentTopic"],
+        field = lambda x: x["field"],
+        context = (lambda x: f"explain {x['topic']} related to {x['parentTopic']} and {x['field']}") | compression_retreiver | format_docs,
+        include_math = (lambda x: f"is there a chance of seeing mathematical notation in an explanation about {x['topic']} related to {x['parentTopic']} and {x['field']}? respond with only 'yes' or 'no'") | model | output_parser | lower_case
+    )
+    | get_prompt
+    | model
+    | output_parser
+)
