@@ -37,12 +37,31 @@ def get_prompt(params):
     
     human_message = """Based on the context explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
     
-    Context: {context}"""
+    Context: {context}
+    
+    ------------------
+    
+    Finally, include citations and references to the sources you used to generate the explanation. Follow the format below:
+    
+    %Start_Citations%
+    {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
+    {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
+    {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
+    ...
+    %End_Citations%
+    
+    %Start_References%
+    {{'site_title': 'title of the source', 'url': 'url to the source'}},
+    {{'site_title': 'title of the source', 'url': 'url to the source'}},
+    {{'site_title': 'title of the source', 'url': 'url to the source'}},
+    ...
+    %End_References%
+    """
     
     if "yes" in params["include_math"]:
-        ChatPromptTemplate.from_messages([("system", system_message_2), ("human", human_message)])
-        
-    return ChatPromptTemplate.from_messages([("system", system_message_1), ("human", human_message)])
+        return ChatPromptTemplate.from_messages([("system", system_message_2), ("human", human_message)])
+    else:     
+        return ChatPromptTemplate.from_messages([("system", system_message_1), ("human", human_message)])
 
 def lower_case(output: str):
     return output.strip().lower().replace(".", "")
