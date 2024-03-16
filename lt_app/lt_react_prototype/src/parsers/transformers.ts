@@ -12,25 +12,35 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
         '$': 0,
         limit: 2,
         decrement: false,
-        updateState: function (char: string) {
-            if (this['$'] === this.limit)
-                this.decrement = true;
+        characters: {
+            '$': {
+                count: 0,
+                limit: 2,
+                decrement: false,
+                update: function (char: string) {
+                    if (this.count === this.limit)
+                    this.decrement = true;
 
-            if (this['$'] === 1 && char != '$')
-                this.limit = 1;
+                    if (this.count === 1 && char != '$')
+                        this.limit = 1;
 
-            if (!this.decrement && char === '$' && this['$'] < this.limit) {
-                this['$'] += 1;
-            } else if (this.decrement && char === '$' && this['$'] > 0) {
-                this['$'] -= 1;
-                if (this['$'] === 0) {
-                    this.limit = 2;
-                    this.decrement = false;
+                    if (!this.decrement && char === '$' && this.count < this.limit) {
+                        this.count += 1;
+                    } else if (this.decrement && char === '$' && this.count > 0) {
+                        this.count -= 1;
+                        if (this.count === 0) {
+                            this.limit = 2;
+                            this.decrement = false;
+                        }
+                    }
                 }
             }
         },
+        updateState: function (char: string) {
+            this.characters['$'].update(char)
+        },
         getStreamState(): ITextType {
-            if (this['$'] > 0) return 'math'
+            if (this.characters['$'].count > 0) return 'math'
             else return 'plaintext'
         }
     }
