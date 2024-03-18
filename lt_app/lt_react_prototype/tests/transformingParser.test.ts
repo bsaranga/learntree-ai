@@ -1,7 +1,7 @@
 import { transformer, ITransformedChunk } from '../src/parsers/transformers'
 import { test, expect } from 'vitest'
 import streamer from './testUtils'
-import { electric_fields_1, photon_energy, photon_energy_double_dollar, pockels } from '../data/sample_llm_stream_chunks/Explanations'
+import { citations_example, electric_fields_1, photon_energy, photon_energy_double_dollar, pockels } from '../data/sample_llm_stream_chunks/Explanations'
 
 test('Streamer outputs all chunks of data', async () => {
     const dataToBeStreamed = ['chunk1', 'chunk2', 'chunk3']
@@ -161,6 +161,34 @@ test('Streamer detects math within double dollar', async () => {
         { type: 'plaintext', value: ' is' },
         { type: 'plaintext', value: ' the' },
         { type: 'plaintext', value: ' energy' }
+    ]
+
+    for await (const chunk of stream) {
+        streamedData.push(chunk)
+    }
+
+    expect(streamedData).toEqual(expectedData)
+})
+
+test('Streamer detects citations', async () => {
+    const dataToBeStreamed = citations_example;
+
+    const stream = transformer(streamer(dataToBeStreamed))
+    const streamedData: ITransformedChunk[] = []
+    const expectedData: ITransformedChunk[] = [
+        { type: 'plaintext', value: ' Roman' },
+        { type: 'plaintext', value: ' liberty' },
+        { type: 'plaintext', value: '.' },
+        { type: 'newline', value: "" },
+        { type: 'newline', value: "" },
+        { type: 'citation', value: {
+            "cited_text": "'Julius Caesar was ...",
+            "url": "'https://en.wikipedia.org/wiki/Assassination_of_Julius_Caesar'"
+        }},
+        { type: 'citation', value: {
+            "cited_text": " 'According to Suetonius, ...",
+            "url": " 'https://en.wikipedia.org/wiki/Assassination_of_Julius_Caesar'"
+        }},
     ]
 
     for await (const chunk of stream) {

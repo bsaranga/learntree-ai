@@ -1,8 +1,8 @@
-export type IChunkType = 'plaintext' | 'newline' | 'math'
+export type IChunkType = 'plaintext' | 'newline' | 'math' | 'citation'
 
 export interface ITransformedChunk {
     type: IChunkType,
-    value: string
+    value: string | object
 }
 
 export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerator<ITransformedChunk> {
