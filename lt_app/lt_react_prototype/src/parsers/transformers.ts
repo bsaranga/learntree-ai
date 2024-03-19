@@ -37,9 +37,18 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
             '%': {
                 count: 0,
                 outerRef: null,
+                jsonBuffer: "",
+                jsonMode: false,
                 update: function (char: string) {
-                    if (this.outerRef.outputBuffer.length > 0)
-                        console.log(this.outerRef.outputBuffer)
+                    if (char.includes('{') || this.jsonMode) {
+                        if (char.includes('}')) {
+                            const split = char.split('}');
+                            this.jsonBuffer += `${split[0]}}`;
+                        }
+                        this.jsonBuffer += char;
+                        if (!this.jsonMode)
+                            this.jsonMode = true;
+                    }
                 }
             }
         },
