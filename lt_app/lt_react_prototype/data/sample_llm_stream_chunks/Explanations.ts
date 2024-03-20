@@ -257,14 +257,8 @@ export const field_equations = [
 
 // WITH CITATIONS AND REFS
 export const citations_example = [
-    " Roman",
-    " liberty",
-    ".\n\n",
-    "%",
-    "Start",
-    "_C",
-    "itations",
-    "%\n",
+    "%%",
+    "\n",
     "{'",
     "c",
     "ited",
@@ -308,10 +302,10 @@ export const citations_example = [
     " S",
     "uet",
     "on",
-    "ius",
+    "ius'",
     ",",
     " ...",
-    "url",
+    "'url",
     "':",
     " '",
     "https",
@@ -333,8 +327,5 @@ export const citations_example = [
     "esar",
     "'},\n",
     "%",
-    "End",
-    "_C",
-    "itations",
     "%\n\n"
 ]

@@ -6,22 +6,26 @@ export interface ITransformedChunk {
 }
 
 export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerator<ITransformedChunk> {
-    let rawChunks = ''; //DEBUG ONLY
+    const rawChunks = []; //DEBUG ONLY
     const state = {
         buffer: "" as string,
         outputBuffer: [] as ITransformedChunk[],
         referenceChars: ['\n', '$', '%'],
+        jsonMode: false,
         characters: {
             '$': {
                 count: 0,
                 limit: 2,
                 decrement: false,
                 update: function (char: string) {
-                    if (this.count === this.limit)
-                    this.decrement = true;
+                    if (this.count === this.limit) {
+                        this.decrement = true;
+                    }
 
-                    if (this.count === 1 && char != '$')
+                    // Not a double dollar scenario
+                    if (this.count === 1 && char != '$') {
                         this.limit = 1;
+                    }
 
                     if (!this.decrement && char === '$' && this.count < this.limit) {
                         this.count += 1;
@@ -36,18 +40,42 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
             },
             '%': {
                 count: 0,
+                mode: '',
+                limit: 3,
                 outerRef: null,
-                jsonBuffer: "",
-                jsonMode: false,
+                decrement: false,
                 update: function (char: string) {
-                    if (char.includes('{') || this.jsonMode) {
-                        if (char.includes('}')) {
-                            const split = char.split('}');
-                            this.jsonBuffer += `${split[0]}}`;
+                    if (this.count === this.limit) {
+                        this.decrement = true;
+                    }
+
+                    // Not a triple percentage scenario
+                    if (this.count === 2 && char != '%') {
+                        this.limit = 2;
+                    }
+
+                    if (!this.decrement && char === '%' && this.count < this.limit) {
+                        this.count += 1;
+
+                        // set the mode based on the count
+                        switch (this.count) {
+                            case 2:
+                                this.outerRef.jsonMode = true;
+                                this.mode = 'citation_mode';
+                                break;
+                            case 3:
+                                this.outerRef.jsonMode = true;
+                                this.mode = 'reference_mode'
+                                break;
                         }
-                        this.jsonBuffer += char;
-                        if (!this.jsonMode)
-                            this.jsonMode = true;
+                    } else if (this.decrement && char === '%' && this.count > 0) {
+                        this.count -= 1;
+                        // reset state
+                        if (this.count === 0) {
+                            this.limit = 3;
+                            this.decrement = false;
+                            this.outerRef.jsonMode = false;
+                        }
                     }
                 }
             }
@@ -73,7 +101,7 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
     
     for await (let value of stream) {
 
-        rawChunks += value; //DEBUG ONLY
+        rawChunks.push(value); //DEBUG ONLY
 
         state.nextIter();
 
@@ -82,12 +110,12 @@ export async function* transformer(stream: AsyncGenerator<string>): AsyncGenerat
 
         for (const char of value) {
 
-            if (!state.referenceChars.includes(char)) {
+            if (!state.referenceChars.includes(char) && !state.jsonMode) {
                 state.buffer += char
-            } else if (state.buffer !== '') {
+            } else if (state.buffer !== '' && !state.jsonMode) {
                 state.outputBuffer.push({ type: state.getChunkType(), value: state.buffer })
                 state.buffer = ''
-            } else if (state.getChunkType() != 'math' && char === '\n') {
+            } else if (state.getChunkType() != 'math' && char === '\n' && !state.jsonMode) {
                 if (state.outputBuffer[state.outputBuffer.length - 1]?.type !== 'newline')
                     state.outputBuffer.push({ type: 'newline', value: '\n' })
             }
