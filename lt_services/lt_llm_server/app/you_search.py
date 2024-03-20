@@ -41,21 +41,23 @@ def get_prompt(params):
     
     ------------------
     
-    Finally, include citations and references to the sources you used to generate the explanation. Follow the format below:
+    Finally, include citations and references to the sources you used to generate the explanation. Follow the format and instructions below:
     
-    %Start_Citations%
+    Citations should be between double percentage symbols like this:
+    %%
     {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
     {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
     {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
     ...
-    %End_Citations%
+    %%
     
-    %Start_References%
+    References should be between triple percentage symbols like this:
+    %%%
     {{'site_title': 'title of the source', 'url': 'url to the source'}},
     {{'site_title': 'title of the source', 'url': 'url to the source'}},
     {{'site_title': 'title of the source', 'url': 'url to the source'}},
     ...
-    %End_References%
+    %%%
     """
     
     if "yes" in params["include_math"]:
