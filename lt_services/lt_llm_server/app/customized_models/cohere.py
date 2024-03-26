@@ -19,7 +19,7 @@ from langchain_core.messages import (
 )
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
 
-from langchain_community.llms.cohere import BaseCohere
+from customized_models.llmbase.cohere import BaseCohere
 
 
 def get_role(message: BaseMessage) -> str:
@@ -47,7 +47,7 @@ def get_role(message: BaseMessage) -> str:
 def get_cohere_chat_request(
     messages: List[BaseMessage],
     *,
-    connectors: Optional[List[Dict[str, str]]] = None,
+    connectors: Optional[List[Dict[str, str]]] = [{"id": "web-search"}],
     **kwargs: Any,
 ) -> Dict[str, Any]:
     """Get the request for the Cohere chat API.
@@ -73,6 +73,7 @@ def get_cohere_chat_request(
     )
     kwargs.pop("source_documents", None)
     maybe_connectors = connectors if documents is None else None
+    print(connectors)
 
     # by enabling automatic prompt truncation, the probability of request failure is
     # reduced with minimal impact on response quality
@@ -143,8 +144,11 @@ class ChatCohere(BaseChatModel, BaseCohere):
     ) -> Iterator[ChatGenerationChunk]:
         request = get_cohere_chat_request(messages, **self._default_params, **kwargs)
         stream = self.client.chat(**request, stream=True)
-        print(self.temperature)
         for data in stream:
+            if data.event_type == "search-queries-generation":
+                print(data)
+            if data.event_type == "search-results":
+                print(data)
             if data.event_type == "text-generation":
                 delta = data.text
                 chunk = ChatGenerationChunk(message=AIMessageChunk(content=delta))
