@@ -43,21 +43,17 @@ def get_prompt(params):
     
     Finally, include citations and references to the sources you used to generate the explanation. Follow the format and instructions below:
     
-    Citations should be between double percentage symbols like this:
+    First generate the citations as a list of JSON objects, next generate the references as a list of JSON objects. All between double percentage symbols.
     %%
     {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
     {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
     {{'cited_text': 'cited text from the generated explanation', 'url': 'url to the source']}},
     ...
-    %%
-    
-    References should be between triple percentage symbols like this:
-    %%%
     {{'site_title': 'title of the source', 'url': 'url to the source'}},
     {{'site_title': 'title of the source', 'url': 'url to the source'}},
     {{'site_title': 'title of the source', 'url': 'url to the source'}},
     ...
-    %%%
+    %%
     """
     
     if "yes" in params["include_math"]:
