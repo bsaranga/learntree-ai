@@ -143,7 +143,7 @@ class ChatCohere(BaseChatModel, BaseCohere):
     ) -> Iterator[ChatGenerationChunk]:
         request = get_cohere_chat_request(messages, **self._default_params, **kwargs)
         stream = self.client.chat(**request, stream=True)
-
+        print(self.temperature)
         for data in stream:
             if data.event_type == "text-generation":
                 delta = data.text
