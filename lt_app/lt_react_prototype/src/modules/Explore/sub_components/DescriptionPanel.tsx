@@ -1,13 +1,14 @@
 import { RefObject, useEffect, useState } from "react";
 import { ImperativePanelHandle } from "react-resizable-panels";
 import { publishEvent, subscribe } from "../../../events/PubSub";
-import { cancelExplanation, contextMenuActions, onContextMenuAction } from "../../../events/TypedEvents";
+import { cancelExplanation, contextMenuActions, doneExplanation, onContextMenuAction } from "../../../events/TypedEvents";
 import useKnowledgeStore from "../../../stores/knowledgeStore";
 import useStore from "../../../stores/store";
 import Buttton from "../../../components/UtilComponents/Button";
 import MathExp from "../../../components/UtilComponents/MathExp";
 import { v4 as uuidv4 } from 'uuid';
 import DescriptionMessage from "./DescriptionMessage";
+import { Search, WebSearchResultDTO } from "../../../services/webSearchService";
 
 export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<ImperativePanelHandle>}) {
 
@@ -17,6 +18,8 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 	const isStreaming = useStore(state => state.streaming);
 
 	const [explanation, setExplanation] = useState<JSX.Element[]>([]);
+	const [isDoneExplanation, setDoneExplanation] = useState<boolean>(false);
+	const [webSearchResults, setWebSearchResults] = useState<WebSearchResultDTO[]>([]);
     
     useEffect(() => {
 		// Subscriptions
@@ -26,8 +29,13 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 			}
 		})
 
+		const doneExplanationSub = subscribe(doneExplanation.type, () => {
+			setDoneExplanation(true);
+		})
+
 		return () => {
 			contextMenuActionSub.unsubscribe();
+			doneExplanationSub.unsubscribe();
 		}
 	}, [panelRef])
 
@@ -58,6 +66,14 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		setExplanation(divSections);
 	}, [explanationSections])
 
+	useEffect(() => {
+		if (isDoneExplanation) {
+			Search(topic).then(searchResults => {
+				setWebSearchResults(searchResults);
+			})
+		}
+	}, [isDoneExplanation, topic])
+
 	function handleCancelExplanation() {
 		publishEvent(cancelExplanation);
 		panelRef.current?.collapse();
@@ -82,6 +98,17 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 					<div className="flex flex-col gap-6 leading-6">{...explanation}</div>
 				}
             </div>
+			<div className="font-semibold mt-8 mb-4">References</div>
+			<div className="flex flex-col gap-3">
+				{
+					webSearchResults.map((result, index) => {
+						return <div key={index} className="ring-2 ring-blue-100 p-2 rounded-sm">
+							<div className="text-xs">{result.title}</div>
+							<a href={result.url} className="text-sm text-blue-600 visited:text-purple-800">{result.url}</a>
+						</div>
+					})
+				}
+			</div>
         </div>
     )
 }
