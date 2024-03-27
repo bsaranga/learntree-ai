@@ -98,17 +98,22 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 					<div className="flex flex-col gap-6 leading-6">{...explanation}</div>
 				}
             </div>
-			<div className="font-semibold mt-8 mb-4">References</div>
-			<div className="flex flex-col gap-3">
-				{
-					webSearchResults.map((result, index) => {
-						return <div key={index} className="ring-2 ring-blue-100 p-2 rounded-sm">
-							<div className="text-xs">{result.title}</div>
-							<a href={result.url} className="text-sm text-blue-600 visited:text-purple-800">{result.url}</a>
-						</div>
-					})
-				}
-			</div>
+			{
+				webSearchResults.length > 0 &&
+				<>
+					<div className="font-semibold mt-8 mb-4">References</div>
+					<div className="flex flex-col gap-3">
+						{
+							webSearchResults.map((result, index) => {
+								return <div key={index} className="ring-2 ring-blue-100 p-2 rounded-sm">
+									<div className="text-xs">{result.title}</div>
+									<a href={result.url} className="text-sm text-blue-600 visited:text-purple-800">{result.url}</a>
+								</div>
+							})
+						}
+					</div>
+				</>
+			}
         </div>
     )
 }
