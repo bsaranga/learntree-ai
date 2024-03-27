@@ -5,7 +5,6 @@ relationshipPrompt = ChatPromptTemplate.from_template(
     Explain the conceptual relationship between {source} and {target} with respect to the field of {field}. 
     Do not repeat the field in the response.
     Limit the response to 35 words or less.
-    In your response enclose any concept, topic, or entity with underscores.
     """
 )
 
