@@ -19,9 +19,12 @@ model = ChatCohere(model="command-r", temperature=0.1, connectors=[{"id": "web-s
 rag = CohereRagRetriever(llm=model)
 
 def _pretty_print(docs):
+    all_meta_data = []
     for doc in docs:
-        print(doc.metadata)
-        print("\n\n" + doc.page_content)
-        print("\n\n" + "-" * 30 + "\n\n")
+        all_meta_data.append(doc.metadata)
+        #print("\n\n" + doc.page_content)
+        #print("\n\n" + "-" * 30 + "\n\n")
+    return all_meta_data[:-1]
         
-_pretty_print(rag.get_relevant_documents("In 10 words explain angular momentum in the context of theoretical physics"))
+docs = _pretty_print(rag.get_relevant_documents("In 10 words explain angular momentum in the context of theoretical physics"))
+print(docs)

@@ -73,7 +73,6 @@ def get_cohere_chat_request(
     )
     kwargs.pop("source_documents", None)
     maybe_connectors = connectors if documents is None else None
-    print(connectors)
 
     # by enabling automatic prompt truncation, the probability of request failure is
     # reduced with minimal impact on response quality
@@ -145,10 +144,6 @@ class ChatCohere(BaseChatModel, BaseCohere):
         request = get_cohere_chat_request(messages, **self._default_params, **kwargs)
         stream = self.client.chat(**request, stream=True)
         for data in stream:
-            if data.event_type == "search-queries-generation":
-                print(data)
-            if data.event_type == "search-results":
-                print(data)
             if data.event_type == "text-generation":
                 delta = data.text
                 chunk = ChatGenerationChunk(message=AIMessageChunk(content=delta))
