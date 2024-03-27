@@ -462,7 +462,11 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				resetExplanationSections();
 			})
 
-			await getExplanation(field, activeNode.name, parentTopic, signal);
+			// MVP FAKE
+			const _to_id = setTimeout(async () => {
+				await getExplanation(field, activeNode.name, parentTopic, signal);
+				clearTimeout(_to_id)
+			}, 5000);
 		}
 	}
 

@@ -7,6 +7,7 @@ import useStore from "../../../stores/store";
 import Buttton from "../../../components/UtilComponents/Button";
 import MathExp from "../../../components/UtilComponents/MathExp";
 import { v4 as uuidv4 } from 'uuid';
+import DescriptionMessage from "./DescriptionMessage";
 
 export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<ImperativePanelHandle>}) {
 
@@ -71,9 +72,13 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 			}
             <div id="explanation_block" className="flex flex-col gap-2">
                 <div className="text-3xl mb-6">{topic}</div>
+				{
+					!isStreaming && explanationSections[0].value === '' &&
+					<DescriptionMessage message={'Researching the Web'} />
+				}
                 {
 					isStreaming && explanationSections[0].value === '' ?
-					<div className="text-base self-center">Loading...</div> :
+					<DescriptionMessage message={'Fetching explanation'} /> :
 					<div className="flex flex-col gap-6 leading-6">{...explanation}</div>
 				}
             </div>
