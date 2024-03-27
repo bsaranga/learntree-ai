@@ -15,8 +15,8 @@ import { nodes as __nodes, links as __links } from '../../../assets/sample_datas
 import { default as GraphType } from "graphology";
 import SubContainer from "./SubContainer";
 import { getExplanation, getLinkRelationship, getNodeDefinition } from "../../../services/LLMCalls";
-import { subscribe } from "../../../events/PubSub";
-import { cancelExplanation, contextMenuActions, descriptionClosed, onContextMenuAction } from "../../../events/TypedEvents";
+import { publishEvent, subscribe } from "../../../events/PubSub";
+import { cancelExplanation, contextMenuActions, descriptionClosed, doneExplanation, onContextMenuAction } from "../../../events/TypedEvents";
 import { addNodeAttr as __addNodeAttr, addLinkAttr as __addLinkAttr, withContext } from "../utilities/graphAttributeStoreExtensions";
 import { GetGraphData, SaveGraphDataDebounced } from "../../../services/ConceptMapService";
 import { useLocation } from "react-router-dom";
@@ -462,7 +462,12 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				resetExplanationSections();
 			})
 
-			await getExplanation(field, activeNode.name, parentTopic, signal);
+			// MVP FAKE
+			const _to_id = setTimeout(async () => {
+				await getExplanation(field, activeNode.name, parentTopic, signal);
+				publishEvent(doneExplanation)
+				clearTimeout(_to_id);
+			}, 5000);
 		}
 	}
 

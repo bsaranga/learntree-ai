@@ -1,5 +1,7 @@
 using lt_api.DbAbstractions;
 using lt_api.DbAbstractions.Repositories;
+using lt_api.Services;
+using lt_api.Services.Contracts;
 using lt_api.Utilities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -62,6 +64,7 @@ namespace lt_api
             builder.Services.AddScoped<AuthorizationUtils>();
             builder.Services.AddScoped<ChatRepository>();
             builder.Services.AddScoped<ConceptMapRepository>();
+            builder.Services.AddScoped<IWebSearch, WebSearchService>();
 
             var app = builder.Build();
 

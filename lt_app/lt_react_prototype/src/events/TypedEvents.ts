@@ -14,5 +14,7 @@ const descriptionClosed = createCustomEvent<boolean>('descriptionClosed', true);
 const reloadHistoryEvent = createCustomEvent('reload-history', {});
 const cancelExplanation = createCustomEvent('cancel-explanation', {});
 
+const doneExplanation = createCustomEvent('done-explanation', {});
+
 export { onContextMenuAction, type contextMenuActions }
-export { descriptionClosed, reloadHistoryEvent, cancelExplanation, defineCtxMenuAction, explainCtxMenuAction, eli5CtxMenuAction, deleteCtxMenuAction}
+export { descriptionClosed, reloadHistoryEvent, cancelExplanation, defineCtxMenuAction, explainCtxMenuAction, eli5CtxMenuAction, deleteCtxMenuAction, doneExplanation }
