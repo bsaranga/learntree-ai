@@ -3,7 +3,7 @@ import themer from "@tailus/themer";
 const defaultTheme = require("tailwindcss/defaultTheme");
 
 module.exports = {
-    content: ["./*.html", "./*.js"],
+    content: ["./*.html", "./*.js", "./*.jsx"],
     darkMode: "media",
     safelist: ["isToggled"],
     theme: {
