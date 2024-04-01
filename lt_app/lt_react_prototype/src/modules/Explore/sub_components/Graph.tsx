@@ -25,6 +25,7 @@ import { graphSaveEvent } from "./GraphSaver";
 import useKnowledgeStore from "../../../stores/knowledgeStore";
 
 const useSample = false;
+const __debug = false;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -682,9 +683,9 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	return (
 		<div className="relative">
 			{ noData && <div className="absolute z-10 top-[50%] left-[50%] select-none">No Data</div> }
-			<div className='absolute bottom-5 z-10 flex gap-2'>
+			{__debug && <div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
-			</div>
+			</div>}
 			<ForceGraph2D
 				ref={graphRef}
 				autoPauseRedraw={false}

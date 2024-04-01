@@ -105,9 +105,9 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 					<div className="flex flex-col gap-3">
 						{
 							webSearchResults.map((result, index) => {
-								return <div key={index} className="ring-2 ring-blue-100 p-2 rounded-sm">
-									<div className="text-xs">{result.title}</div>
-									<a href={result.url} className="text-sm text-blue-600 visited:text-purple-800">{result.url}</a>
+								return <div key={index} className="bg-blue-50 py-4 px-3 rounded-md shadow-sm border-2 border-blue-100 hover:border-blue-400 hover:bg-blue-100">
+									<div className="text-sm text-slate-800">{result.title}</div>
+									<a href={result.url} className="text-xs text-blue-500 visited:text-purple-800">{result.url}</a>
 								</div>
 							})
 						}

@@ -41,7 +41,7 @@ export default function SubContainer() {
                 contextVisibility &&
                 <div onPointerLeave={handlePointerLeave} style={{top: contextMenuPos.y, left: contextMenuPos.x}} className="absolute z-10">
                     <ContextMenu entries={[
-                        { displayName: 'Define', callback: () => publishEvent(defineCtxMenuAction)},
+                        { displayName: 'Peek', callback: () => publishEvent(defineCtxMenuAction)},
                         { displayName: 'Explain', callback: () => {
                             resetExplanationSections();
                             publishEvent(explainCtxMenuAction)
