@@ -25,6 +25,8 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 		// Subscriptions
 		const contextMenuActionSub = subscribe(onContextMenuAction, ({ detail }: { detail: contextMenuActions }) => {
 			if (detail === 'explain') {
+				console.log('generating expl...')
+				setWebSearchResults([]);
 				panelRef.current?.expand();
 			}
 		})
@@ -99,7 +101,7 @@ export default function DescriptionPanel({ panelRef }: {panelRef: RefObject<Impe
 				}
             </div>
 			{
-				webSearchResults.length > 0 &&
+				(!isStreaming && webSearchResults.length > 0) &&
 				<>
 					<div className="font-semibold mt-8 mb-4">References</div>
 					<div className="flex flex-col gap-3">

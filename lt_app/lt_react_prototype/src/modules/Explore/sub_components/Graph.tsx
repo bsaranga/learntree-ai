@@ -468,7 +468,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				await getExplanation(field, activeNode.name, parentTopic, signal);
 				publishEvent(doneExplanation)
 				clearTimeout(_to_id);
-			}, 5000);
+			}, 2500);
 		}
 	}
 
@@ -698,7 +698,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				onNodeRightClick={nodeRightClickHandle}
 				onNodeHover={nodeHoverHandler}
 				nodeCanvasObject={nodeCanvasCustomizer}
-				nodeRelSize={10}
+				nodeRelSize={6}
 				nodeLabel={getNodeLabel}
 				maxZoom={10}
 				minZoom={0.15}
@@ -710,6 +710,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				linkHoverPrecision={6}
 				linkWidth={getLinkWidth}
 				linkLabel={getLinkLabel}
+				linkDirectionalArrowLength={4}
+				linkDirectionalArrowRelPos={1}
 
 				graphData={{ nodes: nodes, links: links }}
 				onRenderFramePost={() => {
