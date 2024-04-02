@@ -1,0 +1,24 @@
+Ever feel like you're missing the forest for the trees?
+Picture this: say you are working on an essay about human evolution,
+you have done some online research, but connecting the dots between "human migration patterns" and other concepts
+feels like trying to solve a Rubik's cube blindfolded.
+
+That's where LearnTree steps in...
+
+LearnTree is a generative AI application that I have been building for the past few months,
+It's still in its baby steps, but let me give you a sneak peek on how it can save your sanity.
+
+Here's how it works, you toss any question its way, and LearnTree generates a bunch of customized concept maps,
+think of them like mind maps on steroids.
+
+Click on a concept map and voila, you are in the graph view, where you can visually explore and interact with topics. Click around and you'll uncover all sorts of related topics, for example here are some mutually related topics.
+
+There's an option to peek at a topic to get a bite-sized definition, and if you're ready for more
+hit 'Explain' for a deep dive into the topic sourced from quality web resources and puttogether by AI.
+
+Another cool thing is that if you click on the line connecting two concepts, you get a quick rundown on their relationship.
+
+The fun doesn't stop there. There are so many exciting features planned for LearnTree. And I can't wait to see how you'll put them to use.
+
+If you want to try it out, you can hop on the beta waitlist. So when it's released you'll be first in line to dive in.
+Head over to learntree.ai and sign up.
