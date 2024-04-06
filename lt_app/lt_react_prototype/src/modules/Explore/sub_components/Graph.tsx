@@ -25,6 +25,7 @@ import { graphSaveEvent } from "./GraphSaver";
 import useKnowledgeStore from "../../../stores/knowledgeStore";
 
 const useSample = false;
+const __debug = false;
 
 function hideGraphLabel() {
 	const element = document.getElementsByClassName('graph-tooltip')[0];
@@ -467,7 +468,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				await getExplanation(field, activeNode.name, parentTopic, signal);
 				publishEvent(doneExplanation)
 				clearTimeout(_to_id);
-			}, 5000);
+			}, 2500);
 		}
 	}
 
@@ -682,9 +683,9 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 	return (
 		<div className="relative">
 			{ noData && <div className="absolute z-10 top-[50%] left-[50%] select-none">No Data</div> }
-			<div className='absolute bottom-5 z-10 flex gap-2'>
+			{__debug && <div className='absolute bottom-5 z-10 flex gap-2'>
 				<button onClick={viewState}>View State</button>
-			</div>
+			</div>}
 			<ForceGraph2D
 				ref={graphRef}
 				autoPauseRedraw={false}
@@ -697,7 +698,7 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				onNodeRightClick={nodeRightClickHandle}
 				onNodeHover={nodeHoverHandler}
 				nodeCanvasObject={nodeCanvasCustomizer}
-				nodeRelSize={10}
+				nodeRelSize={6}
 				nodeLabel={getNodeLabel}
 				maxZoom={10}
 				minZoom={0.15}
@@ -709,6 +710,8 @@ export default function Graph({ conceptMapId }: { conceptMapId: string }) {
 				linkHoverPrecision={6}
 				linkWidth={getLinkWidth}
 				linkLabel={getLinkLabel}
+				linkDirectionalArrowLength={4}
+				linkDirectionalArrowRelPos={1}
 
 				graphData={{ nodes: nodes, links: links }}
 				onRenderFramePost={() => {

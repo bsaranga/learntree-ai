@@ -96,7 +96,7 @@ export default function Explore() {
 					}
 					{
 						(graphBusy) &&
-						<div className="absolute bottom-2 right-2 z-10 flex gap-2 items-center">
+						<div className="absolute bottom-8 right-8 z-10 flex gap-2 items-center">
 							<Spinner size="small" />
 							<div>Thinking</div>
 						</div>
