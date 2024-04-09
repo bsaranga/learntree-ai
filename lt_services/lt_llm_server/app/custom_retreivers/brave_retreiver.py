@@ -1,5 +1,6 @@
 import os
 import requests
+from langchain_core.documents import Document
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -14,9 +15,17 @@ def get_data(params=None):
         response.raise_for_status()  # Raise an exception if the request was unsuccessful
 
         data = response.json()
+        docs = []
         # Process the data here
+        for item in data["web"]["results"]:
+            if "extra_snippets" in item:
+                snippet = " ".join(item["extra_snippets"])
+            else:
+                snippet = item["description"]
+            
+            docs.append(Document(page_content=snippet, meta_data={"title": item["title"], "url": item["url"]}))
 
-        return data
+        return docs
 
     except requests.exceptions.RequestException as e:
         print("An error occurred:", e)
@@ -24,6 +33,6 @@ def get_data(params=None):
     except ValueError as e:
         print("Error parsing JSON response:", e)
 
-_all_data = get_data({"q": "imposter syndrome", "count": 10, "search_lang": "en", "country": "us"})
+_all_data = get_data({"q": "momentum in basic physics", "count": 20, "search_lang": "en", "country": "us"})
 
-print(_all_data["web"])
+print(_all_data)
