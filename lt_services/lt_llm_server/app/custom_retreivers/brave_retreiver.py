@@ -1,6 +1,9 @@
 import os
 import requests
+from langchain_core.retrievers import BaseRetriever
+from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.documents import Document
+from typing import List
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,7 +26,7 @@ def get_data(params=None):
             else:
                 snippet = item["description"]
             
-            docs.append(Document(page_content=snippet, meta_data={"title": item["title"], "url": item["url"]}))
+            docs.append(Document(page_content=snippet, metadata={"title": item["title"], "url": item["url"]}))
 
         return docs
 
@@ -33,6 +36,6 @@ def get_data(params=None):
     except ValueError as e:
         print("Error parsing JSON response:", e)
 
-_all_data = get_data({"q": "momentum in basic physics", "count": 20, "search_lang": "en", "country": "us"})
-
-print(_all_data)
+class BraveRetreiver(BaseRetriever):
+    def _get_relevant_documents(self, query: str, *, run_manager: CallbackManagerForRetrieverRun) -> List[Document]:
+        return get_data({"q": query, "count": 20, "search_lang": "en", "country": "us"})
