@@ -1,0 +1,24 @@
+Back in my college days, I was pretty mediocre. I didn't get anything more than Cs in my courses.
+I could've done better, but I didn't do my best because I was juggling more balls than a circus performer.
+
+Simply said I was distracted.
+
+So there was this nightmare of a course called Materials Science, our lecturer made it sound like climbing
+Everest was easier. I don't know how, but the way he framed this course as a challenge, really made me want to
+do it well and ace it.
+
+So I came up with a plan. Instead of pulling an all-nighter like a maniac right before the exam, I decided
+to make a mind-map detailing all the relationships between the topics and concepts of the subject.
+I knew that this approach would allow me to see the bigger picture of the course. 
+
+Here's a snapshot from 2018 to prove that I'm not lying. 
+See those crosses there, that's how I pictured my progress; as I mastered topics I crossed them off.
+
+To my surprise this approach worked! I felt really confident, like I had cracked the code of the universe or something. 
+And naturally, I ended up getting an A for the course.
+
+So, here's the moral of the story: Everyone has their own way of learning. And if you're a visual learner like me, I'm pretty sure you'll enjoy this cool new AI app called LearnTree. It allows you to explore concepts by breaking them down into their constituents or linking them to closely related concepts.
+
+This way, you can truly gain a big-picture view of what you're trying to learn. But if you want to delve into details, it also generates accurate explanations backed up by reputable resources on the web. And here's the cool part: for STEM subjects, it renders mathematical equations beautifully using LateX markup.
+
+LearnTree is still on its way to the first beta release. If you're eager to get your hands on it as soon as it's out, you can head over to learntree.ai and join the waitlist today.
