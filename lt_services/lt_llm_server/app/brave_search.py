@@ -2,10 +2,11 @@ from dotenv import load_dotenv
 from app.custom_retreivers.brave_retreiver import BraveRetreiver
 from langchain_openai.chat_models import ChatOpenAI
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnableParallel
+from langchain_core.runnables import RunnableParallel, RunnablePassthrough
 from langchain_core.prompts import ChatPromptTemplate
 from langchain.retrievers.document_compressors import CohereRerank
 from langchain.retrievers import ContextualCompressionRetriever
+from operator import itemgetter
 
 load_dotenv()
 
@@ -28,13 +29,6 @@ def get_prompt(params):
     3. Do not write a conclusion at the end.
     4. Limit the explanation to about 100 words."""
     
-    system_message_2 = """You are a helpful assistant that will generate explanations for academic topics based on a given context. Please follow these instructions:
-    1. ALWAYS format mathematical equations and expressions as LateX markdown between $ characters.
-    2. The explanation should not contain any titles, subtitles.
-    3. The explanation should have multiple paragraphs for clarity.
-    4. Do not write a conclusion at the end.
-    5. Limit the explanation to about 100 words."""
-    
     human_message = """Based on the context explain {topic} with respect to {field}, and at the same time explain how {topic} relates to {parentTopic}.
     
     Context: {context}
@@ -56,11 +50,8 @@ def get_prompt(params):
     %%
     """
     
-    if "yes" in params["include_math"]:
-        return ChatPromptTemplate.from_messages([("system", system_message_2), ("human", human_message)])
-    else:     
-        return ChatPromptTemplate.from_messages([("system", system_message_1), ("human", human_message)])
-
+    return ChatPromptTemplate.from_messages([("system", system_message_1), ("human", human_message)])     
+        
 def lower_case(output: str):
     return output.strip().lower().replace(".", "")
 
@@ -69,13 +60,12 @@ def format_docs(docs):
     return context
 
 BraveSearchChain = (
-    RunnableParallel(
-        topic = lambda x: x["topic"],
-        parentTopic = lambda x: x["parentTopic"],
-        field = lambda x: x["field"],
-        context = (lambda x: f"{x['topic']}, and {x['parentTopic']} in the context of {x['field']}") | BraveRetreiver() | format_docs,
-        include_math = (lambda x: f"is there a chance of seeing mathematical notation in an explanation about {x['topic']} related to {x['parentTopic']} and {x['field']}? respond with only 'yes' or 'no'") | model | output_parser | lower_case
-    )
+    {
+        "topic": RunnablePassthrough(),
+        "parentTopic": RunnablePassthrough(),
+        "field": RunnablePassthrough(),
+        "context": (lambda x: f"{x['topic']}, and {x['parentTopic']} in the context of {x['field']}") | BraveRetreiver() | format_docs
+    }
     | get_prompt
     | model
     | output_parser
