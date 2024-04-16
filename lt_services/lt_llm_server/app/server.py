@@ -16,9 +16,9 @@ from app.prompts.conceptmapping_prompts import initializingMessage, firstLevelMe
 from app.prompts.graph_prompts import relationshipPrompt, definitionPrompt, definitionAligedToListPrompt
 from app.prompts.chat_prompts import resolveTopicFieldFromPrompt, shortDefPrompt
 
-from app.you_search import YouSearchChain
+#from app.you_search import YouSearchChain
 from app.gpt4_descriptions import gpt4explainer
-from app.brave_search import BraveSearchChain
+#from app.brave_search import BraveSearchChain
 
 from signal import signal, SIGTERM
 signal(SIGTERM, 0)
@@ -103,8 +103,8 @@ add_routes(app, relationshipPrompt | model | StrOutputParser(), path="/relations
 add_routes(app, definitionPrompt | model | StrOutputParser(), path="/definition")
 add_routes(app, definitionAligedToListPrompt | model | StrOutputParser(), path="/aligned-definition")
 add_routes(app, resolveTopicFieldFromPrompt | model | StrOutputParser(), path="/from-prompt")
-#add_routes(app, gpt4explainer, path="/rag")
-add_routes(app, BraveSearchChain, path="/rag")
+add_routes(app, gpt4explainer, path="/rag")
+#add_routes(app, BraveSearchChain, path="/rag")
 
 #add_routes(app, shortDefPrompt | model | StrOutputParser(), path="/short-def") // Use this for demoing playground
 short_def_handler = APIHandler(shortDefPrompt | model | StrOutputParser(), path="/short-def")
@@ -121,4 +121,4 @@ async def short_def_stream(request: Request) -> EventSourceResponse:
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="localhost", port=8000, workers=4)
+    uvicorn.run(app, host="0.0.0.0", port=8000, workers=4)
