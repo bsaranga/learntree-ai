@@ -36,23 +36,23 @@ function showUnintelligibleToast(topic: string, field: string, output: Validatio
                     type="warning">
                         {
                             output.field_classification === 'nonsensical' && output.topic_classification === 'nonsensical'
-                            && <p>We couldn't make sense of the <strong>topic</strong> and <strong>field</strong> you provided.</p>
+                            && <p>We couldn't make sense of the <strong>{topic}</strong> and <strong>{field}</strong> you provided.</p>
                         }
                         {
                             output.topic_classification === 'nonsensical' && output.field_classification === 'appropriate'
-                            && <p>We couldn't make sense of the <strong>topic</strong> you provided.</p>
+                            && <p>We couldn't make sense of the <strong>{topic}</strong> you provided.</p>
                         }
                         {
                             output.field_classification === 'nonsensical' && output.topic_classification === 'appropriate'
-                            && <p>We couldn't make sense of the <strong>field</strong> you provided.</p>
+                            && <p>We couldn't make sense of the <strong>{field}</strong> you provided.</p>
                         }
                         {
                             output.topic_classification === 'nonsensical' && output.field_classification === 'empty'
-                            && <p>We couldn't make sense of the <strong>topic</strong> you provided, and the <strong>field</strong> was also empty.</p>
+                            && <p>We couldn't make sense of the <strong>{topic}</strong> you provided, and the <strong>{field}</strong> was also empty.</p>
                         }
                         {
                             output.topic_classification === 'empty' && output.field_classification === 'nonsensical'
-                            && <p>We couldn't make sense of the <strong>field</strong> you provided, and the <strong>topic</strong> was also empty.</p>
+                            && <p>We couldn't make sense of the <strong>{field}</strong> you provided, and the <strong>{topic}</strong> was also empty.</p>
                         }
                 </Toast>
     }, { duration: 4500 })

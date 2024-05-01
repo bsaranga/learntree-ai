@@ -45,6 +45,10 @@ namespace lt_bff
                 app.UseSwaggerUI();
             }
 
+            app.UseDefaultFiles("/");
+            
+            app.UseStaticFiles();
+
             app.UseAuthorization();
 
             app.MapGroup("/id").MapIdentityApi<IdentityUser>();

@@ -5,7 +5,7 @@ import Indent from "../UtilComponents/Indent";
 import Typeframe from "../UtilComponents/TypeFrame";
 import Spinner from "../UtilComponents/Spinner";
 import Toast from "../UtilComponents/Toast";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "../UtilComponents/Input";
 import ContextMenu from "../UtilComponents/ContextMenu";
 import DescriptionCard from "../UtilComponents/DescriptionCard";
@@ -18,6 +18,10 @@ export default function DesignSystem() {
 	const [busyState, setBusyState] = useState(false);
 	const draggableContainer = useRef<HTMLDivElement | null>(null);
 	const [draggableContainerBoundary, setDraggableContainerBoundary] = useState<DOMRect | undefined>(draggableContainer.current?.getBoundingClientRect());
+
+	useEffect(() => {
+		setDraggableContainerBoundary(draggableContainer.current?.getBoundingClientRect());
+	}, [])
 
 	function inputOnChange(text: string) {
 		console.log(text);
