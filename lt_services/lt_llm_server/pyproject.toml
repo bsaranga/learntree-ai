@@ -19,6 +19,8 @@ cohere = "^4.52"
 langchain-community = "^0.0.25"
 langchain-anthropic = "^0.1.3"
 langchain-cli = "^0.0.21"
+scikit-learn = "^1.4.2"
+nltk = "^3.8.1"
 
 
 [tool.poetry.group.dev.dependencies]
