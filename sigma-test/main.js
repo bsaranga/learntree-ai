@@ -1,31 +1,64 @@
 import Graph from 'graphology';
 import chroma from 'chroma-js';
-import ForceSupervisor from 'graphology-layout-force/worker';
+import FA2Layout from 'graphology-layout-forceatlas2/worker';
 import Sigma from 'sigma';
+import { getRandomLocationAtRadius } from './nodeUtils.js';
 
 let nodeCount = 1;
 const graph = new Graph();
 
-graph.addNode("Node 1", { size: 15, label: "Node 1", x: 0, y: 0, color: chroma.random().hex() });
+graph.addNode("Node 1", { size: 5, label: "Node 1", x: 0, y: 0, color: chroma.random().hex() });
 
-//graph.addEdge("John", "Mary", { type: "line", label: "works with", size: 5 });
-
-const layout = new ForceSupervisor(graph, { isNodeFixed: (_, attr) => attr.highlighted});
+const layout = new FA2Layout(graph, { settings: { 
+    gravity: 0.1, 
+    scalingRatio: 0.1,
+    slowDown: 0.8,
+    adjustSizes: true,
+    outboundAttractionDistribution: true
+}});
 
 layout.start();
 
+const sigmaInstance = new Sigma(graph, document.getElementById("container"));
+
 function addRandomNode() {
     const node = `Node ${++nodeCount}`;
-    graph.addNode(node, { size: 15, label: node, x: Math.random() * 100, y: Math.random() * 100, color: chroma.random().hex() });
-    graph.addEdge("Node 1", node, { type: "line", label: "related to", size: 1 });
-    //layout.refresh();
+    const randomNode = nodeCount == 1 ? "Node 1" : `Node ${Math.floor(Math.random() * (nodeCount - 1) + 1)}`;
+    const newNodePos = getNewNodePosition(randomNode);
+
+    graph.addNode(node, { size: 5, label: node, x: newNodePos.x, y: newNodePos.y, color: chroma.random().hex() });
+    graph.addEdge(randomNode, node, { type: "line", label: "related to", size: 1 });
+
+    adjustNodeSize(randomNode);
+}
+
+function getNewNodePosition(oldNode) {
+    const randomLoc = getRandomLocationAtRadius((Math.random()) * 5);
+    const newNodePos = { 
+        x: randomLoc.x + graph.getNodeAttribute(oldNode, 'x'), 
+        y: randomLoc.y + graph.getNodeAttribute(oldNode, 'y') 
+    };
+
+    return newNodePos;
+}
+
+function adjustNodeSize(node) {
+    const degree = graph.outboundDegree(node);
+    graph.setNodeAttribute(node, 'size', 5 + degree);
 }
 
 function refreshGraph() {
     sigmaInstance.refresh();
 }
 
+function getState() {
+    const stateInfoElement = document.getElementById('state_info');
+    const allNodes = sigmaInstance.getGraph().nodes();
+    const allEdges = sigmaInstance.getGraph().edges();
+
+    stateInfoElement.innerHTML = `<div><strong>Nodes</strong>: ${allNodes.length}</div><div><strong>Edges</strong>: ${allEdges.length}</div>`;
+}
+
 document.getElementById('btn_add_node').addEventListener('click', addRandomNode);
 document.getElementById('btn_refresh_graph').addEventListener('click', refreshGraph);
-
-const sigmaInstance = new Sigma(graph, document.getElementById("container"));
+document.getElementById('btn_get_state').addEventListener('click', getState);
