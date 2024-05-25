@@ -12,10 +12,21 @@
     <div class="main_container">
       <div id="container"></div>
       <div class="row gap-4">
-        <button id="btn_add_node">Add Random Node</button>
         <button id="btn_refresh_graph">Refresh Graph</button>
         <button id="btn_export">Save Graph</button>
         <button id="btn_clear">Clear Saved Graph</button>
+        <button id="btn_call_api">Call Api</button>
+      </div>
+      <div class="column gap-4">
+        <div>
+          <label for="sub-category">Sub-Category</label>
+          <input id="sub-category" name="sub-category" type="text" value="atoms">
+        </div>
+        <div>
+          <label for="field">Field</label>
+          <input id="field" name="field" type="text" value="physics">
+        </div>
+        <button id="btn_submit">Submit</button>
       </div>
       <div>
         <h2>State</h2>

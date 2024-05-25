@@ -23,7 +23,7 @@ app.add_middleware(
 
 prompt = ChatPromptTemplate.from_messages([
     ('system', 'You are a category theorist that is capable of generating morphisms between categories for knowledge graphs.'),
-    ('user', '''given sub-categeory {category} belonging to field category {field}, give other related categories and morphisms as a JSON list as follows: [{{"category": "photon", "morphism": "carrier of energy"}}, {{"category": "particle", "morphism": "is a particle"}}, ...]''')
+    ('user', '''given a categeory {category} belonging to field {field}, give other categories related to {category} and morphisms that describe the relationship as a JSON list as follows: [{{"c": "photon", "m": "is a carrier of energy"}}, {{"c": "particle", "m": "is a particle"}}, ...]''')
 ])
 
 model = ChatOpenAI(model='gpt-4o', temperature=0.25)
@@ -37,7 +37,7 @@ async def redirect_root_to_docs():
 
 simple_chain = prompt | model | string_parser
 
-add_routes(app, simple_chain, path='/simple_chain')
+add_routes(app, simple_chain, path='/expand')
 
 if __name__ == "__main__":
     import uvicorn
