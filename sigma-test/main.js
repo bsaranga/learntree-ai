@@ -6,13 +6,19 @@ import { getRandomLocationAtRadius } from './nodeUtils.js';
 
 let nodeCount = 1;
 const graph = new Graph();
+const existingGraph = JSON.parse(localStorage.getItem('exported_graph'));
 
-graph.addNode("Node 1", { size: 5, label: "Node 1", x: 0, y: 0, color: chroma.random().hex() });
+if (existingGraph != null) {
+    graph.import(existingGraph);
+    nodeCount = existingGraph.nodes.length;
+} else {
+    graph.addNode("Node 1", { size: 5, label: "Node 1", x: 0, y: 0, color: chroma.random().hex() });
+}
 
 const layout = new FA2Layout(graph, { settings: { 
     gravity: 0.1, 
-    scalingRatio: 0.1,
-    slowDown: 0.8,
+    scalingRatio: 0.15,
+    slowDown: 0.5,
     adjustSizes: true,
     outboundAttractionDistribution: true
 }});
@@ -59,6 +65,12 @@ function getState() {
     stateInfoElement.innerHTML = `<div><strong>Nodes</strong>: ${allNodes.length}</div><div><strong>Edges</strong>: ${allEdges.length}</div>`;
 }
 
+function exportGraph() {
+    const graphData = graph.export();
+    localStorage.setItem('exported_graph', JSON.stringify(graphData));
+}
+
 document.getElementById('btn_add_node').addEventListener('click', addRandomNode);
 document.getElementById('btn_refresh_graph').addEventListener('click', refreshGraph);
 document.getElementById('btn_get_state').addEventListener('click', getState);
+document.getElementById('btn_export').addEventListener('click', exportGraph);
