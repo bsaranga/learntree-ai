@@ -36,6 +36,7 @@ function addRandomNode() {
     graph.addEdge(randomNode, node, { type: "line", label: "related to", size: 1 });
 
     adjustNodeSize(randomNode);
+    getState();
 }
 
 function getNewNodePosition(oldNode) {
@@ -70,7 +71,13 @@ function exportGraph() {
     localStorage.setItem('exported_graph', JSON.stringify(graphData));
 }
 
+function clearGraph() {
+    localStorage.removeItem('exported_graph');
+    location.reload();
+}
+
+getState();
 document.getElementById('btn_add_node').addEventListener('click', addRandomNode);
 document.getElementById('btn_refresh_graph').addEventListener('click', refreshGraph);
-document.getElementById('btn_get_state').addEventListener('click', getState);
 document.getElementById('btn_export').addEventListener('click', exportGraph);
+document.getElementById('btn_clear').addEventListener('click', clearGraph);
