@@ -1,9 +1,9 @@
 import Graph from 'graphology';
 import chroma from 'chroma-js';
-import ForceSupervisor from 'graphology-layout-force/worker';
-import Sigma from 'sigma';
-import { getRandomLocationAtRadius, getRandomPosition, nodeCanvasCustomizer } from './nodeUtils.js';
+import { getRandomLocationAtRadius, nodeCanvasCustomizer } from './nodeUtils.js';
+import { bindNodeCollection } from './domUtils.js';
 import ForceGraph from 'force-graph';
+import { bidirectional } from 'graphology-shortest-path/dijkstra.js';
 
 const graph = new Graph();
 const existingGraph = JSON.parse(localStorage.getItem('exported_graph'));
@@ -12,29 +12,14 @@ if (existingGraph != null) {
     graph.import(existingGraph);
 }
 
-/* const layout = new ForceSupervisor(graph, {
-    isNodeFixed: (_, attr) => attr.highlighted,
-});
-
-layout.start();
-
-const sigmaInstance = new Sigma(graph, document.getElementById("container"), {
-    renderLabels: true,
-    renderEdgeLabels: true,
-    zoomToSizeRatioFunction: (size) => size/2.5,
-});
-
-sigmaInstance.on('clickNode', async (event) => {
-    const field = document.getElementById('field').value;
-    await callApi(event.node, field);
-}) */
-
 const forceGraph = ForceGraph()(document.getElementById('container'))
     .width(800)
     .height(600)
     .zoom(1.5)
     .graphData(getGraph())
     .linkLabel('label')
+    .linkDirectionalArrowLength(6)
+    .linkDirectionalArrowRelPos(1)
     .nodeCanvasObject(nodeCanvasCustomizer)
     .onNodeClick(nodeClick)
     .linkCanvasObjectMode(() => 'after')
@@ -132,25 +117,25 @@ async function callApi(subCategory, field) {
 
         if (!graph.hasNode(node['c'])) {
             graph.addNode(node['c'], { size: 3, label: node['c'], x: newPos.x, y: newPos.y, color: chroma.random().hex() });
-            graph.addEdge(node['c'], subCategory, { type: "line", label: node['m'], size: 1 });
+            graph.addEdge(subCategory, node['c'], { type: "line", label: node['m'], size: 1 });
             adjustNodeSize(subCategory);
 
             forceGraph.graphData(
                 {
                     nodes: [...nodes, { id: node['c'], size: 3, label: node['c'], x: newPos.x, y: newPos.y, color: chroma.random().hex() }],
-                    links: [...links, { source: node['c'], target: subCategory, label: node['m'], size: 1 }]
+                    links: [...links, { source: subCategory, target: node['c'], label: node['m'], size: 1 }]
                 }
             );
 
         } else if (!graph.hasEdge(node['c'], subCategory)) {
-            graph.addEdge(node['c'], subCategory, { type: "line", label: node['m'], size: 1 });
+            graph.addEdge(subCategory, node['c'], { type: "line", label: node['m'], size: 1 });
             adjustNodeSize(subCategory);
             adjustNodeSize(node['c']);
 
             forceGraph.graphData(
                 {
                     nodes: [...nodes],
-                    links: [...links, { source: node['c'], target: subCategory, label: node['m'], size: 1 }]
+                    links: [...links, { source: subCategory, target: node['c'], label: node['m'], size: 1 }]
                 }
             );
         }
@@ -254,9 +239,41 @@ function getGraph() {
     return data;
 }
 
+function getShortestPath() {
+    const startingNode = document.getElementById('startingNode').value;
+    const endingNode = document.getElementById('endingNode').value;
+    const path = bidirectional(graph, startingNode, endingNode);
+    let fullPath = "";
+    
+    for (let i = 0; i < path.length - 1; i++) {
+        const start = path[i];
+        const end = path[i + 1];
+        const edge = graph.edges().find(e => (graph.source(e) === start && graph.target(e) === end) || (graph.source(e) === end && graph.target(e) === start));
+        const label = graph.getEdgeAttribute(edge, 'label');
+        
+        fullPath += `(${path[i]})--${label}-->`;
+
+        if (Math.abs(i - (path.length - 1)) == 1) {
+            fullPath += `(${path[i + 1]})`;
+        }
+    }
+
+    return fullPath;
+}
+
+function handleShortestPath() {
+    const path = getShortestPath();
+    document.getElementById('shortestPathDisplay').innerHTML = path;
+
+}
+
 getState();
 document.getElementById('btn_export').addEventListener('click', exportGraph);
 document.getElementById('btn_clear').addEventListener('click', clearGraph);
 document.getElementById('btn_call_api').addEventListener('click', callApi);
 document.getElementById('btn_submit').addEventListener('click', submit);
 document.getElementById('btn_get_graph').addEventListener('click', getGraph);
+document.getElementById('btn_shortest_path').addEventListener('click', handleShortestPath);
+
+bindNodeCollection('startingNode', graph.nodes());
+bindNodeCollection('endingNode', graph.nodes());
