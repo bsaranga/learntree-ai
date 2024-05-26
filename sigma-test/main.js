@@ -1,9 +1,9 @@
 import Graph from 'graphology';
 import chroma from 'chroma-js';
 import ForceSupervisor from 'graphology-layout-force/worker';
-import FA2Layout from 'graphology-layout-forceatlas2/worker';
 import Sigma from 'sigma';
-import { getRandomLocationAtRadius } from './nodeUtils.js';
+import { getRandomLocationAtRadius, getRandomPosition, nodeCanvasCustomizer } from './nodeUtils.js';
+import ForceGraph from 'force-graph';
 
 const graph = new Graph();
 const existingGraph = JSON.parse(localStorage.getItem('exported_graph'));
@@ -13,23 +13,8 @@ if (existingGraph != null) {
 }
 
 /* const layout = new ForceSupervisor(graph, {
-    settings: {
-        gravity: 0.05,
-        inertia: 0.1,
-        attraction: 0.005,
-        repulsion: 0.015,
-    }
-}); */
-
-const layout = new FA2Layout(graph, {
-    settings: {
-        gravity: 0.01,
-        scalingRatio: 0.5,
-        outboundAttractionDistribution: true,
-        adjustSizes: true,
-        slowDown: .75,
-    }
-})
+    isNodeFixed: (_, attr) => attr.highlighted,
+});
 
 layout.start();
 
@@ -42,10 +27,72 @@ const sigmaInstance = new Sigma(graph, document.getElementById("container"), {
 sigmaInstance.on('clickNode', async (event) => {
     const field = document.getElementById('field').value;
     await callApi(event.node, field);
-})
+}) */
+
+const forceGraph = ForceGraph()(document.getElementById('container'))
+    .width(800)
+    .height(600)
+    .zoom(1.5)
+    .graphData(getGraph())
+    .linkLabel('label')
+    .nodeCanvasObject(nodeCanvasCustomizer)
+    .onNodeClick(nodeClick)
+    .linkCanvasObjectMode(() => 'after')
+    .linkCanvasObject((link, ctx) => {
+        const MAX_FONT_SIZE = 4;
+        const LABEL_NODE_MARGIN = forceGraph.nodeRelSize() * 1.5;
+
+        const start = link.source;
+        const end = link.target;
+
+        // ignore unbound links
+        if (typeof start !== 'object' || typeof end !== 'object') return;
+
+        // calculate label positioning
+        const textPos = Object.assign(...['x', 'y'].map(c => ({
+        [c]: start[c] + (end[c] - start[c]) / 2 // calc middle point
+        })));
+
+        const relLink = { x: end.x - start.x, y: end.y - start.y };
+
+        const maxTextLength = Math.sqrt(Math.pow(relLink.x, 2) + Math.pow(relLink.y, 2)) - LABEL_NODE_MARGIN * 2;
+
+        let textAngle = Math.atan2(relLink.y, relLink.x);
+        // maintain label vertical orientation for legibility
+        if (textAngle > Math.PI / 2) textAngle = -(Math.PI - textAngle);
+        if (textAngle < -Math.PI / 2) textAngle = -(-Math.PI - textAngle);
+
+        const label = `${link.label}`;
+
+        // estimate fontSize to fit in link length
+        ctx.font = '1px Sans-Serif';
+        const fontSize = Math.min(MAX_FONT_SIZE, maxTextLength / ctx.measureText(label).width);
+        ctx.font = `${fontSize}px Sans-Serif`;
+        const textWidth = ctx.measureText(label).width;
+        const bckgDimensions = [textWidth, fontSize].map(n => n + fontSize * 0.2); // some padding
+
+        // draw text label (with background rect)
+        ctx.save();
+        ctx.translate(textPos.x, textPos.y);
+        ctx.rotate(textAngle);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fillRect(- bckgDimensions[0] / 2, - bckgDimensions[1] / 2, ...bckgDimensions);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'darkgrey';
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+    });
+
+async function nodeClick(node, event) {
+    const field = document.getElementById('field').value;
+    await callApi(node.id, field);
+}
 
 function getNewNodePosition(oldNode) {
-    const randomLoc = getRandomLocationAtRadius((Math.random()) * 1);
+    const randomLoc = getRandomLocationAtRadius(2);
     const newNodePos = { 
         x: randomLoc.x + graph.getNodeAttribute(oldNode, 'x'), 
         y: randomLoc.y + graph.getNodeAttribute(oldNode, 'y') 
@@ -59,14 +106,10 @@ function adjustNodeSize(node) {
     graph.setNodeAttribute(node, 'size', 3 + degree);
 }
 
-function refreshGraph() {
-    sigmaInstance.refresh();
-}
-
 function getState() {
     const stateInfoElement = document.getElementById('state_info');
-    const allNodes = sigmaInstance.getGraph().nodes();
-    const allEdges = sigmaInstance.getGraph().edges();
+    const allNodes = graph.nodes();
+    const allEdges = graph.edges();
 
     stateInfoElement.innerHTML = `<div><strong>Nodes</strong>: ${allNodes.length}</div><div><strong>Edges</strong>: ${allEdges.length}</div>`;
 }
@@ -84,16 +127,32 @@ function clearGraph() {
 async function callApi(subCategory, field) {
 
     function pushNode(node) {
-        console.log(graph.order);
+        const { nodes, links } = forceGraph.graphData();
         const newPos = getNewNodePosition(subCategory);
+
         if (!graph.hasNode(node['c'])) {
             graph.addNode(node['c'], { size: 3, label: node['c'], x: newPos.x, y: newPos.y, color: chroma.random().hex() });
             graph.addEdge(node['c'], subCategory, { type: "line", label: node['m'], size: 1 });
             adjustNodeSize(subCategory);
+
+            forceGraph.graphData(
+                {
+                    nodes: [...nodes, { id: node['c'], size: 3, label: node['c'], x: newPos.x, y: newPos.y, color: chroma.random().hex() }],
+                    links: [...links, { source: node['c'], target: subCategory, label: node['m'], size: 1 }]
+                }
+            );
+
         } else if (!graph.hasEdge(node['c'], subCategory)) {
             graph.addEdge(node['c'], subCategory, { type: "line", label: node['m'], size: 1 });
             adjustNodeSize(subCategory);
             adjustNodeSize(node['c']);
+
+            forceGraph.graphData(
+                {
+                    nodes: [...nodes],
+                    links: [...links, { source: node['c'], target: subCategory, label: node['m'], size: 1 }]
+                }
+            );
         }
     }
     
@@ -163,12 +222,41 @@ async function submit() {
     const field = document.getElementById('field').value;
     graph.addNode(sub_category, { size: 3, label: sub_category, x: 0, y: 0, color: chroma.random().hex() });
 
+    const { nodes, links } = forceGraph.graphData();
+        forceGraph.graphData(
+            {
+                nodes: [...nodes, { id: sub_category, size: 3, label: sub_category, x: 0, y: 0, color: chroma.random().hex() }],
+                links: [...links]
+            }
+        );
+
     await callApi(sub_category, field);
 }
 
+function getGraph() {
+    const data = {
+        nodes: graph.mapNodes(n => {
+            return {
+                id: n,
+                ...graph.getNodeAttributes(n)
+            }
+        }),
+        links: graph.mapEdges(e => {
+            return {
+                id: e,
+                source: graph.source(e),
+                target: graph.target(e),
+                ...graph.getEdgeAttributes(e)
+            }
+        })
+    }
+    console.log(data);
+    return data;
+}
+
 getState();
-document.getElementById('btn_refresh_graph').addEventListener('click', refreshGraph);
 document.getElementById('btn_export').addEventListener('click', exportGraph);
 document.getElementById('btn_clear').addEventListener('click', clearGraph);
 document.getElementById('btn_call_api').addEventListener('click', callApi);
 document.getElementById('btn_submit').addEventListener('click', submit);
+document.getElementById('btn_get_graph').addEventListener('click', getGraph);
