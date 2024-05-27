@@ -264,7 +264,6 @@ function getShortestPath() {
 function handleShortestPath() {
     const path = getShortestPath();
     document.getElementById('shortestPathDisplay').innerHTML = path;
-
 }
 
 getState();
