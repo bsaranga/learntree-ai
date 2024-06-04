@@ -19,7 +19,11 @@ class Item(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def root(request: Request):
-    return templates.TemplateResponse(request=request, name='home.html')
+    return templates.TemplateResponse(request=request, name='index.html')
+
+@app.get("/voila", response_class=HTMLResponse)
+async def voila(request: Request):
+    return templates.TemplateResponse(request=request, name='voila.html')
 
 @app.get("/items/{item_id}")
 async def read_item(item_id: int):
