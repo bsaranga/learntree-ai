@@ -29,6 +29,10 @@ async def voila(request: Request):
 async def read_item(item_id: int):
     return {"item_id": item_id}
 
+@app.get("/tab/{tab_id}")
+async def read_tab(request: Request, tab_id: int):
+    return templates.TemplateResponse(request=request, name=f"tabbed_content/tab{tab_id}.html")
+
 @app.get("/query")
 async def read_query_params(name: str = '', foo: str = ''):
     return {"name": name, "foo": foo}
