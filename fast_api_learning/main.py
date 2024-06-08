@@ -1,6 +1,6 @@
 from typing import Annotated
 from pydantic import BaseModel
-from fastapi import FastAPI, Depends, Header, HTTPException, Response, Request
+from fastapi import FastAPI, Response, Request
 
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
