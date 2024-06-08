@@ -2,7 +2,7 @@ from typing import Annotated
 from pydantic import BaseModel
 from fastapi import FastAPI, Depends, Header, HTTPException, Response, Request
 
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -19,15 +19,7 @@ class Item(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def root(request: Request):
-    return templates.TemplateResponse(request=request, name='index.html')
-
-@app.get("/voila", response_class=HTMLResponse)
-async def voila(request: Request):
-    return templates.TemplateResponse(request=request, name='voila.html')
-
-@app.get("/items/{item_id}")
-async def read_item(item_id: int):
-    return {"item_id": item_id}
+    return RedirectResponse(url="/tab/1")
 
 @app.get("/tab/{tab_id}")
 async def read_tab(request: Request, tab_id: int):

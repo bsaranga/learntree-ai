@@ -7,13 +7,8 @@
     <link rel="stylesheet" href="{{url_for('static', path='/styles.css')}}">
     <script src="https://unpkg.com/htmx.org@1.9.12" integrity="sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2" crossorigin="anonymous"></script>
 </head>
-<body>
-    <h1 class="title">Tabbed Behavior</h1>
-    <div class="flex gap-2">
-        <button hx-get="/tab/1" hx-push-url="true" hx-target="#tabbed-content" hx-swap="innerHTML" id="tab1">Tab 1</button>
-        <button hx-get="/tab/2" hx-push-url="true" hx-target="#tabbed-content" hx-swap="innerHTML" id="tab2">Tab 2</button>
-        <button hx-get="/tab/3" hx-push-url="true" hx-target="#tabbed-content" hx-swap="innerHTML" id="tab3">Tab 3</button>
-    </div>
-    <div id="tabbed-content" class="container" hx-get="/tab/1" hx-trigger="load" hx-swap="innerHTML"></div>
+<body id="htmx_body">
+    {% block htmx_body %}
+    {% endblock %}
 </body>
 </html>
