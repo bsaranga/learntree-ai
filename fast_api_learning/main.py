@@ -1,6 +1,6 @@
-from typing import Annotated
+from typing import Annotated, Union
 from pydantic import BaseModel
-from fastapi import FastAPI, Response, Request
+from fastapi import Depends, FastAPI, Response, Request
 
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -34,3 +34,18 @@ async def create_item(request: Request, item_id: int, item: Item, response: Resp
     print(request.base_url)
     response.set_cookie(key="fakesession", value="fake-cookie-value")
     return {"item_id": item_id, **item.model_dump()}
+
+
+# dependency injection example
+
+class CommonQueryParams:
+    def __init__(self, q: Union[str, None] = None, skip: int = 1, limit: int = 100):
+        self.q = q
+        self.skip = skip
+        self.limit = limit
+
+@app.get("/dep")
+async def dep_example(commons: Annotated[CommonQueryParams, Depends()]):
+    if (commons.q == 'capitalize'):
+        commons.q = commons.q.upper()
+    return commons
