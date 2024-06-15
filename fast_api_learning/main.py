@@ -32,6 +32,7 @@ async def read_query_params(name: str = '', foo: str = ''):
 @app.post("/items/{item_id}")
 async def create_item(request: Request, item_id: int, item: Item, response: Response):
     print(request.base_url)
+    response.headers["X-Cat-Dog"] = "alone in the world"
     response.set_cookie(key="fakesession", value="fake-cookie-value")
     return {"item_id": item_id, **item.model_dump()}
 
