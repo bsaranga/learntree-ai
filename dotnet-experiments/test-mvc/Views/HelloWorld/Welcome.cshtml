@@ -6,24 +6,11 @@
 <h1>Welcome</h1>
 
 <div>
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.NumTimes)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.NumTimes)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Active)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.CheckBoxFor(model => model.Active)
-        </dd>
-    </dl>
+    <p>Welcome to ASP.NET Core MVC</p>
+    @for(int i = 0; i < Model.NumTimes; i++)
+    {
+        <p>@Model.Name</p>
+    }
 </div>
+
+<partial name="_HelloWorldPartial" model="@Model" />
