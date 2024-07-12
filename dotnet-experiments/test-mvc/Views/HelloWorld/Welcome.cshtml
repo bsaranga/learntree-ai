@@ -1,0 +1,29 @@
+﻿@model test_mvc.Models.WelcomeModel
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<h1>Welcome</h1>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.NumTimes)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.NumTimes)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Active)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.CheckBoxFor(model => model.Active)
+        </dd>
+    </dl>
+</div>
