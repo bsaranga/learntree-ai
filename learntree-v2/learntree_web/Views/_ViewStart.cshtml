@@ -3,7 +3,7 @@
         "/appheader/profiledropdown" 
     };
     
-    if (nonLayoutPaths.Contains(Context.Request.Path)) {
+    if (nonLayoutPaths.Contains(Context.Request.Path.ToString().ToLower())) {
         Layout = "_IsolatedLayout";
     } else {
         Layout = "_Layout";

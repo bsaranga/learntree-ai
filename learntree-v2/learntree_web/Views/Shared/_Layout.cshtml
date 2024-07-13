@@ -18,10 +18,16 @@
     <script src="~/lib/htmx.min.js"></script>
 </head>
 <body>
+    <div id="overlay_container" class="absolute"></div>
     <div class="flex flex-col w-screen h-screen">
         <div class="flex justify-between px-6 py-2 shadow-md flex-[0.01]">
             <img src="~/img/svgs/lt_glyph.svg" alt="LearnTree Logo" style="width: 36px;">
-            <div class="rounded-full border-2 w-10 h-10 flex justify-center items-center">BS</div>
+            <div id="profile_icon" 
+                class="cursor-pointer rounded-full border-2 w-10 h-10 flex justify-center items-center"
+                hx-get="/appheader/profiledropdown"
+                hx-trigger="click"
+                hx-target="#overlay_container"
+                hx-swap="innerHTML">BS</div>
         </div>
         <div class="flex-grow">
             @RenderBody()

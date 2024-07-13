@@ -1,4 +1,16 @@
 ﻿@{
+    string xPos = $"{Convert.ToInt32(ViewData["xPos"]) - 90}px";
+    string yPos = $"{Convert.ToInt32(ViewData["yPos"]) - 10}px";
 }
 
-<div>This is the profile drop down</div>
+<div id="profile_dropdown" 
+    class="absolute flex flex-col bg-white p-2 rounded-md shadow-lg gap-2 w-24"
+    style="top: @yPos; left: @xPos;">
+    <div>Profile</div>
+    <div>Settings</div>
+    <div>Logout</div>
+</div>
+
+<script>
+    document.getElementById('profile_dropdown').addEventListener('mouseleave', () => { document.dispatchEvent(new CustomEvent('clearOverlay'))});
+</script>
