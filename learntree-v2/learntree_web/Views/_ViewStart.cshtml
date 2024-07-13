@@ -1,3 +1,11 @@
 ﻿@{
-    Layout = "_Layout";
+    List<string> nonLayoutPaths = new List<string> { 
+        "/appheader/profiledropdown" 
+    };
+    
+    if (nonLayoutPaths.Contains(Context.Request.Path)) {
+        Layout = "_IsolatedLayout";
+    } else {
+        Layout = "_Layout";
+    }
 }
