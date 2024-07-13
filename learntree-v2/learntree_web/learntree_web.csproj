@@ -15,4 +15,9 @@
     <Exec Command="npm run build-css" />
   </Target>
 
+  <Target Name="CopyHTMX" BeforeTargets="PreBuildEvent">
+    <Message Text="Copying HTMX Script" Importance="high" />
+    <Exec Command="cp $(ProjectDir)node_modules/htmx.org/dist/htmx.min.js $(ProjectDir)wwwroot/lib" />
+  </Target>
+
 </Project>
