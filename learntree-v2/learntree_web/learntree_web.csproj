@@ -6,4 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="input.css/" />
+  </ItemGroup>
+
+  <Target Name="TailwindCSS" BeforeTargets="PreBuildEvent">
+    <Message Text="Building CSS" Importance="high" />
+    <Exec Command="npm run build-css" />
+  </Target>
+
 </Project>
