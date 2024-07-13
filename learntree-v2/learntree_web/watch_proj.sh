@@ -1,1 +1,0 @@
-npm run watch-css & dotnet watch run
