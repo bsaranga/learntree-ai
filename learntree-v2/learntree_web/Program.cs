@@ -24,6 +24,9 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.UseStatusCodePages(async context => {
+    
+    bool isHxRequest = context.HttpContext.Request.Headers["Hx-Request"] == "true";
+    
     if (context.HttpContext.Response.StatusCode == 404)
     {
         await Task.Run(() => context.HttpContext.Response.Redirect("/NotFound"));
