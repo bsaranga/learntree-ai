@@ -18,8 +18,14 @@
     <script src="~/lib/htmx.min.js"></script>
 </head>
 <body>
-    <div class="container">
-        @RenderBody()
+    <div class="flex flex-col w-screen h-screen">
+        <div class="flex justify-between px-6 py-2 shadow-md flex-[0.01]">
+            <img src="~/img/svgs/lt_glyph.svg" alt="LearnTree Logo" style="width: 36px;">
+            <div class="rounded-full border-2 w-10 h-10 flex justify-center items-center">BS</div>
+        </div>
+        <div class="flex-grow">
+            @RenderBody()
+        </div>
     </div>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

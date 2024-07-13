@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="input.css/" />
+    <Folder Include="wwwroot/img/" />
   </ItemGroup>
 
   <Target Name="TailwindCSS" BeforeTargets="PreBuildEvent">
