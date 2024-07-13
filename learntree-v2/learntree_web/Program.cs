@@ -23,9 +23,18 @@ app.UseRouting();
 
 app.UseAuthorization();
 
+app.UseStatusCodePages(async context => {
+    if (context.HttpContext.Response.StatusCode == 404)
+    {
+        await Task.Run(() => context.HttpContext.Response.Redirect("/NotFound"));
+    }
+});
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapFallbackToController("CustomNotFound", "Home");
 
 app.MapControllers();
 
