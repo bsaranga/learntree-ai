@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="UI/ViewComponents/" />
     <Folder Include="wwwroot/img/" />
   </ItemGroup>
 

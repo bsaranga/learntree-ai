@@ -24,11 +24,13 @@ public class HomeController : Controller
         return View("404", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 
+    [Route("/profile")]
     public IActionResult Profile()
     {
         return View();
     }
 
+    [Route("/settings")]
     public IActionResult Settings() {
         
         return View();
