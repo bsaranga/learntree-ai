@@ -24,6 +24,16 @@ public class HomeController : Controller
         return View("404", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 
+    public IActionResult Profile()
+    {
+        return View();
+    }
+
+    public IActionResult Settings() {
+        
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

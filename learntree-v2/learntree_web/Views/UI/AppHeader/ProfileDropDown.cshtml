@@ -5,10 +5,10 @@
 
 <div id="profile_dropdown" 
     class="absolute flex flex-col bg-white p-2 rounded-md shadow-lg gap-2 w-24"
-    style="top: @yPos; left: @xPos;">
-    <div>Profile</div>
-    <div>Settings</div>
-    <div>Logout</div>
+    style="top: @yPos; left: @xPos;" hx-push-url="true">
+    <div class="cursor-pointer" hx-get="home/profile" hx-trigger="click" hx-target="#main_container">Profile</div>
+    <div class="cursor-pointer" hx-get="home/settings" hx-trigger="click" hx-target="#main_container">Settings</div>
+    <div class="cursor-pointer">Logout</div>
 </div>
 
 <script>

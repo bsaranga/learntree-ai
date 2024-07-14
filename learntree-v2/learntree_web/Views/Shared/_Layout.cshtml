@@ -16,6 +16,7 @@
     <title>@pageTitle</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/lib/htmx.min.js"></script>
+    <script src="~/js/util.js"></script>
 </head>
 <body>
     <div id="overlay_container" class="absolute"></div>
@@ -29,7 +30,7 @@
                 hx-target="#overlay_container"
                 hx-swap="innerHTML">BS</div>
         </div>
-        <div class="flex-grow">
+        <div id="main_container" class="flex-grow">
             @RenderBody()
         </div>
     </div>

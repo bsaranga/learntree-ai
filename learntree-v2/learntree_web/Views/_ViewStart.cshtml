@@ -2,16 +2,12 @@
     List<string> nonLayoutPaths = new List<string> { 
         "/appheader/profiledropdown" 
     };
+
+    bool hxRequest = Context.Request.Headers["Hx-Request"] == "true";
     
-    if (nonLayoutPaths.Contains(Context.Request.Path.ToString().ToLower())) {
-        Layout = "_IsolatedLayout";
+    if (hxRequest || nonLayoutPaths.Contains(Context.Request.Path.ToString().ToLower())) {
+        Layout = "";
     } else {
         Layout = "_Layout";
     }
 }
-
-<script>
-    function clearOverlayOnMouseLeave(elementName) {
-        document.getElementById(elementName).addEventListener('mouseleave', () => { document.dispatchEvent(new CustomEvent('clearOverlay'))});
-    }
-</script>
