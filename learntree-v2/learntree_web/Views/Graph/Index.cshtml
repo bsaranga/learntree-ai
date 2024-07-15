@@ -1,12 +1,43 @@
-<div class="flex w-screen flex-grow">
-    <div class="border-2 border-blue-500 w-12 flex">
+<div class="flex w-screen">
+    <div class="bg-blue-100 w-12 flex">
         
     </div>
-    <div class="border-2 border-red-500 flex-1">
+    <div id="_panel_left" class="bg-red-100" minlen="950">
         <p>Graph Area</p>
     </div>
-    <div class="border-2 border-green-600 flex-[0.4] pt-6 pb-2 px-4">
-        <p class="text-lg">Content Area</p>
-        <p class="text-sm">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Modi eos deserunt optio repellendus accusantium cumque ab consequatur, nemo corporis similique provident unde doloribus quis, error qui, voluptates ratione dicta omnis?</p>
+    <div id="_panel_right" class="bg-green-100 flex-grow" minlen="100">
+        <div id="_panel_gutter" class="bg-slate-300 w-[5px] h-[100%] cursor-ew-resize"></div>
     </div>
 </div>
+
+<script>
+    const leftPane = document.getElementById("_panel_left");
+    const rightPane = document.getElementById("_panel_right");
+    const gutter = document.getElementById("_panel_gutter");
+
+    leftPane.style.width = leftPane.attributes.minlen.value + "px";
+
+    function resizer(e) {
+        window.addEventListener('mousemove', mousemove);
+        window.addEventListener('mouseup', mouseup);
+    
+        let prevX = e.x;
+        const leftPanel = leftPane.getBoundingClientRect();
+    
+        function mousemove(e) {
+            let newX = prevX - e.x;
+            if (rightPane.getBoundingClientRect().width > rightPane.attributes.minlen.value 
+                || (newX > 0 && rightPane.getBoundingClientRect().width < rightPane.attributes.minlen.value)) {
+                leftPane.style.width = leftPanel.width - newX + "px";
+            }
+        }
+    
+        function mouseup() {
+            window.removeEventListener('mousemove', mousemove);
+            window.removeEventListener('mouseup', mouseup);
+            
+        }
+    }
+
+    gutter.addEventListener('mousedown', resizer);
+</script>
