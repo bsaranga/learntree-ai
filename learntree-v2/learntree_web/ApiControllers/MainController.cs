@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using learntree_data;
+using Microsoft.AspNetCore.Mvc;
 
 namespace learntree_web;
 
@@ -6,11 +7,23 @@ namespace learntree_web;
 [ApiController]
 public class MainController : ControllerBase
 {
-    [HttpGet]
-    public IActionResult MainResult()
+    private readonly ApplicationDbContext context;
+
+    public MainController(ApplicationDbContext context)
     {
-        return Ok(new {
-            message = "Hello, World!"
+        this.context = context;
+    }
+
+    [HttpGet("app_version")]
+    public async Task<IActionResult> AddApplicationName([FromQuery] string applicationName)
+    {
+        context.ApplicationMetadata.Add(new ApplicationMetadata
+        {
+            ApplicationName = applicationName
         });
+
+        await context.SaveChangesAsync();
+
+        return CreatedAtAction("AddApplicationName", new { applicationName });
     }
 }
