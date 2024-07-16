@@ -1,9 +1,13 @@
+@{
+    string? graphId = ViewData["graphId"] as string;
+}
+
 <div id="_graph_view" class="flex w-screen">
     <div class="bg-blue-100 w-12 flex">
         
     </div>
     <div id="_panel_left" class="bg-red-100" minlen="900">
-        <p>Graph Area</p>
+        <p>@(string.IsNullOrEmpty(graphId) ? "Graph Area" : $"Graph Area - {graphId}")</p>
     </div>
     <div id="_panel_right" class="bg-green-100 flex-grow" minlen="300">
         <div id="_panel_gutter" class="bg-slate-300 w-[5px] h-[100%] cursor-ew-resize"></div>

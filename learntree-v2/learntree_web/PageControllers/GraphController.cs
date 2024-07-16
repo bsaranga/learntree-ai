@@ -4,8 +4,9 @@ namespace learntree_web;
 
 public class GraphController : Controller
 {
-    public IActionResult Index()
+    public IActionResult Index(string id)
     {
+        ViewData["graphId"] = id;
         return View();
     }
 }
