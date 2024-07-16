@@ -1,16 +1,17 @@
-<div class="flex w-screen">
+<div id="_graph_view" class="flex w-screen">
     <div class="bg-blue-100 w-12 flex">
         
     </div>
-    <div id="_panel_left" class="bg-red-100" minlen="950">
+    <div id="_panel_left" class="bg-red-100" minlen="900">
         <p>Graph Area</p>
     </div>
-    <div id="_panel_right" class="bg-green-100 flex-grow" minlen="100">
+    <div id="_panel_right" class="bg-green-100 flex-grow" minlen="300">
         <div id="_panel_gutter" class="bg-slate-300 w-[5px] h-[100%] cursor-ew-resize"></div>
     </div>
 </div>
 
 <script>
+    const graphViewContainer = document.querySelector("#_graph_view");
     const leftPane = document.getElementById("_panel_left");
     const rightPane = document.getElementById("_panel_right");
     const gutter = document.getElementById("_panel_gutter");
@@ -18,24 +19,25 @@
     leftPane.style.width = leftPane.attributes.minlen.value + "px";
 
     function resizer(e) {
-        window.addEventListener('mousemove', mousemove);
-        window.addEventListener('mouseup', mouseup);
+        graphViewContainer.addEventListener('mousemove', mousemove);
+        graphViewContainer.addEventListener('mouseup', mouseup);
+        graphViewContainer.addEventListener('mouseleave', mouseup);
     
         let prevX = e.x;
         const leftPanel = leftPane.getBoundingClientRect();
     
         function mousemove(e) {
             let newX = prevX - e.x;
+            
             if (rightPane.getBoundingClientRect().width > rightPane.attributes.minlen.value 
-                || (newX > 0 && rightPane.getBoundingClientRect().width < rightPane.attributes.minlen.value)) {
+                || (newX > 0 && rightPane.getBoundingClientRect().width <= rightPane.attributes.minlen.value)) {
                 leftPane.style.width = leftPanel.width - newX + "px";
             }
         }
     
         function mouseup() {
-            window.removeEventListener('mousemove', mousemove);
-            window.removeEventListener('mouseup', mouseup);
-            
+            graphViewContainer.removeEventListener('mousemove', mousemove);
+            graphViewContainer.removeEventListener('mouseup', mouseup);
         }
     }
 
