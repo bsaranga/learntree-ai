@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using learntree_web.Models;
+using learntree_web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace learntree_web.Controllers;
 
+[Authorize]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
@@ -19,6 +21,7 @@ public class HomeController : Controller
     }
 
     [Route("/NotFound")]
+    [AllowAnonymous]
     public IActionResult CustomNotFound()
     {
         return View("404", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });

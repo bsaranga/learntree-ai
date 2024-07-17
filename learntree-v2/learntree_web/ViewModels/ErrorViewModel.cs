@@ -1,4 +1,4 @@
-namespace learntree_web.Models;
+namespace learntree_web.ViewModels;
 
 public class ErrorViewModel
 {
