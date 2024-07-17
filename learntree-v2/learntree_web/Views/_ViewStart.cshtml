@@ -1,12 +1,13 @@
 ﻿@{
     List<string> nonLayoutPaths = new List<string> { 
-        "/appheader/profiledropdown" 
+        "/login",
+        "/register",
     };
 
     bool hxRequest = Context.Request.Headers["Hx-Request"] == "true";
     
     if (hxRequest || nonLayoutPaths.Contains(Context.Request.Path.ToString().ToLower())) {
-        Layout = "";
+        Layout = "_PreLayout";
     } else {
         Layout = "_Layout";
     }
