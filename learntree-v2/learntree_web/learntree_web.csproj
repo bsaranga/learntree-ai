@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Folder Include="UI/ViewComponents/" />
+    <Folder Include="Views/Account/" />
     <Folder Include="wwwroot/img/" />
   </ItemGroup>
 

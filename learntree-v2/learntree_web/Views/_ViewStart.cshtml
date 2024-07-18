@@ -1,7 +1,8 @@
 ﻿@{
     List<string> nonLayoutPaths = new List<string> { 
         "/login",
-        "/register",
+        "/account/register",
+        "/account/createuser",
     };
 
     bool hxRequest = Context.Request.Headers["Hx-Request"] == "true";
