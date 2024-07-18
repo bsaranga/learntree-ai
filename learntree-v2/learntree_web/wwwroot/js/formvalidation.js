@@ -13,7 +13,11 @@ function createValidationObj() {
     validationList.forEach((item) => {
         
         const key = item.getAttribute('name');
-        _validationObj[key] = { "props": {}, "msg_holder": validationMsgHolders.filter(e => e.getAttribute('data-valmsg-for') === key)[0] };
+        
+        _validationObj[key] = { 
+            "props": {}, 
+            "msg_holder": validationMsgHolders.filter(e => e.getAttribute('data-valmsg-for') === key)[0] 
+        };
         
         for (let i = 0; i < item.attributes.length; i++) {
             if (item.attributes[i].name.startsWith('data-val-')) {
