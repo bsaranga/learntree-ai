@@ -2,9 +2,22 @@ const validationRegexBank = {
     "email": /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/i
 }
 
-createValidationObj()["Email"].element.addEventListener('blur', event => {
-    getValidator(emailValidationCb, requiredValidationCb)(event, createValidationObj()["Email"]);
-});
+validate(createValidationObj());
+
+function validate(validationObj) {
+    
+    function validator(event, validationEntry, validationCbs) {
+        validationCbs.forEach(cb => cb(event, validationEntry));
+    }
+
+    Object.keys(validationObj).forEach(key => {
+        const validationEntry = validationObj[key];
+        const validationCbs = Object.keys(validationObj[key].props).map(prop => getValidationCallback(prop)).filter(cb => cb != null);
+        validationObj[key].element.addEventListener('blur', (event) => {
+            validator(event, validationEntry, validationCbs);
+        });
+    });
+}
 
 function createValidationObj() {
     const validationList = Array.from(document.querySelectorAll('[data-val]'));
@@ -35,45 +48,52 @@ function createValidationObj() {
     return _validationObj;
 }
 
-function getValidator(...callbacks) {
-    return function(event, validationEntry) {
-        callbacks.forEach(callback => {
-            callback(event, validationEntry);
-        });
+function getValidationCallback(validationType) {
+    switch (validationType) {
+        case "email":
+            return emailValidationCb;
+        case "required":
+            return requiredValidationCb;
+        case "minlength":
+            return minlengthValidationCb;
+        case "equalto":
+            return matchValidationCb;
+        default:
+            return null;
     }
+
 }
 
 function emailValidationCb(event, validationEntry) {
+    const activeKey = 'email-validation-enabled';
     const validationRegex = validationRegexBank["email"];
     if (event.target.value != "") {
         if (!validationRegex.test(event.target.value)) {
+            validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
             validationEntry.msg_holder.innerHTML = validationEntry.props["email"];
-        } else {
+        } else if (Object.values(validationEntry.msg_holder.attributes).map(attr => attr.name).includes(activeKey)) {
             validationEntry.msg_holder.innerHTML = "";
+            validationEntry.msg_holder.removeAttribute(activeKey);
         }
     }
 }
 
 function requiredValidationCb(event, validationEntry) {
+    const activeKey = 'required-validation-enabled';
     if (event.target.value == "") {
+        validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
         validationEntry.msg_holder.innerHTML = validationEntry.props["required"];
-    } else {
+    } else if (Object.values(validationEntry.msg_holder.attributes).map(attr => attr.name).includes(activeKey)) {
         validationEntry.msg_holder.innerHTML = "";
+        validationEntry.msg_holder.removeAttribute(activeKey);
     }
 }
 
-function emailValidation(validationEntry) {
-    validationEntry.element.addEventListener('blur', event => emailValidationCb(event, validationEntry));
-}
 
-function requiredValidation(validationEntry) {
-    validationEntry.element.addEventListener('blur', event => requiredValidationCb(event, validationEntry));
-}
-
-function minlengthValidation() {
+function minlengthValidationCb() {
     
 }
 
-function matchValidation() {
+function matchValidationCb() {
     
 }
