@@ -45,6 +45,13 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpPost("/login")]
+    [AllowAnonymous]
+    public IActionResult Login(LoginViewModel login) {
+        var loginn_ = login;
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
