@@ -61,20 +61,22 @@ function getValidationCallback(validationType) {
         default:
             return null;
     }
+}
 
+function getValidationAttr(validationEntry) {
+    return Object.values(validationEntry.msg_holder.attributes).map(attr => attr.name).filter(p => /\w+-validation-enabled/i.test(p));
 }
 
 function emailValidationCb(event, validationEntry) {
     const activeKey = 'email-validation-enabled';
     const validationRegex = validationRegexBank["email"];
-    if (event.target.value != "") {
-        if (!validationRegex.test(event.target.value)) {
-            validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
-            validationEntry.msg_holder.innerHTML = validationEntry.props["email"];
-        } else if (Object.values(validationEntry.msg_holder.attributes).map(attr => attr.name).includes(activeKey)) {
-            validationEntry.msg_holder.innerHTML = "";
-            validationEntry.msg_holder.removeAttribute(activeKey);
-        }
+    
+    if (!validationRegex.test(event.target.value)) {
+        validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
+        validationEntry.msg_holder.innerHTML = validationEntry.props["email"];
+    } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
+        validationEntry.msg_holder.removeAttribute(activeKey);
+        validationEntry.msg_holder.innerHTML = "";
     }
 }
 
@@ -83,17 +85,27 @@ function requiredValidationCb(event, validationEntry) {
     if (event.target.value == "") {
         validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
         validationEntry.msg_holder.innerHTML = validationEntry.props["required"];
-    } else if (Object.values(validationEntry.msg_holder.attributes).map(attr => attr.name).includes(activeKey)) {
-        validationEntry.msg_holder.innerHTML = "";
+    } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
         validationEntry.msg_holder.removeAttribute(activeKey);
+        validationEntry.msg_holder.innerHTML = "";
     }
 }
 
 
-function minlengthValidationCb() {
-    
+function minlengthValidationCb(event, validationEntry) {
+    const activeKey = 'minlength-validation-enabled';
+    const minLength = Number(validationEntry.element.getAttribute('data-val-minlength-min'));
+    if (event.target.value != "") {
+        if (event.target.value.length <= minLength) {
+            validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
+            validationEntry.msg_holder.innerHTML = validationEntry.props["minlength"];
+        } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
+            validationEntry.msg_holder.removeAttribute(activeKey);
+            validationEntry.msg_holder.innerHTML = "";
+        }
+    }
 }
 
-function matchValidationCb() {
-    
+function matchValidationCb(event, validationEntry) {
+    console.log('match validation triggered...')
 }
