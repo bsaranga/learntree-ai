@@ -77,6 +77,8 @@ function emailValidationCb(event, validationEntry) {
     } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
         validationEntry.msg_holder.removeAttribute(activeKey);
         validationEntry.msg_holder.innerHTML = "";
+    } else if (getValidationAttr(validationEntry).includes(activeKey)) {
+        validationEntry.msg_holder.removeAttribute(activeKey);
     }
 }
 
@@ -88,6 +90,8 @@ function requiredValidationCb(event, validationEntry) {
     } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
         validationEntry.msg_holder.removeAttribute(activeKey);
         validationEntry.msg_holder.innerHTML = "";
+    } else if (getValidationAttr(validationEntry).includes(activeKey)) {
+        validationEntry.msg_holder.removeAttribute(activeKey);
     }
 }
 
@@ -96,12 +100,14 @@ function minlengthValidationCb(event, validationEntry) {
     const activeKey = 'minlength-validation-enabled';
     const minLength = Number(validationEntry.element.getAttribute('data-val-minlength-min'));
     if (event.target.value != "") {
-        if (event.target.value.length <= minLength) {
+        if (event.target.value.length < minLength) {
             validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
             validationEntry.msg_holder.innerHTML = validationEntry.props["minlength"];
         } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
             validationEntry.msg_holder.removeAttribute(activeKey);
             validationEntry.msg_holder.innerHTML = "";
+        } else if (getValidationAttr(validationEntry).includes(activeKey)) {
+            validationEntry.msg_holder.removeAttribute(activeKey);
         }
     }
 }
