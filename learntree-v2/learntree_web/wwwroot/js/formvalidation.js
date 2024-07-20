@@ -95,7 +95,6 @@ function requiredValidationCb(event, validationEntry) {
     }
 }
 
-
 function minlengthValidationCb(event, validationEntry) {
     const activeKey = 'minlength-validation-enabled';
     const minLength = Number(validationEntry.element.getAttribute('data-val-minlength-min'));
@@ -113,5 +112,17 @@ function minlengthValidationCb(event, validationEntry) {
 }
 
 function matchValidationCb(event, validationEntry) {
-    console.log('match validation triggered...')
+    const activeKey = 'equalto-validation-enabled';
+    const dependendElement = document.getElementsByName(validationEntry.props["equalto-other"].substr(2))[0];
+    if (event.target.value != "") {
+        if (event.target.value != dependendElement.value) {
+            validationEntry.msg_holder.attributes.setNamedItem(document.createAttribute(activeKey));
+            validationEntry.msg_holder.innerHTML = validationEntry.props["equalto"];
+        } else if (getValidationAttr(validationEntry).length == 1 && getValidationAttr(validationEntry).includes(activeKey)) {
+            validationEntry.msg_holder.removeAttribute(activeKey);
+            validationEntry.msg_holder.innerHTML = "";
+        } else if (getValidationAttr(validationEntry).includes(activeKey)) {
+            validationEntry.msg_holder.removeAttribute(activeKey);
+        }
+    }
 }
