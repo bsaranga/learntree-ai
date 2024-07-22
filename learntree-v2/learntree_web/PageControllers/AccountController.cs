@@ -29,9 +29,14 @@ public class AccountController : Controller
             if (identityUserResult.Succeeded) {
                 return RedirectToAction("Index", "Home");
             } else {
+                string [] errorCodes = { };
+                
                 foreach (var error in identityUserResult.Errors) {
-                    ModelState.AddModelError("Password", error.Description);
+                    ModelState.AddModelError(error.Code, error.Description);
+                    errorCodes.Append(error.Code);
                 }
+
+                ViewBag.ErrorCodes = errorCodes;
             }
         }
 
