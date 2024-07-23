@@ -7,15 +7,23 @@ public class AccountController : Controller
 {
     private readonly ILogger<AccountController> logger;
     private readonly UserManager<IdentityUser> userManager;
+    private readonly SignInManager<IdentityUser> signInManager;
 
-    public AccountController(ILogger<AccountController> logger, UserManager<IdentityUser> userManager)
+    public AccountController(ILogger<AccountController> logger, 
+        UserManager<IdentityUser> userManager, 
+        SignInManager<IdentityUser> signInManager)
     {
         this.logger = logger;
         this.userManager = userManager;
+        this.signInManager = signInManager;
     }
 
     public IActionResult Register()
     {
+        if (signInManager.IsSignedIn(signInManager.Context.User)) {
+            return RedirectToAction("Index", "Home");
+        }
+        
         return View();
     }
 

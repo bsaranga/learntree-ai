@@ -1,12 +1,14 @@
 @using Microsoft.AspNetCore.Identity
-@model string;
 @inject SignInManager<IdentityUser> SignInManager;
+@{
+    string? firstLetter = SignInManager.UserManager.GetUserName(SignInManager.Context.User)?.First().ToString().ToUpper();
+}
 
 <div class="flex justify-between px-6 py-2 shadow-md flex-[0.01]">
     <a href="/">
         <img src="~/img/svgs/lt_glyph.svg" alt="LearnTree Logo" style="width: 36px;">
     </a>
     @if(SignInManager.Context.User.Identity != null && SignInManager.Context.User.Identity.IsAuthenticated) {
-        <div id="profile_icon" class="cursor-pointer rounded-full border-2 w-10 h-10 flex justify-center items-center">@Model</div>
+        <div id="profile_icon" class="cursor-pointer rounded-full border-2 w-10 h-10 flex justify-center items-center">@firstLetter</div>
     }
 </div>

@@ -47,6 +47,9 @@ public class HomeController : Controller
     [Route("/login")]
     [AllowAnonymous]
     public IActionResult Login() {
+        if (signInManager.IsSignedIn(signInManager.Context.User)) {
+            return RedirectToAction("Index");
+        }
         return View();
     }
 
