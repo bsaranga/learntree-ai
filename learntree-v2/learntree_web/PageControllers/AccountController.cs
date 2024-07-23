@@ -29,14 +29,11 @@ public class AccountController : Controller
             if (identityUserResult.Succeeded) {
                 return RedirectToAction("Index", "Home");
             } else {
-                string [] errorCodes = { };
-                
                 foreach (var error in identityUserResult.Errors) {
-                    ModelState.AddModelError(error.Code, error.Description);
-                    errorCodes.Append(error.Code);
+                    if (error.Code == "DuplicateEmail") {
+                        ModelState.AddModelError("Email", error.Description);
+                    }
                 }
-
-                ViewBag.ErrorCodes = errorCodes;
             }
         }
 
