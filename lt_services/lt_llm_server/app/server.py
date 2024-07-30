@@ -90,8 +90,8 @@ starterPrompt = ChatPromptTemplate.from_messages([system_message, initializingMe
 firstLevelPrompt = ChatPromptTemplate.from_messages([system_message, firstLevelMessage])
 subsequentPrompt = ChatPromptTemplate.from_messages([system_message, subsequentMessage])
 
-model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0.25)
-temp0_model = ChatOpenAI(model='gpt-4-1106-preview', temperature=0)
+model = ChatOpenAI(model='gpt-4o', temperature=0.25)
+temp0_model = ChatOpenAI(model='gpt-4o', temperature=0)
 cohere = ChatCohere(model="command", max_tokens=1024, temperature=0.75)
 
 add_routes(app, validationPrompt | temp0_model | JsonOutputParser(), path="/validation")

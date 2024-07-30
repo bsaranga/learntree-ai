@@ -44,8 +44,6 @@ namespace lt_bff
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
-            app.UseDefaultFiles("/");
             
             app.UseStaticFiles();
 
