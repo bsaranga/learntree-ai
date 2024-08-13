@@ -1,3 +1,4 @@
+import Image from "next/image";
 import SignOut from "./signout";
 import { auth } from "@/auth";
 
@@ -10,7 +11,7 @@ export default async function Home() {
       <div>Main Page</div>
       {
         session?.user &&
-        <img width={100} height={100} src={session.user.image!} alt="User profile" className="rounded-full"/>
+        <Image referrerPolicy="no-referrer" alt="User profile image" className="rounded-full" src={session.user.image!} width={100} height={100}/>
       }
       <SignOut />
     </main>

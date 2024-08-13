@@ -1,8 +1,9 @@
+import "./globals.css";
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "LearnTree AI",
@@ -10,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children,}: Readonly<{children: React.ReactNode;}>) {
-  console.log('Main layout rendered...');
+  
   return (
     <html lang="en">
       <body className={inter.className}>
-        <div className="border-2 border-red-500 h-screen overflow-hidden">
+        <div className={cn("h-screen border border-red-600 font-sans antialiased", inter.variable)}>
           {children}
         </div>
       </body>
