@@ -9,7 +9,6 @@ import {
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { signOut } from "next-auth/react";
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
 	return (
@@ -37,7 +36,7 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem onClick={() => signOut()}>
+				<DropdownMenuItem onClick={() => {console.log('signing out...')}}>
 					Log out
 					<DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
 				</DropdownMenuItem>
