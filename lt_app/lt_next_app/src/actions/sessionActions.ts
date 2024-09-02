@@ -1,7 +1,7 @@
-'use server'
+"use server";
 
 import { cookies } from "next/headers";
-import { redirect, RedirectType } from "next/navigation";
+import { redirect, permanentRedirect, RedirectType } from "next/navigation";
 
 type Session = {
     isAuthenticated: boolean,
@@ -30,7 +30,7 @@ async function RedirectIfAuthenticated() {
 
 async function RevokeSession() {
     cookies().delete(process.env.SESSION_COOKIE_NAME!);
-    redirect(`${process.env.BASE_URL}/login`, RedirectType.replace);
+    permanentRedirect(`/login`);
 }
 
 export { getSession, RedirectIfAuthenticated, RevokeSession }
