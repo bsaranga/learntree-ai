@@ -47,7 +47,7 @@ export async function POST(request: Request) {
             }
 
             const headers = new Headers(request.headers);
-            headers.set("Set-Cookie", `learntree_token=${token}; Path=/; HttpOnly`)
+            headers.set("Set-Cookie", `${process.env.SESSION_COOKIE_NAME}=${token}; Path=/; HttpOnly`)
 
             return NextResponse.redirect(`${process.env.BASE_URL}`, { status: 303, headers: headers });
 

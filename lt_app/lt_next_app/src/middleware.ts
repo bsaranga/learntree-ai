@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { chain } from "./middlewares/chain";
+import { withAuthMiddleware } from "./middlewares/authMiddleware";
 
-export function middleware(request: NextRequest) {
-    return NextResponse.next();
-}
+export default chain([withAuthMiddleware])
 
 export const config = {
-    matcher: ["/((?!api|_next/static|_next/image|favicon.ico|logo.png).*)"],
+    matcher: [
+      '/((?!login|login/google|_next/static|_next/image|favicon.ico).*)',
+    ],
 }
