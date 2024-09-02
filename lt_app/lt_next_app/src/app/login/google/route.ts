@@ -1,13 +1,15 @@
 import { prisma } from '@/data/db';
+import { createToken } from '@/lib/extras';
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
 
     try {
 
-        let userId = "";
+        let token = null;
         const formData = await request.formData()
         const googleJwt = formData.get('credential');
+        const authSecret = new TextEncoder().encode(process.env.AUTH_SECRET);
 
         if (googleJwt) {
             const [algo, payload] = googleJwt.toString().split('.');
@@ -29,17 +31,31 @@ export async function POST(request: Request) {
                     }
                 });
 
-                userId = createdUser.id;
+                token = await createToken({
+                    email: createdUser.email,
+                    name: createdUser.name,
+                    image: createdUser.image
+                }, authSecret);
+
             } else {
-                userId = existingUser.id;
+                
+                token = await createToken({
+                    email: existingUser.email,
+                    name: existingUser.name,
+                    image: existingUser.image
+                }, authSecret);
             }
 
-            return NextResponse.redirect(`${process.env.BASE_URL}/postlogin?userId=${userId}`);
-        }
+            const headers = new Headers(request.headers);
+            headers.set("Set-Cookie", `learntree_token=${token}; Path=/; HttpOnly`)
+
+            return NextResponse.redirect(`${process.env.BASE_URL}`, { status: 303, headers: headers });
+
+        } else return NextResponse.redirect(`${process.env.BASE_URL}/login`, { status: 303 });
         
     } catch (error) {
         
         console.error(error);
-        return NextResponse.redirect(`${process.env.BASE_URL}/login`);
+        return NextResponse.redirect(`${process.env.BASE_URL}/login`, { status: 303 });
     }
 }
