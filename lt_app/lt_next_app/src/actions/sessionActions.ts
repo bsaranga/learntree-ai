@@ -1,3 +1,5 @@
+'use server'
+
 import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 
@@ -22,8 +24,13 @@ async function getSession(): Promise<Session> {
 
 async function RedirectIfAuthenticated() {
     if ((await getSession()).isAuthenticated) {
-        redirect('/', RedirectType.replace)
+        redirect(`${process.env.BASE_URL}`, RedirectType.replace);
     }
 }
 
-export { getSession, RedirectIfAuthenticated }
+async function RevokeSession() {
+    cookies().delete(process.env.SESSION_COOKIE_NAME!);
+    redirect(`${process.env.BASE_URL}/login`, RedirectType.replace);
+}
+
+export { getSession, RedirectIfAuthenticated, RevokeSession }

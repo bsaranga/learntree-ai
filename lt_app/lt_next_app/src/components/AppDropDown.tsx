@@ -1,4 +1,6 @@
 'use client'
+
+import { RevokeSession } from "@/actions/sessionActions";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -11,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
+
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>{props.children}</DropdownMenuTrigger>
@@ -36,7 +39,7 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem onClick={() => {console.log('signing out...')}}>
+				<DropdownMenuItem onClick={async () => await RevokeSession()}>
 					Log out
 					<DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
 				</DropdownMenuItem>
