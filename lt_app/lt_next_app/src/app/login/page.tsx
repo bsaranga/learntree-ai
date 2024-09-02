@@ -1,4 +1,9 @@
-export default function Login() {
+import { RedirectIfAuthenticated } from "@/actions/sessionActions"
+
+export default async function Login() {
+    
+    await RedirectIfAuthenticated();
+    
     return (
         <>
             <div id="g_id_onload"

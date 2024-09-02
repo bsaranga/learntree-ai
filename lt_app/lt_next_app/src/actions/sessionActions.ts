@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect, RedirectType } from "next/navigation";
 
 type Session = {
     isAuthenticated: boolean,
@@ -19,4 +20,10 @@ async function getSession(): Promise<Session> {
     } : { isAuthenticated: false };
 }
 
-export { getSession }
+async function RedirectIfAuthenticated() {
+    if ((await getSession()).isAuthenticated) {
+        redirect('/', RedirectType.replace)
+    }
+}
+
+export { getSession, RedirectIfAuthenticated }
