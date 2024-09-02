@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
+import { getSession } from "@/actions/sessionActions";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -12,8 +13,10 @@ export const metadata: Metadata = {
   description: "Discover knowledge",
 };
 
-export default function RootLayout({ children,}: Readonly<{children: React.ReactNode;}>) {
+export default async function RootLayout({ children,}: Readonly<{children: React.ReactNode;}>) {
   
+  const { isAuthenticated } = await getSession();
+
   return (
     <html lang="en">
       <head>
@@ -21,7 +24,7 @@ export default function RootLayout({ children,}: Readonly<{children: React.React
       </head>
       <body className={inter.className}>
         <div className={cn("flex flex-col h-screen font-sans antialiased", inter.variable)}>
-          <Header />
+          { isAuthenticated && <Header /> }
           <div className="flex-grow">
             {children}
           </div>
