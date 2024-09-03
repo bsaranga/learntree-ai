@@ -13,3 +13,14 @@ function googleClickListener() {
         clearTimeout(to);
     }, 15000);
 }
+
+
+if (location.pathname == "/login") {
+    const to = setTimeout(() => {
+        if (document.querySelector('.g_id_signin iframe') == null) {
+            console.log('didn\'t find iframe');
+            location.reload();
+        }
+        clearInterval(to);
+    }, 500);
+}
