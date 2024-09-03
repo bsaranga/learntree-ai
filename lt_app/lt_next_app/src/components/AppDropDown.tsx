@@ -1,6 +1,3 @@
-'use client'
-
-import { RevokeSession } from "@/actions/sessionActions";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -13,7 +10,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
-
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>{props.children}</DropdownMenuTrigger>
@@ -39,8 +35,10 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem onClick={async () => await RevokeSession()}>
-					Log out
+				<DropdownMenuItem>
+					<form action="/auth/logout" method="post" className="w-full">
+						<button className="flex w-full" type="submit">Log out</button>
+					</form>
 					<DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
 				</DropdownMenuItem>
 			</DropdownMenuContent>

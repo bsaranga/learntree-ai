@@ -12,7 +12,7 @@ export default async function Header() {
             <LearnTreeLogo size={0.21} />
             <AppDropDown>
                 <Avatar>
-                    <AvatarImage src={session.image} alt="Profile Image" />
+                    <AvatarImage referrerPolicy="no-referrer" src={session.image} alt="Profile Image" />
                     <AvatarFallback>{session.name!.split(' ').map(k => k.charAt(0)).join('')}</AvatarFallback>
                 </Avatar>
             </AppDropDown>

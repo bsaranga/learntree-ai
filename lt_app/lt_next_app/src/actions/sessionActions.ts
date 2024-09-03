@@ -28,9 +28,4 @@ async function RedirectIfAuthenticated() {
     }
 }
 
-async function RevokeSession() {
-    cookies().delete(process.env.SESSION_COOKIE_NAME!);
-    permanentRedirect(`/login`);
-}
-
-export { getSession, RedirectIfAuthenticated, RevokeSession }
+export { getSession, RedirectIfAuthenticated }
