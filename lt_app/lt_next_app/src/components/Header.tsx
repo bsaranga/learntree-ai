@@ -1,5 +1,5 @@
 import LearnTreeLogo from "./LearnTreeLogo";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import AppDropDown from "./AppDropDown";
 import { getSession } from "@/actions/sessionActions";
 import Link from "next/link";
@@ -15,6 +15,7 @@ export default async function Header() {
             </Link>
             <AppDropDown>
                 <Avatar>
+                    {/*eslint-disable-next-line*/}
                     <img referrerPolicy="no-referrer" src={session.image} alt="Profile Image" />
                     <AvatarFallback>{session.name!.split(' ').map(k => k.charAt(0)).join('')}</AvatarFallback>
                 </Avatar>

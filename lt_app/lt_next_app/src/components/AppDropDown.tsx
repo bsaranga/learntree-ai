@@ -5,7 +5,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
-	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
@@ -21,12 +20,8 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					<Link className="w-full" href={"/account/profile"}>
 						<DropdownMenuItem>Profile</DropdownMenuItem>
 					</Link>
-					<DropdownMenuItem>
-						Billing
-					</DropdownMenuItem>
-					<DropdownMenuItem>
-						Settings
-					</DropdownMenuItem>
+					<DropdownMenuItem>Billing</DropdownMenuItem>
+					<DropdownMenuItem>Settings</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem>
