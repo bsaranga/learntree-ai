@@ -10,7 +10,7 @@ export default async function Login() {
     
     return (
         <>
-        <div className="flex justify-center items-center h-screen">
+        <div className="flex justify-center items-center h-screen bg-slate-50">
             <Card className="w-full max-w-sm">
                 <div className="flex w-full justify-center mt-4">
                     <Image priority={true} src={`/logo.png`} className="w-[70%]" width={"768"} height={"221"} alt="LearnTree logo"/>
@@ -36,7 +36,8 @@ export default async function Login() {
                                 data-text="continue_with"
                                 data-shape="rectangular"
                                 data-width="334"
-                                data-logo_alignment="left">
+                                data-logo_alignment="left"
+                                data-click_listener="googleClickListener">
                             </div>
                         </div>
                     </div>

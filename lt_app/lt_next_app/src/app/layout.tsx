@@ -21,11 +21,16 @@ export default async function RootLayout({ children,}: Readonly<{children: React
     <html lang="en">
       <head>
         <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" async></Script>
+        <Script src="/script.js" defer></Script>
       </head>
       <body className={inter.className}>
         <div className={cn("flex flex-col h-screen font-sans antialiased", inter.variable)}>
           { isAuthenticated && <Header /> }
-          <div className="flex-grow">
+          <div id="overlay" style={{ display: 'none' }} className="absolute h-screen w-screen flex flex-col justify-center items-center z-10 gap-2">
+            <div className="w-12 h-12 border-[6px] border-t-transparent border-slate-100 rounded-full animate-spin"></div>
+            <div className="text-white">Authenticating</div>
+          </div>
+          <div id="container" className={cn("flex-grow")}>
             {children}
           </div>
         </div>
