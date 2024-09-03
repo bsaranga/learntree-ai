@@ -1,9 +1,9 @@
-import Header from "@/components/Header";
 import "./globals.css";
-import { cn } from "@/lib/utils";
-import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { cn } from "@/lib/utils";
 import Script from "next/script";
+import type { Metadata } from "next";
+import Header from "@/components/Header";
 import { getSession } from "@/actions/sessionActions";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -31,11 +31,11 @@ export default async function RootLayout({ children,}: Readonly<{children: React
             <div className="text-white">Authenticating</div>
             <div id="long_wait_message" className="text-white text-xs opacity-0">(Refresh browser to try again)</div>
           </div>
-          <div id="container" className={cn("flex-grow")}>
+          <div id="container" className={cn("flex-grow", "overflow-y-scroll")}>
             {children}
           </div>
         </div>
       </body>
     </html>
-  );
+  )
 }

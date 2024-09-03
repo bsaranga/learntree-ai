@@ -8,6 +8,7 @@ import {
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Link from "next/link";
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
 	return (
@@ -17,21 +18,14 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 				<DropdownMenuLabel>My Account</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
-					<DropdownMenuItem>
-						Profile
-						<DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-					</DropdownMenuItem>
+					<Link className="w-full" href={"/account/profile"}>
+						<DropdownMenuItem>Profile</DropdownMenuItem>
+					</Link>
 					<DropdownMenuItem>
 						Billing
-						<DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
 					</DropdownMenuItem>
 					<DropdownMenuItem>
 						Settings
-						<DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-					</DropdownMenuItem>
-					<DropdownMenuItem>
-						Keyboard shortcuts
-						<DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
@@ -39,7 +33,6 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					<form action="/auth/logout" method="post" className="w-full">
 						<button className="flex w-full" type="submit">Log out</button>
 					</form>
-					<DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
