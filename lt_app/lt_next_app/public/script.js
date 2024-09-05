@@ -11,7 +11,7 @@ function googleClickListener() {
         long_wait_msg.style.transition = "all 1.5s ease";
         long_wait_msg.style.opacity = "100%";
         clearTimeout(to);
-    }, 15000);
+    }, 10000);
 }
 
 
