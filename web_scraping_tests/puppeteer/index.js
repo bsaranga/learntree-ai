@@ -14,12 +14,12 @@ page.setViewport({
     deviceScaleFactor: scaleFactor
 });
 
-await page.goto('https://www.wired.com/story/the-biggest-controversy-in-cosmology-just-got-deeper/', {
+await page.goto('https://en.wikipedia.org/wiki/Pole_of_inaccessibility', {
   waitUntil: 'networkidle2',
 });
 
 await page.screenshot({
-  path: 'wired.png',
+  path: 'wiki.png',
   fullPage: true
 });
 
