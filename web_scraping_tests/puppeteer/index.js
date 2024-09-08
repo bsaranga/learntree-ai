@@ -6,7 +6,7 @@ const browser = await puppeteer.launch({
 
 const page = await browser.newPage();
 
-const scaleFactor = 0.70
+const scaleFactor = 0.60
 
 page.setViewport({
     height: parseInt(500 / scaleFactor),
@@ -14,12 +14,13 @@ page.setViewport({
     deviceScaleFactor: scaleFactor
 });
 
-await page.goto('https://en.wikipedia.org/wiki/Motif_(narrative)', {
+await page.goto('https://www.wired.com/story/the-biggest-controversy-in-cosmology-just-got-deeper/', {
   waitUntil: 'networkidle2',
 });
 
 await page.screenshot({
-  path: 'wiki.png',
+  path: 'wired.png',
+  fullPage: true
 });
 
 await browser.close();
