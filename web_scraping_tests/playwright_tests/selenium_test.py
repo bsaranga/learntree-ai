@@ -1,10 +1,13 @@
+import tiktoken
 from strip_tags import strip_tags
-from density import normalize_text, split_text_into_chunks
+from density import normalize_text, split_text_by_tables, chunk_array
 
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from webdriver_manager.chrome import ChromeDriverManager
+
+encoding = tiktoken.get_encoding('cl100k_base')
 
 options = Options()
 options.add_argument("--headless=new")
@@ -20,7 +23,7 @@ driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () =>
 driver.execute_cdp_cmd('Network.setUserAgentOverride', {"userAgent": 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36'})
 
 # Specify the target URL
-url = 'https://www.dcceew.gov.au/environment/protection/npi/substances/fact-sheets/sulfuric-acid'
+url = 'https://en.wikipedia.org/wiki/Typhoon_Yagi'
 
 # Open the webpage
 driver.get(url)
@@ -28,10 +31,17 @@ driver.get(url)
 # Scrape the entire page content (HTML)
 page_content = driver.page_source
 
-# Optionally, print or save the content
-for chunk in split_text_into_chunks(normalize_text(strip_tags(page_content, minify=True)), 2000):
+final_chunks = []
+for chunk in chunk_array(
+    split_text_by_tables(
+        normalize_text(
+            strip_tags(page_content, minify=True, keep_tags=['table', 'caption', 'tbody' 'tr', 'th', 'td'], all_attrs=True)
+        )
+    ), 1000, ['table']):
     print(chunk)
-    print('\n\n')
+    print(f"\nTokens: {len(encoding.encode(chunk))}\n")
+    print('\n')
+
 
 # Close the WebDriver
 driver.quit()
