@@ -74,8 +74,9 @@ export function ConceptMapCreatorDialog() {
 												})
 											}
 										</div>
-										<div className="flex flex-col gap-2 mt-2">
-											<Input type="file" accept=".pdf, .txt" multiple onChange={handleFileUpload} />
+										<div className="flex gap-2 mt-2">
+											<Input disabled={files.length === FILE_LIMIT} type="file" accept=".pdf, .txt" multiple onChange={handleFileUpload} />
+											<Button disabled={files.length === 0} variant="ghost">Clear</Button>
 										</div>
 									</div>
 									<Separator className="my-4" />
