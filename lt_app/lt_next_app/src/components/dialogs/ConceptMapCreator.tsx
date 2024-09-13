@@ -1,5 +1,7 @@
 'use client'
 
+import { ChangeEvent, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChangeEvent, useRef, useState } from "react";
 import { DividedInput } from "../ui/dividedInput";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Textarea } from "../ui/textarea";
@@ -28,6 +29,8 @@ export function ConceptMapCreatorDialog() {
 	const FILE_LIMIT = 3;
 	const WEBPAGE_LIMIT = 4;
 	const MAX_SEED_TOPIC = 5;
+
+	const router = useRouter();
 	const fileHandleRef = useRef(null);
 	const [files, setFiles] = useState<File[]>([]);
 	const [error, setError] = useState<string>("");
@@ -75,6 +78,11 @@ export function ConceptMapCreatorDialog() {
 		setWebPages(url => url.map(u => u.id === key ? { ...u, url: cleanedUrl } : u));
 	}
 
+	function handleCreate(event: React.MouseEvent) {
+		event.preventDefault();
+		router.push("/graph");
+	}
+
 	function handleSeedTopicEntry(event: React.ChangeEvent<HTMLInputElement>) {
 		const regex = /\b\w+[,\s]$/;
 		
@@ -106,12 +114,12 @@ export function ConceptMapCreatorDialog() {
 						<div className="flex flex-col gap-4">
 							<div>
 								<Label className="ml-1" htmlFor="name">Name</Label>
-								<Input id="name" placeholder="Particle Physics"/>
+								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" id="name" placeholder="Particle Physics" required/>
 							</div>
 							<div>
 								<Label className="ml-1 flex items-center gap-1">Seed Topics<span title="For best results keep the seed topics related to one another"><Info className="text-slate-500" strokeWidth={2.5} size={16}/></span></Label>
 								<div className="ml-1 flex flex-wrap gap-1 my-2">{seedTopics.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => handleDeleteSeedTopic(s)} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
-								<Input pattern="[A-Za-z\-]+" maxLength={50} type="text" onChange={handleSeedTopicEntry} value={seedTopicInput} disabled={seedTopics.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
+								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" pattern="[A-Za-z\-]+" maxLength={50} type="text" onChange={handleSeedTopicEntry} value={seedTopicInput} disabled={seedTopics.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
 							</div>
 							<div>
 								<Label className="ml-1">Prompt <span className="text-slate-500">(Optional)</span></Label>
@@ -121,7 +129,7 @@ export function ConceptMapCreatorDialog() {
 								<Accordion type="single" collapsible>
 									<AccordionItem className="border-b-0" value="item-1">
 										<AccordionTrigger className="hover:no-underline"><span className="ml-1">Add Context <span className="text-slate-500">(optional)</span></span></AccordionTrigger>
-										<AccordionContent>
+										<AccordionContent className="pr-1">
 											<div className="mt-1">
 												<div className="ml-2">
 													<Label>Documents</Label>
@@ -160,7 +168,7 @@ export function ConceptMapCreatorDialog() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button>Create</Button>
+						<Button onClick={handleCreate}>Create</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>
