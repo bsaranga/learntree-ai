@@ -14,13 +14,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useRef, useState } from "react";
 
 export function ConceptMapCreatorDialog() {
 	const FILE_LIMIT = 3;
+	const fileHandleRef = useRef(null);
 	const [files, setFiles] = useState<File[]>([]);
+	const [error, setError] = useState<string>("");
+
+	function handleClear() {
+		setFiles([]);
+		setError("");
+		(fileHandleRef.current as any).value = ""
+	}
 
 	function handleFileUpload(event: ChangeEvent<HTMLInputElement>) {
+		setError("");
 		const __files: File[] = [...files];
 		if (event.target.files && (event.target.files.length + __files.length) <= FILE_LIMIT) {
 			for (let index = 0; index < event.target.files.length; index++) {
@@ -28,16 +37,14 @@ export function ConceptMapCreatorDialog() {
 				if (file.type === "application/pdf") {
 					__files.push(file);
 				} else {
-					console.error('Only PDF or TEXT files are permitted')
+					setError('Only PDF or TEXT files are permitted');
 				}
 			}
 
 			setFiles(__files);
-			console.log(event.target)
 		} else {
-			console.error('ONLY 3 Files can be uploaded to provide context');
+			setError('Only 3 Files can be uploaded to provide context');
 			event.target.value = "";
-			console.log(event.target.files);
 		}
 	}
 
@@ -75,11 +82,12 @@ export function ConceptMapCreatorDialog() {
 											}
 										</div>
 										<div className="flex gap-2 mt-2">
-											<Input disabled={files.length === FILE_LIMIT} type="file" accept=".pdf, .txt" multiple onChange={handleFileUpload} />
-											<Button disabled={files.length === 0} variant="ghost">Clear</Button>
+											<Input ref={fileHandleRef} disabled={files.length === FILE_LIMIT} type="file" accept=".pdf, .txt" multiple onChange={handleFileUpload} />
+											<Button disabled={files.length === 0} onClick={handleClear} variant="ghost">Clear</Button>
 										</div>
+										<div className="text-red-600 text-sm mt-2">{error}</div>
 									</div>
-									<Separator className="my-4" />
+									<Separator className="my-2" />
 									<Button variant="outline">+</Button>
 								</div>
 							</div>
