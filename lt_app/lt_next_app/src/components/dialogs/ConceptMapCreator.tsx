@@ -1,6 +1,6 @@
 'use client'
 
-import { FileText } from "lucide-react";
+import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -16,6 +16,8 @@ import { Label } from "@/components/ui/label";
 import { ChangeEvent, useRef, useState } from "react";
 import { DividedInput } from "../ui/dividedInput";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
+import { Textarea } from "../ui/textarea";
+import { Badge } from "../ui/badge";
 
 interface IWebPage {
 	id: number,
@@ -25,10 +27,13 @@ interface IWebPage {
 export function ConceptMapCreatorDialog() {
 	const FILE_LIMIT = 3;
 	const WEBPAGE_LIMIT = 4;
+	const MAX_SEED_TOPIC = 5;
 	const fileHandleRef = useRef(null);
 	const [files, setFiles] = useState<File[]>([]);
 	const [error, setError] = useState<string>("");
 	const [webPages, setWebPages] = useState<IWebPage[]>([]);
+	const [seedTopicInput, setSeedTopicInput] = useState<string>("");
+	const [seedTopics, setSeedTopics] = useState<string[]>([]);
 
 	function handleClear() {
 		setFiles([]);
@@ -70,6 +75,22 @@ export function ConceptMapCreatorDialog() {
 		setWebPages(url => url.map(u => u.id === key ? { ...u, url: cleanedUrl } : u));
 	}
 
+	function handleSeedTopicEntry(event: React.ChangeEvent<HTMLInputElement>) {
+		const regex = /\b\w+[,\s]$/;
+		
+		const seedTopic = event.target.value.toLowerCase();
+		setSeedTopicInput(seedTopic);
+
+		if (regex.test(seedTopic)) {
+			setSeedTopics(vals => [...vals, seedTopic.split(seedTopic[seedTopic.length - 1])[0]]);
+			setSeedTopicInput("");
+		}
+	}
+
+	function handleDeleteSeedTopic(seedTopic: string) {
+		setSeedTopics(vals => vals.filter(v => v !== seedTopic));
+	}
+
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
@@ -78,19 +99,28 @@ export function ConceptMapCreatorDialog() {
 			<DialogContent className="w-[512px]">
 				<DialogHeader>
 					<DialogTitle>Create Concept Map</DialogTitle>
-					<DialogDescription>{"Let's add in some basic info for your concept map"}</DialogDescription>
+					<DialogDescription>{"These parameters will seed the concept map generation"}</DialogDescription>
 				</DialogHeader>
 				<form>
 					<div className="grid w-full items-center gap-4">
-						<div className="flex flex-col space-y-1.5">
+						<div className="flex flex-col gap-4">
 							<div>
 								<Label className="ml-1" htmlFor="name">Name</Label>
 								<Input id="name" placeholder="Particle Physics"/>
 							</div>
 							<div>
+								<Label className="ml-1 flex items-center gap-1">Seed Topics<span title="For best results keep the seed topics related to one another"><Info className="text-slate-500" strokeWidth={2.5} size={16}/></span></Label>
+								<div className="ml-1 flex flex-wrap gap-1 my-2">{seedTopics.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => handleDeleteSeedTopic(s)} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
+								<Input pattern="[A-Za-z\-]+" maxLength={50} type="text" onChange={handleSeedTopicEntry} value={seedTopicInput} disabled={seedTopics.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
+							</div>
+							<div>
+								<Label className="ml-1">Prompt <span className="text-slate-500">(Optional)</span></Label>
+								<Textarea className="resize-none h-[90px]" placeholder={`Use this prompt to describe your intent when generating the concept map, example: "I want to learn the basics of particle physics..."`} />
+							</div>
+							<div>
 								<Accordion type="single" collapsible>
 									<AccordionItem className="border-b-0" value="item-1">
-										<AccordionTrigger className="hover:no-underline"><span>Add Context <span className="text-slate-500">(optional)</span></span></AccordionTrigger>
+										<AccordionTrigger className="hover:no-underline"><span className="ml-1">Add Context <span className="text-slate-500">(optional)</span></span></AccordionTrigger>
 										<AccordionContent>
 											<div className="mt-1">
 												<div className="ml-2">
