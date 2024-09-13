@@ -13,14 +13,21 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { ChangeEvent, useRef, useState } from "react";
+import { DividedInput } from "../ui/dividedInput";
+
+interface IWebPage {
+	id: number,
+	url?: string
+}
 
 export function ConceptMapCreatorDialog() {
 	const FILE_LIMIT = 3;
+	const WEBPAGE_LIMIT = 4;
 	const fileHandleRef = useRef(null);
 	const [files, setFiles] = useState<File[]>([]);
 	const [error, setError] = useState<string>("");
+	const [webPages, setWebPages] = useState<IWebPage[]>([]);
 
 	function handleClear() {
 		setFiles([]);
@@ -48,6 +55,20 @@ export function ConceptMapCreatorDialog() {
 		}
 	}
 
+	function handleWebPage(event: React.MouseEvent) {
+		event.preventDefault();
+		setWebPages(urls => [...urls, {
+			id: urls.length + 1,
+			url: ""
+		}]);
+	}
+
+	function handleUrlEntry(event: React.ChangeEvent<HTMLInputElement>, key: number) {
+		console.log(key);
+		const cleanedUrl = event.target.value.replace(/^https?:\/\//, '');
+		setWebPages(url => url.map(u => u.id === key ? { ...u, url: cleanedUrl } : u));
+	}
+
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
@@ -66,7 +87,7 @@ export function ConceptMapCreatorDialog() {
 								<Input id="name" placeholder="Particle Physics"/>
 							</div>
 							<div>
-								<Label>Add Context</Label>
+								<Label>Add Context <span className="text-slate-500">(optional)</span></Label>
 								<div className="mt-1">
 									<div className="ml-2">
 										<Label>Documents</Label>
@@ -86,9 +107,16 @@ export function ConceptMapCreatorDialog() {
 											<Button disabled={files.length === 0} onClick={handleClear} variant="ghost">Clear</Button>
 										</div>
 										<div className="text-red-600 text-sm mt-2">{error}</div>
+										<Label>Web Pages</Label>
+										<div className="mt-2 flex flex-col gap-2">
+											{ webPages.map(w => <DividedInput key={w.id} value={w.url} onChange={e => handleUrlEntry(e, w.id)} pillText="https://" type="text"/>) }
+											<Button 
+												onClick={handleWebPage} 
+												disabled={webPages.length === WEBPAGE_LIMIT || (webPages.length > 0 && webPages.every(url => url.url && !/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/.test(url.url)))} 
+												variant="outline">{webPages.length > 0 ? 'Add More' : 'Add URL'}
+											</Button>
+										</div>
 									</div>
-									<Separator className="my-2" />
-									<Button variant="outline">+</Button>
 								</div>
 							</div>
 						</div>
