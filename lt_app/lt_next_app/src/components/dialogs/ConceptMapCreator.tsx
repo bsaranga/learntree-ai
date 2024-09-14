@@ -1,5 +1,6 @@
 'use client'
 
+import { useImmerReducer } from 'use-immer';
 import { ChangeEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
@@ -25,6 +26,81 @@ interface IWebPage {
 	url?: string
 }
 
+interface IConceptMap {
+	name: string,
+	seedTopics: string[],
+	prompt?: string,
+	documents: File[],
+	webPages: IWebPage[]
+}
+
+interface KeyVal<T> {
+	key: string,
+	value: T
+}
+
+interface FormVal<T> {
+	value: T,
+	errorMessage: string,
+	readonly validationMessages?: KeyVal<string>[]
+}
+
+interface IConceptMapFormState {
+	name: FormVal<string>,
+	seedTopics: FormVal<string[]>,
+	prompt?: FormVal<string>,
+	documents?: FormVal<File[]>,
+	webPages?: FormVal<IWebPage[]>
+}
+
+interface IAction<T> {
+	type: string,
+	payload: T
+}
+
+const initialFormState: IConceptMapFormState = {
+	name: {
+		value: "",
+		errorMessage: "",
+		validationMessages: [
+			{key: "required", value: "Please name your concept map."}
+		]
+	},
+	seedTopics: {
+		value: [] as string[],
+		errorMessage: "",
+		validationMessages: [
+			{key: "required", value: "Please add atleast one seed topic."}
+		]
+	},
+	prompt: {
+		value: "",
+		errorMessage: "",
+		validationMessages: [
+			{key: "toolong", value: "The provided prompt is too long, keep it short."}
+		]
+	},
+	documents: {
+		value: [] as File[],
+		errorMessage: "",
+		validationMessages: [
+			{key: "invalidfile", value: "Only PDF or TEXT files are permitted."},
+			{key: "limitexceeded", value: "Only 3 Files can be uploaded to provide context."}
+		]
+	},
+	webPages: {
+		value: [] as IWebPage[],
+		errorMessage: "",
+		validationMessages: [
+			{key: "limitexceeded", value: "Only 4 webpages can be added for context."}
+		]
+	}
+}
+
+function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
+
+}
+
 export function ConceptMapCreatorDialog() {
 	const FILE_LIMIT = 3;
 	const WEBPAGE_LIMIT = 4;
@@ -37,6 +113,8 @@ export function ConceptMapCreatorDialog() {
 	const [webPages, setWebPages] = useState<IWebPage[]>([]);
 	const [seedTopicInput, setSeedTopicInput] = useState<string>("");
 	const [seedTopics, setSeedTopics] = useState<string[]>([]);
+
+	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 
 	function handleClear() {
 		setFiles([]);
