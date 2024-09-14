@@ -123,6 +123,8 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 				draft.promptEndWarn = true;
 			} else draft.promptEndWarn = false;
 			break;
+		case "files:change":
+			break;
 		default:
 			break;
 	}
