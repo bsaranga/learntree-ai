@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { ChangeEvent, useRef, useState } from "react";
+import { act, ChangeEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,11 +46,11 @@ interface FormVal<T> {
 }
 
 interface IConceptMapFormState {
-	name: FormVal<string>,
+	seedTopicEntry: FormVal<string>,
 	seedTopics: FormVal<string[]>,
-	prompt?: FormVal<string>,
-	documents?: FormVal<File[]>,
-	webPages?: FormVal<IWebPage[]>
+	prompt: FormVal<string>,
+	documents: FormVal<File[]>,
+	webPages: FormVal<IWebPage[]>
 }
 
 interface IAction<T> {
@@ -59,11 +59,11 @@ interface IAction<T> {
 }
 
 const initialFormState: IConceptMapFormState = {
-	name: {
+	seedTopicEntry: {
 		value: "",
 		errorMessage: "",
 		validationMessages: [
-			{key: "required", value: "Please name your concept map."}
+			
 		]
 	},
 	seedTopics: {
@@ -98,7 +98,24 @@ const initialFormState: IConceptMapFormState = {
 }
 
 function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
-
+	switch (action.type) {
+		case "seedtopic:change":
+			const regex = /\b\w+[,\s]$/;
+			draft.seedTopicEntry.value = action.payload;
+			const seedTopic = action.payload.toLowerCase();
+			if (regex.test(seedTopic)) {
+				draft.seedTopics.value.push(seedTopic.split(seedTopic[seedTopic.length - 1])[0]);
+				draft.seedTopicEntry.value = "";
+			}
+			break;
+		case "seedtopic:delete":
+			draft.seedTopics.value = draft.seedTopics.value.filter(seedTopic => seedTopic !== action.payload.toLowerCase());
+			break;
+		case "prompt:change":
+			draft.prompt.value = action.payload;
+		default:
+			break;
+	}
 }
 
 export function ConceptMapCreatorDialog() {
@@ -111,8 +128,6 @@ export function ConceptMapCreatorDialog() {
 	const [files, setFiles] = useState<File[]>([]);
 	const [error, setError] = useState<string>("");
 	const [webPages, setWebPages] = useState<IWebPage[]>([]);
-	const [seedTopicInput, setSeedTopicInput] = useState<string>("");
-	const [seedTopics, setSeedTopics] = useState<string[]>([]);
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 
@@ -161,22 +176,6 @@ export function ConceptMapCreatorDialog() {
 		router.push("/graph");
 	}
 
-	function handleSeedTopicEntry(event: React.ChangeEvent<HTMLInputElement>) {
-		const regex = /\b\w+[,\s]$/;
-		
-		const seedTopic = event.target.value.toLowerCase();
-		setSeedTopicInput(seedTopic);
-
-		if (regex.test(seedTopic)) {
-			setSeedTopics(vals => [...vals, seedTopic.split(seedTopic[seedTopic.length - 1])[0]]);
-			setSeedTopicInput("");
-		}
-	}
-
-	function handleDeleteSeedTopic(seedTopic: string) {
-		setSeedTopics(vals => vals.filter(v => v !== seedTopic));
-	}
-
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
@@ -191,17 +190,16 @@ export function ConceptMapCreatorDialog() {
 					<div className="grid w-full items-center gap-4">
 						<div className="flex flex-col gap-4">
 							<div>
-								<Label className="ml-1" htmlFor="name">Name</Label>
-								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" id="name" placeholder="Particle Physics" required/>
-							</div>
-							<div>
 								<Label className="ml-1 flex items-center gap-1">Seed Topics<span title="For best results keep the seed topics related to one another"><Info className="text-slate-500" strokeWidth={2.5} size={16}/></span></Label>
-								<div className="ml-1 flex flex-wrap gap-1 my-2">{seedTopics.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => handleDeleteSeedTopic(s)} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
-								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" pattern="[A-Za-z\-]+" maxLength={50} type="text" onChange={handleSeedTopicEntry} value={seedTopicInput} disabled={seedTopics.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
+								<div className="ml-1 flex flex-wrap gap-1 my-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
+								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" required pattern="[A-Za-z\-]+" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
 							</div>
 							<div>
-								<Label className="ml-1">Prompt <span className="text-slate-500">(Optional)</span></Label>
-								<Textarea className="resize-none h-[90px]" placeholder={`Use this prompt to describe your intent when generating the concept map, example: "I want to learn the basics of particle physics..."`} />
+								<div className='flex mb-2 justify-between'>
+									<Label className="ml-1">Prompt <span className="text-slate-500">(Optional)</span></Label>
+									<span className='text-xs font-medium'>12/100</span>
+								</div>
+								<Textarea onChange={e => dispatch({type: 'prompt:change', payload: e.target.value})} value={form.prompt.value} className="resize-none h-[90px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
 							</div>
 							<div>
 								<Accordion type="single" collapsible>
