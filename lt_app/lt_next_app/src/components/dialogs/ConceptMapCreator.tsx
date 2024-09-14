@@ -20,6 +20,7 @@ import { DividedInput } from "../ui/dividedInput";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Textarea } from "../ui/textarea";
 import { Badge } from "../ui/badge";
+import { cn } from '@/lib/utils';
 
 interface IWebPage {
 	id: number,
@@ -49,6 +50,8 @@ interface IConceptMapFormState {
 	seedTopicEntry: FormVal<string>,
 	seedTopics: FormVal<string[]>,
 	prompt: FormVal<string>,
+	promptLength: number,
+	promptEndWarn: boolean,
 	documents: FormVal<File[]>,
 	webPages: FormVal<IWebPage[]>
 }
@@ -80,6 +83,8 @@ const initialFormState: IConceptMapFormState = {
 			{key: "toolong", value: "The provided prompt is too long, keep it short."}
 		]
 	},
+	promptLength: 0,
+	promptEndWarn: false,
 	documents: {
 		value: [] as File[],
 		errorMessage: "",
@@ -113,6 +118,11 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 			break;
 		case "prompt:change":
 			draft.prompt.value = action.payload;
+			draft.promptLength = action.payload.length;
+			if ((120 - draft.promptLength) >= 0 && (120 - draft.promptLength) <= 10) {
+				draft.promptEndWarn = true;
+			} else draft.promptEndWarn = false;
+			break;
 		default:
 			break;
 	}
@@ -197,9 +207,9 @@ export function ConceptMapCreatorDialog() {
 							<div>
 								<div className='flex mb-2 justify-between'>
 									<Label className="ml-1">Prompt <span className="text-slate-500">(Optional)</span></Label>
-									<span className='text-xs font-medium'>12/100</span>
+									<span className={cn('text-xs font-semibold text-slate-600', form.promptEndWarn == true ? 'text-red-500' : '')}>{form.promptLength}/120</span>
 								</div>
-								<Textarea onChange={e => dispatch({type: 'prompt:change', payload: e.target.value})} value={form.prompt.value} className="resize-none h-[90px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
+								<Textarea maxLength={120} onChange={e => dispatch({type: 'prompt:change', payload: e.target.value})} value={form.prompt.value} className="resize-none h-[75px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
 							</div>
 							<div>
 								<Accordion type="single" collapsible>
