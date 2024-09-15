@@ -58,7 +58,7 @@ interface IConceptMapFormState {
 
 interface IAction<T> {
 	type: string,
-	payload: T
+	payload?: T
 }
 
 const initialFormState: IConceptMapFormState = {
@@ -124,6 +124,36 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 			} else draft.promptEndWarn = false;
 			break;
 		case "files:change":
+			draft.documents.errorMessage = "";
+			if (action.payload.files && (action.payload.files.length + draft.documents.value.length) <= action.payload["FILE_LIMIT"]) {
+				for (let index = 0; index < action.payload.files.length; index++) {
+					const file = action.payload.files[index];
+					if (file.type === "application/pdf") {
+						draft.documents.value.push(file);
+					} else {
+						draft.documents.errorMessage = 'Only PDF or TEXT files are permitted';
+					}
+				}
+			} else {
+				draft.documents.errorMessage = 'Only 3 Files can be uploaded to provide context';
+				action.payload.value = "";
+			}
+			break;
+		case "files:clear":
+			draft.documents.value = [];
+			draft.documents.errorMessage = "";
+			(action.payload.current as any).value = "";
+			break;
+		case "webpages:add":
+			draft.webPages.value.push({
+				id: draft.webPages.value.length + 1,
+				url: ""
+			});
+			break;
+		case "webpages:addUrl":
+			console.log(action.payload.key);
+			const cleanedUrl = action.payload.target.value.replace(/^https?:\/\//, '');
+			draft.webPages.value = draft.webPages.value.map(u => u.id === action.payload.key ? { ...u, url: cleanedUrl } : u);
 			break;
 		default:
 			break;
@@ -136,54 +166,11 @@ export function ConceptMapCreatorDialog() {
 	const MAX_SEED_TOPIC = 5;
 
 	const router = useRouter();
-	const fileHandleRef = useRef(null);
-	const [files, setFiles] = useState<File[]>([]);
-	const [error, setError] = useState<string>("");
-	const [webPages, setWebPages] = useState<IWebPage[]>([]);
+	const fileHandleRef = useRef<HTMLInputElement>(null);
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 
-	function handleClear() {
-		setFiles([]);
-		setError("");
-		(fileHandleRef.current as any).value = ""
-	}
-
-	function handleFileUpload(event: ChangeEvent<HTMLInputElement>) {
-		setError("");
-		const __files: File[] = [...files];
-		if (event.target.files && (event.target.files.length + __files.length) <= FILE_LIMIT) {
-			for (let index = 0; index < event.target.files.length; index++) {
-				const file = event.target.files[index];
-				if (file.type === "application/pdf") {
-					__files.push(file);
-				} else {
-					setError('Only PDF or TEXT files are permitted');
-				}
-			}
-
-			setFiles(__files);
-		} else {
-			setError('Only 3 Files can be uploaded to provide context');
-			event.target.value = "";
-		}
-	}
-
-	function handleWebPage(event: React.MouseEvent) {
-		event.preventDefault();
-		setWebPages(urls => [...urls, {
-			id: urls.length + 1,
-			url: ""
-		}]);
-	}
-
-	function handleUrlEntry(event: React.ChangeEvent<HTMLInputElement>, key: number) {
-		console.log(key);
-		const cleanedUrl = event.target.value.replace(/^https?:\/\//, '');
-		setWebPages(url => url.map(u => u.id === key ? { ...u, url: cleanedUrl } : u));
-	}
-
-	function handleCreate(event: React.MouseEvent) {
+	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
 		router.push("/graph");
 	}
@@ -213,40 +200,44 @@ export function ConceptMapCreatorDialog() {
 								</div>
 								<Textarea maxLength={120} onChange={e => dispatch({type: 'prompt:change', payload: e.target.value})} value={form.prompt.value} className="resize-none h-[75px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
 							</div>
-							<div>
+							<div className='-mt-4'>
 								<Accordion type="single" collapsible>
 									<AccordionItem className="border-b-0" value="item-1">
 										<AccordionTrigger className="hover:no-underline"><span className="ml-1">Add Context <span className="text-slate-500">(optional)</span></span></AccordionTrigger>
 										<AccordionContent className="pr-1">
-											<div className="mt-1">
-												<div className="ml-2">
-													<Label>Documents</Label>
-													<DialogDescription>You may choose PDF/TXT files</DialogDescription>
-													<div className="w-[400px] mt-2">
-														{
-															files.map(f => {
-																return <div key={f.name} className="flex gap-1">
-																	<FileText alignmentBaseline="auto" size={16}/>
-																	<p className="text-[12px] w-[200px] truncate" key={f.name}>{f.name}</p>
-																</div>
-															})
-														}
-													</div>
-													<div className="flex gap-2 mt-2">
-														<Input ref={fileHandleRef} disabled={files.length === FILE_LIMIT} type="file" accept=".pdf, .txt" multiple onChange={handleFileUpload} />
-														<Button disabled={files.length === 0} onClick={handleClear} variant="ghost">Clear</Button>
-													</div>
-													<div className="text-red-600 text-sm mt-2">{error}</div>
-													<Label>Web Pages</Label>
-													<DialogDescription>You may add upto 4 web pages</DialogDescription>
-													<div className="mt-2 flex flex-col gap-2">
-														{ webPages.map(w => <DividedInput key={w.id} value={w.url} onChange={e => handleUrlEntry(e, w.id)} pillText="https://" type="text"/>) }
-														<Button 
-															onClick={handleWebPage} 
-															disabled={webPages.length === WEBPAGE_LIMIT || (webPages.length > 0 && webPages.every(url => url.url && !/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/.test(url.url)))} 
-															variant="outline">{webPages.length > 0 ? 'Add More' : 'Add URL'}
-														</Button>
-													</div>
+											<div className="ml-2">
+												<Label>Documents</Label>
+												<DialogDescription>You may choose PDF/TXT files</DialogDescription>
+												<div className="w-[400px] mt-2">
+													{
+														form.documents.value.map(f => {
+															return <div key={f.name} className="flex gap-1">
+																<FileText alignmentBaseline="auto" size={16}/>
+																<p className="text-[12px] w-[200px] truncate" key={f.name}>{f.name}</p>
+															</div>
+														})
+													}
+												</div>
+												<div className="flex gap-2 mt-2">
+													<Input ref={fileHandleRef} disabled={form.documents.value.length === FILE_LIMIT} type="file" accept=".pdf, .txt" multiple onChange={e => {
+														(e.target as any)["FILE_LIMIT"] = FILE_LIMIT;
+														dispatch({ type: "files:change", payload: e.target });
+													}} />
+													<Button disabled={form.documents.errorMessage == "" && form.documents.value.length === 0} onClick={() => dispatch({type: 'files:clear', payload: fileHandleRef})} variant="ghost">Clear</Button>
+												</div>
+												<div className="text-red-600 text-sm mt-2">{form.documents.errorMessage}</div>
+												<Label>Web Pages</Label>
+												<DialogDescription>You may add upto 4 web pages</DialogDescription>
+												<div className="mt-2 flex flex-col gap-2">
+													{ form.webPages.value.map(w => <DividedInput key={w.id} value={w.url} onChange={e => dispatch({ type: 'webpages:addUrl', payload: {target: e.target, key: w.id}})} pillText="https://" type="text"/>) }
+													<Button 
+														onClick={(e) => {
+															e.preventDefault();
+															dispatch({ type: "webpages:add" })
+														}} 
+														disabled={form.webPages.value.length === WEBPAGE_LIMIT || (form.webPages.value.length > 0 && form.webPages.value.every(url => url.url && !/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/.test(url.url)))} 
+														variant="outline">{form.webPages.value.length > 0 ? 'Add More' : 'Add URL'}
+													</Button>
 												</div>
 											</div>
 										</AccordionContent>
@@ -256,7 +247,7 @@ export function ConceptMapCreatorDialog() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button onClick={handleCreate}>Create</Button>
+						<Button onClick={handleSubmit}>Create</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>
