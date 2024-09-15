@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { act, ChangeEvent, useRef, useState } from "react";
+import { act, ChangeEvent, useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ interface IWebPage {
 }
 
 interface IConceptMap {
-	name: string,
 	seedTopics: string[],
 	prompt?: string,
 	documents: File[],
@@ -105,12 +104,30 @@ const initialFormState: IConceptMapFormState = {
 function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 	switch (action.type) {
 		case "seedtopic:change":
-			const regex = /\b\w+[,\s]$/;
-			draft.seedTopicEntry.value = action.payload;
-			const seedTopic = action.payload.toLowerCase();
-			if (regex.test(seedTopic)) {
-				draft.seedTopics.value.push(seedTopic.split(seedTopic[seedTopic.length - 1])[0]);
-				draft.seedTopicEntry.value = "";
+			const preValidation = /^(?![,\s]+$)[^0-9!@#\$%\^\&*\)\(+=._\\<>?\/:;\"\'\{\[\}\]\|]+$/;
+			const unifiedValidation = /^(?![,\s]+$)(?=^[^0-9!@#\$%\^\&*\)\(+=._\\<>?\/:;\"\'\{\[\}\]\|]+$)(?!-)(?!.*--)(?!.*-.*-.*-)(?!.*-\s*$)(?!.*\s-)(?!.*\s--)[\w-]+(?<!-)$/;
+
+			if (preValidation.test(action.payload)) {
+				const trigger = /\b\w+[,\s]$/;
+				draft.seedTopicEntry.value = action.payload;
+				const seedTopic = action.payload.toLowerCase();
+
+				if (!unifiedValidation.test(seedTopic)) {
+					draft.seedTopics.errorMessage = "Invalid seed topic, no leading or trailing dashes permitted";
+				} else draft.seedTopics.errorMessage = "";
+
+				if (trigger.test(seedTopic)) {
+					draft.seedTopics.value.push(seedTopic.split(seedTopic[seedTopic.length - 1])[0]);
+					draft.seedTopicEntry.value = "";
+					draft.seedTopics.errorMessage = "";
+				}
+			} else if (action.payload == "") draft.seedTopicEntry.value = "";
+			break;
+		case "seedtopic:blur":
+			if (draft.seedTopics.value.length == 0) {
+				draft.seedTopics.errorMessage = "Add atleast one seed topic";
+			} else {
+				draft.seedTopics.errorMessage = "";
 			}
 			break;
 		case "seedtopic:delete":
@@ -160,6 +177,15 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 	}
 }
 
+function getConceptMapMetadata(formState: IConceptMapFormState): IConceptMap {
+	return {
+		seedTopics: formState.seedTopics.value,
+		prompt: formState.prompt.value,
+		documents: formState.documents.value,
+		webPages: formState.webPages.value,
+	}
+}
+
 export function ConceptMapCreatorDialog() {
 	const FILE_LIMIT = 3;
 	const WEBPAGE_LIMIT = 4;
@@ -172,8 +198,15 @@ export function ConceptMapCreatorDialog() {
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
-		router.push("/graph");
+		console.log(getConceptMapMetadata(form));
+		//router.push("/graph");
 	}
+
+	const hasValidationErrors = () => {
+		const unfilled = Object.entries(form).filter(e => ['seedTopics'].includes(e[0])).map(e => e[1]).every(o => o.value == "");
+		const hasErrors = !Object.entries(form).map(e => e[1]).filter(o => typeof(o) === 'object').every(o => o.errorMessage == "");
+		return unfilled || hasErrors;
+	};
 
 	return (
 		<Dialog>
@@ -191,7 +224,8 @@ export function ConceptMapCreatorDialog() {
 							<div>
 								<Label className="ml-1 flex items-center gap-1">Seed Topics<span title="For best results keep the seed topics related to one another"><Info className="text-slate-500" strokeWidth={2.5} size={16}/></span></Label>
 								<div className="ml-1 flex flex-wrap gap-1 my-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
-								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" required pattern="[A-Za-z\-]+" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
+								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
+								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.seedTopics.errorMessage}</div>
 							</div>
 							<div>
 								<div className='flex mb-2 justify-between'>
@@ -247,7 +281,7 @@ export function ConceptMapCreatorDialog() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button onClick={handleSubmit}>Create</Button>
+						<Button disabled={hasValidationErrors()} onClick={handleSubmit}>Create</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>
