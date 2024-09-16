@@ -21,7 +21,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "..
 import { Textarea } from "../ui/textarea";
 import { Badge } from "../ui/badge";
 import { cn } from '@/lib/utils';
-import { showSpinner } from '@/lib/clientUtils';
 
 interface IWebPage {
 	id: number,
@@ -179,6 +178,7 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 }
 
 function getConceptMapMetadata(formState: IConceptMapFormState): IConceptMap {
+	console.log(formState.documents.value)
 	return {
 		seedTopics: formState.seedTopics.value,
 		prompt: formState.prompt.value,
@@ -199,9 +199,8 @@ export function ConceptMapCreatorDialog() {
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
-		console.log(getConceptMapMetadata(form));
-		showSpinner("Loading");
-		router.push("/graph");
+		console.log(JSON.stringify(getConceptMapMetadata(form)));
+		//router.push("/graph");
 	}
 
 	const hasValidationErrors = () => {
