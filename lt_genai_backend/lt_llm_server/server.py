@@ -6,15 +6,6 @@ from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
 from langserve import add_routes
 
-"""
-{
-    "seedTopics":["physics","python","classical-mechanics","momentum","motion"],
-    "prompt":"I want to understand creating physical simulations using fundamental mechanics and python programming",
-    "documents":[],
-    "webPages":[]
-}
-"""
-
 load_dotenv()
 
 app = FastAPI(
