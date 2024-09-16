@@ -1,0 +1,33 @@
+.__fade {
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+  }
+  
+.__fade-in {
+    opacity: 0;
+    animation: __fadeIn 0.5s forwards;
+}
+
+.__fade-out {
+    opacity: 1;
+    animation: __fadeOut 0.5s forwards;
+}
+
+@keyframes __fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes __fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+  

@@ -24,7 +24,7 @@ export default async function RootLayout({ children,}: Readonly<{children: React
         <div className={cn("flex flex-col h-screen font-sans antialiased", inter.variable)}>
           <div id="overlay" style={{ display: 'none' }} className="absolute h-screen w-screen flex flex-col justify-center items-center z-10 gap-2">
             <div className="w-12 h-12 border-[6px] border-t-transparent border-slate-100 rounded-full animate-spin"></div>
-            <div className="text-white">Authenticating</div>
+            <div id="overlay_message" className="text-white">Authenticating</div>
             <div id="long_wait_message" className="text-white text-xs opacity-0">(Refresh browser to try again)</div>
           </div>
           <div id="container" className={cn("flex-grow", "overflow-y-scroll")}>

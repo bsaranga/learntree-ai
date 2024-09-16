@@ -1,6 +1,11 @@
+function showSpinner(message, withLongWaitMessage="(Refresh browser to try again)") {
+    
+}
+
 function googleClickListener() {    
     const container = document.getElementById('container');
     const overlay = document.getElementById('overlay');
+    const overlay_message = document.getElementById('overlay_message');
     const long_wait_msg = document.getElementById('long_wait_message');
 
     container.style.transition = "filter 1.5s ease";
