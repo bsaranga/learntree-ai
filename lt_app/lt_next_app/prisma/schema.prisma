@@ -20,13 +20,13 @@ model User {
 }
 
 model AuditLog {
-  id                String @id @default(uuid())
-  userId            String
-  llmRunId          String
-  systemFingerprint String
-  model             String
-  inputTokens       Int
-  outputTokens      Int
+  id                 String @id @default(uuid())
+  userId             String
+  llmRunId           String
+  systemFingerprint  String
+  model              String
+  inputTokens        Int
+  outputTokens       Int
   
   // relations
   user          User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
