@@ -15,8 +15,8 @@ model User {
   passwordHash  String?
   auditLog      AuditLog[]
  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model AuditLog {
