@@ -24,6 +24,7 @@ class TokenUsage(AsyncCallbackHandler):
         tags: Optional[List[str]] = None,
         **kwargs: Any,
     ) -> None:
+        print(response)
         print(response.llm_output)
 
 
