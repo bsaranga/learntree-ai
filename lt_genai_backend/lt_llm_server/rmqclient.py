@@ -1,25 +1,26 @@
 from pika.channel import Channel
-from pika import SelectConnection, ConnectionParameters, PlainCredentials
+from pika import ConnectionParameters, PlainCredentials
+from pika.adapters.asyncio_connection import AsyncioConnection
 from asyncio import AbstractEventLoop
 
 
 class RabbitMQClient:
     def __init__(self, loop: AbstractEventLoop):
         self.loop: AbstractEventLoop = loop
-        self.connection: SelectConnection = None
+        self.connection: AsyncioConnection = None
         self.channel: Channel = None
 
-    def on_open(self, connection: SelectConnection):
+    def on_open(self, connection: AsyncioConnection):
         print("Connection opened...")
         self.channel = connection.channel()
     
-    def on_close(self, connection: SelectConnection, exception):
+    def on_close(self, connection: AsyncioConnection, exception):
         print(f"Connection close: {exception}")
         connection.ioloop.stop()
     
     def connect(self):
         print("Connecting to RabbitMQ")
-        self.connection = SelectConnection(
+        self.connection = AsyncioConnection(
             ConnectionParameters('localhost', 5672, "/", PlainCredentials('bsaranga', 'complexnumbers')),
             on_open_callback=self.on_open,
             on_close_callback=self.on_close
