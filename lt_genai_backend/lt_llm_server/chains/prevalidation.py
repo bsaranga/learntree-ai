@@ -1,43 +1,15 @@
-import asyncio
-from uuid import UUID
-from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from typing import Any, List, Optional
-from langchain_openai import ChatOpenAI
-from langchain_core.outputs import LLMResult
-from utils.background import execute_background
+from ai.models import get_generative_model
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.callbacks import AsyncCallbackHandler
 
 class Prevalidation(BaseModel):
     """Validation state object"""
     validation_state: bool = Field(description="The validation state of the input, either True or False")
     message: Optional[str] = Field(default=None, description="The error message if validation state is False")
 
-load_dotenv()
 
-async def busy_work(message:str, foo=None):
-    await asyncio.sleep(5)
-    print("Background task done.")
-    print(f"Message passed: {message}")
-    print(f"Kwarg passed: {foo}")
-
-class TokenUsage(AsyncCallbackHandler):
-    async def on_llm_end(
-        self,
-        response: LLMResult,
-        *,
-        run_id: UUID,
-        parent_run_id: Optional[UUID] = None,
-        tags: Optional[List[str]] = None,
-        **kwargs: Any,
-    ) -> None:
-        execute_background(busy_work, "hello world", foo="WOW")
-        print(response)
-        print(response.llm_output)
-
-
-model = ChatOpenAI(model="gpt-4o-mini", callbacks=[TokenUsage()])
+model = get_generative_model("gpt-4o-mini")
 
 user_template = """\
 You're an expert at qualitatively validating data provided in JSON notation. You always return JSON output \
