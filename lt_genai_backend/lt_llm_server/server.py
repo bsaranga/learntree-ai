@@ -1,10 +1,7 @@
 from fastapi import FastAPI
-from dotenv import load_dotenv
 from langserve import add_routes
 from contextlib import asynccontextmanager
 from chains.prevalidation import prevalidation
-
-load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

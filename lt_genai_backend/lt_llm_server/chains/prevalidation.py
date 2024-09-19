@@ -2,6 +2,7 @@ from typing import Optional
 from pydantic import BaseModel, Field
 from ai.models import get_generative_model
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import JsonOutputParser
 
 class Prevalidation(BaseModel):
     """Validation state object"""
@@ -88,4 +89,4 @@ prompt_template = ChatPromptTemplate.from_messages([
     ('user', user_template)
 ])
 
-prevalidation = prompt_template | model
+prevalidation = prompt_template | model | JsonOutputParser()
