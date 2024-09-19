@@ -1,21 +1,14 @@
-import asyncio
 from fastapi import FastAPI
 from dotenv import load_dotenv
 from langserve import add_routes
 from contextlib import asynccontextmanager
 from chains.prevalidation import prevalidation
-from rmqclient import RabbitMQClient
 
 load_dotenv()
-
-rmqclient: RabbitMQClient = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("Starting app...")
-    loop = asyncio.get_event_loop()
-    rmqclient = RabbitMQClient(loop=loop)
-    rmqclient.connect()
     yield
     print("Ending")
 

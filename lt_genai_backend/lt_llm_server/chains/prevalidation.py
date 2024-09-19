@@ -1,9 +1,11 @@
+import asyncio
 from uuid import UUID
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from typing import Any, List, Optional
 from langchain_openai import ChatOpenAI
 from langchain_core.outputs import LLMResult
+from utils.background import execute_background
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.callbacks import AsyncCallbackHandler
 
@@ -13,6 +15,12 @@ class Prevalidation(BaseModel):
     message: Optional[str] = Field(default=None, description="The error message if validation state is False")
 
 load_dotenv()
+
+async def busy_work(message:str, foo=None):
+    await asyncio.sleep(5)
+    print("Background task done.")
+    print(f"Message passed: {message}")
+    print(f"Kwarg passed: {foo}")
 
 class TokenUsage(AsyncCallbackHandler):
     async def on_llm_end(
@@ -24,6 +32,7 @@ class TokenUsage(AsyncCallbackHandler):
         tags: Optional[List[str]] = None,
         **kwargs: Any,
     ) -> None:
+        execute_background(busy_work, "hello world", foo="WOW")
         print(response)
         print(response.llm_output)
 
