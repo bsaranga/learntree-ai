@@ -1,0 +1,28 @@
+from config import get_settings
+from psycopg_pool import AsyncConnectionPool
+
+class AsyncConnectionPoolProvider:
+    _instance = None
+    _database_url = None
+
+    def __new__(cls, *args, **kwargs):
+        if cls._instance is None:
+            cls._instance = super(AsyncConnectionPoolProvider, cls).__new__(cls, *args, **kwargs)
+            cls._database_url = get_settings().database_url
+        return cls._instance
+    
+    def __init__(self) -> None:
+        if not hasattr(self, 'pool'):
+            self.pool = AsyncConnectionPool(
+                conninfo = self._database_url,
+            )
+    
+    async def get_connection(self):
+        return await self.pool.getconn()
+    
+    async def put_connection(self, conn):
+        await self.pool.putconn(conn)
+
+    async def close_all(self):
+        await self.pool.close()
+    
