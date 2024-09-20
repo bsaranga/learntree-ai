@@ -4,15 +4,22 @@ from contextlib import asynccontextmanager
 from chains.prevalidation import prevalidation
 from db.connection_provider import AsyncConnectionPoolProvider
 
+async def fetch_all_users():
+    pool_provider = AsyncConnectionPoolProvider()
+    conn = await pool_provider.get_connection()
+    try:
+        async with conn.cursor() as cur:
+            await cur.execute('SELECT * FROM public."User" ORDER BY id ASC')
+            return await cur.fetchall()
+    finally:
+        await pool_provider.put_connection(conn)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("Starting app...")
-
-    async with AsyncConnectionPoolProvider().get_connection() as pool:
-        async with pool.connection() as conn:
-            foo = await conn.execute("SELECT * FROM public.\"User\" ORDER BY id ASC")
-            print(foo)
-
+    users = await fetch_all_users()
+    for u in users:
+        print(u)
     yield
     print("Ending")
 
