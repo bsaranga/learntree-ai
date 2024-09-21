@@ -19,6 +19,18 @@ class AsyncConnectionPoolProvider:
         await self.pool.open()
 
     async def init_connection(self) -> None:
+        """
+        Initializes a connection to the database by waiting for the connection pool to be ready,
+        obtaining a connection from the pool, and setting the transaction isolation level to 
+        READ COMMITTED for the session.
+
+        This method ensures that the connection is properly configured before it is used for 
+        any database operations.
+
+        Returns:
+            None
+        """
+        await self.pool.wait()
         async with await self.pool.getconn() as conn:
             async with conn.cursor() as cur:
                 await cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED")
