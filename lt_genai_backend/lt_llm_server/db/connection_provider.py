@@ -1,10 +1,6 @@
 from config import get_settings
 from psycopg_pool import AsyncConnectionPool
 
-async def init_connection(conn):
-    async with conn.cursor() as cur:
-        await cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED")
-
 class AsyncConnectionPoolProvider:
     _instance = None
     _database_url = None
@@ -17,10 +13,14 @@ class AsyncConnectionPoolProvider:
     
     def __init__(self) -> None:
         if not hasattr(self, 'pool'):
-            self.pool = AsyncConnectionPool(
-                conninfo=self._database_url,
-                open=init_connection
-            )
+            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False)
+
+    async def init_connection(self) -> None:
+        await self.pool.open()
+        conn = await self.get_connection()
+        async with conn.cursor() as cur:
+            await cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED")
+        await self.put_connection(conn)
     
     async def get_connection(self):
         return await self.pool.getconn()
