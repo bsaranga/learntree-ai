@@ -1,5 +1,12 @@
 from config import get_settings
 from psycopg_pool import AsyncConnectionPool
+import logging
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+)
+
+logging.getLogger("psycopg.pool").setLevel(logging.INFO)
 
 class AsyncConnectionPoolProvider:
     _instance = None
@@ -17,6 +24,7 @@ class AsyncConnectionPoolProvider:
 
     async def open(self):
         await self.pool.open()
+        logging.info("Connection pool opened")
 
     async def init_connection(self) -> None:
         """
