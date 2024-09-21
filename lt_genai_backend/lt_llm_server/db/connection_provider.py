@@ -15,12 +15,13 @@ class AsyncConnectionPoolProvider:
         if not hasattr(self, 'pool'):
             self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False)
 
-    async def init_connection(self) -> None:
+    async def open(self):
         await self.pool.open()
-        conn = await self.get_connection()
-        async with conn.cursor() as cur:
-            await cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED")
-        await self.put_connection(conn)
+
+    async def init_connection(self) -> None:
+        async with await self.pool.getconn() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED")
     
     async def get_connection(self):
         return await self.pool.getconn()
@@ -28,5 +29,6 @@ class AsyncConnectionPoolProvider:
     async def put_connection(self, conn):
         await self.pool.putconn(conn)
 
-    async def close_all(self):
+    async def close(self):
+        print("Closing connection pool")
         await self.pool.close()

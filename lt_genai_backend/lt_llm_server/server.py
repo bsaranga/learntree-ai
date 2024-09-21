@@ -8,14 +8,11 @@ pool_provider: AsyncConnectionPoolProvider
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("Starting app...")
-    print("Initializing connection pool...")
     pool_provider = AsyncConnectionPoolProvider()
+    await pool_provider.open()
     await pool_provider.init_connection()
     yield
-    print("Closing all connections...")
-    await pool_provider.close_all()
-    print("App closed.")
+    await pool_provider.close()
 
 app = FastAPI(
     title="LearnTree LLM Server",
