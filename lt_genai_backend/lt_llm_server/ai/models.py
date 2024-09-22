@@ -1,13 +1,12 @@
-import asyncio
 from dotenv import load_dotenv
 from services import TokenUsage
 from langchain_openai import ChatOpenAI
 from langchain_openai import ChatOpenAI
+from langchain_core.runnables import ConfigurableField
 
 load_dotenv()
 
 async def token_handler(response: any):
-    await asyncio.sleep(5)
     # write model usage to the database
     print(response)
 

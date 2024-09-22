@@ -1,11 +1,13 @@
 import os
+from typing import Any, Dict
 import jwt
 import logging
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from langserve import add_routes
 from contextlib import asynccontextmanager
-from chains.prevalidation import prevalidation
+from langchain_core.runnables import RunnableLambda
+from chains.prevalidation import prevalidation, get_prevalidation_chain
 from db.connection_provider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider
@@ -51,8 +53,7 @@ async def jwt_authentication(req: Request, call_next):
 
     try:
         payload = jwt.decode(token, AUTH_SECRET, algorithms=["HS256"], audience=AUDIENCE, issuer=ISSUER)
-        print(payload)
-        req.state.user = payload  # Store the payload in the request state for further use
+        req.state.user = payload
     except jwt.ExpiredSignatureError as e:
         error_message = str(e)
         logging.error(f"Token has expired: {error_message}")
@@ -64,7 +65,16 @@ async def jwt_authentication(req: Request, call_next):
     
     return await call_next(req)
 
-add_routes(app, prevalidation, path="/prevalidation", enabled_endpoints=['invoke'])
+def config_modifier(config: Dict[str, Any], request: Request) -> Dict[str, Any]:
+    if hasattr(request.state, "user"):
+        if "model_kwargs" not in config:
+            config["model_kwargs"] = {}
+        config["model_kwargs"]["user_id"] = request.state.user['id']
+        return config
+    else:
+        return config
+
+add_routes(app, RunnableLambda(get_prevalidation_chain), path="/prevalidation", enabled_endpoints=['invoke'], per_req_config_modifier=config_modifier)
 
 if __name__ == "__main__":
     import uvicorn

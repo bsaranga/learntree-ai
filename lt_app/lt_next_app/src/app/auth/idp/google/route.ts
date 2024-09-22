@@ -32,6 +32,7 @@ export async function POST(request: Request) {
                 });
 
                 token = await createToken({
+                    id: createdUser.id,
                     email: createdUser.email,
                     name: createdUser.name,
                     image: createdUser.image,
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
             } else {
                 
                 token = await createToken({
+                    id: existingUser.id,
                     email: existingUser.email,
                     name: existingUser.name,
                     image: existingUser.image,
