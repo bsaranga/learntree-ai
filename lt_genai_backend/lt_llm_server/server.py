@@ -1,4 +1,8 @@
-from fastapi import Depends, FastAPI, Request
+import os
+import jwt
+import logging
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from langserve import add_routes
 from contextlib import asynccontextmanager
 from chains.prevalidation import prevalidation
@@ -21,11 +25,47 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-async def foo(req: Request):
-    print(req)
+@app.middleware("http")
+async def jwt_authentication(req: Request, call_next):
+    
+    token = req.cookies.get("learntree_token")
 
-add_routes(app, prevalidation, path="/prevalidation", enabled_endpoints=['invoke'], dependencies=[Depends(foo)])
+    if token is None:
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    AUTH_SECRET = os.getenv("AUTH_SECRET")
+    AUDIENCE = os.getenv("AUTH_AUDIENCE")
+    ISSUER = os.getenv("AUTH_ISSUER")
+
+    if not AUTH_SECRET:
+        logging.error("AUTH_SECRET is not set")
+        return JSONResponse(status_code=500, content={"error": "Internal Server Error"})
+    
+    if not AUDIENCE:
+        logging.error("AUDIENCE is not set")
+        return JSONResponse(status_code=500, content={"error": "Internal Server Error"})
+    
+    if not ISSUER:
+        logging.error("ISSUER is not set")
+        return JSONResponse(status_code=500, content={"error": "Internal Server Error"})
+
+    try:
+        payload = jwt.decode(token, AUTH_SECRET, algorithms=["HS256"], audience=AUDIENCE, issuer=ISSUER)
+        print(payload)
+        req.state.user = payload  # Store the payload in the request state for further use
+    except jwt.ExpiredSignatureError as e:
+        error_message = str(e)
+        logging.error(f"Token has expired: {error_message}")
+        return JSONResponse(status_code=401, content={"error": "Token has expired"})
+    except jwt.InvalidTokenError as e:
+        error_message = str(e)
+        logging.error(f"Invalid token: {error_message}")
+        return JSONResponse(status_code=401, content={"error": "Invalid token"})
+    
+    return await call_next(req)
+
+add_routes(app, prevalidation, path="/prevalidation", enabled_endpoints=['invoke'])
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="localhost", port=8100)
+    uvicorn.run(app, host="localhost", port=8000)
