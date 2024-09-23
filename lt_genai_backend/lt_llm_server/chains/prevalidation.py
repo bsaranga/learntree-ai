@@ -1,7 +1,6 @@
 from typing import Optional
 from pydantic import BaseModel, Field
 from ai.models import get_generative_model
-from langchain_core.runnables import RunnableConfig,RunnablePassthrough, chain
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 
@@ -96,4 +95,4 @@ prompt_template = ChatPromptTemplate.from_messages([
     ('user', user_template)
 ])
 
-prevalidation = prompt_template | model | JsonOutputParser()
+prevalidation_chain = prompt_template | model | JsonOutputParser()
