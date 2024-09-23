@@ -20,7 +20,7 @@ class AsyncConnectionPoolProvider:
     
     def __init__(self) -> None:
         if not hasattr(self, 'pool'):
-            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False)
+            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False, min_size=12)
 
     async def open(self):
         await self.pool.open()

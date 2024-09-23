@@ -5,8 +5,9 @@ from utils.background import execute_background
 from langchain_core.callbacks import AsyncCallbackHandler
 
 class TokenUsage(AsyncCallbackHandler):
-    def __init__(self, token_usage_handler):
+    def __init__(self, token_usage_handler, user_id):
         self.token_usage_handler = token_usage_handler
+        self.user_id = user_id
 
     async def on_llm_end(
         self,
@@ -17,4 +18,4 @@ class TokenUsage(AsyncCallbackHandler):
         tags: Optional[List[str]] = None,
         **kwargs: Any,
     ) -> None:
-        execute_background(self.token_usage_handler, response)
+        execute_background(self.token_usage_handler, response, self.user_id)

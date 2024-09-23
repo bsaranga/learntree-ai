@@ -1,8 +1,8 @@
 from fastapi import FastAPI
-from contextlib import asynccontextmanager
-from db.connection_provider import AsyncConnectionPoolProvider
 from routers import prevalidation
 from middleware.jwt import JwtMiddleware
+from contextlib import asynccontextmanager
+from db.connection_provider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider
 

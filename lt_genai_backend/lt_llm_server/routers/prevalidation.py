@@ -1,7 +1,7 @@
 from typing import List
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
-from chains.prevalidation import prevalidation_chain
+from chains.prevalidation import get_prevalidation_chain
 
 router = APIRouter()
 
@@ -13,4 +13,5 @@ class GraphGenerationModel(BaseModel):
 
 @router.post("/prevalidation", tags=["Pre Validation"])
 async def prevalidate(input: GraphGenerationModel, request: Request):
-    return await prevalidation_chain.ainvoke({"input": input.model_dump_json()})
+    user_id = request.state.user["id"]
+    return await get_prevalidation_chain("gpt-4o-mini", user_id).ainvoke({"input": input.model_dump_json()})
