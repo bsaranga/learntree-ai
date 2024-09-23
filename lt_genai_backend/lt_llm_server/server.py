@@ -1,13 +1,12 @@
 import os
-from typing import Any, Dict
 import jwt
 import logging
+from typing import Any, Dict
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from langserve import add_routes
 from contextlib import asynccontextmanager
-from langchain_core.runnables import RunnableLambda
-from chains.prevalidation import prevalidation, get_prevalidation_chain
+from chains.prevalidation import prevalidation
 from db.connection_provider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider
@@ -74,7 +73,7 @@ def config_modifier(config: Dict[str, Any], request: Request) -> Dict[str, Any]:
     else:
         return config
 
-add_routes(app, RunnableLambda(get_prevalidation_chain), path="/prevalidation", enabled_endpoints=['invoke'], per_req_config_modifier=config_modifier)
+add_routes(app, prevalidation, path="/prevalidation", enabled_endpoints=['invoke'], per_req_config_modifier=config_modifier)
 
 if __name__ == "__main__":
     import uvicorn

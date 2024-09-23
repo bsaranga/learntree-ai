@@ -1,7 +1,7 @@
 from typing import Optional
 from pydantic import BaseModel, Field
 from ai.models import get_generative_model
-from langchain_core.runnables import RunnableConfig,RunnablePassthrough
+from langchain_core.runnables import RunnableConfig,RunnablePassthrough, chain
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 
@@ -25,6 +25,12 @@ fitting the following schema: \
 Validate the following input received for a concept map creator based on the given criteria:
 
 Input: {input},
+
+Criteria 0: If the input is empty, return the following: \
+
+```
+{{ "validation_state": "false", "message": "Cannot validate empty input" }}
+``` \
 
 Criteria 1: "seedTopics" is an array of topics that are used to initialize the concept map. \
 You should check for valid topics, if you catch any non-sensical topics, fail the validation and return the following JSON reponse: \
@@ -91,8 +97,3 @@ prompt_template = ChatPromptTemplate.from_messages([
 ])
 
 prevalidation = prompt_template | model | JsonOutputParser()
-
-def get_prevalidation_chain(input, config: RunnableConfig):
-    print(input["input"])
-    print(config)
-    return {"input": RunnablePassthrough() } | prevalidation
