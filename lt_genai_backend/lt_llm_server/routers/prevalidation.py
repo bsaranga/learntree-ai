@@ -1,6 +1,6 @@
 from typing import List
-from fastapi import APIRouter, Request
 from pydantic import BaseModel
+from fastapi import APIRouter, Request
 from chains.prevalidation import get_prevalidation_chain
 
 router = APIRouter()

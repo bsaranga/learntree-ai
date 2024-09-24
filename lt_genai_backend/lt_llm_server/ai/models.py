@@ -9,9 +9,10 @@ from db.connection_provider import AsyncConnectionPoolProvider
 
 load_dotenv()
 
-pool_provider = AsyncConnectionPoolProvider()
-
 async def token_handler(response: LLMResult, user_id: str):
+    
+    pool_provider = AsyncConnectionPoolProvider()
+
     # write model usage to the database
     meta_data_id = str(uuid.uuid4())
     response_metadata = response.generations[0][0].model_dump()["message"]["response_metadata"]

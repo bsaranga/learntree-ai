@@ -1,6 +1,6 @@
+import logging
 from config import get_settings
 from psycopg_pool import AsyncConnectionPool
-import logging
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -16,11 +16,13 @@ class AsyncConnectionPoolProvider:
         if cls._instance is None:
             cls._instance = super(AsyncConnectionPoolProvider, cls).__new__(cls, *args, **kwargs)
             cls._database_url = get_settings().database_url
+            logging.info(f"Created new pool instance with hash {cls._instance.__hash__()}")
         return cls._instance
     
     def __init__(self) -> None:
         if not hasattr(self, 'pool'):
-            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False, min_size=12)
+            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False)
+            logging.info("Connection pool initialized")
 
     async def open(self):
         await self.pool.open()
