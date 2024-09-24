@@ -1,7 +1,6 @@
 from uuid import UUID
 from typing import Any, List, Optional
 from langchain_core.outputs import LLMResult
-from utils.background import execute_background
 from langchain_core.callbacks import AsyncCallbackHandler
 
 class TokenUsage(AsyncCallbackHandler):
@@ -18,4 +17,4 @@ class TokenUsage(AsyncCallbackHandler):
         tags: Optional[List[str]] = None,
         **kwargs: Any,
     ) -> None:
-        execute_background(self.token_usage_handler, response, self.user_id)
+        await self.token_usage_handler(response, self.user_id)

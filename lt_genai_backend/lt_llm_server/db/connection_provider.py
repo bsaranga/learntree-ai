@@ -41,12 +41,12 @@ class AsyncConnectionPoolProvider:
             None
         """
         await self.pool.wait()
-        async with await self.pool.getconn() as conn:
+        async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED")
     
-    async def get_connection(self):
-        return await self.pool.getconn()
+    def get_connection(self):
+        return self.pool.connection()
     
     async def put_connection(self, conn):
         await self.pool.putconn(conn)

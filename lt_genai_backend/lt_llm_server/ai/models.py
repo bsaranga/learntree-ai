@@ -22,15 +22,13 @@ async def token_handler(response: LLMResult, user_id: str):
     output_tokens = int(token_usage["completion_tokens"])
     input_tokens = int(token_usage["prompt_tokens"])
     
-    async with await pool_provider.get_connection() as conn:
+    async with pool_provider.get_connection() as conn:
         try:
             async with conn.cursor() as cur:
                 await cur.execute(
                     "INSERT INTO \"AuditLog\" VALUES (%s, %s, %s, %s, %s, %s, %s)", 
                     (meta_data_id, user_id, input_tokens, "run_id", model_name, output_tokens, system_fingerptint)
                 )
-            await conn.commit()
-            await pool_provider.put_connection(conn)
         except Exception as e:
             await conn.rollback()
             logging.error(f"An error occurred: {e}")
