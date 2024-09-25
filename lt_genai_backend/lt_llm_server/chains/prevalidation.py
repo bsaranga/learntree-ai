@@ -90,6 +90,11 @@ def get_prevalidation_chain(model: str, user_id: str):
     {{ "validation_state": "false", "message": "Seed topics and alignment prompt does not support each other." }}
     ```
 
+    Criteria 5: If the prompt is an empty string, pass the validation and return the following JSON response:
+    ```
+    {{ "validation_state": "true", "message": null }}
+    ```
+
     Ignore "documents", and "webPages" in the input.
     """
 
