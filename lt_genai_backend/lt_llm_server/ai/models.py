@@ -22,8 +22,6 @@ async def token_handler(response: LLMResult, user_id: str):
     output_tokens = int(token_usage["completion_tokens"])
     input_tokens = int(token_usage["prompt_tokens"])
     run_id = response.generations[0][0].model_dump()["message"]["id"]
-
-    print(run_id)
     
     async with pool_provider.get_connection() as conn:
         try:
