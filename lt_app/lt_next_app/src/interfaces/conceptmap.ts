@@ -1,0 +1,29 @@
+import { FormVal } from "./generic"
+
+interface IWebPage {
+	id: number,
+	url?: string
+}
+
+interface IConceptMap {
+	seedTopics: string[],
+	prompt?: string,
+	documents: File[],
+	webPages: IWebPage[]
+}
+
+interface IConceptMapFormState {
+	seedTopicEntry: FormVal<string>,
+	seedTopics: FormVal<string[]>,
+	prompt: FormVal<string>,
+	promptLength: number,
+	promptEndWarn: boolean,
+	documents: FormVal<File[]>,
+	webPages: FormVal<IWebPage[]>
+}
+
+export type {
+    IWebPage,
+    IConceptMap,
+    IConceptMapFormState
+}

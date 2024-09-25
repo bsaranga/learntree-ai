@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,44 +21,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "..
 import { Textarea } from "../ui/textarea";
 import { Badge } from "../ui/badge";
 import { cn } from '@/lib/utils';
-
-interface IWebPage {
-	id: number,
-	url?: string
-}
-
-interface IConceptMap {
-	seedTopics: string[],
-	prompt?: string,
-	documents: File[],
-	webPages: IWebPage[]
-}
-
-interface KeyVal<T> {
-	key: string,
-	value: T
-}
-
-interface FormVal<T> {
-	value: T,
-	errorMessage: string,
-	readonly validationMessages?: KeyVal<string>[]
-}
-
-interface IConceptMapFormState {
-	seedTopicEntry: FormVal<string>,
-	seedTopics: FormVal<string[]>,
-	prompt: FormVal<string>,
-	promptLength: number,
-	promptEndWarn: boolean,
-	documents: FormVal<File[]>,
-	webPages: FormVal<IWebPage[]>
-}
-
-interface IAction<T> {
-	type: string,
-	payload?: T
-}
+import { IAction } from '@/interfaces/generic';
+import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {

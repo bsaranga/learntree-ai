@@ -2,9 +2,10 @@
 
 import { cookies } from "next/headers";
 
+const BASE_URL = process.env.LEARNTREE_GEN_AI_BACKEND_URL;
+const sessionCookie = cookies().get(process.env.SESSION_COOKIE_NAME!);
+
 async function testBackend() {
-    const BASE_URL = process.env.LEARNTREE_GEN_AI_BACKEND_URL;
-    const sessionCookie = cookies().get(process.env.SESSION_COOKIE_NAME!);
     
     const response = await fetch(`${BASE_URL}/test`, {
         headers: {
