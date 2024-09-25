@@ -23,6 +23,7 @@ import { Badge } from "../ui/badge";
 import { cn } from '@/lib/utils';
 import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
+import { prevalidate } from '@/actions/backendActions';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -162,7 +163,14 @@ export function ConceptMapCreatorDialog() {
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
+		
 		console.log(getConceptMapMetadata(form));
+		
+		prevalidate(getConceptMapMetadata(form)).then(res => {
+			console.log(res);
+		}).catch(err => {
+			console.error(err);
+		})
 		//router.push("/graph");
 	}
 
