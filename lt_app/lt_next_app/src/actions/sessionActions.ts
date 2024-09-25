@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect, permanentRedirect, RedirectType } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 
 type Session = {
     isAuthenticated: boolean,

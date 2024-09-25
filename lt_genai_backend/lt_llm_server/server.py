@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 from routers import prevalidation
+
 from middleware.jwt import JwtMiddleware
+from middleware.gen_ai_model_validation import GenAIModelValidation
+
 from contextlib import asynccontextmanager
 from db.connection_provider import AsyncConnectionPoolProvider
 
@@ -21,6 +24,8 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# middleware are executed reverse order, last added is executed first
+app.add_middleware(GenAIModelValidation)
 app.add_middleware(JwtMiddleware)
 
 app.include_router(prevalidation.router)

@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -198,7 +198,7 @@ export function ConceptMapCreatorDialog() {
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
-		console.log(JSON.stringify(getConceptMapMetadata(form)));
+		console.log(getConceptMapMetadata(form));
 		//router.push("/graph");
 	}
 

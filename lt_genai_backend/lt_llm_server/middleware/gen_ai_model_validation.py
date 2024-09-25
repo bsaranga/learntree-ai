@@ -1,0 +1,30 @@
+import logging
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from db.connection_provider import AsyncConnectionPoolProvider
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+
+async def checkModelAvailability(model_name: str) -> bool:
+    pool_provider = AsyncConnectionPoolProvider._instance
+    async with pool_provider.get_connection() as conn:
+        try:
+            async with conn.cursor() as cur:
+                model_avail = await cur.execute("select exists ( select 1 as does_exist from public.\"ModelPricing\" where model = %s )", (model_name,))
+                res = await model_avail.fetchone()
+                return bool(res[0])
+        except Exception as e:
+            await conn.rollback()
+            logging.error(f"An error occurred: {e}")
+
+class GenAIModelValidation(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
+        try:
+            model_avail = await checkModelAvailability(request.headers.get("GenAIModel"))
+            if (not model_avail):
+                return JSONResponse(status_code=400, content={"error": "Model not supported"})
+        except Exception as e:
+            error_message = str(e)
+            logging.error(f"Model validation failed: {error_message}")
+            return JSONResponse(status_code=500, content={"error": "Model Validation Failure"})
+    
+        return await call_next(request)
