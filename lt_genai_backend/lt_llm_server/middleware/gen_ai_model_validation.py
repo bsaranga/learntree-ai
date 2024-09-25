@@ -17,7 +17,15 @@ async def checkModelAvailability(model_name: str) -> bool:
             logging.error(f"An error occurred: {e}")
 
 class GenAIModelValidation(BaseHTTPMiddleware):
+    def __init__(self, app, paths=[]):
+        super().__init__(app)
+        self.paths = paths
+
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
+        
+        if request.url.path not in self.paths:
+            return await call_next(request)
+        
         try:
             model_avail = await checkModelAvailability(request.headers.get("GenAIModel"))
             if (not model_avail):
