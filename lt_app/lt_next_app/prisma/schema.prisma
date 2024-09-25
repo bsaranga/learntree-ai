@@ -33,3 +33,15 @@ model AuditLog {
   // relations
   user          User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 }
+
+model ModelPricing {
+  id                                     String @id @default(uuid())
+  model                                  String @unique
+  price_per_million_input_tokens         Float
+  price_per_million_output_tokens        Float
+  price_per_million_input_batch_tokens   Float
+  price_per_million_output_batch_tokens  Float
+  currency                               String
+  createdAt                              DateTime @default(now())
+  updatedAt                              DateTime @updatedAt
+}
