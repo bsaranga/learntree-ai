@@ -178,7 +178,6 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 }
 
 function getConceptMapMetadata(formState: IConceptMapFormState): IConceptMap {
-	console.log(formState.documents.value)
 	return {
 		seedTopics: formState.seedTopics.value,
 		prompt: formState.prompt.value,
