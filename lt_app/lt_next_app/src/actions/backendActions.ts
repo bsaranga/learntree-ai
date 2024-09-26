@@ -13,7 +13,7 @@ async function prevalidate(payload: IConceptMap) {
         method: 'POST',
         body: JSON.stringify(payload),
         headers: {
-            'GenAIModel': 'gpt-4o-mini'
+            'GenAIModel': 'gpt-4o-2024-08-06'
         },
     });
     

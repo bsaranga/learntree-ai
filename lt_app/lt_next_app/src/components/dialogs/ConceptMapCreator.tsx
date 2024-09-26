@@ -162,6 +162,7 @@ export function ConceptMapCreatorDialog() {
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 	const [validating, setValidating] = useState(false);
+	const [validated, setValidated] = useState(false);
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
@@ -170,9 +171,11 @@ export function ConceptMapCreatorDialog() {
 		prevalidate(getConceptMapMetadata(form)).then(res => {
 			console.log(res);
 			setValidating(false);
+			setValidated(res.validation_state === 'true');
 		}).catch(err => {
 			console.error(err);
 			setValidating(false);
+			setValidated(false);
 		})
 		//router.push("/graph");
 	}

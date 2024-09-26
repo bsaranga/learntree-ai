@@ -12,7 +12,7 @@ class Prevalidation(BaseModel):
 
 def get_prevalidation_chain(model: str, user_id: str):
     
-    model = get_generative_model(model, user_id)
+    llm = get_generative_model(model, user_id, temperature=0.1)
 
     user_template = """\
     You're an expert at qualitatively validating data provided in JSON notation. You always return JSON output \
@@ -102,4 +102,4 @@ def get_prevalidation_chain(model: str, user_id: str):
         ('user', user_template)
     ])
 
-    return prompt_template | model | JsonOutputParser()
+    return prompt_template | llm | JsonOutputParser()
