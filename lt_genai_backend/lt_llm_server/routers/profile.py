@@ -12,6 +12,8 @@ async def get_usage(user_id: str) -> float:
             async with conn.cursor() as cur:
                 usage = await cur.execute("select total_cost from public.get_user_costs as c where c.\"userId\" = %s", (user_id,))
                 res = await usage.fetchone()
+                if res is None:
+                    return 0.0
                 return float(res[0])
         except Exception as e:
             await conn.rollback()
