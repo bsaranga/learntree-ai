@@ -187,7 +187,6 @@ export function ConceptMapCreatorDialog() {
 	useEffect(() => {
 		if (validated) {
 			const to = setTimeout(() => {
-				(window as any)["__state"] = getConceptMapMetadata(form);
 				router.push("/graph");
 				clearTimeout(to);
 			}, 500);
