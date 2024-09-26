@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -182,8 +182,17 @@ export function ConceptMapCreatorDialog() {
 			setValidating(false);
 			setValidated(false);
 		})
-		//router.push("/graph");
 	}
+
+	useEffect(() => {
+		if (validated) {
+			const to = setTimeout(() => {
+				(window as any)["__state"] = getConceptMapMetadata(form);
+				router.push("/graph");
+				clearTimeout(to);
+			}, 500);
+		}
+	}, [validated])
 
 	const hasValidationErrors = () => {
 		const unfilled = Object.entries(form).filter(e => ['seedTopics'].includes(e[0])).map(e => e[1]).every(o => o.value == "");
@@ -264,7 +273,7 @@ export function ConceptMapCreatorDialog() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button disabled={hasValidationErrors()} onClick={handleSubmit}>
+						<Button disabled={hasValidationErrors() || validated} onClick={handleSubmit}>
 							<div className='w-20 flex justify-center'>
 								{ validating ? <Spinner/> : <span>Create</span> }
 							</div>
