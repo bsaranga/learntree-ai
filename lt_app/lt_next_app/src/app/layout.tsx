@@ -5,6 +5,7 @@ import Script from "next/script";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import { getSession } from "@/actions/sessionActions";
+import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -29,6 +30,7 @@ export default async function RootLayout({ children,}: Readonly<{children: React
           </div>
           <div id="container" className={cn("flex-grow", "overflow-y-scroll")}>
             {children}
+            <Toaster richColors/>
           </div>
         </div>
       </body>

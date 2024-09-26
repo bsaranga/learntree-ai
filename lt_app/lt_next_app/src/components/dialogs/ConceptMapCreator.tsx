@@ -25,6 +25,7 @@ import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
 import { prevalidate } from '@/actions/backendActions';
 import Spinner from '../elements/Spinner';
+import { toast } from 'sonner';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -169,7 +170,11 @@ export function ConceptMapCreatorDialog() {
 		setValidating(true);
 		
 		prevalidate(getConceptMapMetadata(form)).then(res => {
-			console.log(res);
+			if (res.validation_state === 'false') {
+				toast.error(res.message);
+			} else {
+				toast.success("Creating Concept Map");
+			}
 			setValidating(false);
 			setValidated(res.validation_state === 'true');
 		}).catch(err => {
