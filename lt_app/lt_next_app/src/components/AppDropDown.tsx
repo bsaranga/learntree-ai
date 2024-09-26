@@ -20,7 +20,9 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					<Link className="w-full" href={"/account/profile"}>
 						<DropdownMenuItem>Profile</DropdownMenuItem>
 					</Link>
-					<DropdownMenuItem>Billing</DropdownMenuItem>
+					<Link className="w-full" href={"/account/billing"}>
+						<DropdownMenuItem>Billing</DropdownMenuItem>
+					</Link>
 					<DropdownMenuItem>Settings</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
