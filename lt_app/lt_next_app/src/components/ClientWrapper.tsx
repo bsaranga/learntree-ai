@@ -1,7 +1,7 @@
 "use client"
 
 import { useLayoutEffect, useState } from "react"
-import Spinner from "./Spinner";
+import SpinnerInfo from "./SpinnerInfo";
 import { attachSpinnerListener, detachSpinnerListeners } from "@/lib/clientUtils";
 
 export default function ClientWrapper() {
@@ -27,6 +27,6 @@ export default function ClientWrapper() {
     }, []);
 
     return (
-        <Spinner visible={spinner} message={spinnerMessage}/>
+        <SpinnerInfo visible={spinner} message={spinnerMessage}/>
     )
 }

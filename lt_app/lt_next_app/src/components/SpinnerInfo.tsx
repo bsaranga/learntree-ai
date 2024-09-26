@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import "./custom.css"
 import { cn } from "@/lib/utils"
 
-export default function Spinner({visible, message}: {visible: boolean, message: string}) {
+export default function SpinnerInfo({visible, message}: {visible: boolean, message: string}) {
     
     const [shouldRender, setShouldRender] = useState(visible);
     const [isFadingOut, setIsFadingOut] = useState(false);

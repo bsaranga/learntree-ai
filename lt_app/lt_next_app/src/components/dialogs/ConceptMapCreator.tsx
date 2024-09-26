@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
 import { prevalidate } from '@/actions/backendActions';
+import Spinner from '../elements/Spinner';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -160,16 +161,18 @@ export function ConceptMapCreatorDialog() {
 	const fileHandleRef = useRef<HTMLInputElement>(null);
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
+	const [validating, setValidating] = useState(false);
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
-		
-		console.log(getConceptMapMetadata(form));
+		setValidating(true);
 		
 		prevalidate(getConceptMapMetadata(form)).then(res => {
 			console.log(res);
+			setValidating(false);
 		}).catch(err => {
 			console.error(err);
+			setValidating(false);
 		})
 		//router.push("/graph");
 	}
@@ -253,7 +256,11 @@ export function ConceptMapCreatorDialog() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button disabled={hasValidationErrors()} onClick={handleSubmit}>Create</Button>
+						<Button disabled={hasValidationErrors()} onClick={handleSubmit}>
+							<div className='w-20 flex justify-center'>
+								{ validating ? <Spinner/> : <span>Create</span> }
+							</div>
+						</Button>
 					</DialogFooter>
 				</form>
 			</DialogContent>
