@@ -1,13 +1,6 @@
-from typing import Optional
-from pydantic import BaseModel, Field
 from ai.models import get_generative_model
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
-
-class Prevalidation(BaseModel):
-    """Validation state object"""
-    validation_state: bool = Field(description="The validation state of the input, either True or False")
-    message: Optional[str] = Field(default=None, description="The error message if validation state is False")
 
 
 def get_prevalidation_chain(model: str, user_id: str):

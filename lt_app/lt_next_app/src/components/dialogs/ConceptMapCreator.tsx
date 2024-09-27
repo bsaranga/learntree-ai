@@ -26,8 +26,6 @@ import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/concep
 import { prevalidate } from '@/actions/backendActions';
 import Spinner from '../elements/Spinner';
 import { toast } from 'sonner';
-import { prisma } from '@/data/db';
-import { getSession } from '@/actions/sessionActions';
 import { createConceptMapMetadata } from '@/actions/dataActions';
 
 const initialFormState: IConceptMapFormState = {
