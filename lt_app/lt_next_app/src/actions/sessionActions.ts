@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 
 type Session = {
+    id?: string,
     isAuthenticated: boolean,
     name?: string,
     email?: string,
@@ -16,6 +17,7 @@ async function getSession(): Promise<Session> {
     const decodedPayload = !!payload ? JSON.parse(atob(payload)) : null;
 
     return !!decodedPayload ? {
+        id: decodedPayload.id,
         name: decodedPayload.name,
         image: decodedPayload.image,
         email: decodedPayload.email,

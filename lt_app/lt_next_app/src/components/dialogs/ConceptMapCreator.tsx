@@ -26,6 +26,9 @@ import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/concep
 import { prevalidate } from '@/actions/backendActions';
 import Spinner from '../elements/Spinner';
 import { toast } from 'sonner';
+import { prisma } from '@/data/db';
+import { getSession } from '@/actions/sessionActions';
+import { createConceptMapMetadata } from '@/actions/dataActions';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -163,35 +166,29 @@ export function ConceptMapCreatorDialog() {
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 	const [validating, setValidating] = useState(false);
-	const [validated, setValidated] = useState(false);
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
 		setValidating(true);
-		
-		prevalidate(getConceptMapMetadata(form)).then(res => {
+		const conceptMapMetadata = getConceptMapMetadata(form);
+		prevalidate(conceptMapMetadata).then(res => {
 			if (res.validation_state === 'false') {
 				toast.error(res.message);
 			} else {
-				toast.success("Creating Concept Map");
+				createConceptMapMetadata(conceptMapMetadata).then(cmapId => {
+					toast.success('Creating concept map');
+					router.push(`/graph/${cmapId}`);
+				}).catch(err => {
+					console.error(err);
+					toast.error('Failed to create concept map, an unexpected error occurred');
+				});
 			}
 			setValidating(false);
-			setValidated(res.validation_state === 'true');
 		}).catch(err => {
 			console.error(err);
 			setValidating(false);
-			setValidated(false);
 		})
 	}
-
-	useEffect(() => {
-		if (validated) {
-			const to = setTimeout(() => {
-				router.push("/graph");
-				clearTimeout(to);
-			}, 500);
-		}
-	}, [validated])
 
 	const hasValidationErrors = () => {
 		const unfilled = Object.entries(form).filter(e => ['seedTopics'].includes(e[0])).map(e => e[1]).every(o => o.value == "");
@@ -272,7 +269,7 @@ export function ConceptMapCreatorDialog() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button disabled={hasValidationErrors() || validated} onClick={handleSubmit}>
+						<Button disabled={hasValidationErrors()} onClick={handleSubmit}>
 							<div className='w-20 flex justify-center'>
 								{ validating ? <Spinner/> : <span>Create</span> }
 							</div>
