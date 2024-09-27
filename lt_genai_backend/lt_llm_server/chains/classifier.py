@@ -8,16 +8,18 @@ def get_namer_chain(model: str, user_id: str):
     llm = get_generative_model(model, user_id, temperature=0.85)
 
     user_template = """\
-    You're an expert at naming things. You always return JSON output \
+    You're an expert at classifying things. You always return JSON output \
     fitting the following schema: \
     
     {{
-        "concept_map_name": "name of the concept map"
+        "concept_map_name": "name of the concept map",
+        "concept_map_field": "the field to which the concept map belongs to"
     }}
 
-    The name you provide should be based on the following input for a concept map creator, the `seed topics` \
+    The `concept_map_name` you provide should be based on the following input for a concept map creator, the `seed topics` \
     are the initial topics that are used to initialize the concept map. And the `prompt` (if not empty) is a \
-    sentence that helps the LLM align the generation of subsequent topics for the concept map.
+    sentence that helps the LLM align the generation of subsequent topics for the concept map. \
+    The `concept_map_field` is the field to which the concept map belongs to. Example: "Mathematics", "Physics", "Literature" etc.
 
     Input: {input}
 

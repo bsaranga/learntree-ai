@@ -12,6 +12,11 @@ interface IConceptMap {
 	webPages: IWebPage[]
 }
 
+interface IConceptMapFull extends IConceptMap {
+	name: string,
+	field: string
+}
+
 interface IConceptMapFormState {
 	seedTopicEntry: FormVal<string>,
 	seedTopics: FormVal<string[]>,
@@ -25,5 +30,6 @@ interface IConceptMapFormState {
 export type {
     IWebPage,
     IConceptMap,
-    IConceptMapFormState
+    IConceptMapFormState,
+	IConceptMapFull
 }

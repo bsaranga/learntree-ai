@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from routers import prevalidation, profile, namer
+from routers import classifier, prevalidation, profile
 
 from middleware.jwt import JwtMiddleware
 from middleware.gen_ai_model_validation import GenAIModelValidation
@@ -29,8 +29,8 @@ app.add_middleware(GenAIModelValidation, paths=["/prevalidation"])
 app.add_middleware(JwtMiddleware)
 
 app.include_router(prevalidation.prevalidation_router)
+app.include_router(classifier.classification_router)
 app.include_router(profile.profile_router)
-app.include_router(namer.naming_router)
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,10 +1,14 @@
 'use client'
 
-import { IConceptMap } from "@/interfaces/conceptmap"
+import { IConceptMapFull } from "@/interfaces/conceptmap"
 
-export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMap}) {
-    console.log(cmapMetadata);
+export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapFull}) {
     return (
-        <div>This is the graph...</div>
+        <div>
+            <div className="w-[350px] break-keep">
+                <span className="font-semibold text-lg text-slate-700">{cmapMetadata.name}</span>
+                <span className="ml-1 text-slate-600">({cmapMetadata.field})</span>
+            </div>
+        </div>
     )
 }
