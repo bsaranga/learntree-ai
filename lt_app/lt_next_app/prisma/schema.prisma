@@ -50,6 +50,7 @@ model ModelPricing {
 model ConceptMapMetadata {
   id            String @id @default(nanoid(10))
   name          String
+  description   String?
   field         String
   seedTopics    String
   prompt        String
