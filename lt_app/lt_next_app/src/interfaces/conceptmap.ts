@@ -14,7 +14,8 @@ interface IConceptMap {
 
 interface IConceptMapFull extends IConceptMap {
 	name: string,
-	field: string
+	field: string,
+	description?: string
 }
 
 interface IConceptMapFormState {

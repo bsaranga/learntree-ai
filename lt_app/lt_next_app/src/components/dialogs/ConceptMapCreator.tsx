@@ -176,12 +176,12 @@ export function ConceptMapCreatorDialog() {
 				createConceptMapMetadata(conceptMapMetadata).then(cmapId => {
 					toast.success('Creating concept map');
 					router.push(`/graph/${cmapId}`);
+					setValidating(false);
 				}).catch(err => {
 					console.error(err);
 					toast.error('Failed to create concept map, an unexpected error occurred');
 				});
 			}
-			setValidating(false);
 		}).catch(err => {
 			console.error(err);
 			setValidating(false);

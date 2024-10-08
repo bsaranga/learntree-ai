@@ -11,8 +11,13 @@ async function createConceptMapMetadata(metadata: IConceptMap) {
         throw new Error("User not authenticated");
     } else {
         
-        const { concept_map_name, concept_map_field }: 
-        { concept_map_name: string, concept_map_field: string } = await (await neoFetch('/nameit', {
+        const { concept_map_name, concept_map_field, concept_map_description }: 
+        { 
+            concept_map_name: string, 
+            concept_map_field: string,
+            concept_map_description: string
+        } 
+        = await (await neoFetch('/classify', {
             method: 'POST',
             body: JSON.stringify({
                 seedTopics: metadata.seedTopics,
@@ -29,6 +34,7 @@ async function createConceptMapMetadata(metadata: IConceptMap) {
                 name: concept_map_name,
                 field: concept_map_field,
                 prompt: metadata.prompt ?? "",
+                description: concept_map_description,
                 seedTopics: JSON.stringify(metadata.seedTopics),
             }
         });
@@ -59,4 +65,28 @@ async function getConceptMapMetadata(id: string): Promise<IConceptMapFull> {
     }
 }
 
-export { createConceptMapMetadata, getConceptMapMetadata }
+async function getAllConceptMapMetadata(): Promise<IConceptMapFull[]> {
+    const { id: userId } = await getSession();
+    const allConceptMapMetadata = await prisma.conceptMapMetadata.findMany({
+        where: {
+            userId: userId
+        }
+    });
+
+    if (allConceptMapMetadata.length === 0) {
+        throw new Error("No concept maps found");
+    }
+
+    return allConceptMapMetadata.map(metadata => {
+        return {
+            name: metadata.name,
+            field: metadata.field,
+            seedTopics: JSON.parse(metadata.seedTopics),
+            description: metadata.description!,
+            documents: [],
+            webPages: []
+        }
+    });
+}
+
+export { createConceptMapMetadata, getConceptMapMetadata, getAllConceptMapMetadata }
