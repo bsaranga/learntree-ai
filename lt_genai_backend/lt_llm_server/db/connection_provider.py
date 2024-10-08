@@ -21,7 +21,7 @@ class AsyncConnectionPoolProvider:
     
     def __init__(self) -> None:
         if not hasattr(self, 'pool'):
-            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False)
+            self.pool = AsyncConnectionPool(conninfo=self._database_url, open=False, name="llm_pool")
             logging.info("Connection pool initialized")
 
     async def open(self):
@@ -60,3 +60,9 @@ class AsyncConnectionPoolProvider:
     async def close(self):
         print("Closing connection pool")
         await self.pool.close()
+    
+    @classmethod
+    def destroy_instance(cls):
+        cls._instance = None
+        cls._database_url = None
+        logging.info("Destroyed pool instance")
