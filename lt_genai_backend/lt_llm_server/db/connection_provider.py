@@ -51,6 +51,12 @@ class AsyncConnectionPoolProvider:
     async def put_connection(self, conn):
         await self.pool.putconn(conn)
 
+    def is_pool_open(self) -> bool:
+        return self.pool._opened
+    
+    def is_pool_closed(self) -> bool:
+        return self.pool._closed
+
     async def close(self):
         print("Closing connection pool")
         await self.pool.close()
