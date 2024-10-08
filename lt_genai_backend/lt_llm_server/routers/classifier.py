@@ -1,6 +1,7 @@
 from models.ConceptMap import ConceptMapMetadata
 from fastapi import APIRouter, Request
-from chains.classifier import get_namer_chain
+from chains.classifier import get_namer_chain, get_descriptor_chain
+from langchain_core.runnables import RunnableParallel
 
 classification_router = APIRouter()
 
@@ -8,4 +9,6 @@ classification_router = APIRouter()
 async def nameit(input: ConceptMapMetadata, request: Request):
     user_id = request.state.user["id"]
     model = request.headers.get("GenAIModel")
-    return await get_namer_chain(model, user_id).ainvoke({"input": input.model_dump_json()})
+    parallel_chain = RunnableParallel(namer=get_namer_chain(model, user_id), descriptor=get_descriptor_chain(model, user_id))
+    result = await parallel_chain.ainvoke({"input": input.model_dump_json()})
+    return {**result["namer"], **result["descriptor"]}
