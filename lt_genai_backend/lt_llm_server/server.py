@@ -16,6 +16,7 @@ async def lifespan(app: FastAPI):
     await pool_provider.init_connection()
     yield
     await pool_provider.close()
+    AsyncConnectionPoolProvider.destroy_instance()
 
 app = FastAPI(
     title="LearnTree LLM Server",

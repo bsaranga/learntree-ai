@@ -5,8 +5,8 @@ from langchain_core.runnables import RunnableParallel
 
 classification_router = APIRouter()
 
-@classification_router.post("/nameit", tags=["Namer"])
-async def nameit(input: ConceptMapMetadata, request: Request):
+@classification_router.post("/classify", tags=["Namer"])
+async def classify(input: ConceptMapMetadata, request: Request):
     user_id = request.state.user["id"]
     model = request.headers.get("GenAIModel")
     parallel_chain = RunnableParallel(namer=get_namer_chain(model, user_id), descriptor=get_descriptor_chain(model, user_id))

@@ -2,7 +2,6 @@ from ai.models import get_generative_model
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 
-
 def get_namer_chain(model: str, user_id: str):
     
     llm = get_generative_model(model, user_id, temperature=0.85)
