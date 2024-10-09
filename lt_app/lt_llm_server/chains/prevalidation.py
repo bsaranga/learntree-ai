@@ -1,11 +1,10 @@
-from ai.models import get_generative_model
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
-
+from application.factories.ai_model_factory import get_openai_gpt_model
 
 def get_prevalidation_chain(model: str, user_id: str):
     
-    llm = get_generative_model(model, user_id, temperature=0.1)
+    llm = get_openai_gpt_model(model, user_id, temperature=0.1)
 
     user_template = """\
     You're an expert at qualitatively validating data provided in JSON notation. You always return JSON output \

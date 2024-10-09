@@ -1,10 +1,10 @@
-from ai.models import get_generative_model
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
+from application.factories.ai_model_factory import get_openai_gpt_model
 
 def get_namer_chain(model: str, user_id: str):
     
-    llm = get_generative_model(model, user_id, temperature=0.85)
+    llm = get_openai_gpt_model(model, user_id, temperature=0.85)
 
     user_template = """\
     You're an expert at classifying things. You always return JSON output \
@@ -32,7 +32,7 @@ def get_namer_chain(model: str, user_id: str):
     return prompt_template | llm | JsonOutputParser()
 
 def get_descriptor_chain(model: str, user_id: str):
-    llm = get_generative_model(model, user_id, temperature=0.9)
+    llm = get_openai_gpt_model(model, user_id, temperature=0.9)
 
     user_template = """\
     You're an expert at describing a concept map given metadata. You always return JSON output \
