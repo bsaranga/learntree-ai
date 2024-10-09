@@ -1,10 +1,8 @@
 from fastapi import FastAPI
-from routers import classifier, prevalidation, profile
-
-from middleware.jwt import JwtMiddleware
-from middleware.gen_ai_model_validation import GenAIModelValidation
-
 from contextlib import asynccontextmanager
+from presentation.middleware.jwt import JwtMiddleware
+from presentation.middleware.gen_ai_model_validation import GenAIModelValidation
+from presentation.routers import classifier, prevalidation, profile
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider

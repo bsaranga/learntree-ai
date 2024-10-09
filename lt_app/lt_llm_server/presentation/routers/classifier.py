@@ -1,6 +1,6 @@
 from core.entities.ConceptMap import ConceptMapMetadata
 from fastapi import APIRouter, Request
-from chains.classifier import get_namer_chain, get_descriptor_chain
+from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from langchain_core.runnables import RunnableParallel
 
 classification_router = APIRouter()

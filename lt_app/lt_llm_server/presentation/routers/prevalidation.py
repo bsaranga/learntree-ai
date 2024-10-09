@@ -1,6 +1,6 @@
 from core.entities.ConceptMap import ConceptMapMetadata
 from fastapi import APIRouter, Request
-from chains.prevalidation import get_prevalidation_chain
+from application.providers.chains.prevalidation import get_prevalidation_chain
 
 prevalidation_router = APIRouter()
 
