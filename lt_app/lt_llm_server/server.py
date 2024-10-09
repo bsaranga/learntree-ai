@@ -5,7 +5,7 @@ from middleware.jwt import JwtMiddleware
 from middleware.gen_ai_model_validation import GenAIModelValidation
 
 from contextlib import asynccontextmanager
-from db.connection_provider import AsyncConnectionPoolProvider
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider
 

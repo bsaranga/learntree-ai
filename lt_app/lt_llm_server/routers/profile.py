@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from db.connection_provider import AsyncConnectionPoolProvider
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 profile_router = APIRouter()
 

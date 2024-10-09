@@ -5,7 +5,7 @@ from services import TokenUsage
 from langchain_openai import ChatOpenAI
 from langchain_openai import ChatOpenAI
 from langchain_core.outputs import LLMResult
-from db.connection_provider import AsyncConnectionPoolProvider
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 load_dotenv()
 

@@ -1,7 +1,7 @@
 import logging
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from db.connection_provider import AsyncConnectionPoolProvider
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 async def checkModelAvailability(model_name: str) -> bool:
