@@ -1,3 +1,0 @@
-Queries:
-  - listing_domains: "give a list of domains where 'speed of light' is a subtopic or subset as comma separated values only"
-  - short_definitions: "define the entities in the entities list in relation to \"root anatomy\" in 10 words, and output it in JSON. entities: [\"epidermis\", \"cortex\", \"endodermis\", \"root hair\", \"xylem\", \"pericycle\", \"phloem\"]"
