@@ -1,10 +1,10 @@
 from uuid import UUID
-from typing import Any, List, Optional
+from typing import Any, Callable, List, Optional
 from langchain_core.outputs import LLMResult
 from langchain_core.callbacks import AsyncCallbackHandler
 
 class TokenUsage(AsyncCallbackHandler):
-    def __init__(self, token_usage_handler, user_id):
+    def __init__(self, token_usage_handler: Callable[[LLMResult, str], None], user_id: str):
         self.token_usage_handler = token_usage_handler
         self.user_id = user_id
 

@@ -9,7 +9,7 @@ from db.connection_provider import AsyncConnectionPoolProvider
 
 load_dotenv()
 
-async def token_handler(response: LLMResult, user_id: str):
+async def token_handler(response: LLMResult, user_id: str) -> None:
     
     pool_provider = AsyncConnectionPoolProvider()
 
