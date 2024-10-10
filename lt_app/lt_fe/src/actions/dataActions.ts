@@ -55,6 +55,7 @@ async function getConceptMapMetadata(id: string): Promise<IConceptMapFull> {
         throw new Error("Concept map not found");
     } else {
         return {
+            id: metadata.id,
             name: metadata.name,
             field: metadata.field,
             seedTopics: JSON.parse(metadata.seedTopics),
@@ -79,6 +80,7 @@ async function getAllConceptMapMetadata(): Promise<IConceptMapFull[]> {
 
     return allConceptMapMetadata.map(metadata => {
         return {
+            id: metadata.id,
             name: metadata.name,
             field: metadata.field,
             seedTopics: JSON.parse(metadata.seedTopics),

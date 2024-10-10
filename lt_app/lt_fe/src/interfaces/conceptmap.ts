@@ -13,6 +13,7 @@ interface IConceptMap {
 }
 
 interface IConceptMapFull extends IConceptMap {
+	id: string,
 	name: string,
 	field: string,
 	description?: string

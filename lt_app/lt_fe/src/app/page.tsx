@@ -11,7 +11,8 @@ export default async function Home() {
       <div className="flex flex-wrap gap-4">
         {
           allConceptMapMetadata.map((cmap, i) => <ConceptMapCard 
-            key={`cmap_${i}`} 
+            key={`cmap_${i}`}
+            id={cmap.id}
             name={cmap.name} 
             description={cmap.description!} 
             field={cmap.field}
