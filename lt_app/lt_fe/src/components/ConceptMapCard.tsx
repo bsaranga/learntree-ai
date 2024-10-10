@@ -13,18 +13,23 @@ export default function ConceptMapCard({
       description: string
     }) {
     return (
-      <div key={key} className="shadow-lg w-[450px] h-[250px] p-5 border border-slate-100 rounded-md flex flex-col">
-        <div className="flex flex-col">
-          <div className="text-xs">{field}</div>
-          <div className="text-sm font-medium overflow-hidden text-nowrap text-ellipsis hover:cursor-pointer hover:underline underline-offset-4">{name}</div>
+      <div key={key} className="hover:border-slate-400 transition-colors duration-100 shadow-lg w-[430px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
+        <div id="upper-section">
+          <div className="flex flex-col">
+            <div className="text-xs">{field}</div>
+            <div className="text-sm font-medium overflow-hidden text-nowrap text-ellipsis hover:cursor-pointer hover:underline underline-offset-4">{name}</div>
+          </div>
+          <div className="text-sm mt-4 h-[80px] overflow-y-scroll">{description}</div>
         </div>
-        <div className="text-sm mt-4">{description}</div>
-        <div className="mt-4 flex flex-wrap gap-1">
-          {
-            seedTopics.map((topic, index) => (
-              <span key={index} className="bg-gray-200 text-xs p-1 rounded-md">{topic}</span>
-            ))
-          }
+        {/*--------------------------------------------------------------*/}
+        <div id="lower-section">
+          <div className="mt-4 flex flex-wrap gap-1">
+            {
+              seedTopics.map((topic, index) => (
+                <span key={index} className="bg-gray-200 text-xs px-2 py-1 rounded-sm">{topic}</span>
+              ))
+            }
+          </div>
         </div>
       </div>
     )
