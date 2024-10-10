@@ -1,6 +1,7 @@
 import datetime
+from common.BaseDTO import BaseDTO
 
-class AuditLogDto:
+class AuditLogDto(BaseDTO):
     def __init__(self, id: int, user_id: int, input_tokens: int, 
             model: str, output_tokens: int, system_fingerprint: str, created_at: datetime):
         self.id = id
