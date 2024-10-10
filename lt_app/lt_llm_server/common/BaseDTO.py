@@ -1,6 +1,16 @@
-class BaseDTO:
-    def subset(self, fields):
-        attributes = {field: getattr(self, field) for field in fields if hasattr(self, field)}
-        instance = type(f"{self.__class__.__name__}".split('DTO')[0] + "SubSetDTO", (object,), {})()
-        instance.__dict__.update(attributes)
-        return instance
+from typing import List
+from common.Entity import Entity
+from abc import ABC, abstractmethod
+
+class BaseDTO(ABC):
+    @classmethod
+    @abstractmethod
+    def from_entity(cls, entity: Entity) -> "BaseDTO":
+        raise NotImplementedError
+    
+    @abstractmethod
+    def to_entity(self) -> Entity:
+        raise NotImplementedError
+    
+    def subset(self, fields: List[str]) -> dict:
+        return {field: getattr(self, field) for field in fields if hasattr(self, field)}
