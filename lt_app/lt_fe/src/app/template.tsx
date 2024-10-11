@@ -8,7 +8,7 @@ export default async function Template({children}: {children: React.ReactNode}) 
         <>
             <ClientWrapper />
             { isAuthenticated && <Header /> }
-            <div className="flex-1">{children}</div>
+            <div className="flex flex-1">{children}</div>
         </>
     )
 }
