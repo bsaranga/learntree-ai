@@ -25,13 +25,13 @@ export default function ConceptMapCard({
       }
 
     return (
-      <div key={key} className="hover:border-slate-400 transition-colors duration-100 shadow-lg w-[430px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
+      <div key={key} className="hover:border-slate-400 transition-colors duration-100 shadow-lg w-[430px] h-[240px] p-5 border-2 border-slate-50 rounded-md flex flex-col justify-between">
         <div id="upper-section">
           <div className="flex flex-col">
             <div className="text-xs">{field}</div>
-            <div onClick={() => handleClick(id)} className="text-sm font-medium overflow-hidden text-nowrap text-ellipsis hover:cursor-pointer hover:underline underline-offset-4">{name}</div>
+            <div onClick={() => handleClick(id)} className="text-sm font-medium overflow-hidden text-nowrap text-ellipsis hover:cursor-pointer hover:underline">{name}</div>
           </div>
-          <div className="text-sm mt-4 h-[80px] overflow-y-scroll">{description}</div>
+          <div className="text-sm mt-4 h-[80px] overflow-y-auto">{description}</div>
         </div>
         {/*--------------------------------------------------------------*/}
         <div id="lower-section">

@@ -6,7 +6,7 @@ import { ConceptMapCreatorDialog } from "@/components/dialogs/ConceptMapCreator"
 export default async function Home() {
   const allConceptMapMetadata = await getAllConceptMapMetadata();
   return (
-    <main className="flex flex-col p-10 gap-2">
+    <main className="flex flex-col p-10 gap-2 border-2 w-">
       <div className="text-2xl font-bold">Concept Maps</div>
       <div className="flex flex-wrap gap-4">
         {
