@@ -8,7 +8,7 @@ export default async function Home() {
   return (
     <main className="flex w-full justify-center">
       <div id="main_container" className="mt-6 w-[90rem] flex flex-col gap-6">
-        <div className="text-2xl font-bold">Concept Maps</div>
+        <div className="text-2xl font-medium">Concept Maps</div>
         <span><ConceptMapCreatorDialog /></span>
         <div className="flex flex-wrap gap-4">
           {
