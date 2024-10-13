@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, Header, Request
-from application.dtos.CmapMetadata import CmapMetadataRequestDTO
+from application.dtos.conceptmapmetadata import ConceptMapMetadataDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from langchain_core.runnables import RunnableParallel
 
@@ -9,7 +9,7 @@ from presentation.utils.headers import CommonHeaders
 classification_router = APIRouter()
 
 @classification_router.post("/classify", tags=["Namer"])
-async def classify(input: CmapMetadataRequestDTO, headers: Annotated[CommonHeaders, Header()], request: Request):
+async def classify(input: ConceptMapMetadataDTO, headers: Annotated[CommonHeaders, Header()], request: Request):
     user_id = request.state.user["id"]
     model = headers.GenAIModel
     parallel_chain = RunnableParallel(namer=get_namer_chain(model, user_id), descriptor=get_descriptor_chain(model, user_id))
