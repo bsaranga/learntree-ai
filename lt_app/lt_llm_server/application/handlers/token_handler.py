@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Any, List, Optional
 from langchain_core.outputs import LLMResult
 from langchain_core.callbacks import AsyncCallbackHandler
-from application.dtos.persistence.auditlog_dto import AuditLogDto
+from core.entities.auditlog import AuditLog
 from application.repositories.AuditLogRepository import AuditLogRepository
 
 class TokenUsageHandler(AsyncCallbackHandler):
@@ -22,7 +22,7 @@ class TokenUsageHandler(AsyncCallbackHandler):
         input_tokens = int(token_usage["prompt_tokens"])
         run_id = response.generations[0][0].model_dump()["message"]["id"]
 
-        auditlog = AuditLogDto(self.user_id, input_tokens, run_id, model_name, output_tokens, system_fingerptint)
+        auditlog = AuditLog(self.user_id, input_tokens, run_id, model_name, output_tokens, system_fingerptint)
         await auditlog_repo.save_auditlog(auditlog)
 
     async def on_llm_end(

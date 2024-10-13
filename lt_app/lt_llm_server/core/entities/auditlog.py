@@ -1,7 +1,8 @@
-from common.BaseDTO import BaseDTO
+from typing import Any
+from common.BaseEntity import BaseEntity
 from core.entities.AuditLog import AuditLog
 
-class AuditLogDto(BaseDTO):
+class AuditLog(BaseEntity):
     def __init__(self, user_id: str, input_tokens: int, 
         llm_run_id:str, model_name: str, output_tokens: int,
         system_fingerprint: str):
@@ -12,13 +13,13 @@ class AuditLogDto(BaseDTO):
         self.model_name = model_name
         self.output_tokens = output_tokens
         self.system_fingerprint = system_fingerprint
-    
+
     @classmethod
-    def from_entity(cls, audit_log: AuditLog):
-        return cls(audit_log.user_id, audit_log.input_tokens,
-            audit_log.llm_run_id, audit_log.ai_model_name, audit_log.output_tokens,
-            audit_log.system_fingerprint)
-    
-    def to_entity(self):
+    def from_dto(cls, dto: AuditLog) -> BaseEntity:
+        return cls(dto.user_id, dto.input_tokens,
+            dto.llm_run_id, dto.ai_model_name, dto.output_tokens,
+            dto.system_fingerprint)
+
+    def to_dto(self) -> Any:
         return AuditLog(self.user_id, self.input_tokens, self.llm_run_id,
             self.model_name, self.output_tokens, self.system_fingerprint)

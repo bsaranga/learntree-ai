@@ -1,8 +1,7 @@
 from typing import Any
-from common.BaseDTO import BaseDTO
+from common.BaseEntity import BaseEntity
 
-
-class ConceptMapMetadataDto(BaseDTO):
+class ConceptMapMetadata(BaseEntity):
    def __init__(self):
       super().__init__()
       self.name = None
@@ -10,10 +9,11 @@ class ConceptMapMetadataDto(BaseDTO):
       self.description = None
       self.seed_topics = None
       self.prompt = None
-   
+
    @classmethod
-   def from_entity(cls, entity: Any) -> BaseDTO:
+   def from_dto(cls, dto: Any) -> BaseEntity:
       raise NotImplementedError
 
-   def to_entity(self) -> Any:
+   def to_dto(self) -> Any:
       raise NotImplementedError
+

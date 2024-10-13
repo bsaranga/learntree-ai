@@ -1,5 +1,5 @@
 import logging
-from application.dtos.persistence.auditlog_dto import AuditLogDto
+from core.entities.auditlog import AuditLog
 from core.interfaces.repositories.IAuditLogRepository import IAuditLogRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
@@ -7,7 +7,7 @@ class AuditLogRepository(IAuditLogRepository):
     def __init__(self):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
-    async def save_auditlog(self, auditlog: AuditLogDto) -> AuditLogDto:
+    async def save_auditlog(self, auditlog: AuditLog) -> AuditLog:
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:

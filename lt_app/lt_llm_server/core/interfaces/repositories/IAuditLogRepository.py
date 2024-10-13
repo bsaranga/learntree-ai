@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
-from application.dtos.persistence.auditlog_dto import AuditLogDto
+from core.entities.auditlog import AuditLog
 
 class IAuditLogRepository(ABC):
     @abstractmethod
-    async def save_auditlog(self, auditlog: AuditLogDto) -> AuditLogDto:
+    async def save_auditlog(self, auditlog: AuditLog) -> AuditLog:
         raise NotImplementedError
     
     @abstractmethod
