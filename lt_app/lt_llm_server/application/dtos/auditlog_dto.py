@@ -1,5 +1,3 @@
-import uuid
-from datetime import datetime
 from common.BaseDTO import BaseDTO
 from core.entities.AuditLog import AuditLog
 
