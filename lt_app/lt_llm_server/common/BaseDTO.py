@@ -1,7 +1,6 @@
 import uuid
-from typing import List
+from typing import List, Any
 from datetime import datetime
-from common.Entity import Entity
 from abc import ABC, abstractmethod
 
 class BaseDTO(ABC):
@@ -12,12 +11,12 @@ class BaseDTO(ABC):
 
     @classmethod
     @abstractmethod
-    def from_entity(cls, entity: Entity) -> "BaseDTO":
+    def from_entity(cls, entity: Any) -> "BaseDTO":
         '''Converts an entity to a DTO, and sets a new id for the DTO'''
         raise NotImplementedError
     
     @abstractmethod
-    def to_entity(self) -> Entity:
+    def to_entity(self) -> Any:
         '''Converts a DTO to an entity, discards the id'''
         raise NotImplementedError
     
