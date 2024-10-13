@@ -4,6 +4,6 @@ class AuditLog(BaseModel):
     user_id: str
     input_tokens: int
     llm_run_id: str
-    model_name: str
+    ai_model_name: str
     output_tokens: int
     system_fingerprint: str

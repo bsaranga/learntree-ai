@@ -16,7 +16,7 @@ class AuditLogDto(BaseDTO):
     @classmethod
     def from_entity(cls, audit_log: AuditLog):
         return cls(audit_log.user_id, audit_log.input_tokens,
-            audit_log.llm_run_id, audit_log.model_name, audit_log.output_tokens,
+            audit_log.llm_run_id, audit_log.ai_model_name, audit_log.output_tokens,
             audit_log.system_fingerprint)
     
     def to_entity(self):

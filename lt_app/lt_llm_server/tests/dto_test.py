@@ -11,12 +11,11 @@ class DTO(unittest.TestCase):
         self.assertIsNotNone(audit_log_dot.id)
     
     def test_dto_id_is_not_null_via_entity(self):
-        
         audit_log_entity = AuditLog(
             user_id="09sd8fusofi", 
             input_tokens=10, 
             llm_run_id="09sd7f0s8yfou", 
-            model_name="gpt-4o", 
+            ai_model_name="gpt-4o",
             output_tokens=20, 
             system_fingerprint="s9d7f9s8yfh9soudfhskf")
         
