@@ -6,13 +6,8 @@ from presentation.utils.headers import CommonHeaders
 
 prevalidation_router = APIRouter()
 
-@prevalidation_router.get("/test", tags=["Test"])
-async def test():
-    return { "message": "OK" }
-
 @prevalidation_router.post("/prevalidation", tags=["Pre Validation"])
 async def prevalidate(input: ConceptMapMetadata, headers: Annotated[CommonHeaders, Header()], request: Request):
-    print(headers.GenAIModel)
     user_id = request.state.user["id"]
-    model = request.headers.get("GenAIModel")
+    model = headers.GenAIModel
     return await get_prevalidation_chain(model, user_id).ainvoke({"input": input.model_dump_json()})

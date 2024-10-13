@@ -24,7 +24,7 @@ app = FastAPI(
 )
 
 # middleware are executed reverse order, last added is executed first
-app.add_middleware(GenAIModelValidation, paths=["/prevalidation", "/classify", "/usage"])
+app.add_middleware(GenAIModelValidation, ignore_for=["/usage"])
 app.add_middleware(JwtMiddleware)
 
 app.include_router(prevalidation.prevalidation_router)
