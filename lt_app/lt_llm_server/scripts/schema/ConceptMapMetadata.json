@@ -1,0 +1,51 @@
+{
+  "properties": {
+    "seedTopics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Seedtopics",
+      "type": "array"
+    },
+    "prompt": {
+      "title": "Prompt",
+      "type": "string"
+    },
+    "documents": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Documents"
+    },
+    "webPages": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Webpages"
+    }
+  },
+  "required": [
+    "seedTopics",
+    "prompt"
+  ],
+  "title": "ConceptMapMetadata",
+  "type": "object"
+}
