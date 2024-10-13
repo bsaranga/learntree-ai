@@ -11,7 +11,7 @@ schemas = {
     ConceptMapMetadata.__name__: json.dumps(ConceptMapMetadata.model_json_schema(mode='serialization'), indent=2)
 }
 
-output_dir = "/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/scripts/schema"
+output_dir = "/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/scripts/type_gen/schema"
 
 for schema in schemas.items():
     os.makedirs(output_dir, exist_ok=True)
