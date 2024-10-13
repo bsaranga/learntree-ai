@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from application.dtos.auditlog_dto import AuditLogDto
+from application.dtos.persistence.auditlog_dto import AuditLogDto
 
 class IAuditLogRepository(ABC):
     @abstractmethod

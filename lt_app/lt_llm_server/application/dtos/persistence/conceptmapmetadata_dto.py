@@ -1,5 +1,5 @@
+from typing import Any
 from common.BaseDTO import BaseDTO
-from common.Entity import Entity
 
 
 class ConceptMapMetadataDto(BaseDTO):
@@ -12,8 +12,8 @@ class ConceptMapMetadataDto(BaseDTO):
       self.prompt = None
    
    @classmethod
-   def from_entity(cls, entity: Entity) -> BaseDTO:
+   def from_entity(cls, entity: Any) -> BaseDTO:
       raise NotImplementedError
 
-   def to_entity(self) -> Entity:
+   def to_entity(self) -> Any:
       raise NotImplementedError

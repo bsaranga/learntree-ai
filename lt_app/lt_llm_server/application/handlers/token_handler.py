@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Any, List, Optional
 from langchain_core.outputs import LLMResult
 from langchain_core.callbacks import AsyncCallbackHandler
-from application.dtos.auditlog_dto import AuditLogDto
+from application.dtos.persistence.auditlog_dto import AuditLogDto
 from application.repositories.AuditLogRepository import AuditLogRepository
 
 class TokenUsageHandler(AsyncCallbackHandler):

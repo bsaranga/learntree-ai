@@ -1,5 +1,5 @@
 import logging
-from application.dtos.auditlog_dto import AuditLogDto
+from application.dtos.persistence.auditlog_dto import AuditLogDto
 from core.interfaces.repositories.IAuditLogRepository import IAuditLogRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 

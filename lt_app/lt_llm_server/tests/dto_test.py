@@ -1,6 +1,6 @@
 import unittest
 from core.entities.AuditLog import AuditLog
-from application.dtos.auditlog_dto import AuditLogDto
+from application.dtos.persistence.auditlog_dto import AuditLogDto
 
 class DTO(unittest.TestCase):
     
