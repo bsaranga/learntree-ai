@@ -5,7 +5,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 
 class AuditLogRepository(IAuditLogRepository):
     def __init__(self):
-        self.pool_provider = AsyncConnectionPoolProvider()
+        self.pool_provider = AsyncConnectionPoolProvider._instance
 
     async def save_auditlog(self, auditlog: AuditLogDto) -> AuditLogDto:
         async with self.pool_provider.get_connection() as conn:
