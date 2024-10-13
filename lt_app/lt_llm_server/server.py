@@ -19,12 +19,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="LearnTree LLM Server",
     version="0.1",
-    description="The LLM backbone of LearnTree",
+    description="REST API for LearnTree",
     lifespan=lifespan
 )
 
 # middleware are executed reverse order, last added is executed first
-app.add_middleware(GenAIModelValidation, paths=["/prevalidation"])
+app.add_middleware(GenAIModelValidation, paths=["/prevalidation", "/classify", "/usage"])
 app.add_middleware(JwtMiddleware)
 
 app.include_router(prevalidation.prevalidation_router)

@@ -15,7 +15,6 @@ class TokenUsageHandler(AsyncCallbackHandler):
         auditlog_repo = AuditLogRepository()
 
         # write model usage to the database
-        meta_data_id = str(uuid.uuid4())
         response_metadata = response.generations[0][0].model_dump()["message"]["response_metadata"]
         model_name = response_metadata["model_name"]
         token_usage = response_metadata["token_usage"]
@@ -24,7 +23,7 @@ class TokenUsageHandler(AsyncCallbackHandler):
         input_tokens = int(token_usage["prompt_tokens"])
         run_id = response.generations[0][0].model_dump()["message"]["id"]
 
-        auditlog = AuditLogDto(meta_data_id, self.user_id, input_tokens, run_id, model_name, output_tokens, system_fingerptint)
+        auditlog = AuditLogDto(self.user_id, input_tokens, run_id, model_name, output_tokens, system_fingerptint)
         await auditlog_repo.save_auditlog(auditlog)
 
     async def on_llm_end(
