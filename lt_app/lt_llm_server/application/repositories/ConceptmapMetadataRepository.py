@@ -33,10 +33,10 @@ class ConceptMapMetadataRepository(IConceptMapMetadataRepository):
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
-                        "INSERT INTO \"ConceptMapMetadata\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                        "INSERT INTO \"ConceptMapMetadata\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
                         (
                             conceptmapmetadata.id, json.dumps(conceptmapmetadata.seed_topics), conceptmapmetadata.prompt, conceptmapmetadata.created_at,
-                            conceptmapmetadata.updated_at, user_id, conceptmapmetadata.field, conceptmapmetadata.description
+                            conceptmapmetadata.updated_at, user_id, conceptmapmetadata.name, conceptmapmetadata.field, conceptmapmetadata.description
                         )
                     )
             except Exception as e:
