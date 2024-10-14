@@ -1,11 +1,10 @@
+import json
 import logging
-from typing import Any, List, Sequence
-
 from psycopg import Cursor
+from typing import Any, List, Sequence
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from core.interfaces.repositories.IConceptMapMetadataRepository import IConceptMapMetadataRepository
-import json
 
 class ConceptMapMetadataRowFactory:
     def __init__(self, cursor: Cursor[Any]):
@@ -36,13 +35,14 @@ class ConceptMapMetadataRepository(IConceptMapMetadataRepository):
                     await cur.execute(
                         "INSERT INTO \"ConceptMapMetadata\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
                         (
-                            conceptmapmetadata.id, conceptmapmetadata.seed_topics, conceptmapmetadata.prompt, conceptmapmetadata.created_at,
+                            conceptmapmetadata.id, json.dumps(conceptmapmetadata.seed_topics), conceptmapmetadata.prompt, conceptmapmetadata.created_at,
                             conceptmapmetadata.updated_at, user_id, conceptmapmetadata.field, conceptmapmetadata.description
                         )
                     )
             except Exception as e:
                 await conn.rollback()
                 logging.error(f"An error occurred: {e}")
+                raise RuntimeError("An error occurred while saving concept map metadata")
 
     async def get_conceptmapmetadata_by_user(self, user_id: str) -> List[ConceptMapMetadata]:
         async with self.pool_provider.get_connection() as conn:
@@ -53,3 +53,4 @@ class ConceptMapMetadataRepository(IConceptMapMetadataRepository):
             except Exception as e:
                 await conn.rollback()
                 logging.error(f"An error occurred: {e}")
+                raise RuntimeError("An error occurred while retreiving concept map metadata")
