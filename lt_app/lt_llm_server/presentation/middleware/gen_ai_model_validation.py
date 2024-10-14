@@ -3,6 +3,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from typing import List, Tuple
 
 async def checkModelAvailability(model_name: str) -> bool:
     pool_provider = AsyncConnectionPoolProvider._instance
@@ -17,13 +18,13 @@ async def checkModelAvailability(model_name: str) -> bool:
             logging.error(f"An error occurred: {e}")
 
 class GenAIModelValidation(BaseHTTPMiddleware):
-    def __init__(self, app, ignore_for=[]):
+    def __init__(self, app, ignore_for: List[Tuple[str, str]] = []):
         super().__init__(app)
         self.ignore_for = ignore_for
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
         
-        if request.url.path in self.ignore_for:
+        if any(request.url.path == path and request.method == method for method, path in self.ignore_for):
             return await call_next(request)
         
         try:

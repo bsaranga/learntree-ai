@@ -3,7 +3,7 @@ from core.entities.auditlog import AuditLog
 
 class IAuditLogRepository(ABC):
     @abstractmethod
-    async def save_auditlog(self, auditlog: AuditLog) -> AuditLog:
+    async def save_auditlog(self, user_id: str, auditlog: AuditLog) -> AuditLog:
         raise NotImplementedError
     
     @abstractmethod

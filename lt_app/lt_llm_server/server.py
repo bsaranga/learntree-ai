@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from presentation.middleware.jwt import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation import GenAIModelValidation
-from presentation.routers import classifier, prevalidation, profile
+from presentation.routers import classifier, prevalidation, profile, conceptmapmetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider
@@ -24,12 +24,13 @@ app = FastAPI(
 )
 
 # middleware are executed reverse order, last added is executed first
-app.add_middleware(GenAIModelValidation, ignore_for=["/usage"])
+app.add_middleware(GenAIModelValidation, ignore_for=[("GET","/usage"), ("GET","/cmapmetadata")])
 app.add_middleware(JwtMiddleware)
 
 app.include_router(prevalidation.prevalidation_router)
 app.include_router(classifier.classification_router)
 app.include_router(profile.profile_router)
+app.include_router(conceptmapmetadata.conceptmapmetadata_router)
 
 if __name__ == "__main__":
     import uvicorn

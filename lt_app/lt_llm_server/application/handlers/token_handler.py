@@ -22,8 +22,8 @@ class TokenUsageHandler(AsyncCallbackHandler):
         input_tokens = int(token_usage["prompt_tokens"])
         run_id = response.generations[0][0].model_dump()["message"]["id"]
 
-        auditlog = AuditLog(self.user_id, input_tokens, run_id, model_name, output_tokens, system_fingerptint)
-        await auditlog_repo.save_auditlog(auditlog)
+        auditlog = AuditLog(input_tokens, run_id, model_name, output_tokens, system_fingerptint)
+        await auditlog_repo.save_auditlog(self.user_id, auditlog)
 
     async def on_llm_end(
         self,

@@ -7,14 +7,14 @@ class AuditLogRepository(IAuditLogRepository):
     def __init__(self):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
-    async def save_auditlog(self, auditlog: AuditLog) -> AuditLog:
+    async def save_auditlog(self, user_id: str, auditlog: AuditLog) -> AuditLog:
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
                         "INSERT INTO \"AuditLog\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
                         (
-                            auditlog.id, auditlog.user_id, auditlog.input_tokens, 
+                            auditlog.id, user_id, auditlog.input_tokens, 
                             auditlog.llm_run_id, auditlog.model_name, auditlog.output_tokens, 
                             auditlog.system_fingerprint, auditlog.created_at
                         )

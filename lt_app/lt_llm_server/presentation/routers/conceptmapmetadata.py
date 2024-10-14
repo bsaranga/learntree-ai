@@ -1,9 +1,12 @@
 from typing import Annotated
-from fastapi import APIRouter, Header, Request
+from fastapi import APIRouter, Depends, Header, Request
+from fastapi.responses import JSONResponse
 from application.dtos.conceptmapmetadata import ConceptMapMetadataDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from langchain_core.runnables import RunnableParallel
 
+from application.repositories.ConceptmapMetadataRepository import ConceptMapMetadataRepository
+from core.interfaces.repositories.IConceptMapMetadataRepository import IConceptMapMetadataRepository
 from presentation.utils.headers import CommonHeaders
 
 conceptmapmetadata_router = APIRouter()
@@ -14,4 +17,11 @@ async def create(input: ConceptMapMetadataDTO, headers: Annotated[CommonHeaders,
     model = headers.GenAIModel
     parallel_chain = RunnableParallel(namer=get_namer_chain(model, user_id), descriptor=get_descriptor_chain(model, user_id))
     result = await parallel_chain.ainvoke({"input": input.model_dump_json()})
-    return {**result["namer"], **result["descriptor"]}
+    classification = {**result["namer"], **result["descriptor"]}
+    return JSONResponse({})
+
+@conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
+async def get(request: Request, cmap_repo: IConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    user_id = request.state.user["id"]
+    cmaps = await cmap_repo.get_conceptmapmetadata_by_user(user_id)
+    return cmaps

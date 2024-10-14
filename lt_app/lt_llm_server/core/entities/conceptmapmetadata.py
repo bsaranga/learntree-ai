@@ -1,15 +1,17 @@
-from typing import Any
+from typing import List
+from datetime import datetime
 from common.BaseEntity import BaseEntity
 from application.dtos.conceptmapmetadata import ConceptMapMetadataDTO
 
 class ConceptMapMetadata(BaseEntity):
-   def __init__(self):
+   def __init__(self, seed_topics: List[str], prompt:str, name:str, 
+         field:str, description:str, id: str = None, created_at: datetime = None, updated_at: datetime = None):
       super().__init__()
-      self.seed_topics = None
-      self.prompt = None
-      self.name = None
-      self.field = None
-      self.description = None
+      self.seed_topics: List[str] = seed_topics
+      self.prompt: str = prompt
+      self.name: str = name
+      self.field: str = field
+      self.description: str = description
 
    @classmethod
    def from_dto(cls, dto: ConceptMapMetadataDTO) -> "ConceptMapMetadata":
@@ -17,4 +19,3 @@ class ConceptMapMetadata(BaseEntity):
 
    def to_dto(self) -> ConceptMapMetadataDTO:
       raise NotImplementedError
-
