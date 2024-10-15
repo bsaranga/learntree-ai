@@ -1,7 +1,7 @@
 from typing import List
 from pydantic import BaseModel
 
-class ConceptMapMetadataDTO(BaseModel):
+class ConceptMapMetadataRequestDTO(BaseModel):
     seedTopics: List[str]
     prompt: str
     documents: List[str] | None = None

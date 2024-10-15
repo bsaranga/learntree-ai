@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse
-from application.dtos.conceptmapmetadata import ConceptMapMetadataDTO
+from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from langchain_core.runnables import RunnableParallel
 
@@ -13,7 +13,7 @@ from presentation.utils.headers import CommonHeaders
 conceptmapmetadata_router = APIRouter()
 
 @conceptmapmetadata_router.post("/cmapmetadata", tags=["Concept Map Metadata"])
-async def create(input: ConceptMapMetadataDTO, headers: Annotated[CommonHeaders, Header()], 
+async def create(input: ConceptMapMetadataRequestDTO, headers: Annotated[CommonHeaders, Header()], 
         request: Request, cmap_repo: IConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
     
     try:
