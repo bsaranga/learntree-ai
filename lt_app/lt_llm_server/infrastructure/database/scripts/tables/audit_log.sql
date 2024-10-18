@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS audit_log (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    fk_user_id VARCHAR(25) NOT NULL REFERENCES user(user_id),
+    fk_user_id VARCHAR(25) NOT NULL REFERENCES public."user"(user_id),
     input_tokens INT NOT NULL,
     llm_run_id TEXT NOT NULL,
     model TEXT NOT NULL,

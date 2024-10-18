@@ -1,30 +1,34 @@
 #!/bin/bash
 
 # Variables
-DB_NAME="your_database_name"
-DB_USER="your_database_user"
-DB_HOST="your_database_host"
-DB_PORT="your_database_port"
-TABLE_PATH="/path/to/your/sql/files"
+DB_NAME="testdb"
+DB_USER="bsaranga"
+DB_HOST="localhost"
+DB_PORT="5432"
 
-# Check if TABLE_PATH exists
-if [ ! -d "$TABLE_PATH" ]; then
-    echo "Directory $TABLE_PATH does not exist."
-    exit 1
-fi
+# Set the PGPASSWORD environment variable
+export PGPASSWORD="complexnumbers"
 
-# Execute each SQL file in the directory
-for sql_file in "$TABLE_PATH"/*.sql; do
-    if [ -f "$sql_file" ]; then
-        echo "Executing $sql_file..."
-        psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -f "$sql_file"
-        if [ $? -ne 0 ]; then
-            echo "Error executing $sql_file"
-            exit 1
-        fi
-    else
-        echo "No SQL files found in $TABLE_PATH."
+# List of SQL files to execute
+SQL_FILES=(
+    "user.sql"
+    "audit_log.sql"
+    "concept_map_metadata.sql"
+    "model_pricing.sql"
+)
+
+# Base path to the SQL files
+BASE_PATH="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/infrastructure/database/scripts/tables/"
+
+# Loop over each file and execute it
+for FILE in "${SQL_FILES[@]}"; do
+    FILE_PATH="${BASE_PATH}${FILE}"
+    echo "Executing ${FILE_PATH}..."
+    psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -f "$FILE_PATH"
+    if [ $? -ne 0 ]; then
+        echo "Error executing ${FILE_PATH}"
+        exit 1
     fi
 done
 
-echo "All SQL files executed successfully."
+echo "All specified SQL files executed successfully."
