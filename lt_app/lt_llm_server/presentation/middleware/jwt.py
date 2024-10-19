@@ -4,7 +4,6 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 import jwt
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from starlette.responses import Response
 
 whitelist = ["/docs", "/openapi.json"]
 

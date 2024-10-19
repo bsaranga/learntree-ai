@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+from presentation.middleware.apikey import ApiKeyMiddleware
 from presentation.middleware.jwt import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation import GenAIModelValidation
 from presentation.routers import classifier, prevalidation, profile, conceptmapmetadata
@@ -24,8 +25,9 @@ app = FastAPI(
 )
 
 # middleware are executed reverse order, last added is executed first
-app.add_middleware(GenAIModelValidation, ignore_for=[("GET","/usage"), ("GET","/cmapmetadata")])
+app.add_middleware(GenAIModelValidation, ignore_for=[("GET","/usage"), ("GET","/cmapmetadata"), ("GET", "/docs"), ("GET", "/openapi.json")])
 app.add_middleware(JwtMiddleware)
+app.add_middleware(ApiKeyMiddleware, activated_for=[("GET", "/usage")])
 
 app.include_router(prevalidation.prevalidation_router)
 app.include_router(classifier.classification_router)
