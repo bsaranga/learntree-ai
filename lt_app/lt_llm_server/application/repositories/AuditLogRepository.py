@@ -1,6 +1,6 @@
 import logging
 from core.entities.auditlog import AuditLog
-from core.interfaces.repositories.IAuditLogRepository import IAuditLogRepository
+from core.interfaces.repositories.auditlog_repository_abstraction import IAuditLogRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 class AuditLogRepository(IAuditLogRepository):

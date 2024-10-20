@@ -3,7 +3,7 @@ from typing import Any, Sequence
 
 from psycopg import Cursor
 from core.entities.user import User
-from core.interfaces.repositories.IUserRepository import IUserRepository
+from core.interfaces.repositories.user_repository_abstraction import IUserRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 class UserRowFactory:

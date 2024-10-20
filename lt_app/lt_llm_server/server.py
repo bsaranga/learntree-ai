@@ -3,9 +3,9 @@ The server module where the FastAPI app is created and configured.
 """
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from presentation.middleware.apikey import ApiKeyMiddleware
-from presentation.middleware.jwt import JwtMiddleware
-from presentation.middleware.gen_ai_model_validation import GenAIModelValidation
+from presentation.middleware.apikey_middleware import ApiKeyMiddleware
+from presentation.middleware.jwt_middleware import JwtMiddleware
+from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
 from presentation.routers import classifier, identity, prevalidation, profile, conceptmapmetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 

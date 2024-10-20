@@ -1,26 +1,32 @@
+"""
+This file contains the router for the identity endpoints.
+"""
 import os
-import jwt
 from datetime import datetime, timedelta
+import jwt
 from fastapi.responses import JSONResponse
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from application.repositories.UserRepository import UserRepository
-from core.interfaces.repositories.IUserRepository import IUserRepository
+from core.interfaces.repositories.user_repository_abstraction import IUserRepository
 
 identity_router = APIRouter()
 
 @identity_router.post("/token", tags=["Usage"])
-async def get_token(email: str, json: bool, request: Request, user_repo: IUserRepository = Depends(UserRepository)):
+async def get_token(email: str, json: bool, user_repo: IUserRepository = Depends(UserRepository)):
+    """
+    Get a token for the user with the given email.
+    """
     user = await user_repo.get_user_by_email(email)
-    
-    AUTH_SECRET = os.getenv("AUTH_SECRET")
-    AUDIENCE = os.getenv("AUTH_AUDIENCE")
-    ISSUER = os.getenv("AUTH_ISSUER")
-    ALGORITHM = "HS256"
+
+    auth_secret = os.getenv("AUTH_SECRET")
+    audience = os.getenv("AUTH_AUDIENCE")
+    issuer = os.getenv("AUTH_ISSUER")
+    algorithm = "HS256"
 
     if user:
         payload = {
-            "aud": AUDIENCE,
-            "iss": ISSUER,
+            "aud": audience,
+            "iss": issuer,
             "id": user.entity_id,
             "name": user.name,
             "email": user.email,
@@ -28,13 +34,16 @@ async def get_token(email: str, json: bool, request: Request, user_repo: IUserRe
             "exp": datetime.now() + timedelta(hours=1)
         }
 
-        token = jwt.encode(payload, AUTH_SECRET, algorithm=ALGORITHM)
-        
+        token = jwt.encode(payload, auth_secret, algorithm=algorithm)
+
         if json:
             return JSONResponse({"token": token})
-        
+
         response = JSONResponse({"message": "Token set in cookie"})
-        response.set_cookie(key="learntree_token", value=token, httponly=True, secure=True, samesite="Lax")
+
+        response.set_cookie(
+            key="learntree_token", value=token,
+            httponly=True, secure=True, samesite="Lax")
         return response
     else:
         return JSONResponse({"error": "User not found"}, status_code=404)

@@ -1,8 +1,23 @@
+"""
+User Entity
+"""
 from datetime import datetime
 from common.BaseEntity import BaseEntity
 
 class User(BaseEntity):
-    def __init__(self, name:str, email:str, image:str, user_id:str=None, created_at:datetime=None, updated_at:datetime=None):
+    """
+    User Entity
+    """
+    def __init__(
+            self,
+            name:str,
+            email:str,
+            image:str,
+            user_id:str=None,
+            created_at:datetime=None,
+            updated_at:datetime=None
+        ):
+
         super().__init__(user_id, created_at, updated_at)
         self.name = name
         self.email = email

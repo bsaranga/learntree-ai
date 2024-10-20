@@ -4,7 +4,7 @@ from psycopg import Cursor
 from typing import Any, List, Sequence
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
-from core.interfaces.repositories.IConceptMapMetadataRepository import IConceptMapMetadataRepository
+from core.interfaces.repositories.concept_map_metadata_repository_abstraction import IConceptMapMetadataRepository
 
 class ConceptMapMetadataRowFactory:
     def __init__(self, cursor: Cursor[Any]):
