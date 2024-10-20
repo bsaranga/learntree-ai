@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from langchain_core.runnables import RunnableParallel
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
-from application.repositories.ConceptmapMetadataRepository import ConceptMapMetadataRepository
+from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from core.interfaces.repositories.concept_map_metadata_repository_abstraction import IConceptMapMetadataRepository
 from presentation.utils.headers import CommonHeaders

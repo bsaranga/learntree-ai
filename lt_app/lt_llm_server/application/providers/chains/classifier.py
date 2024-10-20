@@ -1,9 +1,24 @@
+"""
+This module provides functions to create LangChain prompt chains 
+for generating concept map names and descriptions using 
+OpenAI GPT models. The chains are designed to return 
+JSON outputs that fit specific schemas.
+Functions:
+    - get_namer_chain(model: str, user_id: str): 
+        Creates a chain for generating a concept map name and field 
+        based on input seed topics and an optional prompt.
+    - get_descriptor_chain(model: str, user_id: str): 
+        Creates a chain for generating a description of a concept map 
+        based on input seed topics and an optional prompt.
+"""
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 from application.factories.ai_model_factory import get_openai_gpt_model
 
 def get_namer_chain(model: str, user_id: str):
-    
+    """
+    Creates a chain for generating a concept map name and field
+    """
     llm = get_openai_gpt_model(model, user_id, temperature=0.85)
 
     user_template = """\
@@ -32,6 +47,9 @@ def get_namer_chain(model: str, user_id: str):
     return prompt_template | llm | JsonOutputParser()
 
 def get_descriptor_chain(model: str, user_id: str):
+    """
+    Creates a chain for generating a description of a concept map
+    """
     llm = get_openai_gpt_model(model, user_id, temperature=0.9)
 
     user_template = """\

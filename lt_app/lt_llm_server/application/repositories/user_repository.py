@@ -1,3 +1,7 @@
+"""
+This module contains the implementation of the UserRepository class,
+which is responsible for handling the data access logic for the User entity.
+"""
 import logging
 from typing import Any, Sequence
 
@@ -7,9 +11,12 @@ from core.interfaces.repositories.user_repository_abstraction import IUserReposi
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 class UserRowFactory:
+    """
+    UserRowFactory is a class that is used to convert the result of a database query
+    """
     def __init__(self, cursor: Cursor[Any]):
         self.fields = [c.name for c in cursor.description]
-    
+
     def __call__(self, values: Sequence[Any]):
         data = dict(zip(self.fields, values))
         return User(
@@ -22,6 +29,9 @@ class UserRowFactory:
         )
 
 class UserRepository(IUserRepository):
+    """
+    UserRepository class is responsible for handling the data access logic for the User entity.
+    """
     def __init__(self):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
@@ -29,8 +39,10 @@ class UserRepository(IUserRepository):
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor(row_factory=UserRowFactory) as cur:
-                    user = await cur.execute("select * from \"User\" as u where u.\"email\" = %s", (email,))
+                    user = await cur.execute(
+                        "select * from \"User\" as u where u.\"email\" = %s", (email,)
+                        )
                     return await user.fetchone()
             except Exception as e:
                 await conn.rollback()
-                logging.error(f"An error occurred: {e}")
+                logging.error("An error occurred: %s", e)

@@ -3,7 +3,7 @@ ConceptMapMetadata Entity
 """
 from typing import List
 from datetime import datetime
-from common.BaseEntity import BaseEntity
+from common.baseentity import BaseEntity
 
 
 class ConceptMapMetadata(BaseEntity):

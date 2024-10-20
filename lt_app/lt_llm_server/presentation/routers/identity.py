@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import jwt
 from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends
-from application.repositories.UserRepository import UserRepository
+from application.repositories.user_repository import UserRepository
 from core.interfaces.repositories.user_repository_abstraction import IUserRepository
 
 identity_router = APIRouter()

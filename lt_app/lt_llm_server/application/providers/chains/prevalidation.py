@@ -1,9 +1,35 @@
+"""
+This module provides a function to create a prevalidation chain 
+for validating input data for a concept map creator.
+The validation is performed using a language model (LLM) 
+and follows specific criteria to ensure the input data is 
+appropriate and meaningful.
+Functions:
+    get_prevalidation_chain(model: str, user_id: str):
+        Creates a prevalidation chain using the specified 
+        language model and user ID. The chain validates input data 
+        based on predefined criteria and returns a JSON response 
+        indicating the validation state and message.
+Validation Criteria:
+    - Criteria 0: Checks if the input is empty.
+
+    - Criteria 1: Validates the "seedTopics" array for non-sensical 
+      topics and inappropriate content.
+
+    - Criteria 2: Checks the inter-relatedness of the seed topics.
+    - Criteria 3: Validates the "prompt" for commanding sentences and inappropriate content.
+    - Criteria 4: Ensures the prompt makes sense with the given seed topics.
+    - Criteria 5: Passes validation if the prompt is an empty string.
+The function ignores "documents" and "webPages" in the input.
+"""
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 from application.factories.ai_model_factory import get_openai_gpt_model
 
 def get_prevalidation_chain(model: str, user_id: str):
-    
+    """
+    Creates a prevalidation chain using the specified language model and user ID.
+    """
     llm = get_openai_gpt_model(model, user_id, temperature=0.1)
 
     user_template = """\

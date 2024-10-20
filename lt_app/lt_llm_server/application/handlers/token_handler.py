@@ -1,16 +1,25 @@
+"""
+This module contains the TokenUsageHandler class 
+which is responsible for handling the token usage of the model.
+"""
 from uuid import UUID
 from typing import Any, List, Optional
 from langchain_core.outputs import LLMResult
 from langchain_core.callbacks import AsyncCallbackHandler
 from core.entities.auditlog import AuditLog
-from application.repositories.AuditLogRepository import AuditLogRepository
+from application.repositories.audit_log_repository import AuditLogRepository
 
 class TokenUsageHandler(AsyncCallbackHandler):
+    """
+    This class is responsible for handling the token usage of the model.
+    """
     def __init__(self, user_id: str):
         self.user_id = user_id
 
     async def token_handler(self, response: LLMResult) -> None:
-        
+        """
+        Handles the token usage of the model.
+        """
         auditlog_repo = AuditLogRepository()
 
         # write model usage to the database

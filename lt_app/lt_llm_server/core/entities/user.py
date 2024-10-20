@@ -2,7 +2,7 @@
 User Entity
 """
 from datetime import datetime
-from common.BaseEntity import BaseEntity
+from common.baseentity import BaseEntity
 
 class User(BaseEntity):
     """
