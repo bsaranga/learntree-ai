@@ -1,15 +1,18 @@
-from fastapi import FastAPI
+"""
+The server module where the FastAPI app is created and configured.
+"""
 from contextlib import asynccontextmanager
+from fastapi import FastAPI
 from presentation.middleware.apikey import ApiKeyMiddleware
 from presentation.middleware.jwt import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation import GenAIModelValidation
 from presentation.routers import classifier, identity, prevalidation, profile, conceptmapmetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
-pool_provider: AsyncConnectionPoolProvider
-
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
+    """This is a custom lifespan context manager for the FastAPI app."""
+    print(app.title)
     pool_provider = AsyncConnectionPoolProvider()
     await pool_provider.open()
     await pool_provider.init_connection()
@@ -30,7 +33,9 @@ app.add_middleware(GenAIModelValidation, ignore_for=[
         ("POST","/token")
     ])
 
-app.add_middleware(JwtMiddleware, ignore_for=[("GET", "/docs"), ("GET", "/openapi.json"), ("POST","/token")])
+app.add_middleware(JwtMiddleware, ignore_for=[
+        ("GET", "/docs"), ("GET", "/openapi.json"), ("POST","/token")
+    ])
 
 app.add_middleware(ApiKeyMiddleware, activated_for=[
         ("POST", "/token")
