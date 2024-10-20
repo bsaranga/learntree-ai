@@ -30,10 +30,10 @@ class GenAIModelValidation(BaseHTTPMiddleware):
         try:
             model_avail = await checkModelAvailability(request.headers.get("GenAIModel"))
             if (not model_avail):
-                return JSONResponse(status_code=400, content={"error": "Model not supported"})
+                return JSONResponse(status_code=400, content={"error": "Gen AI Model not supported"})
         except Exception as e:
             error_message = str(e)
             logging.error(f"Model validation failed: {error_message}")
-            return JSONResponse(status_code=500, content={"error": "Model Validation Failure"})
+            return JSONResponse(status_code=500, content={"error": "Gen AI Model Validation Failure"})
     
         return await call_next(request)

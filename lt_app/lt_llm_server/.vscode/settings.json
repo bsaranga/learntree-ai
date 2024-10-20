@@ -9,6 +9,6 @@
         "-s",
         "./tests",
         "-p",
-        "*test.py"
+        "*_test.py"
     ]
 }

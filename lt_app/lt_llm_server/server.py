@@ -25,9 +25,16 @@ app = FastAPI(
 )
 
 # middleware are executed reverse order, last added is executed first
-app.add_middleware(GenAIModelValidation, ignore_for=[("GET","/usage"), ("GET","/cmapmetadata"), ("GET", "/docs"), ("GET", "/openapi.json")])
+app.add_middleware(GenAIModelValidation, ignore_for=[
+        ("GET","/usage"), ("GET","/cmapmetadata"), ("GET", "/docs"), ("GET", "/openapi.json"),
+        ("POST","/token")
+    ])
+
 app.add_middleware(JwtMiddleware)
-app.add_middleware(ApiKeyMiddleware, activated_for=[("GET", "/usage")])
+
+app.add_middleware(ApiKeyMiddleware, activated_for=[
+        ("GET", "/usage"), ("POST", "/token")
+    ])
 
 app.include_router(prevalidation.prevalidation_router)
 app.include_router(classifier.classification_router)

@@ -10,3 +10,8 @@ async def usage(request: Request, auditlog_repo: IAuditLogRepository = Depends(A
     user_id = request.state.user["id"]
     usage = await auditlog_repo.get_usage_by_user(user_id)
     return JSONResponse({"total_usage": '{:.8f}'.format(usage)})
+
+@profile_router.post("/token", tags=["Usage"])
+async def get_token(email: str, request: Request):
+    print(email)
+    return JSONResponse({"message": "Not implemented yet"}, status_code=501)
