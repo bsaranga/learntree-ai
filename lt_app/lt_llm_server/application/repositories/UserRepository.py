@@ -1,0 +1,36 @@
+import logging
+from typing import Any, Sequence
+
+from psycopg import Cursor
+from core.entities.user import User
+from core.interfaces.repositories.IUserRepository import IUserRepository
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
+
+class UserRowFactory:
+    def __init__(self, cursor: Cursor[Any]):
+        self.fields = [c.name for c in cursor.description]
+    
+    def __call__(self, values: Sequence[Any]):
+        data = dict(zip(self.fields, values))
+        return User(
+            user_id=data['id'],
+            name=data['name'],
+            email=data['email'],
+            image=data['image'],
+            created_at=data['createdAt'],
+            updated_at=data['updatedAt']
+        )
+
+class UserRepository(IUserRepository):
+    def __init__(self):
+        self.pool_provider = AsyncConnectionPoolProvider._instance
+
+    async def get_user_by_email(self, email: str) -> User:
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor(row_factory=UserRowFactory) as cur:
+                    user = await cur.execute("select * from \"User\" as u where u.\"email\" = %s", (email,))
+                    return await user.fetchone()
+            except Exception as e:
+                await conn.rollback()
+                logging.error(f"An error occurred: {e}")
