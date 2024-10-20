@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from presentation.middleware.apikey import ApiKeyMiddleware
 from presentation.middleware.jwt import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation import GenAIModelValidation
-from presentation.routers import classifier, prevalidation, profile, conceptmapmetadata
+from presentation.routers import classifier, identity, prevalidation, profile, conceptmapmetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 pool_provider: AsyncConnectionPoolProvider
@@ -40,6 +40,7 @@ app.include_router(prevalidation.prevalidation_router)
 app.include_router(classifier.classification_router)
 app.include_router(profile.profile_router)
 app.include_router(conceptmapmetadata.conceptmapmetadata_router)
+app.include_router(identity.identity_router)
 
 if __name__ == "__main__":
     import uvicorn
