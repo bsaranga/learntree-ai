@@ -20,10 +20,10 @@ class ApiKeyMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
 
-        if self.activated_for is not None and any(
-                request.url.path != path and request.method != method
-                for method, path in self.activated_for):
-            return await call_next(request)
+        if self.activated_for:
+            method_path_tuple = (request.method, request.url.path)
+            if method_path_tuple not in self.activated_for:
+                return await call_next(request)
 
         if request.url.path not in whitelist:
 

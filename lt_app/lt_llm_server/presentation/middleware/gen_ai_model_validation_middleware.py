@@ -35,10 +35,10 @@ class GenAIModelValidation(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
 
-        if self.ignore_for is not None and any(
-                request.url.path == path and request.method == method
-                for method, path in self.ignore_for):
-            return await call_next(request)
+        if self.ignore_for is not None:
+            method_path_tuple = (request.method, request.url.path)
+            if method_path_tuple in self.ignore_for:
+                return await call_next(request)
 
         try:
             model_avail = await check_model_availability(request.headers.get("GenAIModel"))
