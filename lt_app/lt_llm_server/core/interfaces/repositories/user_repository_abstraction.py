@@ -14,3 +14,10 @@ class IUserRepository(ABC):
         Get user by email
         """
         raise NotImplementedError
+
+    @abstractmethod
+    async def add_user(self, user:User) -> None:
+        """
+        Add a new user
+        """
+        raise NotImplementedError

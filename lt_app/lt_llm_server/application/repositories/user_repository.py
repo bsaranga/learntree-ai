@@ -22,6 +22,7 @@ class UserRowFactory:
         return User(
             user_id=data['id'],
             name=data['name'],
+            password_hash=None,
             email=data['email'],
             image=data['image'],
             created_at=data['createdAt'],
@@ -43,6 +44,23 @@ class UserRepository(IUserRepository):
                         "select * from \"User\" as u where u.\"email\" = %s", (email,)
                         )
                     return await user.fetchone()
+            except Exception as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+
+    async def add_user(self, user: User):
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """insert into \"user\" (\"user_id\",\
+                              \"name\", \"email\", \"image\",\
+                              \"password_hash\", \"created_at\", \"updated_at\")\
+                            values (%s, %s, %s, %s, %s, %s, %s)""",
+                        (user.entity_id, user.name, user.email, user.image,
+                        user.password_hash, user.created_at, user.updated_at)
+                    )
+                    await conn.commit()
             except Exception as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)

@@ -14,6 +14,7 @@ class User(BaseEntity):
             email:str,
             image:str,
             user_id:str=None,
+            password_hash:str=None,
             created_at:datetime=None,
             updated_at:datetime=None
         ):
@@ -22,3 +23,4 @@ class User(BaseEntity):
         self.name = name
         self.email = email
         self.image = image
+        self.password_hash = password_hash

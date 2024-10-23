@@ -1,3 +1,4 @@
+#pylint: disable=line-too-long
 """
 All the routes related to Concept Map Metadata are defined here.
 """
@@ -35,7 +36,7 @@ async def create(
         cmapname = classification["concept_map_name"]
         cmapfield = classification["concept_map_field"]
         cmapdescription = classification["concept_map_description"]
-        
+
         conceptmapmetadata = ConceptMapMetadata(
             seed_topics=cmapmetadto.seedTopics,
             prompt=cmapmetadto.prompt,
