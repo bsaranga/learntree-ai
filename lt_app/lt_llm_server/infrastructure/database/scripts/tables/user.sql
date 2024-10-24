@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS public."user" (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     image TEXT,
-    password_hash TEXT NOT NULL,
+    password_hash TEXT NULL DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL DEFAULT NULL
 );
