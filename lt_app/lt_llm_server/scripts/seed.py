@@ -2,6 +2,7 @@
 This script is used to seed the database with some initial data.
 """
 import asyncio
+from core.entities.conceptmapmetadata import ConceptMapMetadata
 from core.entities.user import User
 from application.repositories.user_repository import UserRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
@@ -16,6 +17,8 @@ async def main():
     print(hash(pool_provider))
 
     user_repo = UserRepository()
+
+    # Add some users
 
     users = [
         User (
@@ -36,6 +39,18 @@ async def main():
 
     for user in users:
         await user_repo.add_user(user)
+
+    # Add some concept map metadata
+
+    concept_map_metadata = [
+        ConceptMapMetadata(
+            name='The relationship between the sun and the earth',
+            field='Science',
+            seed_topics=['Sun', 'Earth'],
+            prompt='Draw the relationship between the sun and the earth',
+            description='This concept map describes the relationship between the sun and the earth',
+        )
+    ]
 
     await pool_provider.close()
 

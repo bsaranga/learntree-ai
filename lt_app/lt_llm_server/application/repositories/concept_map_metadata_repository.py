@@ -14,7 +14,8 @@ class ConceptMapMetadataRowFactory:
     ConceptMapMetadataRowFactory is a class that is used to convert the result of a database query
     """
     def __init__(self, cursor: Cursor[Any]):
-        self.fields = [c.name for c in cursor.description]
+        if cursor.description is not None:
+            self.fields = [c.name for c in cursor.description]
 
     def __call__(self, values: Sequence[Any]):
         data = dict(zip(self.fields, values))
@@ -39,19 +40,19 @@ class ConceptMapMetadataRepository():
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
     async def save_conceptmapmetadata_for_user(
-            self, user_id:str, conceptmapmetadata: ConceptMapMetadata) -> ConceptMapMetadata:
+            self, user_id:str, conceptmapmetadata: ConceptMapMetadata):
         """Saves concept map metadata for user"""
 
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
-                        "INSERT INTO \"ConceptMapMetadata\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                        "INSERT INTO \"concept_map_metadata\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
                         (
-                            conceptmapmetadata.id, dumps(conceptmapmetadata.seed_topics),
-                            conceptmapmetadata.prompt, conceptmapmetadata.created_at,
-                            conceptmapmetadata.updated_at, user_id, conceptmapmetadata.name,
-                            conceptmapmetadata.field, conceptmapmetadata.description
+                            conceptmapmetadata.entity_id, conceptmapmetadata.name,
+                            conceptmapmetadata.field, conceptmapmetadata.description, user_id,
+                            dumps(conceptmapmetadata.seed_topics), conceptmapmetadata.prompt,
+                            conceptmapmetadata.created_at, conceptmapmetadata.updated_at
                         )
                     )
             except Error as e:
