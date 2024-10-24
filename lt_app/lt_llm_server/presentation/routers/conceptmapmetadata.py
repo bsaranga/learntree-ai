@@ -10,7 +10,6 @@ from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.conceptmapmetadata import ConceptMapMetadata
-from core.interfaces.repositories.concept_map_metadata_repository_abstraction import IConceptMapMetadataRepository
 from presentation.utils.headers import CommonHeaders
 
 conceptmapmetadata_router = APIRouter()
@@ -20,7 +19,7 @@ async def create(
         cmapmetadto: ConceptMapMetadataRequestDTO, 
         headers: Annotated[CommonHeaders, Header()],
         request: Request,
-        cmap_repo: IConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+        cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
     """
     Create a new Concept Map Metadata.
     """
@@ -53,8 +52,8 @@ async def create(
 
 @conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
 async def get(
-    request: Request, 
-    cmap_repo: IConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    request: Request,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
     """
     Get all Concept Map Metadata.
     """

@@ -3,10 +3,9 @@ Repository implementation for AuditLog entity
 """
 import logging
 from core.entities.auditlog import AuditLog
-from core.interfaces.repositories.auditlog_repository_abstraction import IAuditLogRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
-class AuditLogRepository(IAuditLogRepository):
+class AuditLogRepository():
     """
     This class implements the IAuditLogRepository interface
     """
@@ -14,6 +13,7 @@ class AuditLogRepository(IAuditLogRepository):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
     async def save_auditlog(self, user_id: str, auditlog: AuditLog) -> AuditLog:
+        """Saves audit log"""
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
@@ -30,6 +30,7 @@ class AuditLogRepository(IAuditLogRepository):
                 logging.error("An error occurred: %s", e)
 
     async def get_usage_by_user(self, user_id: str) -> float:
+        """Gets usage by user"""
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:

@@ -7,7 +7,6 @@ import logging
 from typing import Any, List, Sequence
 from psycopg import Cursor
 from core.entities.conceptmapmetadata import ConceptMapMetadata
-from core.interfaces.repositories.concept_map_metadata_repository_abstraction import IConceptMapMetadataRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 class ConceptMapMetadataRowFactory:
@@ -31,7 +30,7 @@ class ConceptMapMetadataRowFactory:
             updated_at=data['updatedAt'],
         )
 
-class ConceptMapMetadataRepository(IConceptMapMetadataRepository):
+class ConceptMapMetadataRepository():
     """
     ConceptMapMetadataRepository class is responsible for handling the 
     data access logic for the ConceptMapMetadata entity.
@@ -41,6 +40,7 @@ class ConceptMapMetadataRepository(IConceptMapMetadataRepository):
 
     async def save_conceptmapmetadata_for_user(
             self, user_id:str, conceptmapmetadata: ConceptMapMetadata) -> ConceptMapMetadata:
+        """Saves concept map metadata for user"""
 
         async with self.pool_provider.get_connection() as conn:
             try:
@@ -60,6 +60,7 @@ class ConceptMapMetadataRepository(IConceptMapMetadataRepository):
                 raise RuntimeError("An error occurred while saving concept map metadata") from e
 
     async def get_conceptmapmetadata_by_user(self, user_id: str) -> List[ConceptMapMetadata]:
+        """Gets concept map metadata by user"""
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor(row_factory=ConceptMapMetadataRowFactory) as cur:

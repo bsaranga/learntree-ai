@@ -7,12 +7,11 @@ import jwt
 from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends
 from application.repositories.user_repository import UserRepository
-from core.interfaces.repositories.user_repository_abstraction import IUserRepository
 
 identity_router = APIRouter()
 
 @identity_router.post("/token", tags=["Usage"])
-async def get_token(email: str, json: bool, user_repo: IUserRepository = Depends(UserRepository)):
+async def get_token(email: str, json: bool, user_repo: UserRepository = Depends(UserRepository)):
     """
     Get a token for the user with the given email.
     """

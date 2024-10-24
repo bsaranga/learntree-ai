@@ -7,7 +7,6 @@ from typing import Any, Sequence
 
 from psycopg import Cursor
 from core.entities.user import User
-from core.interfaces.repositories.user_repository_abstraction import IUserRepository
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 class UserRowFactory:
@@ -29,7 +28,7 @@ class UserRowFactory:
             updated_at=data['updatedAt']
         )
 
-class UserRepository(IUserRepository):
+class UserRepository():
     """
     UserRepository class is responsible for handling the data access logic for the User entity.
     """
@@ -37,6 +36,7 @@ class UserRepository(IUserRepository):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
     async def get_user_by_email(self, email: str) -> User:
+        """Gets user by email"""
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor(row_factory=UserRowFactory) as cur:
@@ -49,6 +49,7 @@ class UserRepository(IUserRepository):
                 logging.error("An error occurred: %s", e)
 
     async def add_user(self, user: User):
+        """Adds a new user"""
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
