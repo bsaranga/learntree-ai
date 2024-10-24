@@ -5,7 +5,7 @@ which is responsible for handling the data access logic for the User entity.
 import logging
 from typing import Any, Sequence
 
-from psycopg import Cursor
+from psycopg import Cursor, Error
 from core.entities.user import User
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
@@ -44,9 +44,10 @@ class UserRepository():
                         "select * from \"User\" as u where u.\"email\" = %s", (email,)
                         )
                     return await user.fetchone()
-            except Exception as e:
+            except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving user via email") from e
 
     async def add_user(self, user: User):
         """Adds a new user"""
@@ -62,6 +63,7 @@ class UserRepository():
                         user.password_hash, user.created_at, user.updated_at)
                     )
                     await conn.commit()
-            except Exception as e:
+            except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while adding user") from e

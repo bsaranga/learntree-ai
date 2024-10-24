@@ -5,7 +5,7 @@ This module contains the implementation of the concept map metadata repository.
 from json import loads, dumps
 import logging
 from typing import Any, List, Sequence
-from psycopg import Cursor
+from psycopg import Cursor, Error
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
@@ -54,7 +54,7 @@ class ConceptMapMetadataRepository():
                             conceptmapmetadata.field, conceptmapmetadata.description
                         )
                     )
-            except Exception as e:
+            except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while saving concept map metadata") from e
@@ -66,7 +66,7 @@ class ConceptMapMetadataRepository():
                 async with conn.cursor(row_factory=ConceptMapMetadataRowFactory) as cur:
                     cmapquery = await cur.execute("SELECT * FROM \"ConceptMapMetadata\" WHERE \"userId\" = %s", (user_id,))
                     return await cmapquery.fetchall()
-            except Exception as e:
+            except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving concept map metadata") from e

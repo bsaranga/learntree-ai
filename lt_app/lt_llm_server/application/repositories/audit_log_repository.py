@@ -2,6 +2,7 @@
 Repository implementation for AuditLog entity
 """
 import logging
+from psycopg import Error
 from core.entities.auditlog import AuditLog
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
@@ -25,9 +26,10 @@ class AuditLogRepository():
                             auditlog.system_fingerprint, auditlog.created_at
                         )
                     )
-            except Exception as e:
+            except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while saving audit log") from e
 
     async def get_usage_by_user(self, user_id: str) -> float:
         """Gets usage by user"""
@@ -42,6 +44,7 @@ class AuditLogRepository():
                     if res is None:
                         return 0.0
                     return float(res[0])
-            except Exception as e:
+            except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving usage by user") from e
