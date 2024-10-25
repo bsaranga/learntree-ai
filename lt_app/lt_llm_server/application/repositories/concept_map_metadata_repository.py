@@ -47,7 +47,11 @@ class ConceptMapMetadataRepository():
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
-                        "INSERT INTO \"concept_map_metadata\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                        """\
+                        insert into \"concept_map_metadata\" \
+                        (\"concept_map_id\", \"name\", \"field\", \"description\", \"fk_user_id\", \
+                        \"seed_topics\", \"prompt\", \"created_at\", \"updated_at\") \
+                        values (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                         (
                             conceptmapmetadata.entity_id, conceptmapmetadata.name,
                             conceptmapmetadata.field, conceptmapmetadata.description, user_id,

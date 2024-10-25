@@ -2,9 +2,10 @@
 This script is used to seed the database with some initial data.
 """
 import asyncio
-from core.entities.conceptmapmetadata import ConceptMapMetadata
-from core.entities.user import User
 from application.repositories.user_repository import UserRepository
+from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
+from core.entities.user import User
+from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 async def main():
@@ -17,6 +18,7 @@ async def main():
     print(hash(pool_provider))
 
     user_repo = UserRepository()
+    cmap_repo = ConceptMapMetadataRepository()
 
     # Add some users
 
@@ -49,8 +51,21 @@ async def main():
             seed_topics=['Sun', 'Earth'],
             prompt='Draw the relationship between the sun and the earth',
             description='This concept map describes the relationship between the sun and the earth',
-        )
+        ),
+        ConceptMapMetadata(
+            name='The relationship between the moon and the earth',
+            field='Science',
+            seed_topics=['Moon', 'Earth'],
+            prompt='Draw the relationship between the moon and the earth',
+            description='This concept map describes the relationship between the moon and the earth',
+        ),
     ]
+
+    for metadata in concept_map_metadata:
+        await cmap_repo.save_conceptmapmetadata_for_user(
+            user_id='cm1gs2lx10000g7tywcvjpuyn',
+            conceptmapmetadata=metadata
+        )
 
     await pool_provider.close()
 
