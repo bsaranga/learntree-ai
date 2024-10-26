@@ -42,7 +42,7 @@ class UserRepository():
             try:
                 async with conn.cursor(row_factory=UserRowFactory) as cur:
                     user = await cur.execute(
-                        "select * from \"User\" as u where u.\"email\" = %s", (email,)
+                        "select * from \"user\" as u where u.\"email\" = %s", (email,)
                         )
                     return await user.fetchone()
             except Error as e:

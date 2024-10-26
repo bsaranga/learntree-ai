@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS model_pricing (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    model_pricing_id VARCHAR(25) UNIQUE NOT NULL,
     model TEXT NOT NULL,
     currency VARCHAR(4) NOT NULL,
     

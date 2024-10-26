@@ -19,9 +19,12 @@ class AuditLogRepository():
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
-                        "INSERT INTO \"AuditLog\" VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                        """insert into \"audit_log\" (\"fk_user_id\", \"input_tokens\", \
+                        \"llm_run_id\", \"model\", \"output_tokens\", \"system_fingerprint\", \
+                        \"created_at\", \"updated_at\",) values \
+                        (%s, %s, %s, %s, %s, %s, %s, %s)""",
                         (
-                            auditlog.id, user_id, auditlog.input_tokens,
+                            auditlog.entity_id, user_id, auditlog.input_tokens,
                             auditlog.llm_run_id, auditlog.model_name, auditlog.output_tokens,
                             auditlog.system_fingerprint, auditlog.created_at
                         )
