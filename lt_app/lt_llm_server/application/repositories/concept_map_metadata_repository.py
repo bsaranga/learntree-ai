@@ -75,3 +75,15 @@ class ConceptMapMetadataRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving concept map metadata") from e
+
+    async def get_conceptmapmetadata_by_id(self, cmap_id: str) -> ConceptMapMetadata:
+        """Gets concept map metadata by ID"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor(row_factory=ConceptMapMetadataRowFactory) as cur:
+                    cmapquery = await cur.execute("select * from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
+                    return await cmapquery.fetchone()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving concept map metadata") from e

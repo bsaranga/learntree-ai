@@ -75,3 +75,27 @@ async def get(
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}", tags=["Concept Map Metadata"])
+async def get_conceptmap_metadata_by_id(
+    cmap_id: str,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> ConceptMapMetadataResponseDTO:
+    """
+    Get a Concept Map Metadata by its ID.
+    """
+    try:
+        cmap = await cmap_repo.get_conceptmapmetadata_by_id(cmap_id)
+
+        cmap_dto = ConceptMapMetadataResponseDTO(
+            id=cmap.entity_id,
+            name=cmap.name,
+            field=cmap.field,
+            seedTopics=cmap.seed_topics,
+            prompt=cmap.prompt,
+            description=cmap.description
+        )
+
+        return cmap_dto
+
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
