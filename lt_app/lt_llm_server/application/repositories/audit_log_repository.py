@@ -19,14 +19,25 @@ class AuditLogRepository():
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
-                        """insert into \"audit_log\" (\"fk_user_id\", \"input_tokens\", \
-                        \"llm_run_id\", \"model\", \"output_tokens\", \"system_fingerprint\", \
-                        \"created_at\", \"updated_at\",) values \
+                        """insert into \"audit_log\" (\
+                        \"audit_log_id\", \
+                        \"fk_user_id\", \
+                        \"input_tokens\", \
+                        \"llm_run_id\", \
+                        \"model\", \
+                        \"output_tokens\", \
+                        \"system_fingerprint\", \
+                        \"created_at\") values \
                         (%s, %s, %s, %s, %s, %s, %s, %s)""",
                         (
-                            auditlog.entity_id, user_id, auditlog.input_tokens,
-                            auditlog.llm_run_id, auditlog.model_name, auditlog.output_tokens,
-                            auditlog.system_fingerprint, auditlog.created_at
+                            auditlog.entity_id,
+                            user_id,
+                            auditlog.input_tokens,
+                            auditlog.llm_run_id,
+                            auditlog.model_name,
+                            auditlog.output_tokens,
+                            auditlog.system_fingerprint,
+                            auditlog.created_at
                         )
                     )
             except Error as e:
@@ -40,7 +51,8 @@ class AuditLogRepository():
             try:
                 async with conn.cursor() as cur:
                     usage = await cur.execute(
-                        "select total_cost from public.get_user_costs as c where c.\"userId\" = %s", 
+                        """select total_cost from public.get_user_costs as c \
+                        where c.\"fk_user_id\" = %s""",
                         (user_id,)
                     )
                     res = await usage.fetchone()

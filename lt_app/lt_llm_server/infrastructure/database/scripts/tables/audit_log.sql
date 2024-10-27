@@ -7,6 +7,5 @@ CREATE TABLE IF NOT EXISTS audit_log (
     model TEXT NOT NULL,
     output_tokens INT NOT NULL,
     system_fingerprint TEXT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NULL DEFAULT NULL
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

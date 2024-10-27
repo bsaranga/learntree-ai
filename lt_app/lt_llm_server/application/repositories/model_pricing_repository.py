@@ -46,4 +46,23 @@ class ModelPricingRepository():
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
-                raise RuntimeError("An error occurred while saving model pricing information") from e
+                raise RuntimeError("An error occurred while saving model pricing info") from e
+
+    async def check_model_availability(self, model_name: str) -> bool:
+        """
+        Check if the Gen AI model is available.
+        """
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    model_avail = await cur.execute(
+                        """select exists \
+                        ( select 1 as does_exist from \"model_pricing\" where model = %s )""",
+                        (model_name,)
+                    )
+                    res = await model_avail.fetchone()
+                    return bool(res[0])
+            except Exception as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while checking model availability") from e
