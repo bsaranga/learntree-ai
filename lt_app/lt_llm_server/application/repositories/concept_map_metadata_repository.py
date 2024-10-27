@@ -19,16 +19,16 @@ class ConceptMapMetadataRowFactory:
 
     def __call__(self, values: Sequence[Any]):
         data = dict(zip(self.fields, values))
-        data['seedTopics'] = loads(data['seedTopics'])
+        data['seed_topics'] = loads(data['seed_topics'])
         return ConceptMapMetadata(
             name=data['name'],
             field=data['field'],
-            seed_topics=data['seedTopics'],
+            seed_topics=data['seed_topics'],
             prompt=data['prompt'],
             description=data['description'],
-            cmap_id=data['id'],
-            created_at=data['createdAt'],
-            updated_at=data['updatedAt'],
+            cmap_id=data['concept_map_id'],
+            created_at=data['created_at'],
+            updated_at=data['updated_at'],
         )
 
 class ConceptMapMetadataRepository():
@@ -69,7 +69,7 @@ class ConceptMapMetadataRepository():
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor(row_factory=ConceptMapMetadataRowFactory) as cur:
-                    cmapquery = await cur.execute("SELECT * FROM \"ConceptMapMetadata\" WHERE \"userId\" = %s", (user_id,))
+                    cmapquery = await cur.execute("select * from \"concept_map_metadata\" WHERE \"fk_user_id\" = %s", (user_id,))
                     return await cmapquery.fetchall()
             except Error as e:
                 await conn.rollback()

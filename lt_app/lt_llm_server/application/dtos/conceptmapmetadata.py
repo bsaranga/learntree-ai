@@ -12,3 +12,14 @@ class ConceptMapMetadataRequestDTO(BaseModel):
     prompt: str
     documents: List[str] | None = None
     webPages: List[str] | None = None
+
+class ConceptMapMetadataResponseDTO(BaseModel):
+    """
+    Represents the response data for the concept map metadata.
+    """
+    id: str
+    name: str
+    field: str
+    seedTopics: List[str]
+    prompt: str
+    description: str

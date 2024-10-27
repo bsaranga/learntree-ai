@@ -2,11 +2,11 @@
 """
 All the routes related to Concept Map Metadata are defined here.
 """
-from typing import Annotated
+from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse
 from langchain_core.runnables import RunnableParallel
-from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO
+from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.conceptmapmetadata import ConceptMapMetadata
@@ -16,7 +16,7 @@ conceptmapmetadata_router = APIRouter()
 
 @conceptmapmetadata_router.post("/cmapmetadata", tags=["Concept Map Metadata"])
 async def create(
-        cmapmetadto: ConceptMapMetadataRequestDTO, 
+        cmapmetadto: ConceptMapMetadataRequestDTO,
         headers: Annotated[CommonHeaders, Header()],
         request: Request,
         cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
@@ -27,7 +27,7 @@ async def create(
         user_id = request.state.user["id"]
         model = headers.GenAIModel
         parallel_chain = RunnableParallel(
-            namer=get_namer_chain(model, user_id), 
+            namer=get_namer_chain(model, user_id),
             descriptor=get_descriptor_chain(model, user_id)
         )
         result = await parallel_chain.ainvoke({"input": cmapmetadto.model_dump_json()})
@@ -53,7 +53,7 @@ async def create(
 @conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
 async def get(
     request: Request,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> List[ConceptMapMetadataResponseDTO]:
     """
     Get all Concept Map Metadata.
     """
@@ -62,7 +62,16 @@ async def get(
 
         cmaps = await cmap_repo.get_conceptmapmetadata_by_user(user_id)
 
-        return cmaps
+        cmaps_dto = [ConceptMapMetadataResponseDTO(
+            id=cmap.entity_id,
+            name=cmap.name,
+            field=cmap.field,
+            seedTopics=cmap.seed_topics,
+            prompt=cmap.prompt,
+            description=cmap.description
+        ) for cmap in cmaps]
+
+        return cmaps_dto
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
