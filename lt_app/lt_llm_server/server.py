@@ -3,6 +3,7 @@ The server module where the FastAPI app is created and configured.
 """
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from application.services.memcache_service import MemCacheService
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
@@ -16,6 +17,9 @@ async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
     pool_provider = AsyncConnectionPoolProvider()
     await pool_provider.open()
     await pool_provider.init_connection()
+
+    memcache_service = MemCacheService()
+    await memcache_service.initialize_model_pricing_cache()
     yield
     await pool_provider.close()
     AsyncConnectionPoolProvider.destroy_instance()

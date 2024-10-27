@@ -6,7 +6,7 @@ from typing import List, Tuple
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from application.repositories.model_pricing_repository import ModelPricingRepository
+from application.services.memcache_service import MemCacheService
 
 class GenAIModelValidation(BaseHTTPMiddleware):
     """
@@ -18,21 +18,17 @@ class GenAIModelValidation(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
 
-        model_pricing_repository = ModelPricingRepository()
-
         if self.ignore_for is not None:
             method_path_tuple = (request.method, request.url.path)
             if method_path_tuple in self.ignore_for:
                 return await call_next(request)
 
         try:
-            model_avail = await model_pricing_repository.check_model_availability(
-                request.headers.get("GenAIModel")
-            )
-            if not model_avail:
+            all_models = MemCacheService.get_model_pricing_cache()
+            if not any(model.model == request.headers.get("GenAIModel") for model in all_models):
                 return JSONResponse(
                     status_code=400,
-                    content={"error": "Gen AI Model not supported"}
+                    content={"error": "Unsupported Gen AI Model"}
                 )
         except Exception as e:
             error_message = str(e)

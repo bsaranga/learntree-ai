@@ -2,9 +2,32 @@
 Repository implementation for AuditLog entity
 """
 import logging
-from psycopg import Error
+from typing import Any, List, Sequence
+from psycopg import Cursor, Error
 from core.entities.model_pricing import ModelPricing
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
+
+class ModelPricingRowFactory:
+    """
+    Factory class for creating ModelPricing objects from database rows
+    """
+    def __init__(self, cursor: Cursor[Any]):
+        if cursor.description is not None:
+            self.fields = [c.name for c in cursor.description]
+
+    def __call__(self, values: Sequence[Any]):
+        data = dict(zip(self.fields, values))
+        return ModelPricing(
+            model_pricing_id=data["model_pricing_id"],
+            model=data["model"],
+            currency=data["currency"],
+            price_per_million_input_tokens=data["price_per_million_input_tokens"],
+            price_per_million_input_batch_tokens=data["price_per_million_input_batch_tokens"],
+            price_per_million_output_tokens=data["price_per_million_output_tokens"],
+            price_per_million_output_batch_tokens=data["price_per_million_output_batch_tokens"],
+            created_at=data["created_at"],
+            updated_at=data["updated_at"]
+        )
 
 class ModelPricingRepository():
     """
@@ -66,3 +89,15 @@ class ModelPricingRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while checking model availability") from e
+
+    async def get_all_model_pricing(self) -> List[ModelPricing]:
+        """Gets all model pricing info"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor(row_factory=ModelPricingRowFactory) as cur:
+                    model_pric_query = await cur.execute("SELECT * FROM \"model_pricing\"")
+                    return await model_pric_query.fetchall()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving model pricing") from e
