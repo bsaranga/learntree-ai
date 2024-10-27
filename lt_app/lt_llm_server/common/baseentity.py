@@ -11,6 +11,10 @@ class BaseEntity(ABC):
     Abstracts the entity
     """
     def __init__(self, entity_id:str=None, created_at:datetime=None, updated_at:datetime=None):
-        self.entity_id = entity_id or generate()
+        self.entity_id = entity_id or generate(
+            alphabet="""ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890""",
+            size=16
+        )
+
         self.created_at = created_at or datetime.now()
         self.updated_at = updated_at
