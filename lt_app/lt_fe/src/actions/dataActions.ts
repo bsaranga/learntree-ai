@@ -2,6 +2,7 @@
 
 import { neoFetch } from "@/lib/extensions";
 import { IConceptMap, IConceptMapResponse } from "@/interfaces/conceptmap";
+import GenAIModel from "@/enums/genAIModels";
 
 async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> {
 
@@ -12,7 +13,7 @@ async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> 
                 prompt: metadata.prompt,
             }),
             headers: {
-                'GenAIModel': 'gpt-4o-mini'
+                'GenAIModel': GenAIModel.GPT4oMini,
             },
         })
     ).json();
@@ -50,4 +51,16 @@ async function getAllConceptMapMetadata(): Promise<IConceptMapResponse[]> {
     }));
 }
 
-export { createConceptMapMetadata, getConceptMapMetadata, getAllConceptMapMetadata }
+async function prevalidate(payload: IConceptMap) {
+    const response = await neoFetch(`/prevalidation`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: {
+            'GenAIModel': GenAIModel.GPT4o2024_08_06,
+        },
+    });
+    
+    return await response.json();
+}
+
+export { createConceptMapMetadata, getConceptMapMetadata, getAllConceptMapMetadata, prevalidate }

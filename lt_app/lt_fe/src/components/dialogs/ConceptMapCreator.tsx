@@ -23,7 +23,7 @@ import { Badge } from "../ui/badge";
 import { cn } from '@/lib/utils';
 import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
-import { prevalidate } from '@/actions/backendActions';
+import { prevalidate } from '@/actions/dataActions';
 import Spinner from '../elements/Spinner';
 import { toast } from 'sonner';
 import { createConceptMapMetadata } from '@/actions/dataActions';
