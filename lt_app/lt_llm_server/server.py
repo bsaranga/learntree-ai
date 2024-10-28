@@ -7,7 +7,7 @@ from application.services.memcache_service import MemCacheService
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import classifier, identity, prevalidation, profile, conceptmapmetadata
+from presentation.routers import classifier, identity, prevalidation, profile, conceptmapmetadata, user
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 @asynccontextmanager
@@ -37,7 +37,8 @@ app.add_middleware(GenAIModelValidation, ignore_for=[
         ("GET", r"/cmapmetadata(/[\w]+)?"),
         ("GET", r"/docs(/[\w]+)?"),
         ("GET", r"/openapi.json"),
-        ("POST",r"/token")
+        ("POST",r"/token"),
+        ("GET", r"/user(\?.*)?")
     ])
 
 app.add_middleware(JwtMiddleware, ignore_for=[
@@ -53,6 +54,7 @@ app.include_router(classifier.classification_router)
 app.include_router(profile.profile_router)
 app.include_router(conceptmapmetadata.conceptmapmetadata_router)
 app.include_router(identity.identity_router)
+app.include_router(user.user_router)
 
 if __name__ == "__main__":
     import uvicorn

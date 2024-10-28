@@ -26,3 +26,9 @@ class CommonUtilityTests(unittest.TestCase):
         path: str = "/openapi.json"
         pattern: str = r"/openapi.json"
         self.assertTrue(url_path_matcher(path, pattern))
+
+    def test_fixed_url_with_params(self):
+        """Match URL paths with regex patterns"""
+        path: str = "/user?email=bsaranga@gmail.com"
+        pattern: str = r"/user(\?.*)?"
+        self.assertTrue(url_path_matcher(path, pattern))
