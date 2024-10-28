@@ -12,7 +12,7 @@ interface IConceptMap {
 	webPages: IWebPage[]
 }
 
-interface IConceptMapFull extends IConceptMap {
+interface IConceptMapResponse extends IConceptMap {
 	id: string,
 	name: string,
 	field: string,
@@ -33,5 +33,5 @@ export type {
     IWebPage,
     IConceptMap,
     IConceptMapFormState,
-	IConceptMapFull
+	IConceptMapResponse
 }

@@ -33,8 +33,11 @@ app = FastAPI(
 
 # middleware are executed reverse order, last added is executed first
 app.add_middleware(GenAIModelValidation, ignore_for=[
-        ("GET","/usage"), ("GET","/cmapmetadata"), ("GET", "/docs"), ("GET", "/openapi.json"),
-        ("POST","/token")
+        ("GET", r"/usage(/[\w]+)?"),
+        ("GET", r"/cmapmetadata(/[\w]+)?"),
+        ("GET", r"/docs(/[\w]+)?"),
+        ("GET", r"/openapi.json"),
+        ("POST",r"/token")
     ])
 
 app.add_middleware(JwtMiddleware, ignore_for=[
