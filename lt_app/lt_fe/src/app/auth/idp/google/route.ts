@@ -1,4 +1,3 @@
-import { prisma } from '@/data/db';
 import { neoFetch } from '@/lib/extensions';
 import { createToken } from '@/lib/extras';
 import { NextResponse } from "next/server";
