@@ -27,14 +27,14 @@ async def main():
 
     users = [
         User (
-            user_id='cm1gs2lx10000g7tywcvjpuyn',
+            user_id='GNMXIQqFFcVXsJCn',
             name='Saranga B',
             email='bsaranga@gmail.com',
             image='https://lh3.googleusercontent.com/a/ACg8ocJA0T_GWmsGKiXDZcILjrT8ttTfugQRca3I9_7UA4YL1VAbvAst=s96-c',
             password_hash=None
         ),
         User (
-            user_id='cm1isrlby0000gt4tgu5bc46k',
+            user_id='P5aM9H7aOcwTW5nY',
             name='Buwaneka Saranga',
             email='zsaranga@gmail.com',
             image='https://lh3.googleusercontent.com/a/ACg8ocJVwiccbOzBz9XVi8QG1j49Pp1TG_hL-mj9lZy6V5fBUOi2FfA=s96-c',
@@ -49,24 +49,24 @@ async def main():
 
     concept_map_metadata = [
         ConceptMapMetadata(
-            name='The relationship between the sun and the earth',
-            field='Science',
-            seed_topics=['Sun', 'Earth'],
-            prompt='Draw the relationship between the sun and the earth',
-            description='This concept map describes the relationship between the sun and the earth',
+            name='Natural optimization processes',
+            field='Biology',
+            seed_topics=['Natural selection', 'Genetic drift', 'Gene flow', 'Mutation'],
+            prompt='I want to understand the natural optimization processes in nature',
+            description='This concept map describes the natural optimization processes in nature, including natural selection, genetic drift, gene flow, and mutation',
         ),
         ConceptMapMetadata(
-            name='The relationship between the moon and the earth',
-            field='Science',
-            seed_topics=['Moon', 'Earth'],
-            prompt='Draw the relationship between the moon and the earth',
-            description='This concept map describes the relationship between the moon and the earth',
+            name='The least action principle',
+            field='Physics',
+            seed_topics=['Action', 'Hamiltonian', 'Lagrangian', 'Principle of least action'],
+            prompt='I want to understand the least action principle',
+            description='This concept map describes the least action principle in physics, including action, Hamiltonian, Lagrangian, and the principle of least action',
         ),
     ]
 
     for metadata in concept_map_metadata:
         await cmap_repo.save_conceptmapmetadata_for_user(
-            user_id='cm1gs2lx10000g7tywcvjpuyn',
+            user_id='GNMXIQqFFcVXsJCn',
             conceptmapmetadata=metadata
         )
 

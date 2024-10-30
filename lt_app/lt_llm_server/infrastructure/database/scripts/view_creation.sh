@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Variables
-DB_NAME="testdb"
+DB_NAME="learntree_db0"
 DB_USER="bsaranga"
 DB_HOST="localhost"
 DB_PORT="5432"
