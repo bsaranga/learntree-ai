@@ -38,7 +38,8 @@ app.add_middleware(GenAIModelValidation, ignore_for=[
         ("GET", r"/docs(/[\w]+)?"),
         ("GET", r"/openapi.json"),
         ("POST",r"/token"),
-        ("GET", r"/user(\?.*)?")
+        ("GET", r"/user(\?.*)?"),
+        ("POST", r"/user(\?.*)?"),
     ])
 
 app.add_middleware(JwtMiddleware, ignore_for=[

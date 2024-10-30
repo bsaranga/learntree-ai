@@ -1,4 +1,5 @@
 """This module contains the DTOs for the user entity."""
+from typing import Optional
 from pydantic import BaseModel
 
 class UserRequestDto(BaseModel):
@@ -6,7 +7,7 @@ class UserRequestDto(BaseModel):
     email: str
     name: str
     image: str
-    password: str
+    password: Optional[str] = None
 
 class UserResponseDto(BaseModel):
     """Represents the response data for the user."""

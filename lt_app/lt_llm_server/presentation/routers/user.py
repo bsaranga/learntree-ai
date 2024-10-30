@@ -30,9 +30,20 @@ async def create_user(
     user_request: UserRequestDto,
     user_repo: UserRepository = Depends(UserRepository)
     ):
+
     """Creates a new user."""
-    user = await user_repo.add_user(User(
+
+    added_user = await user_repo.add_user(User(
         name=user_request.name,
         email=user_request.email,
         image=user_request.image
     ))
+
+    return {
+        "user_id": added_user.entity_id,
+        "name": added_user.name,
+        "email": added_user.email,
+        "image": added_user.image,
+        "created_at": added_user.created_at,
+        "updated_at": added_user.updated_at
+    }

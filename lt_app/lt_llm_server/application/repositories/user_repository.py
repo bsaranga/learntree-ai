@@ -3,7 +3,7 @@ This module contains the implementation of the UserRepository class,
 which is responsible for handling the data access logic for the User entity.
 """
 import logging
-from typing import Any, Sequence
+from typing import Any, Optional, Sequence
 
 from psycopg import Cursor, Error
 from core.entities.user import User
@@ -50,7 +50,7 @@ class UserRepository():
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving user via email") from e
 
-    async def add_user(self, user: User):
+    async def add_user(self, user: User) -> Optional[User]:
         """Adds a new user"""
         async with self.pool_provider.get_connection() as conn:
             try:
@@ -63,18 +63,21 @@ class UserRepository():
 
                     if existing_user:
                         logging.info("User with email %s already exists", user.email)
-                        return
+                        return None
                     else:
                         # Insert new user if not exists
                         await cur.execute(
                             """insert into \"user\" (\"user_id\",\
                                 \"name\", \"email\", \"image\",\
                                 \"password_hash\", \"created_at\", \"updated_at\")\
-                                values (%s, %s, %s, %s, %s, %s, %s)""",
+                                values (%s, %s, %s, %s, %s, %s, %s)\
+                                returning *""",
                             (user.entity_id, user.name, user.email, user.image,
                             user.password_hash, user.created_at, user.updated_at)
                         )
+                        new_user = await cur.fetchone()
                         await conn.commit()
+                        return new_user
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
