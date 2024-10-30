@@ -8,6 +8,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
+from presentation.utils.common import url_path_matcher
+
 whitelist = ["/docs", "/openapi.json"]
 
 class ApiKeyMiddleware(BaseHTTPMiddleware):
@@ -20,13 +22,20 @@ class ApiKeyMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
 
+        activated = False
+
         if self.activated_for:
             method_path_tuple = (request.method, request.url.path)
-            if method_path_tuple not in self.activated_for:
-                return await call_next(request)
+            for method_path_tuple in self.activated_for:
+                if (request.method == method_path_tuple[0]
+                    and url_path_matcher(request.url.path, method_path_tuple[1])):
+                    activated = True
+                    break
+                else:
+                    activated = False
+                    return await call_next(request)
 
-        if request.url.path not in whitelist:
-
+        if activated:
             try:
                 incoming_api_key = request.headers.get("X-API-Key")
                 server_api_key = os.getenv("API_KEY")

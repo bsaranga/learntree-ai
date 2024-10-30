@@ -1,4 +1,5 @@
 import { prisma } from '@/data/db';
+import { neoFetch } from '@/lib/extensions';
 import { createToken } from '@/lib/extras';
 import { NextResponse } from "next/server";
 
@@ -13,14 +14,14 @@ export async function POST(request: Request) {
 
         if (googleJwt) {
             const [algo, payload] = googleJwt.toString().split('.');
+
+            console.log(payload)
             
             const decodedPayload = JSON.parse(atob(payload));
 
-            const existingUser = await prisma.user.findUnique({
-                where: {
-                    email: decodedPayload.email
-                }
-            });
+            const existingUser = await (await neoFetch(`/user?email=${decodedPayload.email}`)).json();
+
+            console.log(existingUser)
 
             if (existingUser == null) {
                 const createdUser = await prisma.user.create({

@@ -43,11 +43,13 @@ app.add_middleware(GenAIModelValidation, ignore_for=[
     ])
 
 app.add_middleware(JwtMiddleware, ignore_for=[
-        ("GET", "/docs"), ("GET", "/openapi.json"), ("POST","/token")
+        ("GET", r"/docs(\?.*)?"), ("GET", r"/openapi.json"),
+        ("POST", r"/token"), ("GET", r"/user(\?.*)?"),
+        ("POST", r"/user(\?.*)?")
     ])
 
 app.add_middleware(ApiKeyMiddleware, activated_for=[
-        ("POST", "/token")
+        ("POST",r"/token"), ("GET", r"/user(\?.*)?"), ("POST", r"/user(\?.*)?")
     ])
 
 app.include_router(prevalidation.prevalidation_router)

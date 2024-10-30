@@ -9,6 +9,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
+from presentation.utils.common import url_path_matcher
+
 whitelist = ["/docs", "/openapi.json"]
 
 class JwtMiddleware(BaseHTTPMiddleware):
@@ -23,8 +25,10 @@ class JwtMiddleware(BaseHTTPMiddleware):
 
         if self.ignore_for is not None:
             method_path_tuple = (request.method, request.url.path)
-            if method_path_tuple in self.ignore_for:
-                return await call_next(request)
+            for method_path_tuple in self.ignore_for:
+                if (request.method == method_path_tuple[0]
+                    and url_path_matcher(request.url.path, method_path_tuple[1])):
+                    return await call_next(request)
 
         token = request.cookies.get("learntree_token")
 
