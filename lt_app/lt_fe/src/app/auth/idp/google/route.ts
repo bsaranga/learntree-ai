@@ -14,28 +14,28 @@ export async function POST(request: Request) {
 
         if (googleJwt) {
             const [algo, payload] = googleJwt.toString().split('.');
-
-            console.log(payload)
             
             const decodedPayload = JSON.parse(atob(payload));
 
-            const existingUser = await (await neoFetch(`/user?email=${decodedPayload.email}`)).json();
+            const existingUser = await (await neoFetch(`/user?email=${decodedPayload.email}`, undefined, true)).json();
 
-            console.log(existingUser)
-
-            if (existingUser == null) {
-                const createdUser = await prisma.user.create({
-                    data: {
+            if (Object.hasOwn(existingUser, 'message') && existingUser.message === 'User not found') {
+                const createdUser = await (await neoFetch(`/user`, {
+                    method: 'POST',
+                    body: JSON.stringify({
                         email: decodedPayload.email,
                         name: decodedPayload.name,
-                        image: decodedPayload.picture,
+                        image: decodedPayload.picture
+                    }),
+                    headers: {
+                        'Content-Type': 'application/json',
                     }
-                });
+                }, true)).json();
 
                 token = await createToken({
-                    id: createdUser.id,
-                    email: createdUser.email,
+                    id: createdUser.user_id,
                     name: createdUser.name,
+                    email: createdUser.email,
                     image: createdUser.image,
                     exp: decodedPayload.exp
                 }, authSecret);
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
             } else {
                 
                 token = await createToken({
-                    id: existingUser.id,
+                    id: existingUser.user_id,
                     email: existingUser.email,
                     name: existingUser.name,
                     image: existingUser.image,
