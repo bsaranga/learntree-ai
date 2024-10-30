@@ -4,7 +4,7 @@ This module contains the implementation of the concept map metadata repository.
 """
 from json import loads, dumps
 import logging
-from typing import Any, List, Sequence
+from typing import Any, List, Optional, Sequence
 from psycopg import Cursor, Error
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
@@ -76,7 +76,7 @@ class ConceptMapMetadataRepository():
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving concept map metadata") from e
 
-    async def get_conceptmapmetadata_by_id(self, cmap_id: str) -> ConceptMapMetadata:
+    async def get_conceptmapmetadata_by_id(self, cmap_id: str) -> Optional[ConceptMapMetadata]:
         """Gets concept map metadata by ID"""
         async with self.pool_provider.get_connection() as conn:
             try:

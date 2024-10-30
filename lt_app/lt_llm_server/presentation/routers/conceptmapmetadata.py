@@ -4,13 +4,15 @@ All the routes related to Concept Map Metadata are defined here.
 """
 from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from presentation.utils.headers import CommonHeaders
+import asyncio
+import random
 
 conceptmapmetadata_router = APIRouter()
 
@@ -86,16 +88,37 @@ async def get_conceptmap_metadata_by_id(
     try:
         cmap = await cmap_repo.get_conceptmapmetadata_by_id(cmap_id)
 
-        cmap_dto = ConceptMapMetadataResponseDTO(
-            id=cmap.entity_id,
-            name=cmap.name,
-            field=cmap.field,
-            seedTopics=cmap.seed_topics,
-            prompt=cmap.prompt,
-            description=cmap.description
-        )
+        if cmap is not None:
+            cmap_dto = ConceptMapMetadataResponseDTO(
+                id=cmap.entity_id,
+                name=cmap.name,
+                field=cmap.field,
+                seedTopics=cmap.seed_topics,
+                prompt=cmap.prompt,
+                description=cmap.description
+            )
 
-        return cmap_dto
+            return cmap_dto
+        else:
+            return JSONResponse(content={"error": "Concept Map Metadata not found"}, status_code=404)
+
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/progress", tags=["Concept Map Metadata"])
+async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingResponse:
+    """
+    Get a Concept Map Metadata by its ID.
+    """
+    try:
+        # Poll for progress and stream it back to the client
+        print(cmap_id)
+        async def fake_streamer():
+            for i in range(100):
+                await asyncio.sleep(random.uniform(0.05, 0.25))
+                yield f"{{\"progress\": \"{i}\"}}\n"
+
+        return StreamingResponse(fake_streamer(), media_type="application/json")
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
