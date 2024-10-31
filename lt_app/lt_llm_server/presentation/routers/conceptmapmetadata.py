@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableParallel
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
+from application.services.memcache_service import MemCacheService
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from presentation.utils.headers import CommonHeaders
 import asyncio
@@ -112,13 +113,20 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
     """
     try:
         # Poll for progress and stream it back to the client
-        print(cmap_id)
-        async def fake_streamer():
-            for i in range(101):
-                await asyncio.sleep(random.uniform(0.05, 0.25))
-                yield f"{{\"progress\": \"{i}\"}}\n"
+        async def progress_streamer(cmap_id: str):
+            progress = 0
+            while progress < 100:
+                await asyncio.sleep(0.25)
+                progress = MemCacheService.get_cmap_progress(cmap_id)
+                if progress is None:
+                    progress = 0
+                    break
+                yield f"{{\"progress\": \"{progress}\"}}\n"
 
-        return StreamingResponse(fake_streamer(), media_type="application/json")
+        if not MemCacheService.has_cmap_progress(cmap_id):
+            return JSONResponse(content={"error": "No progress to report"}, status_code=404)
+
+        return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
