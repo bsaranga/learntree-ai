@@ -114,7 +114,7 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
     try:
         if not MemCacheService.has_cmap_progress(cmap_id):
             return JSONResponse(content={"error": "No progress to report"}, status_code=400)
-        
+
         # Poll for progress and stream it back to the client
         async def progress_streamer(cmap_id: str):
             progress = 0
@@ -130,13 +130,6 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
-
-@conceptmapmetadata_router.get("/test/cmapmetadata", tags=["Concept Map Metadata"])
-async def test_get_conceptmap_metadata():
-    """
-    Test endpoint to get all Concept Map Metadata.
-    """
-    return JSONResponse(content={"message": "Test endpoint to get all Concept Map Metadata"}, status_code=200)
 
 @conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/trigger", tags=["Concept Map Metadata"])
 async def trigger_conceptmap_assembly(cmap_id: str, background_tasks: BackgroundTasks):
