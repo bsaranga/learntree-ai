@@ -114,7 +114,7 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
         # Poll for progress and stream it back to the client
         print(cmap_id)
         async def fake_streamer():
-            for i in range(100):
+            for i in range(101):
                 await asyncio.sleep(random.uniform(0.05, 0.25))
                 yield f"{{\"progress\": \"{i}\"}}\n"
 
@@ -122,3 +122,10 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.get("/test/cmapmetadata", tags=["Concept Map Metadata"])
+async def test_get_conceptmap_metadata():
+    """
+    Test endpoint to get all Concept Map Metadata.
+    """
+    return JSONResponse(content={"message": "Test endpoint to get all Concept Map Metadata"}, status_code=200)

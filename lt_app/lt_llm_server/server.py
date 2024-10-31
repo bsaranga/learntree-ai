@@ -3,6 +3,7 @@ The server module where the FastAPI app is created and configured.
 """
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from application.services.memcache_service import MemCacheService
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
@@ -29,6 +30,19 @@ app = FastAPI(
     version="0.1",
     description="REST API for LearnTree",
     lifespan=lifespan
+)
+
+origins = [
+    "http://localhost",
+    "http://localhost:3000",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 # middleware are executed reverse order, last added is executed first

@@ -14,6 +14,7 @@ function GraphTitle({name, field}: {name: string, field: string}) {
 }
 
 function Loader({message, percentage}: {message: string, percentage: number}) {
+
     return (
         <div className="flex h-full justify-center items-center">
             <div className="w-[420px] flex flex-col gap-2">
