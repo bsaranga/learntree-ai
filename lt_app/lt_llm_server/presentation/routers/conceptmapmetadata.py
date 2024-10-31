@@ -2,6 +2,7 @@
 """
 All the routes related to Concept Map Metadata are defined here.
 """
+import asyncio
 from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -12,8 +13,6 @@ from application.repositories.concept_map_metadata_repository import ConceptMapM
 from application.services.memcache_service import MemCacheService
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from presentation.utils.headers import CommonHeaders
-import asyncio
-import random
 
 conceptmapmetadata_router = APIRouter()
 
@@ -124,7 +123,7 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
                 yield f"{{\"progress\": \"{progress}\"}}\n"
 
         if not MemCacheService.has_cmap_progress(cmap_id):
-            return JSONResponse(content={"error": "No progress to report"}, status_code=404)
+            return JSONResponse(content={"error": "No progress to report"}, status_code=400)
 
         return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
 
