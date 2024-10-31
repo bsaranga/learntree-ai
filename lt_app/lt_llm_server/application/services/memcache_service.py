@@ -78,3 +78,14 @@ class MemCacheService():
             if cmap.cmap_id == cmap_id:
                 return True
         return False
+
+    @staticmethod
+    def remove_cmap_progress(cmap_id: str):
+        """
+        Remove the cmap progress from the cache.
+        """
+        for i, cmap in enumerate(MemCacheService.instance.reg.cmap_progress_registry):
+            if cmap.cmap_id == cmap_id:
+                MemCacheService.instance.reg.cmap_progress_registry.pop(i)
+                break
+        return None

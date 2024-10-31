@@ -13,6 +13,7 @@ from application.repositories.concept_map_metadata_repository import ConceptMapM
 from application.services.memcache_service import MemCacheService
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from presentation.utils.headers import CommonHeaders
+from fastapi.background import BackgroundTasks
 
 conceptmapmetadata_router = APIRouter()
 
@@ -111,6 +112,9 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
     Get a Concept Map Metadata by its ID.
     """
     try:
+        if not MemCacheService.has_cmap_progress(cmap_id):
+            return JSONResponse(content={"error": "No progress to report"}, status_code=400)
+        
         # Poll for progress and stream it back to the client
         async def progress_streamer(cmap_id: str):
             progress = 0
@@ -121,9 +125,6 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingRespo
                     progress = 0
                     break
                 yield f"{{\"progress\": \"{progress}\"}}\n"
-
-        if not MemCacheService.has_cmap_progress(cmap_id):
-            return JSONResponse(content={"error": "No progress to report"}, status_code=400)
 
         return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
 
@@ -136,3 +137,29 @@ async def test_get_conceptmap_metadata():
     Test endpoint to get all Concept Map Metadata.
     """
     return JSONResponse(content={"message": "Test endpoint to get all Concept Map Metadata"}, status_code=200)
+
+@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/trigger", tags=["Concept Map Metadata"])
+async def trigger_conceptmap_assembly(cmap_id: str, background_tasks: BackgroundTasks):
+    """
+    Trigger the assembly of a Concept Map Metadata.
+    """
+    try:
+        async def update_progress(cmap_id: str):
+            progress = 0
+
+            while progress <= 100:
+                await asyncio.sleep(1)
+                progress += 10  # Simulate progress increment
+                MemCacheService.set_cmap_progress(cmap_id, progress)
+
+            MemCacheService.remove_cmap_progress(cmap_id)
+
+        if not MemCacheService.has_cmap_progress(cmap_id):
+            MemCacheService.set_cmap_progress(cmap_id, 0)
+            background_tasks.add_task(update_progress, cmap_id)
+            return JSONResponse(content={"message": "Concept Map assembly triggered in background"}, status_code=200)
+        else:
+            return JSONResponse(content={"error": "Concept Map assembly already in progress"}, status_code=400)
+
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)

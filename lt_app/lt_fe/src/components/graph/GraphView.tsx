@@ -10,13 +10,31 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     const showLoader = progress < 100;
 
     useEffect(() => {
+        const progressController = new AbortController();
+
         (async () => {
-            const response = await neoFetchClient(`/cmapmetadata/${cmapMetadata.id}/progress`)
-            for await (const progress of response.body!) {
-                const chunk = new TextDecoder().decode(progress)
-                setProgress(Number(JSON.parse(chunk).progress))
+            try {
+                const response = await neoFetchClient(`/cmapmetadata/${cmapMetadata.id}/progress`, { signal: progressController.signal })
+                for await (const progress of response.body!) {
+                    if (progressController.signal.aborted) {
+                        break;
+                    }
+                    const chunk = new TextDecoder().decode(progress)
+                    setProgress(Number(JSON.parse(chunk).progress))
+                }   
+            } catch (error: any) {
+                if (error.name === 'AbortError') {
+                    console.log(error.message)
+                } else {
+                    console.error(error)
+                }
             }
         })()
+
+        return () => {
+            progressController.abort();
+            console.log('Component unmounted');
+        }
     }, [setProgress, cmapMetadata.id])
 
     return (
