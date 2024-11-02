@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36" version="24.7.17">
+  <diagram name="Page-1" id="Thcmy4u2AeaN0FxWNuzm">
+    <mxGraphModel dx="989" dy="543" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-1" value="Load Balancer" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="333" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-5" value="NextJS (web) server" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="262" y="337" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-6" value="NextJS (web) server" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="255" y="330" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-7" value="NextJS (web) server" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="248" y="323" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-8" value="NextJS (web) server" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="315" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-9" value="Main API" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="268" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-10" value="Main API" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="328" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-11" value="Main API" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="388" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-12" value="Queue" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="230" width="50" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-13" value="Worker Pool" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="590" y="230" width="60" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-14" value="DB1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="710" y="230" width="60" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-15" value="DB2" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="710" y="293" width="60" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-16" value="DB3" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="710" y="357" width="60" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="YHLV0LbYb7Ttsjeu4NnJ-17" value="DBN" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="710" y="420" width="60" height="52" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
