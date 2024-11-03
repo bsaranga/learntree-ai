@@ -95,7 +95,7 @@ class ConceptMapMetadataRepository():
             try:
                 async with conn.cursor() as cur:
                     cmapquery = await cur.execute("select \"initialized\" from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
-                    return await cmapquery.fetchone()
+                    return (await cmapquery.fetchone())[0]
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)

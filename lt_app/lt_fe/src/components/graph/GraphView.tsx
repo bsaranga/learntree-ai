@@ -4,10 +4,11 @@ import { useEffect, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { neoFetchClient } from "@/lib/clientUtils"
+import { toast } from "sonner"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
     const [progress, setProgress] = useState(0)
-    const showLoader = progress < 100;
+    const [showLoader, setShowLoader] = useState(progress < 100)
 
     useEffect(() => {
         const progressController = new AbortController();
@@ -20,6 +21,19 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         break;
                     }
                     const chunk = new TextDecoder().decode(progress)
+
+                    if (Object.hasOwn(JSON.parse(chunk), 'message')) {
+                        switch (JSON.parse(chunk).message) {
+                            case 'task_not_started':
+                                console.error('Error:', "Concept map initialization error, task not started")
+                                toast.error('Concept map initialization error, task not started');
+                                setShowLoader(false);
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+
                     setProgress(Number(JSON.parse(chunk).progress))
                 }   
             } catch (error: any) {

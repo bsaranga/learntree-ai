@@ -126,7 +126,7 @@ async def get_conceptmap_metadata_progress_by_id(task_id: str, cmap_repo: Concep
                     progress = int(AsyncResult(id=task_id).info.get("progress", 0))
                     yield f"{{\"progress\": \"{progress}\"}}\n"
                 else:
-                    yield f"{{\"progress\": \"{100}\"}}\n"
+                    yield f"{{\"progress\": \"{0}\", \"message\": \"task_not_started\"}}\n"
                     break
 
         return StreamingResponse(progress_streamer(task_id), media_type="application/json")
