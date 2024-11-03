@@ -2,19 +2,18 @@
 This module contains the Celery tasks that are used to perform background work.
 """
 
+import time
+from celery import Task
 from .celery_worker import app
 
-@app.task
-def add(x, y):
-    """Add two numbers together."""
-    return x + y
+@app.task(bind=True)
+def run_bg_task(self: Task, cmap_id: str):
+    """Sets task progres in bg"""
+    progress = 0
 
-@app.task
-def mul(x, y):
-    """Multiply two numbers together."""
-    return x * y
+    while progress <= 100:
+        time.sleep(1)
+        progress += 1  # Simulate progress increment
+        self.update_state(state="PROGRESS", meta={"progress": progress})
 
-@app.task
-def xsum(numbers):
-    """Sum a list of numbers."""
-    return sum(numbers)
+    return "TASK DONE"

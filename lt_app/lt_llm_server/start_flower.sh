@@ -1,0 +1,1 @@
+celery -A infrastructure.bg_worker.celery_worker flower

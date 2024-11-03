@@ -4,16 +4,16 @@ All the routes related to Concept Map Metadata are defined here.
 """
 import asyncio
 from typing import Annotated, List
+from celery.result import AsyncResult
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
-from application.services.memcache_service import MemCacheService
 from core.entities.conceptmapmetadata import ConceptMapMetadata
+from infrastructure.bg_worker.tasks import run_bg_task
 from presentation.utils.headers import CommonHeaders
-from fastapi.background import BackgroundTasks
 
 conceptmapmetadata_router = APIRouter()
 
@@ -106,53 +106,37 @@ async def get_conceptmap_metadata_by_id(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
-@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/progress", tags=["Concept Map Metadata"])
-async def get_conceptmap_metadata_progress_by_id(cmap_id: str) -> StreamingResponse:
+@conceptmapmetadata_router.get("/cmapmetadata/{task_id}/progress", tags=["Concept Map Metadata"])
+async def get_conceptmap_metadata_progress_by_id(task_id: str) -> StreamingResponse:
     """
     Get a Concept Map Metadata by its ID.
     """
     try:
-        if not MemCacheService.has_cmap_progress(cmap_id):
-            return JSONResponse(content={"error": "No progress to report"}, status_code=400)
-
-        # Poll for progress and stream it back to the client
-        async def progress_streamer(cmap_id: str):
+        async def progress_streamer(task_id: str):
             progress = 0
             while progress < 100:
                 await asyncio.sleep(0.25)
-                progress = MemCacheService.get_cmap_progress(cmap_id)
-                if progress is None:
-                    progress = 0
+                result = AsyncResult(id=task_id)
+                if AsyncResult(id=task_id).info is not None:
+                    progress = int(AsyncResult(id=task_id).info.get("progress", 0))
+                    yield f"{{\"progress\": \"{progress}\"}}\n"
+                else:
+                    yield f"{{\"progress\": \"{100}\"}}\n"
                     break
-                yield f"{{\"progress\": \"{progress}\"}}\n"
 
-        return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
+        return StreamingResponse(progress_streamer(task_id), media_type="application/json")
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/trigger", tags=["Concept Map Metadata"])
-async def trigger_conceptmap_assembly(cmap_id: str, background_tasks: BackgroundTasks):
+async def trigger_conceptmap_assembly(cmap_id: str):
     """
     Trigger the assembly of a Concept Map Metadata.
     """
     try:
-        async def update_progress(cmap_id: str):
-            progress = 0
-
-            while progress <= 100:
-                await asyncio.sleep(1)
-                progress += 10  # Simulate progress increment
-                MemCacheService.set_cmap_progress(cmap_id, progress)
-
-            MemCacheService.remove_cmap_progress(cmap_id)
-
-        if not MemCacheService.has_cmap_progress(cmap_id):
-            MemCacheService.set_cmap_progress(cmap_id, 0)
-            background_tasks.add_task(update_progress, cmap_id)
-            return JSONResponse(content={"message": "Concept Map assembly triggered in background"}, status_code=200)
-        else:
-            return JSONResponse(content={"error": "Concept Map assembly already in progress"}, status_code=400)
+        bg_task = run_bg_task.apply_async(args=[cmap_id], task_id=cmap_id)
+        return JSONResponse(content={"task_id": f"{bg_task.id}"}, status_code=200)
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
