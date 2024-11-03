@@ -25,8 +25,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                     if (Object.hasOwn(JSON.parse(chunk), 'message')) {
                         switch (JSON.parse(chunk).message) {
                             case 'task_not_started':
-                                console.error('Error:', "Concept map initialization error, task not started")
                                 toast.error('Concept map initialization error, task not started');
+                                setShowLoader(false);
+                                break;
+                            case 'task_completed':
                                 setShowLoader(false);
                                 break;
                             default:

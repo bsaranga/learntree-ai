@@ -48,6 +48,7 @@ async def create(
         )
 
         await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+        bg_task = run_bg_task.apply_async(args=[conceptmapmetadata.entity_id], task_id=conceptmapmetadata.entity_id)
         return JSONResponse({ "id": conceptmapmetadata.entity_id }, status_code=201)
 
     except Exception as e:
@@ -119,29 +120,21 @@ async def get_conceptmap_metadata_progress_by_id(task_id: str, cmap_repo: Concep
 
         async def progress_streamer(task_id: str):
             progress = 0
-            while progress < 100:
-                await asyncio.sleep(0.25)
+            while progress <= 100:
                 result = AsyncResult(id=task_id)
-                if AsyncResult(id=task_id).info is not None:
-                    progress = int(AsyncResult(id=task_id).info.get("progress", 0))
-                    yield f"{{\"progress\": \"{progress}\"}}\n"
+                if result.info is not None:
+                    if result.state == "PROGRESS":
+                        progress = int(AsyncResult(id=task_id).info.get("progress", 0))
+                        yield f"{{\"progress\": \"{progress}\"}}\n"
+                    if result.state == "SUCCESS":
+                        yield f"{{\"progress\": \"{100}\", \"message\": \"task_completed\"}}\n"
+                        break
                 else:
                     yield f"{{\"progress\": \"{0}\", \"message\": \"task_not_started\"}}\n"
                     break
+                await asyncio.sleep(0.25)
 
         return StreamingResponse(progress_streamer(task_id), media_type="application/json")
-
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
-@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/trigger", tags=["Concept Map Metadata"])
-async def trigger_conceptmap_assembly(cmap_id: str):
-    """
-    Trigger the assembly of a Concept Map Metadata.
-    """
-    try:
-        bg_task = run_bg_task.apply_async(args=[cmap_id], task_id=cmap_id)
-        return JSONResponse(content={"task_id": f"{bg_task.id}"}, status_code=200)
 
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
