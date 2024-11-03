@@ -40,6 +40,10 @@ def run_bg_task(self: Task, cmap_id: str):
 
     progress = 0
 
+    # retreive cmap metadata
+    # for each seed_topic, generate new topics that are related to the seed topic
+    # connect them to the seed topic
+
     while progress < 100:
         progress += 10  # Simulate progress increment
         self.update_state(state="PROGRESS", meta={"progress": progress})
