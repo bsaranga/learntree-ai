@@ -116,7 +116,7 @@ async def get_conceptmap_metadata_progress_by_id(task_id: str, cmap_repo: Concep
         initialized = await cmap_repo.is_concept_map_initialized(task_id)
 
         if initialized:
-            return JSONResponse(content={"progress": "100"}, status_code=200)
+            return JSONResponse(content={"progress": "100", "message": "task_completed"}, status_code=200)
 
         async def progress_streamer(task_id: str):
             progress = 0
