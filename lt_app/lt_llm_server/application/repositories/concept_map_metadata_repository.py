@@ -29,6 +29,7 @@ class ConceptMapMetadataRowFactory:
             cmap_id=data['concept_map_id'],
             created_at=data['created_at'],
             updated_at=data['updated_at'],
+            initialized=data['initialized']
         )
 
 class ConceptMapMetadataRepository():
@@ -82,6 +83,18 @@ class ConceptMapMetadataRepository():
             try:
                 async with conn.cursor(row_factory=ConceptMapMetadataRowFactory) as cur:
                     cmapquery = await cur.execute("select * from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
+                    return await cmapquery.fetchone()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving concept map metadata") from e
+
+    async def is_concept_map_initialized(self, cmap_id: str) -> bool:
+        """Returns whether the concept map is initialized"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    cmapquery = await cur.execute("select \"initialized\" from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
                     return await cmapquery.fetchone()
             except Error as e:
                 await conn.rollback()
