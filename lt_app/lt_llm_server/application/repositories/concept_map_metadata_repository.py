@@ -100,3 +100,15 @@ class ConceptMapMetadataRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving concept map metadata") from e
+
+    async def remove_conceptmapmetadata_by_id(self, cmap_id: str):
+        """Removes concept map metadata by ID"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    await cur.execute("delete from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
+                    #TODO: handle removing related data
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while removing concept map metadata") from e

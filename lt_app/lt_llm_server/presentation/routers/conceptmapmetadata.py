@@ -5,7 +5,7 @@ All the routes related to Concept Map Metadata are defined here.
 import asyncio
 from typing import Annotated, List
 from celery.result import AsyncResult
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
@@ -107,24 +107,24 @@ async def get_conceptmap_metadata_by_id(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
-@conceptmapmetadata_router.get("/cmapmetadata/{task_id}/progress", tags=["Concept Map Metadata"])
-async def get_conceptmap_metadata_progress_by_id(task_id: str, cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> StreamingResponse:
+@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/progress", tags=["Concept Map Metadata"])
+async def get_conceptmap_metadata_progress_by_id(cmap_id: str, cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> StreamingResponse:
     """
     Get a Concept Map Metadata by its ID.
     """
     try:
-        initialized = await cmap_repo.is_concept_map_initialized(task_id)
+        initialized = await cmap_repo.is_concept_map_initialized(cmap_id)
 
         if initialized:
             return JSONResponse(content={"progress": "100", "message": "task_completed"}, status_code=200)
 
-        async def progress_streamer(task_id: str):
+        async def progress_streamer(cmap_id: str):
             progress = 0
             while progress <= 100:
-                result = AsyncResult(id=task_id)
+                result = AsyncResult(id=cmap_id)
                 if result.info is not None:
                     if result.state == "PROGRESS":
-                        progress = int(AsyncResult(id=task_id).info.get("progress", 0))
+                        progress = int(AsyncResult(id=cmap_id).info.get("progress", 0))
                         yield f"{{\"progress\": \"{progress}\"}}\n"
                     if result.state == "SUCCESS":
                         yield f"{{\"progress\": \"{100}\", \"message\": \"task_completed\"}}\n"
@@ -134,7 +134,20 @@ async def get_conceptmap_metadata_progress_by_id(task_id: str, cmap_repo: Concep
                     break
                 await asyncio.sleep(0.25)
 
-        return StreamingResponse(progress_streamer(task_id), media_type="application/json")
+        return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
 
     except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.delete("/cmapmetadata/{cmap_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Concept Map Metadata"])
+async def delete_conceptmap_metadata_by_id(
+    cmap_id: str,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    """
+    Delete a Concept Map Metadata by its ID.
+    """
+    try:
+        await cmap_repo.remove_conceptmapmetadata_by_id(cmap_id)
+        return None
+    except RuntimeError as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
