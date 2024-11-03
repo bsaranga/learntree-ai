@@ -107,11 +107,16 @@ async def get_conceptmap_metadata_by_id(
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @conceptmapmetadata_router.get("/cmapmetadata/{task_id}/progress", tags=["Concept Map Metadata"])
-async def get_conceptmap_metadata_progress_by_id(task_id: str) -> StreamingResponse:
+async def get_conceptmap_metadata_progress_by_id(task_id: str, cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> StreamingResponse:
     """
     Get a Concept Map Metadata by its ID.
     """
     try:
+        initialized = await cmap_repo.is_concept_map_initialized(task_id)
+
+        if initialized:
+            return JSONResponse(content={"progress": "100"}, status_code=200)
+
         async def progress_streamer(task_id: str):
             progress = 0
             while progress < 100:
