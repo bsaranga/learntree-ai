@@ -18,3 +18,13 @@ class BaseEntity(ABC):
 
         self.created_at = created_at or datetime.now()
         self.updated_at = updated_at
+
+class GraphEntity(ABC):
+    """
+    Abstracts graph entities, such as nodes and edges
+    """
+    def __init__(self, entity_id:str=None):
+        self.entity_id = entity_id or generate(
+            alphabet="""ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890""",
+            size=50
+        )

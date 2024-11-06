@@ -13,6 +13,8 @@ TABLES=(
     "audit_log.sql"
     "concept_map_metadata.sql"
     "model_pricing.sql"
+    "nodes.sql"
+    "edges.sql"
 )
 
 TABLE_BASE_PATH="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/infrastructure/database/scripts/tables/"
