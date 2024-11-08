@@ -1,30 +1,9 @@
 # pylint: disable=missing-module-docstring
 # pylint: disable=missing-function-docstring
 # pylint: disable=line-too-long
-from typing import Dict, List, Tuple
 import unittest
 from nanoid import generate
-
-from core.entities.edge import Edge
-from core.entities.node import Node
-
-def get_graph_from_dict(cmap_id: str, graph_dict: Dict[str, List[str]]) -> Tuple[List[Node], List[Edge]]:
-    """
-    From the given graph_dict, return a unique node and edge list as 2-tuple.
-    """
-    seed_topics = [Node(node, cmap_id, "{}") for node in graph_dict.keys()]
-    nodes: List[Node] = seed_topics
-    edges: List[Edge] = []
-
-    # a key node is also a seed topic
-    for key_node in [seed_topic.name for seed_topic in seed_topics]:
-        for child in graph_dict[key_node]:
-            c_node_name, seed_topic = child.split(":") if ":" in child else (child, None)
-            if c_node_name not in [node.name for node in nodes]:
-                nodes.append(Node(c_node_name, cmap_id, "{}"))
-                # add edge
-
-    return (nodes, edges)
+from application.services.graph_service import get_graph_from_dict
 
 class GetGraphFromDictFuncTests(unittest.TestCase):
     """
@@ -54,3 +33,8 @@ class GetGraphFromDictFuncTests(unittest.TestCase):
         res = get_graph_from_dict(self.cmap_id, self.graph_dict)
         nodes = res[0]
         self.assertEqual(len(nodes), 15)
+
+    def test_edge_count_indicates_uniqueness(self):
+        res = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        edges = res[1]
+        self.assertEqual(len(edges), 18)
