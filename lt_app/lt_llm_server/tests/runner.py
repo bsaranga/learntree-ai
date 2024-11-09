@@ -1,6 +1,5 @@
 # pylint: disable=line-too-long
 from nanoid import generate
-
 from application.services.graph_service import get_graph_from_dict
 
 cmap_id = generate()
@@ -19,3 +18,7 @@ nodes = elements[0]
 edges = elements[1]
 
 # Pick an element from the list of nodes based on a condition
+for edge in edges:
+    from_node = next(node for node in nodes if node.entity_id == edge.from_node)
+    to_node = next(node for node in nodes if node.entity_id == edge.to_node)
+    print(f"{from_node.name} -> {to_node.name}")

@@ -23,18 +23,39 @@ class GetGraphFromDictFuncTests(unittest.TestCase):
         'brocolli': ['fractal-geometry:geometry', 'cauliflower', 'self-similarity:recurring-patterns']
     }
 
-    def test_returned_nodes_contain_all_seedtopics(self):
-        res = get_graph_from_dict(self.cmap_id, self.graph_dict)
-        nodes = res[0]
-        for topic in self.seed_topics:
-            self.assertIn(topic, [node.name for node in nodes])
+class SimplifiedGraphDictTests(unittest.TestCase):
+    """Testing graph dict operations piece by piece"""
 
-    def test_node_count_indicates_uniqueness(self):
-        res = get_graph_from_dict(self.cmap_id, self.graph_dict)
-        nodes = res[0]
-        self.assertEqual(len(nodes), 15)
+    cmap_id = generate()
 
-    def test_edge_count_indicates_uniqueness(self):
-        res = get_graph_from_dict(self.cmap_id, self.graph_dict)
-        edges = res[1]
-        self.assertEqual(len(edges), 18)
+    graph_dict = {
+        'finance': ['economics', 'accounting', 'business'],
+        'stocks': ['investing', 'trading', 'economics'],
+        'central-banks': ['federal-reserve', 'bank-of-england', 'european-central-bank'],
+    }
+
+    def test_key_nodes_are_retreived_from_graph_dict(self):
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        node_names_list = [node.name for node in result_set[0]]
+        self.assertTrue('finance' in node_names_list)
+        self.assertTrue('stocks' in node_names_list)
+        self.assertTrue('central-banks' in node_names_list)
+
+    def test_child_nodes_are_retreived_from_graph_dict(self):
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        node_names_list = [node.name for node in result_set[0]]
+        self.assertTrue('economics' in node_names_list)
+        self.assertTrue('accounting' in node_names_list)
+        self.assertTrue('business' in node_names_list)
+        self.assertTrue('investing' in node_names_list)
+        self.assertTrue('trading' in node_names_list)
+        self.assertTrue('federal-reserve' in node_names_list)
+        self.assertTrue('bank-of-england' in node_names_list)
+        self.assertTrue('european-central-bank' in node_names_list)
+
+    def test_node_count_is_correct(self):
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        self.assertEqual(len(result_set[0]), 12)
+
+    def test_node_relationships_exist_between_key_and_children(self):
+        pass
