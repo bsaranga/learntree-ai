@@ -23,6 +23,44 @@ class GetGraphFromDictFuncTests(unittest.TestCase):
         'brocolli': ['fractal-geometry:geometry', 'cauliflower', 'self-similarity:recurring-patterns']
     }
 
+    def test_unique_node_count(self):
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        self.assertEqual(len(result_set[0]), 15)
+
+    def test_unique_edge_count(self):
+        """
+        1. geometry -> symmetry
+        2. geometry -> tessellation
+        3. geometry -> golden-ratio
+        4. golden-ratio -> fibonacci-sequence
+        5. fibonacci-sequence -> spirals-in-nature
+        6. fibonacci-sequence -> phyllotaxis
+        7. recurring-patterns -> golden-ratio
+        8. recurring-patterns -> self-similarity
+        9. self-similarity -> recursion
+        10. recurring-patterns -> symmetry
+        11. recursion -> algorithmic-thinking
+        12. recursion -> mathematical-induction
+        13. brocolli -> fractal-geometry
+        14. fractal-geometry -> geometry
+        15. brocolli -> cauliflower
+        16. brocolli -> self-similarity
+        """
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        self.assertEqual(len(result_set[1]), 16)
+
+    def test_two_way_nodes_should_not_exist(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        fibonacci_sequence = next(node for node in nodes if node.name == 'fibonacci-sequence')
+        golden_ratio = next(node for node in nodes if node.name == 'golden-ratio')
+
+        gr_to_fib = any(edge.from_node == golden_ratio.entity_id and edge.to_node == fibonacci_sequence.entity_id for edge in edges)
+        fib_to_gr = any(edge.from_node == fibonacci_sequence.entity_id and edge.to_node == golden_ratio.entity_id for edge in edges)
+
+        self.assertTrue(gr_to_fib)
+        self.assertFalse(fib_to_gr)
+
     def test_all_seed_nodes_are_present(self):
         result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
         node_names_list = [node.name for node in result_set[0]]
@@ -60,17 +98,90 @@ class GetGraphFromDictFuncTests(unittest.TestCase):
         self.assertTrue(geometry_to_tessellation.from_node == geometry.entity_id and geometry_to_tessellation.to_node == tessellation.entity_id)
         self.assertTrue(geometry_to_golden_ratio.from_node == geometry.entity_id and geometry_to_golden_ratio.to_node == golden_ratio.entity_id)
 
-    def test_two_way_nodes_should_not_exist(self):
+    def test_edges_from_fibonacci_sequence_to_child_nodes(self):
         [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
 
-        fibonacci_sequence = next(node for node in nodes if node.name == 'fibonacci-sequence')
+        # nodes
+        fib = next(node for node in nodes if node.name == 'fibonacci-sequence')
         golden_ratio = next(node for node in nodes if node.name == 'golden-ratio')
+        spirals_in_nature = next(node for node in nodes if node.name == 'spirals-in-nature')
+        phyllotaxis = next(node for node in nodes if node.name == 'phyllotaxis')
 
-        gr_to_fib = any(edge.from_node == golden_ratio.entity_id and edge.to_node == fibonacci_sequence.entity_id for edge in edges)
-        fib_to_gr = any(edge.from_node == fibonacci_sequence.entity_id and edge.to_node == golden_ratio.entity_id for edge in edges)
+        # relationships
+        gr_to_fib_exists = any(edge.from_node == golden_ratio.entity_id and edge.to_node == fib.entity_id for edge in edges)
+        fib_to_gr_does_not_exists = not any(edge.from_node == fib.entity_id and edge.to_node == golden_ratio.entity_id for edge in edges)
+        fib_to_spirals_exists = any(edge.from_node == fib.entity_id and edge.to_node == spirals_in_nature.entity_id for edge in edges)
+        fib_to_phyllotaxis_exists = any(edge.from_node == fib.entity_id and edge.to_node == phyllotaxis.entity_id for edge in edges)
 
-        self.assertTrue(gr_to_fib)
-        self.assertFalse(fib_to_gr)
+        # assertions
+        self.assertTrue(gr_to_fib_exists)
+        self.assertTrue(fib_to_gr_does_not_exists)
+        self.assertTrue(fib_to_spirals_exists)
+        self.assertTrue(fib_to_phyllotaxis_exists)
+
+    def test_edges_from_recurring_patterns_to_child_nodes(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        # nodes
+        recurring_patterns = next(node for node in nodes if node.name == 'recurring-patterns')
+        golden_ratio = next(node for node in nodes if node.name == 'golden-ratio')
+        self_similarity = next(node for node in nodes if node.name == 'self-similarity')
+        symmetry = next(node for node in nodes if node.name == 'symmetry')
+
+        # relationships
+        rec_to_gr_exists = any(edge.from_node == recurring_patterns.entity_id and edge.to_node == golden_ratio.entity_id for edge in edges)
+        rec_to_ss_exists = any(edge.from_node == recurring_patterns.entity_id and edge.to_node == self_similarity.entity_id for edge in edges)
+        rec_to_symmetry_exists = any(edge.from_node == recurring_patterns.entity_id and edge.to_node == symmetry.entity_id for edge in edges)
+
+        # assertions
+        self.assertTrue(rec_to_gr_exists)
+        self.assertTrue(rec_to_ss_exists)
+        self.assertTrue(rec_to_symmetry_exists) 
+
+    def test_edges_from_recursion_to_child_nodes(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        # nodes
+        recursion = next(node for node in nodes if node.name == 'recursion')
+        algorithmic_thinking = next(node for node in nodes if node.name == 'algorithmic-thinking')
+        self_similarity = next(node for node in nodes if node.name == 'self-similarity')
+        mathematical_induction = next(node for node in nodes if node.name == 'mathematical-induction')
+
+        # relationships
+        at_to_rec_does_not_exists = not any(edge.from_node == algorithmic_thinking.entity_id and edge.to_node == recursion.entity_id for edge in edges)
+        rec_to_at_exists = any(edge.from_node == recursion.entity_id and edge.to_node == algorithmic_thinking.entity_id for edge in edges)
+        rec_to_ss_does_not_exists = not any(edge.from_node == recursion.entity_id and edge.to_node == self_similarity.entity_id for edge in edges)
+        ss_to_rec_exists = any(edge.from_node == self_similarity.entity_id and edge.to_node == recursion.entity_id for edge in edges)
+        rec_to_mi_exists = any(edge.from_node == recursion.entity_id and edge.to_node == mathematical_induction.entity_id for edge in edges)
+
+        # assertions
+        self.assertTrue(at_to_rec_does_not_exists)
+        self.assertTrue(rec_to_at_exists)
+        self.assertTrue(rec_to_ss_does_not_exists)
+        self.assertTrue(rec_to_mi_exists)
+        self.assertTrue(ss_to_rec_exists)
+
+    def test_edges_from_brocolli_to_child_nodes(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        # nodes
+        geometry = next(node for node in nodes if node.name == 'geometry')
+        brocolli = next(node for node in nodes if node.name == 'brocolli')
+        fractal_geometry = next(node for node in nodes if node.name == 'fractal-geometry')
+        cauliflower = next(node for node in nodes if node.name == 'cauliflower')
+        self_similarity = next(node for node in nodes if node.name == 'self-similarity')
+
+        # relationships
+        fg_to_geometry_exists = any(edge.from_node == fractal_geometry.entity_id and edge.to_node == geometry.entity_id for edge in edges)
+        brocolli_to_fg_exists = any(edge.from_node == brocolli.entity_id and edge.to_node == fractal_geometry.entity_id for edge in edges)
+        brocolli_to_cauliflower_exists = any(edge.from_node == brocolli.entity_id and edge.to_node == cauliflower.entity_id for edge in edges)
+        brocolli_to_ss_exists = any(edge.from_node == brocolli.entity_id and edge.to_node == self_similarity.entity_id for edge in edges)
+
+        # assertions
+        self.assertTrue(fg_to_geometry_exists)
+        self.assertTrue(brocolli_to_fg_exists)
+        self.assertTrue(brocolli_to_cauliflower_exists)
+        self.assertTrue(brocolli_to_ss_exists)
 
 class GraphDictExtractionBaseTests(unittest.TestCase):
     """Testing graph dict operations piece by piece"""
