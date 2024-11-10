@@ -23,6 +23,55 @@ class GetGraphFromDictFuncTests(unittest.TestCase):
         'brocolli': ['fractal-geometry:geometry', 'cauliflower', 'self-similarity:recurring-patterns']
     }
 
+    def test_all_seed_nodes_are_present(self):
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        node_names_list = [node.name for node in result_set[0]]
+        self.assertTrue('geometry' in node_names_list)
+        self.assertTrue('fibonacci-sequence' in node_names_list)
+        self.assertTrue('recurring-patterns' in node_names_list)
+        self.assertTrue('recursion' in node_names_list)
+        self.assertTrue('brocolli' in node_names_list)
+
+    def test_no_duplicate_seed_nodes(self):
+        result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
+        node_names_list = [node.name for node in result_set[0]]
+        self.assertEqual(node_names_list.count('geometry'), 1)
+        self.assertEqual(node_names_list.count('fibonacci-sequence'), 1)
+        self.assertEqual(node_names_list.count('recurring-patterns'), 1)
+        self.assertEqual(node_names_list.count('recursion'), 1)
+        self.assertEqual(node_names_list.count('brocolli'), 1)
+
+    def test_edges_from_geometry_to_child_nodes(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        # first child node
+        symmetry = next(node for node in nodes if node.name == 'symmetry')
+        tessellation = next(node for node in nodes if node.name == 'tessellation')
+        golden_ratio = next(node for node in nodes if node.name == 'golden-ratio')
+
+        # first set of relationships
+        geometry = next(node for node in nodes if node.name == 'geometry')
+        geometry_to_symmetry = next(edge for edge in edges if edge.from_node == geometry.entity_id and edge.to_node == symmetry.entity_id)
+        geometry_to_tessellation = next(edge for edge in edges if edge.from_node == geometry.entity_id and edge.to_node == tessellation.entity_id)
+        geometry_to_golden_ratio = next(edge for edge in edges if edge.from_node == geometry.entity_id and edge.to_node == golden_ratio.entity_id)
+
+        # first set of assertions
+        self.assertTrue(geometry_to_symmetry.from_node == geometry.entity_id and geometry_to_symmetry.to_node == symmetry.entity_id)
+        self.assertTrue(geometry_to_tessellation.from_node == geometry.entity_id and geometry_to_tessellation.to_node == tessellation.entity_id)
+        self.assertTrue(geometry_to_golden_ratio.from_node == geometry.entity_id and geometry_to_golden_ratio.to_node == golden_ratio.entity_id)
+
+    def test_two_way_nodes_should_not_exist(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        fibonacci_sequence = next(node for node in nodes if node.name == 'fibonacci-sequence')
+        golden_ratio = next(node for node in nodes if node.name == 'golden-ratio')
+
+        gr_to_fib = any(edge.from_node == golden_ratio.entity_id and edge.to_node == fibonacci_sequence.entity_id for edge in edges)
+        fib_to_gr = any(edge.from_node == fibonacci_sequence.entity_id and edge.to_node == golden_ratio.entity_id for edge in edges)
+
+        self.assertTrue(gr_to_fib)
+        self.assertFalse(fib_to_gr)
+
 class GraphDictExtractionBaseTests(unittest.TestCase):
     """Testing graph dict operations piece by piece"""
 
