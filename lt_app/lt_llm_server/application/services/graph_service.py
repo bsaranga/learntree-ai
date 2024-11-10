@@ -22,8 +22,26 @@ def get_graph_from_dict(cmap_id: str, graph_dict: Dict[str, List[str]]) -> Tuple
     nodes.extend(Node(seed_topic, cmap_id, "") for seed_topic in graph_dict.keys())
 
     for key_node_name, child_list in graph_dict.items():
+
+        key_node = next(node for node in nodes if node.name == key_node_name)
+
         for child in child_list:
-            child_node = Node(child, cmap_id, "")
-            nodes.append(child_node)
+            if ":" in child:
+                [child_name, seed_topic] = child.split(":")
+                if child_name in [node.name for node in nodes]:
+                    child_node = next(node for node in nodes if node.name == child_name)
+                else:
+                    child_node = Node(child_name, cmap_id, "")
+                    nodes.append(child_node)
+                seed_node = next(node for node in nodes if node.name == seed_topic)
+                edges.append(Edge(child_node.entity_id, seed_node.entity_id, cmap_id, ""))
+
+            if child in [node.name for node in nodes]:
+                child_node = next(node for node in nodes if node.name == child)
+            else:
+                child_node = Node(child, cmap_id, "")
+                nodes.append(child_node)
+
+            edges.append(Edge(key_node.entity_id, child_node.entity_id, cmap_id, ""))
 
     return (nodes, edges)

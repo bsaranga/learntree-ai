@@ -23,7 +23,7 @@ class GetGraphFromDictFuncTests(unittest.TestCase):
         'brocolli': ['fractal-geometry:geometry', 'cauliflower', 'self-similarity:recurring-patterns']
     }
 
-class SimplifiedGraphDictTests(unittest.TestCase):
+class GraphDictExtractionBaseTests(unittest.TestCase):
     """Testing graph dict operations piece by piece"""
 
     cmap_id = generate()
@@ -55,7 +55,99 @@ class SimplifiedGraphDictTests(unittest.TestCase):
 
     def test_node_count_is_correct(self):
         result_set = get_graph_from_dict(self.cmap_id, self.graph_dict)
-        self.assertEqual(len(result_set[0]), 12)
+        self.assertEqual(len(result_set[0]), 11)
 
     def test_node_relationships_exist_between_key_and_children(self):
-        pass
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        # first set of nodes
+        finance = next(node for node in nodes if node.name == 'finance')
+        economics = next(node for node in nodes if node.name == 'economics')
+        accounting = next(node for node in nodes if node.name == 'accounting')
+        business = next(node for node in nodes if node.name == 'business')
+
+        # first set of relationships
+        finance_to_economics = next(edge for edge in edges if edge.from_node == finance.entity_id and edge.to_node == economics.entity_id)
+        finance_to_accounting = next(edge for edge in edges if edge.from_node == finance.entity_id and edge.to_node == accounting.entity_id)
+        finance_to_business = next(edge for edge in edges if edge.from_node == finance.entity_id and edge.to_node == business.entity_id)
+
+        # first set of assertions
+        self.assertTrue(finance_to_economics.from_node == finance.entity_id and finance_to_economics.to_node == economics.entity_id)
+        self.assertTrue(finance_to_accounting.from_node == finance.entity_id and finance_to_accounting.to_node == accounting.entity_id)
+        self.assertTrue(finance_to_business.from_node == finance.entity_id and finance_to_business.to_node == business.entity_id)
+
+        # second set of nodes
+        stocks = next(node for node in nodes if node.name == 'stocks')
+        investing = next(node for node in nodes if node.name == 'investing')
+        trading = next(node for node in nodes if node.name == 'trading')
+
+        # second set of relationships
+        stocks_to_investing = next(edge for edge in edges if edge.from_node == stocks.entity_id and edge.to_node == investing.entity_id)
+        stocks_to_trading = next(edge for edge in edges if edge.from_node == stocks.entity_id and edge.to_node == trading.entity_id)
+        stocks_to_economics = next(edge for edge in edges if edge.from_node == stocks.entity_id and edge.to_node == economics.entity_id)
+
+        # second set of assertions
+        self.assertTrue(stocks_to_investing.from_node == stocks.entity_id and stocks_to_investing.to_node == investing.entity_id)
+        self.assertTrue(stocks_to_trading.from_node == stocks.entity_id and stocks_to_trading.to_node == trading.entity_id)
+        self.assertTrue(stocks_to_economics.from_node == stocks.entity_id and stocks_to_economics.to_node == economics.entity_id)
+
+        # third set of nodes
+        central_banks = next(node for node in nodes if node.name == 'central-banks')
+        federal_reserve = next(node for node in nodes if node.name == 'federal-reserve')
+        bank_of_england = next(node for node in nodes if node.name == 'bank-of-england')
+        european_central_bank = next(node for node in nodes if node.name == 'european-central-bank')
+
+        # third set of relationships
+        central_banks_to_federal_reserve = next(edge for edge in edges if edge.from_node == central_banks.entity_id and edge.to_node == federal_reserve.entity_id)
+        central_banks_to_bank_of_england = next(edge for edge in edges if edge.from_node == central_banks.entity_id and edge.to_node == bank_of_england.entity_id)
+        central_banks_to_european_central_bank = next(edge for edge in edges if edge.from_node == central_banks.entity_id and edge.to_node == european_central_bank.entity_id)
+
+        # third set of assertions
+        self.assertTrue(central_banks_to_federal_reserve.from_node == central_banks.entity_id and central_banks_to_federal_reserve.to_node == federal_reserve.entity_id)
+        self.assertTrue(central_banks_to_bank_of_england.from_node == central_banks.entity_id and central_banks_to_bank_of_england.to_node == bank_of_england.entity_id)
+        self.assertTrue(central_banks_to_european_central_bank.from_node == central_banks.entity_id and central_banks_to_european_central_bank.to_node == european_central_bank.entity_id)
+
+class GraphDictExtractionSubNodeTests(unittest.TestCase):
+    """Testing edges from child nodes to seed nodes"""
+
+    cmap_id = generate()
+    graph_dict = {
+        'botany': ['petals', 'tree-barks:trees', 'flowers:plants'],
+        'plants': ['photosynthesis', 'cell-structure:botany', 'plant-anatomy'],
+        'trees': ['tree-rings', 'tree-roots', 'tree-leaves:botany']
+    }
+
+    def test_child_nodes_have_relationships_to_seed_nodes(self):
+        [nodes, edges] = get_graph_from_dict(self.cmap_id, self.graph_dict)
+
+        # first child node to seed node relationship
+        tree_barks = next(node for node in nodes if node.name == 'tree-barks')
+        trees = next(node for node in nodes if node.name == 'trees')
+        tree_barks_to_trees = next(edge for edge in edges if edge.from_node == tree_barks.entity_id and edge.to_node == trees.entity_id)
+        self.assertIsNotNone(tree_barks_to_trees)
+        self.assertEqual(tree_barks_to_trees.from_node, tree_barks.entity_id)
+        self.assertEqual(tree_barks_to_trees.to_node, trees.entity_id)
+
+        # second child node to seed node relationship
+        flowers = next(node for node in nodes if node.name == 'flowers')
+        plants = next(node for node in nodes if node.name == 'plants')
+        flowers_to_plants = next(edge for edge in edges if edge.from_node == flowers.entity_id and edge.to_node == plants.entity_id)
+        self.assertIsNotNone(flowers_to_plants)
+        self.assertEqual(flowers_to_plants.from_node, flowers.entity_id)
+        self.assertEqual(flowers_to_plants.to_node, plants.entity_id)
+
+        # third child node to seed node relationship
+        cell_structure = next(node for node in nodes if node.name == 'cell-structure')
+        botany = next(node for node in nodes if node.name == 'botany')
+        cell_structure_to_botany = next(edge for edge in edges if edge.from_node == cell_structure.entity_id and edge.to_node == botany.entity_id)
+        self.assertIsNotNone(cell_structure_to_botany)
+        self.assertEqual(cell_structure_to_botany.from_node, cell_structure.entity_id)
+        self.assertEqual(cell_structure_to_botany.to_node, botany.entity_id)
+
+        # fourth child node to seed node relationship
+        tree_leaves = next(node for node in nodes if node.name == 'tree-leaves')
+        botany = next(node for node in nodes if node.name == 'botany')
+        tree_leaves_to_botany = next(edge for edge in edges if edge.from_node == tree_leaves.entity_id and edge.to_node == botany.entity_id)
+        self.assertIsNotNone(tree_leaves_to_botany)
+        self.assertEqual(tree_leaves_to_botany.from_node, tree_leaves.entity_id)
+        self.assertEqual(tree_leaves_to_botany.to_node, botany.entity_id)
