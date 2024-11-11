@@ -11,7 +11,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 from .celery_worker import app
 
 async def initialize_concept_map(
-        cmap_id: str, 
+        cmap_id: str,
         connection_pool_provider: AsyncConnectionPoolProvider
     ) -> None:
     """
@@ -37,6 +37,7 @@ async def initialize_concept_map(
 def run_bg_task(self: Task, cmap_id: str):
     """Sets task progres in bg"""
 
+    event_loop = asyncio.get_event_loop()
     connection_pool_provider: AsyncConnectionPoolProvider = AsyncConnectionPoolProvider._instance
 
     progress = 0
@@ -50,7 +51,6 @@ def run_bg_task(self: Task, cmap_id: str):
         self.update_state(state="PROGRESS", meta={"progress": progress})
         time.sleep(1)
 
-    event_loop = asyncio.get_event_loop()
     event_loop.run_until_complete(initialize_concept_map(cmap_id, connection_pool_provider))
 
     return "TASK DONE"
