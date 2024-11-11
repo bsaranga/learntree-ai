@@ -2,6 +2,7 @@
 This module contains the Celery tasks that are used to perform background work.
 """
 
+import asyncio
 import time
 from celery import Task
 from psycopg import Error
@@ -35,7 +36,7 @@ def initialize_concept_map(cmap_id: str, connection_pool_provider: SyncConnectio
 @app.task(bind=True)
 def run_bg_task(self: Task, cmap_id: str):
     """Sets task progres in bg"""
-
+    
     connection_pool_provider: SyncConnectionPoolProvider = SyncConnectionPoolProvider._instance
 
     progress = 0
