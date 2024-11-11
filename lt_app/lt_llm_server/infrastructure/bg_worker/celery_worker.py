@@ -98,10 +98,6 @@ def on_worker_process_init(**kwargs):
     global celery_event_loop
     celery_event_loop.run_until_complete(initialize_global_async_connection_pool_provider())
 
-    all_tasks = asyncio.all_tasks(celery_event_loop)
-    for task in all_tasks:
-        print(task.get_name())
-
 @worker_process_shutdown.connect
 def on_worker_process_shutdown(**kwargs):
     """

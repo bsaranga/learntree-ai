@@ -1,16 +1,19 @@
 """
 This module contains the Celery tasks that are used to perform background work.
 """
-
+# pylint: disable=protected-access
 import asyncio
+import logging
 import time
 from celery import Task
 from psycopg import Error
-
-from infrastructure.database.syncpoolprovider import SyncConnectionPoolProvider
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from .celery_worker import app
 
-def initialize_concept_map(cmap_id: str, connection_pool_provider: SyncConnectionPoolProvider):
+async def initialize_concept_map(
+        cmap_id: str, 
+        connection_pool_provider: AsyncConnectionPoolProvider
+    ) -> None:
     """
     Initializes a concept map in the database by setting the 'initialized' field to True.
 
@@ -21,23 +24,20 @@ def initialize_concept_map(cmap_id: str, connection_pool_provider: SyncConnectio
         None
     """
 
-    connection = connection_pool_provider.get_connection()
-    try:
-        with connection.cursor() as cur:
-            cur.execute("""UPDATE \"concept_map_metadata\" \
-            SET \"initialized\" = TRUE WHERE \"concept_map_id\" = %s""", (cmap_id,))
-            connection.commit()
-    except Error as e:
-        connection.rollback()
-        raise RuntimeError("An error occurred while retrieving concept map metadata") from e
-    finally:
-        connection_pool_provider.put_connection(connection)
+    async with connection_pool_provider.get_connection() as conn:
+        try:
+            async with conn.cursor() as cur:
+                await cur.execute("""UPDATE \"concept_map_metadata\" \
+                SET \"initialized\" = TRUE WHERE \"concept_map_id\" = %s""", (cmap_id,))
+        except Error as e:
+            logging.error("An error occurred: %s", e)
+            await conn.rollback()
 
 @app.task(bind=True)
 def run_bg_task(self: Task, cmap_id: str):
     """Sets task progres in bg"""
-    
-    connection_pool_provider: SyncConnectionPoolProvider = SyncConnectionPoolProvider._instance
+
+    connection_pool_provider: AsyncConnectionPoolProvider = AsyncConnectionPoolProvider._instance
 
     progress = 0
 
@@ -50,6 +50,7 @@ def run_bg_task(self: Task, cmap_id: str):
         self.update_state(state="PROGRESS", meta={"progress": progress})
         time.sleep(1)
 
-    initialize_concept_map(cmap_id, connection_pool_provider)
+    event_loop = asyncio.get_event_loop()
+    event_loop.run_until_complete(initialize_concept_map(cmap_id, connection_pool_provider))
 
     return "TASK DONE"
