@@ -1,3 +1,4 @@
+import './customscroll.css'
 import { getAllConceptMapMetadata } from "@/actions/dataActions";
 import ConceptMapCard from "@/components/ConceptMapCard";
 import { ConceptMapCreatorDialog } from "@/components/dialogs/ConceptMapCreator";
