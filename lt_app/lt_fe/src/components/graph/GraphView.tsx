@@ -16,7 +16,27 @@ function nodeCanvasCustomizer(
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
+    // Circle
+    const bgCircle = new Path2D();
+    const circle = new Path2D();
+    const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
+    const radius = (5 + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+
+    circle.arc(
+        node.x as number,
+        node.y as number,
+        radius,
+        0,
+        2 * Math.PI,
+        false
+    )
+
+    ctx.fillStyle = "#E99886";
+
+    ctx.fill(circle);
+
     // Text
+    ctx.fillStyle = "#000";
     const fontSize = 8;
     ctx.textAlign = "center";
     ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
