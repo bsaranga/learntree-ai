@@ -2,6 +2,7 @@
 This module contains the Celery tasks that are used to perform background work.
 """
 # pylint: disable=protected-access
+import json
 import asyncio
 import logging
 from typing import List, Tuple
@@ -77,6 +78,24 @@ async def insert_edges(edges: List[Edge]) -> None:
             logging.error("An error occurred during edge insertion: %s", e)
             await conn.rollback()
 
+def set_outgoing_incoming_count(nodes: List[Node], edges: List[Edge]) -> None:
+    """Sets the outgoing and incoming count for each node"""
+    for node in nodes:
+
+        outgoing = 0
+        incoming = 0
+
+        for edge in edges:
+            if edge.from_node == node.entity_id:
+                outgoing += 1
+            if edge.to_node == node.entity_id:
+                incoming += 1
+
+        node.data = json.dumps({
+            "outgoing": outgoing,
+            "incoming": incoming
+        })
+
 @app.task(bind=True)
 def initialize_cmap_background(
         self: Task,
@@ -115,6 +134,8 @@ def initialize_cmap_background(
     topic_map = {seed_topic: res for seed_topic, res in zip(seed_topics, result)}
 
     [nodes, edges] = get_graph_from_dict(cmap_id, topic_map)
+
+    set_outgoing_incoming_count(nodes, edges)
 
     self.update_state(state="PROGRESS", meta={"progress": 60})
 
