@@ -42,7 +42,7 @@ def get_namer_chain(model: str, user_id: str):
 
     prompt_template = ChatPromptTemplate.from_messages([
         ('user', user_template)
-    ])
+    ]) 
 
     return prompt_template | llm | JsonOutputParser()
 

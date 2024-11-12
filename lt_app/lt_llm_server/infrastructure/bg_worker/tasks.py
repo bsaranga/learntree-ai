@@ -5,8 +5,11 @@ This module contains the Celery tasks that are used to perform background work.
 import asyncio
 import logging
 import time
+from typing import List
 from celery import Task
 from psycopg import Error
+from application.providers.chains.graph import get_cmap_initializer_chain
+from application.services.graph_service import get_graph_from_dict
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from .celery_worker import app
 
@@ -34,23 +37,54 @@ async def initialize_concept_map(
             await conn.rollback()
 
 @app.task(bind=True)
-def run_bg_task(self: Task, cmap_id: str):
+def initialize_cmap_background(
+        self: Task,
+        model: str,
+        user_id: str,
+        cmap_id: str,
+        seed_topics: List[str],
+        prompt: str,
+        name: str,
+        field: str
+    ):
     """Sets task progres in bg"""
+
+    self.update_state(state="PROGRESS", meta={"progress": 0})
 
     event_loop = asyncio.get_event_loop()
     connection_pool_provider: AsyncConnectionPoolProvider = AsyncConnectionPoolProvider._instance
+    initializer_chain = get_cmap_initializer_chain(model, user_id)
 
-    progress = 0
+    self.update_state(state="PROGRESS", meta={"progress": 25})
 
-    # retreive cmap metadata
-    # for each seed_topic, generate new topics that are related to the seed topic
-    # connect them to the seed topic
+    invoke_args = [
+        {
+            "num": 10,
+            "seed_topics": seed_topics,
+            "guiding_prompt": prompt,
+            "name_of_concept_map": name,
+            "field_of_study": field,
+            "selected_seed_topic": seed_topic
+        } for seed_topic in seed_topics
+    ]
 
-    while progress < 100:
-        progress += 10  # Simulate progress increment
-        self.update_state(state="PROGRESS", meta={"progress": progress})
-        time.sleep(1)
+    result = initializer_chain.batch(invoke_args)
+
+    self.update_state(state="PROGRESS", meta={"progress": 50})
+
+    topic_map = {seed_topic: res for seed_topic, res in zip(seed_topics, result)}
+
+    [nodes, edges] = get_graph_from_dict(cmap_id, topic_map)
+
+    self.update_state(state="PROGRESS", meta={"progress": 75})
+
+    for e in edges:
+        n1 = next(node.name for node in nodes if node.entity_id == e.from_node)
+        n2 = next(node.name for node in nodes if node.entity_id == e.to_node)
+        print(f"{n1} -> {n2}")
 
     event_loop.run_until_complete(initialize_concept_map(cmap_id, connection_pool_provider))
+
+    self.update_state(state="PROGRESS", meta={"progress": 100})
 
     return "TASK DONE"

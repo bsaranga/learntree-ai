@@ -12,7 +12,7 @@ from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, Co
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.conceptmapmetadata import ConceptMapMetadata
-from infrastructure.bg_worker.tasks import run_bg_task
+from infrastructure.bg_worker.tasks import initialize_cmap_background
 from presentation.utils.headers import CommonHeaders
 
 conceptmapmetadata_router = APIRouter()
@@ -48,7 +48,19 @@ async def create(
         )
 
         await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
-        bg_task = run_bg_task.apply_async(args=[conceptmapmetadata.entity_id], task_id=conceptmapmetadata.entity_id)
+
+        bg_task = initialize_cmap_background.apply_async(args = [
+                model,
+                user_id,
+                conceptmapmetadata.entity_id,
+                conceptmapmetadata.seed_topics,
+                conceptmapmetadata.prompt,
+                conceptmapmetadata.name,
+                conceptmapmetadata.field
+            ],
+            task_id=conceptmapmetadata.entity_id
+        )
+
         return JSONResponse({ "id": conceptmapmetadata.entity_id }, status_code=201)
 
     except Exception as e:

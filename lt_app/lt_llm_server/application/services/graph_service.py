@@ -21,12 +21,12 @@ def get_graph_from_dict(cmap_id: str, graph_dict: Dict[str, List[str]]) -> Tuple
 
     def add_node(name: str) -> Node:
         if name not in nodes:
-            nodes[name] = Node(name, cmap_id, "")
+            nodes[name] = Node(name, cmap_id, "{}")
         return nodes[name]
 
     def add_edge(from_node: Node, to_node: Node):
         if not edge_exists(edges, from_node.entity_id, to_node.entity_id):
-            edges.append(Edge(from_node.entity_id, to_node.entity_id, cmap_id, ""))
+            edges.append(Edge(from_node.entity_id, to_node.entity_id, cmap_id, "{}"))
 
     for key_node_name, child_list in graph_dict.items():
         key_node = add_node(key_node_name)

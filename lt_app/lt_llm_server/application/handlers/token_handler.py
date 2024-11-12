@@ -4,6 +4,7 @@ which is responsible for handling the token usage of the model.
 """
 from uuid import UUID
 from typing import Any, List, Optional
+from langchain_core.messages import BaseMessage
 from langchain_core.outputs import LLMResult
 from langchain_core.callbacks import AsyncCallbackHandler
 from core.entities.auditlog import AuditLog
@@ -31,8 +32,22 @@ class TokenUsageHandler(AsyncCallbackHandler):
         input_tokens = int(token_usage["prompt_tokens"])
         run_id = response.generations[0][0].model_dump()["message"]["id"]
 
+        print(f"Auditing token usage. run_id: {run_id}")
         auditlog = AuditLog(input_tokens, run_id, model_name, output_tokens, system_fingerptint)
         await auditlog_repo.save_auditlog(self.user_id, auditlog)
+
+    async def on_chat_model_start(
+            self,
+            serialized: dict[str, Any],
+            messages: List[List[BaseMessage]],
+            *,
+            run_id: UUID,
+            parent_run_id: UUID | None = None,
+            tags: List[str] | None = None,
+            metadata: dict[str, Any] | None = None,
+            **kwargs: Any
+        ) -> Any:
+        print("Chat model started...")
 
     async def on_llm_end(
         self,
