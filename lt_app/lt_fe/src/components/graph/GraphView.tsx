@@ -5,11 +5,18 @@ import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { neoFetchClient } from "@/lib/clientUtils"
 import { toast } from "sonner"
+import { IEdge, INode } from "@/interfaces/graph"
+import { ForceGraph2D } from "react-force-graph"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
+    
+    const [nodes, setNodes] = useState<INode[]>([])
+    const [edges, setEdges] = useState<IEdge[]>([])
+
     const [progress, setProgress] = useState(0)
     const [showLoader, setShowLoader] = useState(progress < 100)
 
+    // Progress reporting
     useEffect(() => {
         const progressController = new AbortController();
 
@@ -53,12 +60,29 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         }
     }, [setProgress, cmapMetadata.id])
 
+    // Data fetching
     useEffect(() => {
         if (showLoader == false) {
             (async () => {
                 try {
                     const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json()
-                    console.log(response)
+                    const nodes: INode[] = (response['nodes'] as any[]).map(n => {
+                        return {
+                            id: n.id,
+                            name: n.name,
+                            data: n.data
+                        }
+                    })
+                    const edges: IEdge[] = (response['edges'] as any[]).map(e => {
+                        return {
+                            id: e.id,
+                            source: e.from,
+                            target: e.to,
+                            data: e.data
+                        }
+                    })
+                    setNodes(nodes)
+                    setEdges(edges)
                 } catch (error: any) {
                     console.error(error)
                 }
@@ -70,6 +94,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
+            <div className="border border-red-500">
+                <ForceGraph2D graphData={{ nodes: nodes, links: edges}}/>
+            </div>
         </div>
     )
 }
