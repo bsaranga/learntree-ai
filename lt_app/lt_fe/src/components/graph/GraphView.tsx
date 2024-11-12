@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { neoFetchClient } from "@/lib/clientUtils"
@@ -8,8 +8,23 @@ import { toast } from "sonner"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 
+function nodeCanvasCustomizer(
+    node: any,
+    ctx: CanvasRenderingContext2D,
+    scale: number
+) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    // Text
+    const fontSize = 8;
+    ctx.textAlign = "center";
+    ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
+    ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number) - 2);
+}
+
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
-    
+
     const [nodes, setNodes] = useState<INode[]>([])
     const [edges, setEdges] = useState<IEdge[]>([])
 
@@ -89,13 +104,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             })()
         }
     }, [showLoader, cmapMetadata.id])
-
+    console.log('graph view rendered')
     return (
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
-            <div className="border border-red-500">
-                <ForceGraph2D graphData={{ nodes: nodes, links: edges}}/>
+            <div className="">
+                <ForceGraph2D 
+                    width={document.body.clientWidth - 4} 
+                    height={document.body.clientHeight - 58} 
+                    graphData={{ nodes: nodes, links: edges}}
+                    nodeCanvasObject={nodeCanvasCustomizer}
+                />
             </div>
         </div>
     )
