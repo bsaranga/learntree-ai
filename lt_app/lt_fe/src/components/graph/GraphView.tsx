@@ -53,6 +53,19 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         }
     }, [setProgress, cmapMetadata.id])
 
+    useEffect(() => {
+        if (showLoader == false) {
+            (async () => {
+                try {
+                    const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json()
+                    console.log(response)
+                } catch (error: any) {
+                    console.error(error)
+                }
+            })()
+        }
+    }, [showLoader, cmapMetadata.id])
+
     return (
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />

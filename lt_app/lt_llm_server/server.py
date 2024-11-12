@@ -8,7 +8,7 @@ from application.services.memcache_service import MemCacheService
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import classifier, identity, prevalidation, profile, conceptmapmetadata, user
+from presentation.routers import classifier, graph, identity, prevalidation, profile, conceptmapmetadata, user
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 @asynccontextmanager
@@ -69,6 +69,7 @@ app.include_router(profile.profile_router)
 app.include_router(conceptmapmetadata.conceptmapmetadata_router)
 app.include_router(identity.identity_router)
 app.include_router(user.user_router)
+app.include_router(graph.graph_router)
 
 if __name__ == "__main__":
     import uvicorn
