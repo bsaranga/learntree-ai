@@ -4,19 +4,17 @@ This module contains the Celery tasks that are used to perform background work.
 # pylint: disable=protected-access
 import asyncio
 import logging
-import time
-from typing import List
+from typing import List, Tuple
 from celery import Task
 from psycopg import Error
 from application.providers.chains.graph import get_cmap_initializer_chain
 from application.services.graph_service import get_graph_from_dict
+from core.entities.edge import Edge
+from core.entities.node import Node
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from .celery_worker import app
 
-async def initialize_concept_map(
-        cmap_id: str,
-        connection_pool_provider: AsyncConnectionPoolProvider
-    ) -> None:
+async def initialize_concept_map(cmap_id: str) -> None:
     """
     Initializes a concept map in the database by setting the 'initialized' field to True.
 
@@ -26,7 +24,7 @@ async def initialize_concept_map(
     Returns:
         None
     """
-
+    connection_pool_provider = AsyncConnectionPoolProvider._instance
     async with connection_pool_provider.get_connection() as conn:
         try:
             async with conn.cursor() as cur:
@@ -34,6 +32,49 @@ async def initialize_concept_map(
                 SET \"initialized\" = TRUE WHERE \"concept_map_id\" = %s""", (cmap_id,))
         except Error as e:
             logging.error("An error occurred: %s", e)
+            await conn.rollback()
+
+def node_list_to_str_tuple_list(nodes: List[Node]) -> List[Tuple[str, str, str, str]]:
+    """Converts a list of nodes to a list of tuples"""
+    return [(node.entity_id, node.name, node.data, node.cmap_id) for node in nodes]
+
+def edge_list_to_str_tuple_list(edges: List[Edge]) -> List[Tuple[str, str, str, str, str]]:
+    """Converts a list of edges to a list of tuples"""
+    return [(
+        edge.entity_id,
+        edge.cmap_id,
+        edge.from_node,
+        edge.to_node,
+        edge.data) for edge in edges]
+
+async def insert_nodes(nodes: List[Node]) -> None:
+    """Inserts nodes into the database"""
+    pool_provider = AsyncConnectionPoolProvider._instance
+    async with pool_provider.get_connection() as conn:
+        try:
+            async with conn.cursor() as cur:
+                await cur.executemany(
+                    """INSERT INTO nodes (node_id, name, data, fk_cmap_id)\
+                    VALUES (%s, %s, %s, %s)""",
+                    node_list_to_str_tuple_list(nodes)
+                )
+        except Error as e:
+            logging.error("An error occurred during node insertion: %s", e)
+            await conn.rollback()
+
+async def insert_edges(edges: List[Edge]) -> None:
+    """Inserts edges into the database"""
+    pool_provider = AsyncConnectionPoolProvider._instance
+    async with pool_provider.get_connection() as conn:
+        try:
+            async with conn.cursor() as cur:
+                await cur.executemany(
+                    """INSERT INTO edges (edge_id, fk_cmap_id, "from", "to", data)\
+                    VALUES (%s, %s, %s, %s, %s)""",
+                    edge_list_to_str_tuple_list(edges)
+                )
+        except Error as e:
+            logging.error("An error occurred during edge insertion: %s", e)
             await conn.rollback()
 
 @app.task(bind=True)
@@ -52,7 +93,6 @@ def initialize_cmap_background(
     self.update_state(state="PROGRESS", meta={"progress": 0})
 
     event_loop = asyncio.get_event_loop()
-    connection_pool_provider: AsyncConnectionPoolProvider = AsyncConnectionPoolProvider._instance
     initializer_chain = get_cmap_initializer_chain(model, user_id)
 
     self.update_state(state="PROGRESS", meta={"progress": 25})
@@ -76,14 +116,23 @@ def initialize_cmap_background(
 
     [nodes, edges] = get_graph_from_dict(cmap_id, topic_map)
 
-    self.update_state(state="PROGRESS", meta={"progress": 75})
+    self.update_state(state="PROGRESS", meta={"progress": 60})
 
+    event_loop.run_until_complete(insert_nodes(nodes))
+
+    self.update_state(state="PROGRESS", meta={"progress": 78})
+
+    event_loop.run_until_complete(insert_edges(edges))
+
+    self.update_state(state="PROGRESS", meta={"progress": 85})
+
+    # log the node relationships
     for e in edges:
         n1 = next(node.name for node in nodes if node.entity_id == e.from_node)
         n2 = next(node.name for node in nodes if node.entity_id == e.to_node)
         print(f"{n1} -> {n2}")
 
-    event_loop.run_until_complete(initialize_concept_map(cmap_id, connection_pool_provider))
+    event_loop.run_until_complete(initialize_concept_map(cmap_id))
 
     self.update_state(state="PROGRESS", meta={"progress": 100})
 
