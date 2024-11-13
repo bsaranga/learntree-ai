@@ -128,7 +128,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     }, [showLoader, cmapMetadata.id])
 
     useEffect(() => {
-        graphRef.current.d3Force('charge').strength(-150);
+        graphRef.current.d3Force('charge').strength(-180);
+        graphRef.current.d3Force('link').distance((l: any) => {
+            const len = 8;
+            const scaling_factor = 0.3;
+            const power = 1.78;
+            const min_text_len = 10;
+            return len + scaling_factor * Math.pow(l.target.name.length < min_text_len ? min_text_len : l.target.name.length, power);
+        });
     }, [])
 
     console.log('graph view rendered')
@@ -143,6 +150,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                     height={document.body.clientHeight - 58} 
                     graphData={{ nodes: nodes, links: edges}}
                     nodeCanvasObject={nodeCanvasCustomizer}
+                    onNodeClick={(node: any) => {console.log(node.data)}}
+                    d3VelocityDecay={0.44}
+                    linkCurvature={l => {
+                        if (l.target.data.outgoing > 5)
+                            return 0.2;
+                        else return 0;
+                    }}
                 />
             </div>
         </div>

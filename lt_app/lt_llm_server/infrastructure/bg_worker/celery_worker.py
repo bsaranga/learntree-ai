@@ -81,6 +81,7 @@ async def close_global_async_connection_pool_provider():
     global async_connection_pool_provider
     if async_connection_pool_provider is not None:
         await async_connection_pool_provider.close()
+        AsyncConnectionPoolProvider.destroy_instance()
 
 @worker_process_init.connect
 def on_worker_process_init(**kwargs):

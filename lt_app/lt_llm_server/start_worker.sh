@@ -1,1 +1,1 @@
-celery -A infrastructure.bg_worker.celery_worker worker -l INFO
+celery -A infrastructure.bg_worker.celery_worker worker -l INFO --concurrency=2
