@@ -15,45 +15,6 @@ class AuditLogRepository():
         self.pool_provider = AsyncConnectionPoolProvider._instance
         self.sync_pool_provider = SyncConnectionPoolProvider._instance
 
-    def save_auditlog_sync(self, user_id: str, auditlog: AuditLog) -> AuditLog:
-        """Saves audit log"""
-
-        if self.sync_pool_provider is None:
-            raise RuntimeError("Connection pool provider is not initialized")
-
-        try:
-            connection = self.sync_pool_provider.get_connection()
-            with connection.cursor() as cur:
-                cur.execute(
-                    """insert into \"audit_log\" (\
-                    \"audit_log_id\", \
-                    \"fk_user_id\", \
-                    \"input_tokens\", \
-                    \"llm_run_id\", \
-                    \"model\", \
-                    \"output_tokens\", \
-                    \"system_fingerprint\", \
-                    \"created_at\") values \
-                    (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                    (
-                        auditlog.entity_id,
-                        user_id,
-                        auditlog.input_tokens,
-                        auditlog.llm_run_id,
-                        auditlog.model_name,
-                        auditlog.output_tokens,
-                        auditlog.system_fingerprint,
-                        auditlog.created_at
-                    )
-                )
-                connection.commit()
-        except Error as e:
-            connection.rollback()
-            logging.error("An error occurred: %s", e)
-            raise RuntimeError("An error occurred while saving audit log") from e
-        finally:
-            self.sync_pool_provider.put_connection(connection)
-
     async def save_auditlog(self, user_id: str, auditlog: AuditLog) -> AuditLog:
         """Saves audit log"""
         async with self.pool_provider.get_connection() as conn:

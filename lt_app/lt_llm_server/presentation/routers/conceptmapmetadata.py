@@ -144,7 +144,7 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str, cmap_repo: Concep
                 else:
                     yield f"{{\"progress\": \"{0}\", \"message\": \"task_not_started\"}}\n"
                     break
-                await asyncio.sleep(0.25)
+                await asyncio.sleep(0.01)
 
         return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
 

@@ -59,6 +59,7 @@ async def insert_nodes(nodes: List[Node]) -> None:
                     VALUES (%s, %s, %s, %s)""",
                     node_list_to_str_tuple_list(nodes)
                 )
+                await conn.commit()
         except Error as e:
             logging.error("An error occurred during node insertion: %s", e)
             await conn.rollback()
@@ -126,6 +127,8 @@ def initialize_cmap_background(
             "selected_seed_topic": seed_topic
         } for seed_topic in seed_topics
     ]
+
+    self.update_state(state="PROGRESS", meta={"progress": 30})
 
     result = initializer_chain.batch(invoke_args)
 

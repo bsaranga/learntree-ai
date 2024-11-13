@@ -39,7 +39,7 @@ function nodeCanvasCustomizer(
     ctx.fillStyle = "#000";
     const fontSize = 8;
     ctx.textAlign = "center";
-    ctx.textBaseline = node.outgoing == 0 ? "ideographic" : 'hanging';
+    ctx.textBaseline = node.data.outgoing == 0 ? "ideographic" : 'hanging';
     ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number) - 2);
 }
 
@@ -50,6 +50,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
 
     const [progress, setProgress] = useState(0)
     const [showLoader, setShowLoader] = useState(progress < 100)
+
+    const graphRef = useRef<any>(null)
 
     // Progress reporting
     useEffect(() => {
@@ -124,13 +126,19 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             })()
         }
     }, [showLoader, cmapMetadata.id])
+
+    useEffect(() => {
+        graphRef.current.d3Force('charge').strength(-150);
+    }, [])
+
     console.log('graph view rendered')
     return (
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
             <div className="">
-                <ForceGraph2D 
+                <ForceGraph2D
+                    ref={graphRef}
                     width={document.body.clientWidth - 4} 
                     height={document.body.clientHeight - 58} 
                     graphData={{ nodes: nodes, links: edges}}
