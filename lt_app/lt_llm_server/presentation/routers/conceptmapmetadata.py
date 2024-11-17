@@ -4,18 +4,24 @@ All the routes related to Concept Map Metadata are defined here.
 """
 import asyncio
 from typing import Annotated, List
-from celery.result import AsyncResult
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
-from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
-from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
-from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
+from infrastructure.redis.redis_manager import RedisManager
 from core.entities.conceptmapmetadata import ConceptMapMetadata
-from infrastructure.bg_worker.tasks import initialize_cmap_background
 from presentation.utils.headers import CommonHeaders
+from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
+from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
+from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
+from application.services.cmap_service import initialize_cmap_background
 
 conceptmapmetadata_router = APIRouter()
+
+async def initialize_cmap_key(cmap_id: str):
+    """
+    Initialize cache key
+    """
+    await RedisManager.get_client().set(cmap_id, 0, ex=120)
 
 @conceptmapmetadata_router.post("/cmapmetadata", tags=["Concept Map Metadata"])
 async def create(
@@ -49,7 +55,10 @@ async def create(
 
         await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
 
-        bg_task = initialize_cmap_background.apply_async(args = [
+        await initialize_cmap_key(conceptmapmetadata.entity_id)
+
+        asyncio.create_task(
+            initialize_cmap_background(
                 model,
                 user_id,
                 conceptmapmetadata.entity_id,
@@ -57,8 +66,7 @@ async def create(
                 conceptmapmetadata.prompt,
                 conceptmapmetadata.name,
                 conceptmapmetadata.field
-            ],
-            task_id=conceptmapmetadata.entity_id
+            )
         )
 
         return JSONResponse({ "id": conceptmapmetadata.entity_id }, status_code=201)
@@ -133,17 +141,16 @@ async def get_conceptmap_metadata_progress_by_id(cmap_id: str, cmap_repo: Concep
         async def progress_streamer(cmap_id: str):
             progress = 0
             while progress <= 100:
-                result = AsyncResult(id=cmap_id)
-                if result.info is not None:
-                    if result.state == "PROGRESS":
-                        progress = int(AsyncResult(id=cmap_id).info.get("progress", 0))
-                        yield f"{{\"progress\": \"{progress}\"}}\n"
-                    if result.state == "SUCCESS":
-                        yield f"{{\"progress\": \"{100}\", \"message\": \"task_completed\"}}\n"
-                        break
-                else:
+                val = (await RedisManager.get_client().get(cmap_id)).decode("utf-8")
+                print(f'Progress: {val}')
+                if val is None:
                     yield f"{{\"progress\": \"{0}\", \"message\": \"task_not_started\"}}\n"
                     break
+                elif val == "100":
+                    yield f"{{\"progress\": \"{val}\", \"message\": \"task_completed\"}}\n"
+                    break
+                else:
+                    yield f"{{\"progress\": \"{val}\"}}\n"
                 await asyncio.sleep(0.01)
 
         return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")

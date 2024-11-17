@@ -3,17 +3,15 @@ This module contains the Celery tasks that are used to perform background work.
 """
 # pylint: disable=protected-access
 import json
-import asyncio
 import logging
 from typing import List, Tuple
-from celery import Task
 from psycopg import Error
 from application.providers.chains.graph import get_cmap_initializer_chain
 from application.services.graph_service import get_graph_from_dict
 from core.entities.edge import Edge
 from core.entities.node import Node
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
-from .celery_worker import app
+from infrastructure.redis.redis_manager import RedisManager
 
 async def initialize_concept_map(cmap_id: str) -> None:
     """
@@ -96,9 +94,11 @@ def set_outgoing_incoming_count(nodes: List[Node], edges: List[Edge]) -> None:
             "incoming": incoming
         })
 
-@app.task(bind=True)
-def initialize_cmap_background(
-        self: Task,
+async def set_progress(task_id: str, progress: int) -> None:
+    """Sets the progress of a task"""
+    await RedisManager.get_client().set(task_id, progress, xx=True, ex=60)
+
+async def initialize_cmap_background(
         model: str,
         user_id: str,
         cmap_id: str,
@@ -109,12 +109,11 @@ def initialize_cmap_background(
     ):
     """Sets task progres in bg"""
 
-    self.update_state(state="PROGRESS", meta={"progress": 0})
+    await set_progress(cmap_id, 0)
 
-    event_loop = asyncio.get_event_loop()
     initializer_chain = get_cmap_initializer_chain(model, user_id)
 
-    self.update_state(state="PROGRESS", meta={"progress": 25})
+    await set_progress(cmap_id, 10)
 
     invoke_args = [
         {
@@ -127,11 +126,11 @@ def initialize_cmap_background(
         } for seed_topic in seed_topics
     ]
 
-    self.update_state(state="PROGRESS", meta={"progress": 30})
+    await set_progress(cmap_id, 35)
 
     result = initializer_chain.batch(invoke_args)
 
-    self.update_state(state="PROGRESS", meta={"progress": 50})
+    await set_progress(cmap_id, 40)
 
     topic_map = {seed_topic: res for seed_topic, res in zip(seed_topics, result)}
 
@@ -139,15 +138,15 @@ def initialize_cmap_background(
 
     set_outgoing_incoming_count(nodes, edges)
 
-    self.update_state(state="PROGRESS", meta={"progress": 60})
+    await set_progress(cmap_id, 60)
 
-    event_loop.run_until_complete(insert_nodes(nodes))
+    await insert_nodes(nodes)
 
-    self.update_state(state="PROGRESS", meta={"progress": 78})
+    await set_progress(cmap_id, 80)
 
-    event_loop.run_until_complete(insert_edges(edges))
+    await insert_edges(edges)
 
-    self.update_state(state="PROGRESS", meta={"progress": 85})
+    await set_progress(cmap_id, 90)
 
     # log the node relationships
     for e in edges:
@@ -155,8 +154,8 @@ def initialize_cmap_background(
         n2 = next(node.name for node in nodes if node.entity_id == e.to_node)
         print(f"{n1} -> {n2}")
 
-    event_loop.run_until_complete(initialize_concept_map(cmap_id))
+    await initialize_concept_map(cmap_id)
 
-    self.update_state(state="PROGRESS", meta={"progress": 100})
+    await set_progress(cmap_id, 100)
 
     return "TASK DONE"
