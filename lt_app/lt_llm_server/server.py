@@ -73,4 +73,4 @@ app.include_router(graph.graph_router)
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="localhost", port=8000)
+    uvicorn.run("server:app", host="localhost", port=8000)
