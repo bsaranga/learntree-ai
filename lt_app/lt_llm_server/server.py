@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from application.services.memcache_service import MemCacheService
+from infrastructure.redis.redis_manager import RedisManager
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
@@ -21,7 +22,14 @@ async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
 
     memcache_service = MemCacheService()
     await memcache_service.initialize_model_pricing_cache()
+    redis_manager = RedisManager("redis://localhost:6379/0")
+    await redis_manager.get_client().set("Status", "OK")
+    #------------------------------------------------------
     yield
+    #------------------------------------------------------
+    await redis_manager.get_client().flushall()
+    await redis_manager.get_client().aclose()
+    await redis_manager.close()
     await pool_provider.close()
     AsyncConnectionPoolProvider.destroy_instance()
 
