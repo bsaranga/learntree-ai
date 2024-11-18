@@ -2,12 +2,14 @@
 This module contains the Celery tasks that are used to perform background work.
 """
 # pylint: disable=protected-access
+import asyncio
 import json
 import logging
 from typing import List, Tuple
 from psycopg import Error
 from application.providers.chains.graph import get_cmap_initializer_chain
 from application.services.graph_service import get_graph_from_dict
+from application.services.memcache_service import MemCacheService
 from core.entities.edge import Edge
 from core.entities.node import Node
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
@@ -109,11 +111,11 @@ async def initialize_cmap_background(
     ):
     """Sets task progres in bg"""
 
-    await set_progress(cmap_id, 0)
+    MemCacheService.set_cmap_progress(cmap_id, 0)
 
     initializer_chain = get_cmap_initializer_chain(model, user_id)
 
-    await set_progress(cmap_id, 10)
+    MemCacheService.set_cmap_progress(cmap_id, 10)
 
     invoke_args = [
         {
@@ -126,11 +128,11 @@ async def initialize_cmap_background(
         } for seed_topic in seed_topics
     ]
 
-    await set_progress(cmap_id, 35)
+    MemCacheService.set_cmap_progress(cmap_id, 35)
 
     result = initializer_chain.batch(invoke_args)
 
-    await set_progress(cmap_id, 40)
+    MemCacheService.set_cmap_progress(cmap_id, 40)
 
     topic_map = {seed_topic: res for seed_topic, res in zip(seed_topics, result)}
 
@@ -138,15 +140,15 @@ async def initialize_cmap_background(
 
     set_outgoing_incoming_count(nodes, edges)
 
-    await set_progress(cmap_id, 60)
+    MemCacheService.set_cmap_progress(cmap_id, 60)
 
     await insert_nodes(nodes)
 
-    await set_progress(cmap_id, 80)
+    MemCacheService.set_cmap_progress(cmap_id, 80)
 
     await insert_edges(edges)
 
-    await set_progress(cmap_id, 90)
+    MemCacheService.set_cmap_progress(cmap_id, 90)
 
     # log the node relationships
     for e in edges:
@@ -156,6 +158,6 @@ async def initialize_cmap_background(
 
     await initialize_concept_map(cmap_id)
 
-    await set_progress(cmap_id, 100)
+    MemCacheService.set_cmap_progress(cmap_id, 100)
 
     return "TASK DONE"

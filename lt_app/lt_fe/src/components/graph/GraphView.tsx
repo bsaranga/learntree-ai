@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { neoFetchClient } from "@/lib/clientUtils"
@@ -8,42 +8,42 @@ import { toast } from "sonner"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 
-function nodeCanvasCustomizer(
-    node: any,
-    ctx: CanvasRenderingContext2D,
-    scale: number
-) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-
-    // Circle
-    const bgCircle = new Path2D();
-    const circle = new Path2D();
-    const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
-    const radius = (5 + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
-
-    circle.arc(
-        node.x as number,
-        node.y as number,
-        radius,
-        0,
-        2 * Math.PI,
-        false
-    )
-
-    ctx.fillStyle = "#E99886";
-
-    ctx.fill(circle);
-
-    // Text
-    ctx.fillStyle = "#000";
-    const fontSize = 8;
-    ctx.textAlign = "center";
-    ctx.textBaseline = node.data.outgoing == 0 ? "ideographic" : 'hanging';
-    ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number) - 2);
-}
-
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
+
+    function nodeCanvasCustomizer(
+        node: any,
+        ctx: CanvasRenderingContext2D,
+        scale: number
+    ) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+    
+        // Circle
+        const bgCircle = new Path2D();
+        const circle = new Path2D();
+        const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
+        const radius = (5 + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+    
+        circle.arc(
+            node.x as number,
+            node.y as number,
+            radius,
+            0,
+            2 * Math.PI,
+            false
+        )
+    
+        ctx.fillStyle = "#E99886";
+    
+        ctx.fill(circle);
+    
+        // Text
+        ctx.fillStyle = "#000";
+        const fontSize = 8;
+        ctx.textAlign = "center";
+        ctx.textBaseline = node.data.outgoing == 0 ? "ideographic" : 'hanging';
+        ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number) - 2);
+    }
 
     const [nodes, setNodes] = useState<INode[]>([])
     const [edges, setEdges] = useState<IEdge[]>([])
@@ -128,14 +128,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     }, [showLoader, cmapMetadata.id])
 
     useEffect(() => {
-        graphRef.current.d3Force('charge').strength(-180);
-        graphRef.current.d3Force('link').distance((l: any) => {
-            const len = 8;
-            const scaling_factor = 0.3;
-            const power = 1.78;
-            const min_text_len = 10;
-            return len + scaling_factor * Math.pow(l.target.name.length < min_text_len ? min_text_len : l.target.name.length, power);
-        });
+        if (graphRef.current != null) {
+            graphRef.current.d3Force('charge').strength(-180);
+            graphRef.current.d3Force('link').distance((l: any) => {
+                const len = 8;
+                const scaling_factor = 0.3;
+                const power = 1.78;
+                const min_text_len = 10;
+                return len + scaling_factor * Math.pow(l.target.name.length < min_text_len ? min_text_len : l.target.name.length, power);
+            });
+        }
     }, [])
 
     console.log('graph view rendered')
@@ -144,20 +146,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
             <div className="">
-                <ForceGraph2D
-                    ref={graphRef}
-                    width={document.body.clientWidth - 4} 
-                    height={document.body.clientHeight - 58} 
-                    graphData={{ nodes: nodes, links: edges}}
-                    nodeCanvasObject={nodeCanvasCustomizer}
-                    onNodeClick={(node: any) => {console.log(node.data)}}
-                    d3VelocityDecay={0.44}
-                    linkCurvature={l => {
-                        if (l.target.data.outgoing > 5)
-                            return 0.2;
-                        else return 0;
-                    }}
-                />
+                {
+                    edges.length > 0 ?
+                    <ForceGraph2D
+                        ref={graphRef}
+                        width={document.body.clientWidth - 4} 
+                        height={document.body.clientHeight - 58} 
+                        graphData={{ nodes: nodes, links: edges}}
+                        nodeCanvasObject={nodeCanvasCustomizer}
+                        onNodeClick={(node: any) => {console.log(node.data)}}
+                        d3VelocityDecay={0.44}
+                        linkCurvature={(l) => {
+                            if (nodes.find(n => n.id == l.target)?.data.outgoing > 5)
+                                return 0.2;
+                            else return 0;
+                        }}
+                    />
+                    : null
+                }
             </div>
         </div>
     )
