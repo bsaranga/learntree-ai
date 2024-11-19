@@ -32,7 +32,8 @@ async function getConceptMapMetadata(id: string): Promise<IConceptMapResponse> {
         seedTopics: cmapMetadata.seedTopics,
         description: cmapMetadata.description,
         documents: [],
-        webPages: []
+        webPages: [],
+        created_at: cmapMetadata.created_at
     }
 }
 
@@ -47,7 +48,8 @@ async function getAllConceptMapMetadata(): Promise<IConceptMapResponse[]> {
         seedTopics: cmap.seedTopics,
         description: cmap.description,
         documents: [],
-        webPages: []
+        webPages: [],
+        created_at: cmap.created_at
     }));
 }
 

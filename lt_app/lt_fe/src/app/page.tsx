@@ -18,10 +18,10 @@ export default async function Home() {
       <div id="main_container" className="mt-6 w-[90rem] flex flex-col gap-6">
         <div className="text-2xl font-medium">Concept Maps</div>
         <span><ConceptMapCreatorDialog /></span>
-        <div className="flex flex-wrap gap-4 h-full">
+        <div className="flex flex-wrap gap-4">
           {
             allConceptMapMetadata.length == 0 ? <NoData message="Create a new concept map to get started"/> : 
-            allConceptMapMetadata.map((cmap, i) => <ConceptMapCard 
+            allConceptMapMetadata.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).map((cmap, i) => <ConceptMapCard 
               key={`cmap_${i}`}
               id={cmap.id}
               name={cmap.name} 

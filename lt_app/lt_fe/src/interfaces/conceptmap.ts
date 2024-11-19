@@ -16,7 +16,8 @@ interface IConceptMapResponse extends IConceptMap {
 	id: string,
 	name: string,
 	field: string,
-	description?: string
+	description?: string,
+	created_at: string
 }
 
 interface IConceptMapFormState {
