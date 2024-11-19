@@ -2,7 +2,8 @@
 This module contains the Celery tasks that are used to perform background work.
 """
 # pylint: disable=protected-access
-import asyncio
+import threading
+import time
 import json
 import logging
 from typing import List, Tuple
@@ -13,7 +14,6 @@ from application.services.memcache_service import MemCacheService
 from core.entities.edge import Edge
 from core.entities.node import Node
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
-from infrastructure.redis.redis_manager import RedisManager
 
 async def initialize_concept_map(cmap_id: str) -> None:
     """
@@ -96,10 +96,6 @@ def set_outgoing_incoming_count(nodes: List[Node], edges: List[Edge]) -> None:
             "incoming": incoming
         })
 
-async def set_progress(task_id: str, progress: int) -> None:
-    """Sets the progress of a task"""
-    await RedisManager.get_client().set(task_id, progress, xx=True, ex=60)
-
 async def initialize_cmap_background(
         model: str,
         user_id: str,
@@ -111,11 +107,22 @@ async def initialize_cmap_background(
     ):
     """Sets task progres in bg"""
 
+    stop_event = threading.Event()
+
+    def pseudo_inc():
+        for i in range(50):
+            if stop_event.is_set():
+                break
+            MemCacheService.set_cmap_progress(cmap_id, i)
+            time.sleep(0.1)
+        print("cleaning pseudo incrementer thread")
+
+    t = threading.Thread(target=pseudo_inc)
+    t.start()
+
     MemCacheService.set_cmap_progress(cmap_id, 0)
 
     initializer_chain = get_cmap_initializer_chain(model, user_id)
-
-    MemCacheService.set_cmap_progress(cmap_id, 10)
 
     invoke_args = [
         {
@@ -128,11 +135,7 @@ async def initialize_cmap_background(
         } for seed_topic in seed_topics
     ]
 
-    MemCacheService.set_cmap_progress(cmap_id, 35)
-
     result = initializer_chain.batch(invoke_args)
-
-    MemCacheService.set_cmap_progress(cmap_id, 40)
 
     topic_map = {seed_topic: res for seed_topic, res in zip(seed_topics, result)}
 
@@ -140,15 +143,9 @@ async def initialize_cmap_background(
 
     set_outgoing_incoming_count(nodes, edges)
 
-    MemCacheService.set_cmap_progress(cmap_id, 60)
-
     await insert_nodes(nodes)
 
-    MemCacheService.set_cmap_progress(cmap_id, 80)
-
     await insert_edges(edges)
-
-    MemCacheService.set_cmap_progress(cmap_id, 90)
 
     # log the node relationships
     for e in edges:
@@ -158,6 +155,8 @@ async def initialize_cmap_background(
 
     await initialize_concept_map(cmap_id)
 
-    MemCacheService.set_cmap_progress(cmap_id, 100)
+    # cleanup the pseudo incrementer thread
+    stop_event.set()
+    t.join()
 
-    return "TASK DONE"
+    MemCacheService.set_cmap_progress(cmap_id, 100)
