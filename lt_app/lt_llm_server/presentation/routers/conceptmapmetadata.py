@@ -105,7 +105,8 @@ async def get(
             field=cmap.field,
             seedTopics=cmap.seed_topics,
             prompt=cmap.prompt,
-            description=cmap.description
+            description=cmap.description,
+            created_at=cmap.created_at.strftime("%Y-%m-%dT%H:%M:%S.%fZ")  # ISO 8601 format
         ) for cmap in cmaps]
 
         return cmaps_dto
@@ -130,7 +131,8 @@ async def get_conceptmap_metadata_by_id(
                 field=cmap.field,
                 seedTopics=cmap.seed_topics,
                 prompt=cmap.prompt,
-                description=cmap.description
+                description=cmap.description,
+                created_at=cmap.created_at.strftime("%Y-%m-%dT%H:%M:%S.%fZ")  # ISO 8601 format
             )
 
             return cmap_dto

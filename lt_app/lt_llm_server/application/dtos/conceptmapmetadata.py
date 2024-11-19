@@ -23,3 +23,4 @@ class ConceptMapMetadataResponseDTO(BaseModel):
     seedTopics: List[str]
     prompt: str
     description: str
+    created_at: str

@@ -6,11 +6,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from application.services.memcache_service import MemCacheService
 from infrastructure.redis.redis_manager import RedisManager
+from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
 from presentation.routers import classifier, graph, identity, prevalidation, profile, conceptmapmetadata, user
-from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 @asynccontextmanager
 async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
