@@ -1,7 +1,9 @@
 'use client'
 
-import { CircleArrowRight } from "lucide-react";
+import { neoFetchClient } from "@/lib/clientUtils";
+import { XIcon as CloseIcon } from "lucide-react";
 import { useRouter } from "next/navigation"
+import { MouseEvent } from "react";
 
 export default function ConceptMapCard({
     id,
@@ -21,19 +23,34 @@ export default function ConceptMapCard({
       
       const router = useRouter();
       
-      function handleClick(cmapId: string) {
+      function handleClick(cmapId: string, event: MouseEvent) {
+        event.preventDefault();
+        event.stopPropagation();
         router.push(`/graph/${cmapId}`);
       }
 
+      function handleDelete(cmapId: string, event: MouseEvent) {
+        event.preventDefault();
+        event.stopPropagation();
+        console.log('delete', cmapId);
+        neoFetchClient(`/cmapmetadata/${cmapId}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        }).then(() => {
+          router.refresh();
+        });
+      }
+
+
     return (
-      <div key={key} className="hover:-translate-y-[2px] hover:border-slate-200 transition-all duration-200 shadow-lg w-[430px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
+      <div id="outer_card" key={key} className="group hover:-translate-y-[2px] hover:border-slate-200 transition-all duration-200 shadow-lg w-[430px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
         <div id="upper-section">
           <div id="top-row" className="flex justify-between items-center">
-            <div className="flex flex-col">
-              <div className="text-xs">{field}</div>
-              <div className="text-sm font-medium overflow-hidden text-nowrap text-ellipsis">{name}</div>
+            <div className="group/title flex flex-col hover:cursor-pointer" onClick={(event) => handleClick(id, event)}>
+              <div className="group-hover/title:bg-blue-50 w-fit px-1 text-xs">{field}</div>
+              <div className="group-hover/title:bg-blue-100 px-1 text-sm font-medium overflow-hidden text-nowrap text-ellipsis">{name}</div>
             </div>
-            <CircleArrowRight onClick={() => handleClick(id)} className="text-slate-500 hover:text-blue-600 hover:cursor-pointer"/>
+            <CloseIcon size={18} onClick={(event) => handleDelete(id, event)} className="opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-300 text-slate-500 hover:text-red-600 hover:cursor-pointer"/>
           </div>
           <div className="text-sm mt-4 h-[80px] overflow-y-auto">{description}</div>
         </div>
