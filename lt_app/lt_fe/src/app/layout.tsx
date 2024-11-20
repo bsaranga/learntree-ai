@@ -1,11 +1,11 @@
 import "./globals.css";
-import { Noto_Sans_Display  } from "next/font/google";
+import { Inter  } from "next/font/google";
 import { cn } from "@/lib/utils";
 import Script from "next/script";
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
 
-const mainFont = Noto_Sans_Display({ subsets: ["latin"], variable: "--font-inter" });
+const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "LearnTree AI",

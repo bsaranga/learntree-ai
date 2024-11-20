@@ -15,6 +15,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx: CanvasRenderingContext2D,
         scale: number
     ) {
+        let fontSize = 10;
+        let textY = 0;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         const defaultRadius = 3;
@@ -37,28 +39,31 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
             ctx.fillStyle = "#f05e77";
+            textY = 10;
         }
         else if (node.data.incoming == 1 && node.data.outgoing == 1) {
             // SHARED NODES
+            fontSize = 12;
             ctx.fillStyle = "#c6b7d5";
         } else if (node.data.outgoing > node.data.incoming) {
             // HUBS
+            fontSize = 14;
             ctx.fillStyle = "#f4c6ba";
         } else if (node.data.incoming > node.data.outgoing) {
             // SINKS
             ctx.fillStyle = "#343783"
+            fontSize = 12;
         }
     
         ctx.fill(circle);
     
         // Text
+        ctx.font = `${fontSize}px Arial`;
         ctx.fillStyle = "#000";
-        const fontSize = 8;
         ctx.textAlign = "center";
         ctx.textRendering = 'optimizeLegibility';
         ctx.textBaseline = 'middle';
-        const notAHub = !(node.data.outgoing > node.data.incoming);
-        ctx.fillText(`${(node as INode).name}`, node.x as number, notAHub ? (node.y as number + 10) : (node.y as number));
+        ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number + textY));
     }
 
     const [nodes, setNodes] = useState<INode[]>([])
