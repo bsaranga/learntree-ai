@@ -40,7 +40,7 @@ export default function ConceptMapCard({
 
 
     return (
-      <div id="outer_card" key={key} className="group hover:-translate-y-[2px] hover:border-slate-200 transition-all duration-200 shadow-lg w-[430px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
+      <div id="outer_card" key={key} className="group hover:-translate-y-[2px] hover:border-slate-200 transition-all duration-200 shadow-lg w-[420px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
         <div id="upper-section">
           <div id="top-row" className="flex justify-between items-center">
             <div className="group/title flex flex-col hover:cursor-pointer" onClick={(event) => handleClick(id, event)}>

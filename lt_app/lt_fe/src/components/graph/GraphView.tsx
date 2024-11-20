@@ -38,7 +38,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
-            ctx.fillStyle = "#3A6D8C";
+            ctx.fillStyle = "#86DCD9";
             textY = 10;
         }
         else if (node.data.incoming == 1 && node.data.outgoing == 1) {

@@ -171,6 +171,7 @@ export function ConceptMapCreatorDialog() {
 		event.preventDefault();
 		setValidating(true);
 		const conceptMapMetadata = getConceptMapMetadata(form);
+		toast.info('Validating');
 		prevalidate(conceptMapMetadata).then(res => {
 			if (res.validation_state === 'false') {
 				toast.error(res.message);
