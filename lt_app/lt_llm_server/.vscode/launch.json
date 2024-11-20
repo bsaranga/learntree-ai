@@ -15,7 +15,8 @@
                 "--port",
                 "8000" // Change this to your desired port number
             ],
-            "jinja": false
-        }
+            "jinja": false,
+            "justMyCode": false
+        },
     ]
 }

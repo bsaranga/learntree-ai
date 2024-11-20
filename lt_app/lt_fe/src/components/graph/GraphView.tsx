@@ -17,13 +17,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     ) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
+        const defaultRadius = 3;
     
         // Circle
         const bgCircle = new Path2D();
         const circle = new Path2D();
         const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
-        const radius = (5 + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
-    
+        const radius = (defaultRadius + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+
         circle.arc(
             node.x as number,
             node.y as number,
@@ -32,8 +33,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             2 * Math.PI,
             false
         )
-    
-        ctx.fillStyle = "#E99886";
+        
+        if (node.data.outgoing == 0) {
+            // LEAF NODES
+            ctx.fillStyle = "#f05e77";
+        }
+        else if (node.data.incoming == 1 && node.data.outgoing == 1) {
+            // SHARED NODES
+            ctx.fillStyle = "#c6b7d5";
+        } else if (node.data.outgoing > node.data.incoming) {
+            // HUBS
+            ctx.fillStyle = "#f4c6ba";
+        } else if (node.data.incoming > node.data.outgoing) {
+            // SINKS
+            ctx.fillStyle = "#343783"
+        }
+        else {
+            ctx.fillStyle = "#d06188";
+        }
     
         ctx.fill(circle);
     
@@ -60,7 +77,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         (async () => {
             try {
                 const response = await neoFetchClient(`/cmapmetadata/${cmapMetadata.id}/progress`, { signal: progressController.signal })
-                for await (const progress of response.body!) {
+                for await (const progress of (response.body as any)) {
                     if (progressController.signal.aborted) {
                         break;
                     }
@@ -129,16 +146,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
 
     useEffect(() => {
         if (graphRef.current != null) {
-            graphRef.current.d3Force('charge').strength(-180);
+            graphRef.current.d3Force('charge').strength(-80);
             graphRef.current.d3Force('link').distance((l: any) => {
-                const len = 8;
+                const len = 5;
                 const scaling_factor = 0.3;
-                const power = 1.78;
+                const power = 2;
                 const min_text_len = 10;
                 return len + scaling_factor * Math.pow(l.target.name.length < min_text_len ? min_text_len : l.target.name.length, power);
             });
         }
-    }, [])
+    }, [nodes, edges])
 
     console.log('graph view rendered')
     return (
@@ -157,9 +174,22 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
                         linkCurvature={(l) => {
-                            if (nodes.find(n => n.id == l.target)?.data.outgoing > 5)
-                                return 0.2;
-                            else return 0;
+                            let min = 0;
+                            let max = 1;
+                            const scale = 0.00025;
+
+                            if (Object.hasOwn(l, 'target')) {
+                                const txtPow = scale * Math.pow(new String(l.target.name).length, 2);
+                                min = Math.min(min, txtPow);
+                                max = Math.max(max, txtPow);
+                                if (min == max) {
+                                    return 0;
+                                } else {
+                                    return (txtPow - min) / (max - min);
+                                }
+                            }
+
+                            return 0
                         }}
                     />
                     : null

@@ -33,10 +33,7 @@ export default function ConceptMapCard({
         event.preventDefault();
         event.stopPropagation();
         console.log('delete', cmapId);
-        neoFetchClient(`/cmapmetadata/${cmapId}`, {
-          method: 'DELETE',
-          credentials: 'include'
-        }).then(() => {
+        neoFetchClient(`/cmapmetadata/${cmapId}`, { method: 'DELETE' }).then(() => {
           router.refresh();
         });
       }
