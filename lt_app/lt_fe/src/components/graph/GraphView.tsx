@@ -38,20 +38,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
-            ctx.fillStyle = "#f05e77";
+            ctx.fillStyle = "#3A6D8C";
             textY = 10;
         }
         else if (node.data.incoming == 1 && node.data.outgoing == 1) {
             // SHARED NODES
             fontSize = 12;
-            ctx.fillStyle = "#c6b7d5";
+            ctx.fillStyle = "#6A9AB0";
         } else if (node.data.outgoing > node.data.incoming) {
             // HUBS
             fontSize = 14;
-            ctx.fillStyle = "#f4c6ba";
+            ctx.fillStyle = "#F59D8E";
         } else if (node.data.incoming > node.data.outgoing) {
             // SINKS
-            ctx.fillStyle = "#343783"
+            ctx.fillStyle = "#DC99F5"
             fontSize = 12;
         }
     
@@ -59,7 +59,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     
         // Text
         ctx.font = `${fontSize}px Arial`;
-        ctx.fillStyle = "#000";
+        ctx.fillStyle = "#242424";
         ctx.textAlign = "center";
         ctx.textRendering = 'optimizeLegibility';
         ctx.textBaseline = 'middle';
@@ -168,7 +168,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
-            <div className="">
+            <div className="bg-[#ffffff]">
                 {
                     edges.length > 0 ?
                     <ForceGraph2D
@@ -179,6 +179,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
+                        nodeRelSize={14}
+                        linkColor={l => '#D8D8D8'}
                         linkCurvature={(l) => {
                             let min = 0;
                             let max = 1;

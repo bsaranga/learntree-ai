@@ -23,23 +23,21 @@ def get_cmap_initializer_chain(model: str, user_id: str):
 
     ```json
     [
-        "topic1",
-        "topic2"
+        "topic 1",
+        "topic 2"
         ...
     ]
     ```
     Optionally, if the new topic relates to a seed topic from the list above, append that seed topic after a colon
     ```json
     [
-        "topic1:seed_topic",
-        "topic2:seed_topic"
+        "topic 1:seed topic",
+        "topic 2:seed topic"
         ...
     ]
     ```
 
-    Additionally, follow these formatting rules:
-    1. Each topic should be a string without special characters. Numbers and hyphens are allowed.
-    2. Each topic should be lowercase.
+    Use normal english capitalization. Don't leave a space between the colon and topics during separation.
     """
 
     prompt = ChatPromptTemplate.from_messages([

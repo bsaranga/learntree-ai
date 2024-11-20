@@ -49,11 +49,11 @@ export default function ConceptMapCard({
             </div>
             <CloseIcon size={18} onClick={(event) => handleDelete(id, event)} className="opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-300 text-slate-500 hover:text-red-600 hover:cursor-pointer"/>
           </div>
-          <div className="text-sm mt-4 h-[80px] overflow-y-auto">{description}</div>
+          <div className="text-[0.75rem] mt-2 px-1 h-[80px] overflow-y-auto">{description}</div>
         </div>
         {/*--------------------------------------------------------------*/}
         <div id="lower-section">
-          <div className="mt-4 flex flex-wrap gap-1">
+          <div className="mt-4 px-1 flex flex-wrap gap-1">
             {
               seedTopics.map((topic, index) => (
                 <span key={index} className="bg-gray-200 text-xs px-2 py-1 rounded-sm">{topic}</span>

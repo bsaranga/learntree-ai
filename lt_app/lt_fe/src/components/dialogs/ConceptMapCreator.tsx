@@ -72,24 +72,26 @@ const initialFormState: IConceptMapFormState = {
 function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 	switch (action.type) {
 		case "seedtopic:change":
-			const preValidation = /^(?![,\s]+$)[^0-9!@#\$%\^\&*\)\(+=._\\<>?\/:;\"\'\{\[\}\]\|]+$/;
-			const unifiedValidation = /^(?![,\s]+$)(?=^[^0-9!@#\$%\^\&*\)\(+=._\\<>?\/:;\"\'\{\[\}\]\|]+$)(?!-)(?!.*--)(?!.*-.*-.*-)(?!.*-\s*$)(?!.*\s-)(?!.*\s--)[\w-]+(?<!-)$/;
+			
+			const preValidation = /^(?!.*:)[A-Za-z][\s\S]*$/;
 
 			if (preValidation.test(action.payload)) {
-				const trigger = /\b\w+[,\s]$/;
-				draft.seedTopicEntry.value = action.payload;
-				const seedTopic = action.payload.toLowerCase();
+				draft.seedTopics.errorMessage = "";
 
-				if (!unifiedValidation.test(seedTopic)) {
-					draft.seedTopics.errorMessage = "Invalid seed topic, no leading or trailing dashes permitted";
-				} else draft.seedTopics.errorMessage = "";
+				const trigger = /\b\w+,$/;
+				draft.seedTopicEntry.value = action.payload;
+				const seedTopic = action.payload;
 
 				if (trigger.test(seedTopic)) {
 					draft.seedTopics.value.push(seedTopic.split(seedTopic[seedTopic.length - 1])[0]);
 					draft.seedTopicEntry.value = "";
 					draft.seedTopics.errorMessage = "";
 				}
-			} else if (action.payload == "") draft.seedTopicEntry.value = "";
+			} else if (action.payload == "") {
+				draft.seedTopicEntry.value = "";
+			} else {
+				draft.seedTopics.errorMessage = "No leading spaces, numbers, or special characters allowed";
+			}
 			break;
 		case "seedtopic:blur":
 			if (draft.seedTopics.value.length == 0) {
