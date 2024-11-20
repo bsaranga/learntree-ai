@@ -13,14 +13,14 @@ def get_cmap_initializer_chain(model: str, user_id: str):
     llm = get_openai_gpt_model(model, user_id, temperature=0.85)
 
     user_template = """\
-    You're an expert mentor of {field_of_study} and related fields of science.\
-    A student has the following intent to learn: {guiding_prompt}.\n\
-    A student has collected the following seed topics: {seed_topics}.\n\
-    The student wants to create a concept map named "{name_of_concept_map}".\n\
+    You're an expert mentor of {field_of_study} and related fields of science.
+    A student has the following intent to learn: {guiding_prompt}. Consider it as our big picture when generating related topics.
+    A student has collected the following seed topics: {seed_topics}.
+    The student wants to create a concept map named "{name_of_concept_map}".
     
-    For the topic of {selected_seed_topic}, list {num} other related topics that fit \
-    the following JSON schema:
-
+    For the topic of {selected_seed_topic}, list {num} other closely related topics, \
+    that also has close ties with one of {seed_topics}\
+    The topics should fit the following JSON schema:
     ```json
     [
         "topic 1",
