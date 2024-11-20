@@ -34,7 +34,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             false
         )
         
-        if (node.data.outgoing == 0) {
+        if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
             ctx.fillStyle = "#f05e77";
         }
@@ -48,9 +48,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             // SINKS
             ctx.fillStyle = "#343783"
         }
-        else {
-            ctx.fillStyle = "#d06188";
-        }
     
         ctx.fill(circle);
     
@@ -58,8 +55,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.fillStyle = "#000";
         const fontSize = 8;
         ctx.textAlign = "center";
-        ctx.textBaseline = node.data.outgoing == 0 ? "ideographic" : 'hanging';
-        ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number) - 2);
+        ctx.textRendering = 'optimizeLegibility';
+        ctx.textBaseline = 'middle';
+        const notAHub = !(node.data.outgoing > node.data.incoming);
+        ctx.fillText(`${(node as INode).name}`, node.x as number, notAHub ? (node.y as number + 20) : (node.y as number));
     }
 
     const [nodes, setNodes] = useState<INode[]>([])
@@ -173,10 +172,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
+                        linkDirectionalArrowLength={10}
+                        linkDirectionalArrowRelPos={1}
                         linkCurvature={(l) => {
                             let min = 0;
                             let max = 1;
-                            const scale = 0.00025;
+                            const scale = 0.00020;
 
                             if (Object.hasOwn(l, 'target')) {
                                 const txtPow = scale * Math.pow(new String(l.target.name).length, 2);
