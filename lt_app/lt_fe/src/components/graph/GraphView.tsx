@@ -172,8 +172,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
-                        linkDirectionalArrowLength={10}
-                        linkDirectionalArrowRelPos={1}
+                        linkDirectionalArrowLength={5}
+                        linkDirectionalArrowRelPos={0.7}
                         linkCurvature={(l) => {
                             let min = 0;
                             let max = 1;
