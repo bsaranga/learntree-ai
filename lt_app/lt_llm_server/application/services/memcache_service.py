@@ -1,3 +1,4 @@
+#pylint: disable=line-too-long
 """
 MemCacheService class
 """
@@ -74,18 +75,16 @@ class MemCacheService():
         """
         Check if the cmap has progress in the cache.
         """
-        for cmap in MemCacheService.instance.reg.cmap_progress_registry:
-            if cmap.cmap_id == cmap_id:
-                return True
-        return False
+        return any(
+            cmap.cmap_id == cmap_id for cmap in MemCacheService.instance.reg.cmap_progress_registry
+        )
 
     @staticmethod
     def remove_cmap_progress(cmap_id: str):
         """
         Remove the cmap progress from the cache.
         """
-        for i, cmap in enumerate(MemCacheService.instance.reg.cmap_progress_registry):
-            if cmap.cmap_id == cmap_id:
-                MemCacheService.instance.reg.cmap_progress_registry.pop(i)
-                break
-        return None
+        MemCacheService.instance.reg.cmap_progress_registry = [
+            cmap for cmap in MemCacheService.instance.reg.cmap_progress_registry if cmap.cmap_id != cmap_id
+        ]
+        logging.log(logging.INFO, "Evicted cache on cmap_id: %s", cmap_id)

@@ -32,3 +32,9 @@ class CommonUtilityTests(unittest.TestCase):
         path: str = "/user?email=bsaranga@gmail.com"
         pattern: str = r"/user(\?.*)?"
         self.assertTrue(url_path_matcher(path, pattern))
+
+    def test_fixed_url_with_any_path_and_param(self):
+        """Match URL paths with regex patterns"""
+        path: str = "/dev/memcache"
+        pattern: str = r"/dev(/[\w]+)?(\?.*)?"
+        self.assertTrue(url_path_matcher(path, pattern))

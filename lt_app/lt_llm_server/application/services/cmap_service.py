@@ -115,6 +115,18 @@ async def initialize_cmap_background(
                 break
             MemCacheService.set_cmap_progress(cmap_id, i)
             time.sleep(0.1)
+
+        for i in range(51, 79):
+            if stop_event.is_set():
+                break
+            MemCacheService.set_cmap_progress(cmap_id, i)
+            time.sleep(0.5)
+
+        for i in range(80, 100):
+            if stop_event.is_set():
+                break
+            MemCacheService.set_cmap_progress(cmap_id, i)
+            time.sleep(1)
         print("cleaning pseudo incrementer thread")
 
     t = threading.Thread(target=pseudo_inc)
@@ -160,3 +172,5 @@ async def initialize_cmap_background(
     t.join()
 
     MemCacheService.set_cmap_progress(cmap_id, 100)
+    eviction_timer = threading.Timer(5, MemCacheService.remove_cmap_progress, args=(cmap_id,))
+    eviction_timer.start()

@@ -13,7 +13,7 @@ async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> 
                 prompt: metadata.prompt,
             }),
             headers: {
-                'GenAIModel': GenAIModel.GPT4o2024_08_06,
+                'GenAIModel': GenAIModel.GPT4o,
             },
         })
     ).json();

@@ -58,7 +58,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.textRendering = 'optimizeLegibility';
         ctx.textBaseline = 'middle';
         const notAHub = !(node.data.outgoing > node.data.incoming);
-        ctx.fillText(`${(node as INode).name}`, node.x as number, notAHub ? (node.y as number + 20) : (node.y as number));
+        ctx.fillText(`${(node as INode).name}`, node.x as number, notAHub ? (node.y as number + 10) : (node.y as number));
     }
 
     const [nodes, setNodes] = useState<INode[]>([])
@@ -143,6 +143,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         }
     }, [showLoader, cmapMetadata.id])
 
+    // Graph configuration
     useEffect(() => {
         if (graphRef.current != null) {
             graphRef.current.d3Force('charge').strength(-80);
@@ -150,8 +151,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                 const len = 5;
                 const scaling_factor = 0.3;
                 const power = 2;
-                const min_text_len = 10;
-                return len + scaling_factor * Math.pow(l.target.name.length < min_text_len ? min_text_len : l.target.name.length, power);
+                const min_text_len = 12;
+                const target_source_avg = (l.source.name.length + l.target.name.length) / 2;
+                return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
             });
         }
     }, [nodes, edges])
@@ -172,8 +174,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
-                        linkDirectionalArrowLength={5}
-                        linkDirectionalArrowRelPos={0.7}
                         linkCurvature={(l) => {
                             let min = 0;
                             let max = 1;

@@ -10,7 +10,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import classifier, graph, identity, prevalidation, profile, conceptmapmetadata, user
+from presentation.routers import classifier, dev, graph, identity, prevalidation, profile, conceptmapmetadata, user
 
 @asynccontextmanager
 async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
@@ -64,11 +64,13 @@ app.add_middleware(GenAIModelValidation, activated_for=[
 app.add_middleware(JwtMiddleware, ignore_for=[
     ("GET", r"/docs(\?.*)?"), ("GET", r"/openapi.json"),
     ("POST", r"/token"), ("GET", r"/user(\?.*)?"),
-    ("POST", r"/user(\?.*)?"), ("OPTIONS", r"/.*")
+    ("POST", r"/user(\?.*)?"), ("OPTIONS", r"/.*"),
+    ("GET", r"/dev(/[\w]+)?(\?.*)?")
     ])
 
 app.add_middleware(ApiKeyMiddleware, activated_for=[
-        ("POST",r"/token"), ("GET", r"/user(\?.*)?"), ("POST", r"/user(\?.*)?")
+        ("POST",r"/token"), ("GET", r"/user(\?.*)?"), ("POST", r"/user(\?.*)?"),
+        ("GET", r"/dev(/[\w]+)?(\?.*)?")
     ])
 
 app.include_router(prevalidation.prevalidation_router)
@@ -78,6 +80,7 @@ app.include_router(conceptmapmetadata.conceptmapmetadata_router)
 app.include_router(identity.identity_router)
 app.include_router(user.user_router)
 app.include_router(graph.graph_router)
+app.include_router(dev.memcache_router)
 
 if __name__ == "__main__":
     import uvicorn
