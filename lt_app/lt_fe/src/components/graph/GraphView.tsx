@@ -39,6 +39,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
+            fontSize = 8;
             ctx.fillStyle = thisIsSelected ? "#ADF0EE" : "#86DCD9";
             textY = 10;
             ctx.font = `${fontSize}px Arial`;
@@ -50,7 +51,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             ctx.font = `${fontSize}px Arial`;
         } else if (node.data.outgoing > node.data.incoming) {
             // HUBS
-            fontSize = 12;
+            fontSize = 10;
             ctx.fillStyle = thisIsSelected ? "#F1BFB7" : "#F59D8E";
             ctx.font = `bold ${fontSize}px Arial`;
         } else if (node.data.incoming > node.data.outgoing) {
