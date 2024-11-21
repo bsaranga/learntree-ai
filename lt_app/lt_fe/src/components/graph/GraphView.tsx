@@ -41,26 +41,29 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             // LEAF NODES
             ctx.fillStyle = thisIsSelected ? "#ADF0EE" : "#86DCD9";
             textY = 10;
+            ctx.font = `${fontSize}px Arial`;
         }
         else if (node.data.incoming == 1 && node.data.outgoing == 1) {
             // SHARED NODES
-            fontSize = 12;
+            fontSize = 10;
             ctx.fillStyle = thisIsSelected ? "#98C7DD" : "#6A9AB0";
+            ctx.font = `${fontSize}px Arial`;
         } else if (node.data.outgoing > node.data.incoming) {
             // HUBS
-            fontSize = 14;
+            fontSize = 12;
             ctx.fillStyle = thisIsSelected ? "#F1BFB7" : "#F59D8E";
+            ctx.font = `bold ${fontSize}px Arial`;
         } else if (node.data.incoming > node.data.outgoing) {
             // SINKS
             ctx.fillStyle = thisIsSelected ? "#D8ABE9" : "#DC99F5";
-            fontSize = 12;
+            fontSize = 10;
+            ctx.font = `${fontSize}px Arial`;
         }
     
         ctx.fill(circle);
     
         // Text
-        ctx.font = `${fontSize}px Arial`;
-        ctx.fillStyle = "#242424";
+        ctx.fillStyle = "#343434";
         ctx.textAlign = "center";
         ctx.textRendering = 'optimizeLegibility';
         ctx.textBaseline = 'middle';
