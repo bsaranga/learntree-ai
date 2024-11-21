@@ -14,12 +14,13 @@ def get_cmap_initializer_chain(model: str, user_id: str):
 
     user_template = """\
     You're an expert mentor of {field_of_study} and related fields of science.
-    A student has the following intent to learn: {guiding_prompt}. Consider it as our big picture when generating related topics.
+    A student has the following guiding prompt: "{guiding_prompt}". \n
+    Consider the guiding prompt as our big picture when generating related topics.
     A student has collected the following seed topics: {seed_topics}.
     The student wants to create a concept map named "{name_of_concept_map}".
     
-    For the topic of {selected_seed_topic}, list {num} other closely related topics, \
-    that also has close ties with one of {seed_topics}\
+    For the topic of {selected_seed_topic}, list {num} other conceptually related topics, \
+    that also has a close conceptual relationship with one of {seed_topics}\
     The topics should fit the following JSON schema:
     ```json
     [
@@ -38,6 +39,11 @@ def get_cmap_initializer_chain(model: str, user_id: str):
     ```
 
     Use normal english capitalization. Don't leave a space between the colon and topics during separation.
+    
+    Rules and constraints:
+    1. The new topics should be conceptually related to the seed topics.
+    2. The new topics should be related to the field of {field_of_study}.
+    3. The new topics should be generated with the guiding prompt in mind.
     """
 
     prompt = ChatPromptTemplate.from_messages([
