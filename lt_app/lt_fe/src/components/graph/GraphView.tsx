@@ -20,6 +20,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         const defaultRadius = 3;
+        const thisIsSelected = (window as any)['selected_node'] == node.id;
     
         // Circle
         const bgCircle = new Path2D();
@@ -38,20 +39,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
-            ctx.fillStyle = "#86DCD9";
+            ctx.fillStyle = thisIsSelected ? "#ADF0EE" : "#86DCD9";
             textY = 10;
         }
         else if (node.data.incoming == 1 && node.data.outgoing == 1) {
             // SHARED NODES
             fontSize = 12;
-            ctx.fillStyle = "#6A9AB0";
+            ctx.fillStyle = thisIsSelected ? "#98C7DD" : "#6A9AB0";
         } else if (node.data.outgoing > node.data.incoming) {
             // HUBS
             fontSize = 14;
-            ctx.fillStyle = "#F59D8E";
+            ctx.fillStyle = thisIsSelected ? "#F1BFB7" : "#F59D8E";
         } else if (node.data.incoming > node.data.outgoing) {
             // SINKS
-            ctx.fillStyle = "#DC99F5"
+            ctx.fillStyle = thisIsSelected ? "#D8ABE9" : "#DC99F5";
             fontSize = 12;
         }
     
@@ -64,6 +65,26 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.textRendering = 'optimizeLegibility';
         ctx.textBaseline = 'middle';
         ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number + textY));
+    }
+
+    function linkCurvatureCalc(link: any) {
+        let min = 0;
+        let max = 1;
+        const scale = 0.00015;
+
+        if (Object.hasOwn(link, 'target')) {
+            const averageLength = (new String(link.source.name).length + new String(link.target.name).length) / 2;
+            const txtPow = scale * Math.pow(averageLength, 2);
+            min = Math.min(min, txtPow);
+            max = Math.max(max, txtPow);
+            if (min == max) {
+                return 0;
+            } else {
+                return (txtPow - min) / (max - min);
+            }
+        }
+
+        return 0
     }
 
     const [nodes, setNodes] = useState<INode[]>([])
@@ -151,11 +172,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     // Graph configuration
     useEffect(() => {
         if (graphRef.current != null) {
-            graphRef.current.d3Force('charge').strength(-80);
+            graphRef.current.d3Force('charge').strength(-150);
             graphRef.current.d3Force('link').distance((l: any) => {
-                const len = 5;
-                const scaling_factor = 0.3;
-                const power = 2;
+                const len = 10;
+                const scaling_factor = 0.25;
+                const power = 1.875;
                 const min_text_len = 12;
                 const target_source_avg = (l.source.name.length + l.target.name.length) / 2;
                 return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
@@ -180,25 +201,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
                         nodeRelSize={14}
-                        linkColor={l => '#D8D8D8'}
-                        linkCurvature={(l) => {
-                            let min = 0;
-                            let max = 1;
-                            const scale = 0.00020;
-
-                            if (Object.hasOwn(l, 'target')) {
-                                const txtPow = scale * Math.pow(new String(l.target.name).length, 2);
-                                min = Math.min(min, txtPow);
-                                max = Math.max(max, txtPow);
-                                if (min == max) {
-                                    return 0;
-                                } else {
-                                    return (txtPow - min) / (max - min);
-                                }
+                        onNodeHover={(node) => {
+                            if (node != null) {
+                                (window as any)['selected_node'] = node.id
+                            } else {
+                                (window as any)['selected_node'] = null
                             }
-
-                            return 0
                         }}
+                        linkColor={l => '#D8D8D8'}
+                        linkCurvature={linkCurvatureCalc}
                     />
                     : null
                 }
