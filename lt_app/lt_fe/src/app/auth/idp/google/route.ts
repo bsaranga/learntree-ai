@@ -1,5 +1,5 @@
-import { neoFetch } from '@/lib/extensions';
-import { createToken } from '@/lib/extras';
+import { neoFetch } from '@/helpers/extensions';
+import { createToken } from '@/helpers/extras';
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {

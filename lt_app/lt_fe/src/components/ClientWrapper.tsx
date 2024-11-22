@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useState } from "react"
 import SpinnerInfo from "./SpinnerInfo";
-import { attachSpinnerListener, detachSpinnerListeners } from "@/lib/clientUtils";
+import { attachSpinnerListener, detachSpinnerListeners } from "@/helpers/clientUtils";
 
 export default function ClientWrapper() {
     const [spinner, setSpinner] = useState(false);

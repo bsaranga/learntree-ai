@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
-import { neoFetchClient } from "@/lib/clientUtils"
+import { neoFetchClient } from "@/helpers/clientUtils"
 import { toast } from "sonner"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"

@@ -1,4 +1,4 @@
-import { neoFetch } from "@/lib/extensions"
+import { neoFetch } from "@/helpers/extensions"
 
 export default async function Billing() {
     const { total_usage } = await (await neoFetch('/usage')).json();

@@ -1,6 +1,6 @@
 'use client'
 
-import { neoFetchClient } from "@/lib/clientUtils";
+import { neoFetchClient } from "@/helpers/clientUtils";
 import { XIcon as CloseIcon } from "lucide-react";
 import { useRouter } from "next/navigation"
 import { MouseEvent } from "react";
