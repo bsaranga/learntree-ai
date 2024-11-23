@@ -7,8 +7,11 @@ import { neoFetchClient } from "@/helpers/clientUtils"
 import { toast } from "sonner"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
+import { getEphemeralGraphState } from "@/state/graphState"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
+
+    const graphState = getEphemeralGraphState();
 
     function nodeCanvasCustomizer(
         node: any,
@@ -20,7 +23,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         const defaultRadius = 3;
-        const thisIsSelected = (window as any)['selected_node'] == node.id;
+        const thisIsSelected = graphState.hovered_node == node.id;
     
         // Circle
         const bgCircle = new Path2D();
@@ -207,9 +210,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeRelSize={14}
                         onNodeHover={(node) => {
                             if (node != null) {
-                                (window as any)['selected_node'] = node.id
+                                graphState.hovered_node = node.id
                             } else {
-                                (window as any)['selected_node'] = null
+                                graphState.hovered_node = null
                             }
                         }}
                         linkColor={l => '#D8D8D8'}

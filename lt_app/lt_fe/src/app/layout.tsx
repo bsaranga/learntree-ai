@@ -18,7 +18,6 @@ export default async function RootLayout({ children,}: Readonly<{children: React
       <head>
         <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" async></Script>
         <Script src="/script.js" defer></Script>
-        <Script src="/state.js" defer></Script>
       </head>
       <body className={mainFont.className}>
         <div className={cn("flex flex-col h-screen antialiased", mainFont.variable)}>
