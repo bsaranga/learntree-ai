@@ -1,0 +1,5 @@
+.overridden_avatar {
+    overflow: hidden;
+    border-radius: 100%;
+    width: fit-content;
+}

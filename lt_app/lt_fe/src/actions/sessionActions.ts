@@ -31,4 +31,5 @@ async function RedirectIfAuthenticated() {
     }
 }
 
+export type { Session }
 export { getSession, RedirectIfAuthenticated }

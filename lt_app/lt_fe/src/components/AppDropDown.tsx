@@ -8,11 +8,16 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
+import { ChevronsUpDown } from 'lucide-react'
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger asChild>{props.children}</DropdownMenuTrigger>
+			<DropdownMenuTrigger asChild>
+				<div className="flex items-center justify-between hover:bg-slate-200 rounded-md p-2">
+					{props.children}
+				</div>
+			</DropdownMenuTrigger>
 			<DropdownMenuContent className="w-56">
 				<DropdownMenuLabel>My Account</DropdownMenuLabel>
 				<DropdownMenuSeparator />

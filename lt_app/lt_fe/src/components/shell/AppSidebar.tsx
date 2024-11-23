@@ -1,8 +1,12 @@
 "use client"
 
+import './appsidebar_overrides.css';
 import { Calendar, Home, Inbox, Search, Settings } from "lucide-react"
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import LearnTreeLogo from "../LearnTreeLogo";
+import { useEffect, useState } from "react";
+import { getSession, Session } from "@/actions/sessionActions";
+import AppDropDown from "../AppDropDown";
 
 // Menu items.
 const items = [
@@ -34,7 +38,16 @@ const items = [
 ]
 
 export function AppSidebar() {
-  const { open } =useSidebar();
+  
+  const { open } = useSidebar();
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    getSession().then((session) => {
+      setSession(session);
+    })
+  }, [])
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -65,6 +78,32 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            {
+              session != null && open && (
+                <AppDropDown>
+                  <div className='flex gap-2 items-center'>
+                    <div className="overridden_avatar">
+                      {/*eslint-disable-next-line*/}
+                      <img referrerPolicy="no-referrer" src={session?.image} width={48} alt="Profile Image" />
+                      {
+                        // fallback to initials if no image
+                        !session?.image && <div>{session?.name?.split(' ').map(k => k.charAt(0)).join('')}</div>
+                      }
+                    </div>
+                    <div id='user_info'>
+                      <div className='font-semibold'>{session?.name}</div>
+                      <div className='text-sm'>{session?.email}</div>
+                    </div>
+                  </div>
+                </AppDropDown>
+              )
+            }
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }

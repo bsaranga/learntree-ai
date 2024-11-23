@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shell/AppSidebar";
+import { getSession } from "@/actions/sessionActions";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -15,6 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children,}: Readonly<{children: React.ReactNode;}>) {
+  
+  const { isAuthenticated } = await getSession();
+
   return (
     <html lang="en">
       <head>
@@ -29,8 +33,12 @@ export default async function RootLayout({ children,}: Readonly<{children: React
             <div id="long_wait_message" className="text-white text-xs opacity-0">(Refresh browser to try again)</div>
           </div>
           <SidebarProvider>
-            <AppSidebar/>
-            <SidebarTrigger/>
+            { isAuthenticated && (
+              <>
+                <AppSidebar/>
+                <SidebarTrigger/>
+              </>
+            )}
             <div id="container" className={cn("flex-grow", "overflow-y-scroll", "flex", "flex-col")}>
               {children}
               <Toaster richColors/>
