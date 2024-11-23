@@ -1,9 +1,11 @@
 import "./globals.css";
 import { Inter  } from "next/font/google";
-import { cn } from "@/lib/utils";
+import { cn } from "@/components/lib/utils";
 import Script from "next/script";
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/shell/AppSidebar";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -26,10 +28,14 @@ export default async function RootLayout({ children,}: Readonly<{children: React
             <div id="overlay_message" className="text-white">Authenticating</div>
             <div id="long_wait_message" className="text-white text-xs opacity-0">(Refresh browser to try again)</div>
           </div>
-          <div id="container" className={cn("flex-grow", "overflow-y-scroll", "flex", "flex-col")}>
-            {children}
-            <Toaster richColors/>
-          </div>
+          <SidebarProvider>
+            <AppSidebar/>
+            <SidebarTrigger/>
+            <div id="container" className={cn("flex-grow", "overflow-y-scroll", "flex", "flex-col")}>
+              {children}
+              <Toaster richColors/>
+            </div>
+          </SidebarProvider>
         </div>
       </body>
     </html>

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from "react";
 import "./custom.css"
-import { cn } from "@/lib/utils"
+import { cn } from "@/components/lib/utils"
 
 export default function SpinnerInfo({visible, message}: {visible: boolean, message: string}) {
     

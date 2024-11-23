@@ -20,7 +20,7 @@ import { DividedInput } from "../ui/dividedInput";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Textarea } from "../ui/textarea";
 import { Badge } from "../ui/badge";
-import { cn } from '@/lib/utils';
+import { cn } from '@/components/lib/utils';
 import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
 import { prevalidate } from '@/actions/dataActions';
