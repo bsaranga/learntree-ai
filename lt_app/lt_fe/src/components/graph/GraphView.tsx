@@ -52,7 +52,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             fontSize = 10;
             ctx.fillStyle = thisIsSelected ? "#98C7DD" : "#6A9AB0";
             ctx.font = `${fontSize}px Arial`;
-        } else if (node.data.outgoing > node.data.incoming) {
+        } else if (node.data.outgoing > node.data.incoming || node.data.outgoing == node.data.incoming) {
             // HUBS
             fontSize = 10;
             ctx.fillStyle = thisIsSelected ? "#F1BFB7" : "#F59D8E";
@@ -114,6 +114,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         break;
                     }
                     const chunk = new TextDecoder().decode(progress)
+
+                    console.log(chunk)
 
                     if (Object.hasOwn(JSON.parse(chunk), 'message')) {
                         switch (JSON.parse(chunk).message) {
@@ -207,7 +209,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
-                        nodeRelSize={14}
+                        nodeRelSize={12}
                         onNodeHover={(node) => {
                             if (node != null) {
                                 graphState.hovered_node = node.id

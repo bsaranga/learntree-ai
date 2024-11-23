@@ -48,7 +48,7 @@ export function AppSidebar() {
         </div>
         <div id='user_info'>
           <div className='font-semibold text-sm'>{session?.name}</div>
-          <div className='text-sm'>{session?.email}</div>
+          <div className='text-xs'>{session?.email}</div>
         </div>
       </div>
     )
