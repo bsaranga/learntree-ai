@@ -4,9 +4,10 @@ import './appsidebar_overrides.css';
 import { Brain, BrainCircuit } from "lucide-react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
 import LearnTreeLogo from "../LearnTreeLogo";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { getSession, Session } from "@/actions/sessionActions";
 import AppDropDown from "../AppDropDown";
+import Link from 'next/link';
 
 // Menu items.
 const items = [
@@ -33,6 +34,26 @@ export function AppSidebar() {
     })
   }, [])
 
+  const UserCard = memo(function UserCard({ session }: { session: Session }) {
+    console.log('rendering UserCard');
+    return (
+      <div className='flex gap-2 items-center'>
+        <div className="overridden_avatar">
+          {/*eslint-disable-next-line*/}
+          <img referrerPolicy="no-referrer" src={session?.image} width={48} alt="Profile Image" />
+          {
+            // fallback to initials if no image
+            !session?.image && <div>{session?.name?.split(' ').map(k => k.charAt(0)).join('')}</div>
+          }
+        </div>
+        <div id='user_info'>
+          <div className='font-semibold text-sm'>{session?.name}</div>
+          <div className='text-sm'>{session?.email}</div>
+        </div>
+      </div>
+    )
+  })
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -53,10 +74,10 @@ export function AppSidebar() {
               {items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild>
-                      <a href={item.url}>
+                      <Link href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -70,20 +91,7 @@ export function AppSidebar() {
             {
               session != null && open && (
                 <AppDropDown>
-                  <div className='flex gap-2 items-center'>
-                    <div className="overridden_avatar">
-                      {/*eslint-disable-next-line*/}
-                      <img referrerPolicy="no-referrer" src={session?.image} width={48} alt="Profile Image" />
-                      {
-                        // fallback to initials if no image
-                        !session?.image && <div>{session?.name?.split(' ').map(k => k.charAt(0)).join('')}</div>
-                      }
-                    </div>
-                    <div id='user_info'>
-                      <div className='font-semibold'>{session?.name}</div>
-                      <div className='text-sm'>{session?.email}</div>
-                    </div>
-                  </div>
+                  <UserCard session={session} />
                 </AppDropDown>
               )
             }
