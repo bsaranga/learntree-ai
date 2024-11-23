@@ -1,8 +1,8 @@
 "use client"
 
 import './appsidebar_overrides.css';
-import { Calendar, Home, Inbox, Search, Settings } from "lucide-react"
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { Brain, BrainCircuit } from "lucide-react"
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
 import LearnTreeLogo from "../LearnTreeLogo";
 import { useEffect, useState } from "react";
 import { getSession, Session } from "@/actions/sessionActions";
@@ -11,29 +11,14 @@ import AppDropDown from "../AppDropDown";
 // Menu items.
 const items = [
   {
-    title: "Home",
-    url: "#",
-    icon: Home,
+    title: "Concept Maps",
+    url: "/",
+    icon: Brain,
   },
   {
-    title: "Inbox",
-    url: "#",
-    icon: Inbox,
-  },
-  {
-    title: "Calendar",
-    url: "#",
-    icon: Calendar,
-  },
-  {
-    title: "Search",
-    url: "#",
-    icon: Search,
-  },
-  {
-    title: "Settings",
-    url: "#",
-    icon: Settings,
+    title: "Knowledge Graphs",
+    url: "/kg",
+    icon: BrainCircuit,
   },
 ]
 
@@ -54,7 +39,8 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem className="flex justify-center mt-2">
             {
-              open && <LearnTreeLogo fill="rgb(213 75 75)" size={0.20} />
+              open ? <LearnTreeLogo fill="rgb(213 75 75)" size={0.20} />
+              : <LearnTreeLogo fill="rgb(213 75 75)" glyphOnly size={0.20} />
             }
           </SidebarMenuItem>
         </SidebarMenu>
@@ -104,6 +90,7 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   )
 }

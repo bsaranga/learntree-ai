@@ -15,9 +15,11 @@ export default async function Home() {
   const allConceptMapMetadata = await getAllConceptMapMetadata();
   return (
     <main className="flex w-full justify-center">
-      <div id="main_container" className="mt-6 w-[90rem] flex flex-col gap-6">
-        <div className="text-2xl font-medium">Concept Maps</div>
-        <span><ConceptMapCreatorDialog /></span>
+      <div id="main_container" className="mt-6 w-[82rem] flex flex-col gap-6">
+        <div className='flex justify-between'>
+          <div className="text-2xl font-medium">Concept Maps</div>
+          <span><ConceptMapCreatorDialog /></span>
+        </div>
         <div className="flex flex-wrap gap-4">
           {
             allConceptMapMetadata.length == 0 ? <NoData message="Create a new concept map to get started"/> : 
