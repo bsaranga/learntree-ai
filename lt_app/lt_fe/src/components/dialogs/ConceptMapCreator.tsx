@@ -29,7 +29,7 @@ import { toast } from 'sonner';
 import { createConceptMapMetadata } from '@/actions/dataActions';
 import ContextualButton from '../ui/contextualbtn';
 import { debounce } from '@/helpers/clientUtils';
-import { intentValidationEvent, useIntentValidationHook } from '@/events/customEvents';
+import { intentValidationBusyEvent, intentValidationEvent, seedConceptValidationEvent, useIntentValidationBusyHook, useIntentValidationHook, useSeedConceptValidationHook } from '@/events/customEvents';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -74,9 +74,14 @@ const initialFormState: IConceptMapFormState = {
 
 const debouncedValidator = debounce((prompt: string) => {
 	if (prompt.length > 2) {
+		document.dispatchEvent(intentValidationBusyEvent(true));
 		prevalidateIntent(prompt).then(res => {
 			const {valid, reason} = res;
+
 			document.dispatchEvent(intentValidationEvent(valid, reason));
+			document.dispatchEvent(intentValidationBusyEvent(false));
+		}).catch(err => {
+			toast.error('An application error occurred');
 		});
 	} else if (prompt.length == 0) {
 		document.dispatchEvent(intentValidationEvent(false, "Please provide a prompt"));
@@ -100,6 +105,7 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 					draft.seedTopics.value.push(seedTopic.split(seedTopic[seedTopic.length - 1])[0]);
 					draft.seedTopicEntry.value = "";
 					draft.seedTopics.errorMessage = "";
+					document.dispatchEvent(seedConceptValidationEvent(true));
 				}
 			} else if (action.payload == "") {
 				draft.seedTopicEntry.value = "";
@@ -110,8 +116,10 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 		case "seedtopic:blur":
 			if (draft.seedTopics.value.length == 0) {
 				draft.seedTopics.errorMessage = "Add atleast one seed topic";
+				document.dispatchEvent(seedConceptValidationEvent(false));
 			} else {
 				draft.seedTopics.errorMessage = "";
+				document.dispatchEvent(seedConceptValidationEvent(true));
 			}
 			break;
 		case "seedtopic:delete":
@@ -179,14 +187,22 @@ export function ConceptMapCreatorDialog() {
 	const router = useRouter();
 	const fileHandleRef = useRef<HTMLInputElement>(null);
 	const intentElementRef = useRef<HTMLTextAreaElement>(null);
+	const seedConceptElementRef = useRef<HTMLInputElement>(null);
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 	const [validating, setValidating] = useState(false);
+
 	const intentValidation = useIntentValidationHook();
+	const seedConceptValidation = useSeedConceptValidationHook();
+	const intentValidationInProgress = useIntentValidationBusyHook();
 
 	useEffect(() => {
 		intentElementRef.current?.setCustomValidity(intentValidation?.reason || "");
-	}, [intentValidation])
+	}, [intentValidation]);
+
+	useEffect(() => {
+		seedConceptElementRef.current?.setCustomValidity(seedConceptValidation?.validity ? "" : "Please add atleast one seed topic.");
+	}, [seedConceptValidation]);
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
@@ -235,6 +251,10 @@ export function ConceptMapCreatorDialog() {
 								<div className='flex mb-2 items-center justify-between'>
 									<div className='flex gap-2 items-center'>
 										<Label className="ml-1">Intent</Label>
+										{
+											/* intentValidationInProgress?.busy && */
+											<div className="w-[0.8rem] h-[0.8rem] border-[0.2rem] border-t-[0.2rem] border-t-transparent border-slate-400 rounded-full animate-spin"></div>
+										}
 									</div>
 									<span className={cn('text-xs font-semibold text-slate-600', form.promptEndWarn == true ? 'text-red-500' : '')}>{form.promptLength}/120</span>
 								</div>
@@ -250,7 +270,7 @@ export function ConceptMapCreatorDialog() {
 									}
 								</Label>
 								<div className="ml-1 flex flex-wrap gap-1 mb-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
-								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="A list of (comma separated) concepts you'd like to explore."/>
+								<Input ref={seedConceptElementRef} className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="A list of (comma separated) concepts you'd like to explore."/>
 								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.seedTopics.errorMessage}</div>
 							</div>
 							<div className='-mt-4'>
@@ -302,7 +322,7 @@ export function ConceptMapCreatorDialog() {
 					<DialogFooter>
 						<Button disabled={hasValidationErrors()} onClick={handleSubmit}>
 							<div className='w-20 flex justify-center'>
-								{ validating ? <Spinner/> : <span>Create</span> }
+								{ validating ? <Spinner /> : <span>Create</span> }
 							</div>
 						</Button>
 					</DialogFooter>
