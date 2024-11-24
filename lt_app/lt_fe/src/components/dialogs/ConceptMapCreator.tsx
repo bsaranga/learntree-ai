@@ -223,7 +223,7 @@ export function ConceptMapCreatorDialog() {
 							<div>
 								<Label className="ml-1 flex items-center justify-between mr-1">
 									Seed Concepts
-									<ContextualButton displayText='Generate' onClick={() => {}} />
+									<ContextualButton displayText='Generate' busy={false} busyText="Generating" onClick={() => {}} />
 								</Label>
 								<div className="ml-1 flex flex-wrap gap-1 mb-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
 								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="A list of (comma separated) concepts you'd like to explore."/>

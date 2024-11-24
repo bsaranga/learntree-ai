@@ -1,6 +1,6 @@
 import { cn } from "../lib/utils";
 
-export default function ContextualButton({ displayText, onClick }: { displayText: string, onClick: () => void }) {
+export default function ContextualButton({ displayText, busy, busyText, onClick }: { displayText: string, busy: boolean, busyText: string, onClick: () => void }) {
   return (
     <div
         className={cn([
@@ -11,10 +11,14 @@ export default function ContextualButton({ displayText, onClick }: { displayText
             'hover:bg-[#a1e1d1]',
             'hover:text-[#2c5a58]',
             'cursor-pointer',
-            'ring-1 text-xs py-[0.1rem] px-[0.5rem] rounded-sm'])}
+            'ring-1 text-xs py-[0.1rem] px-[1rem] rounded-sm'])}
         onClick={onClick}
     >
-        {displayText}
+        {
+            !busy ?
+            <span>{displayText}</span>
+            : <span className="animate-pulse">{busyText}</span>
+        }
     </div>
   );
 }
