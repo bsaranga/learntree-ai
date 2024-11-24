@@ -65,4 +65,16 @@ async function prevalidate(payload: IConceptMap) {
     return await response.json();
 }
 
-export { createConceptMapMetadata, getConceptMapMetadata, getAllConceptMapMetadata, prevalidate }
+async function prevalidateIntent(intent: string) {
+    const response = await neoFetch(`/prevalidation/intent`, {
+        method: 'POST',
+        body: JSON.stringify({ intent }),
+        headers: {
+            'GenAIModel': GenAIModel.GPT4oMini,
+        },
+    });
+    
+    return await response.json();
+}
+
+export { createConceptMapMetadata, getConceptMapMetadata, getAllConceptMapMetadata, prevalidate, prevalidateIntent }

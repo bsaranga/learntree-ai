@@ -23,11 +23,12 @@ import { Badge } from "../ui/badge";
 import { cn } from '@/components/lib/utils';
 import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
-import { prevalidate } from '@/actions/dataActions';
+import { prevalidate, prevalidateIntent } from '@/actions/dataActions';
 import Spinner from '../elements/Spinner';
 import { toast } from 'sonner';
 import { createConceptMapMetadata } from '@/actions/dataActions';
 import ContextualButton from '../ui/contextualbtn';
+import { debounce } from '@/helpers/clientUtils';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -70,6 +71,15 @@ const initialFormState: IConceptMapFormState = {
 	}
 }
 
+const debouncedValidator = debounce((prompt: string) => {
+	if (prompt.length > 10) {
+		prevalidateIntent(prompt).then(res => {
+			const {valid, reason} = res;
+			console.log(valid, reason);
+		});
+	}
+}, 1000);
+
 function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 	switch (action.type) {
 		case "seedtopic:change":
@@ -105,6 +115,7 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 			draft.seedTopics.value = draft.seedTopics.value.filter(seedTopic => seedTopic !== action.payload.toLowerCase());
 			break;
 		case "prompt:change":
+			debouncedValidator(action.payload);
 			draft.prompt.value = action.payload;
 			draft.promptLength = action.payload.length;
 			if ((120 - draft.promptLength) >= 0 && (120 - draft.promptLength) <= 10) {
@@ -218,7 +229,8 @@ export function ConceptMapCreatorDialog() {
 									</div>
 									<span className={cn('text-xs font-semibold text-slate-600', form.promptEndWarn == true ? 'text-red-500' : '')}>{form.promptLength}/120</span>
 								</div>
-								<Textarea maxLength={120} onChange={e => dispatch({type: 'prompt:change', payload: e.target.value})} value={form.prompt.value} className="resize-none h-[75px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
+								<Textarea maxLength={120} onChange={e => {dispatch({type: 'prompt:change', payload: e.target.value})}} value={form.prompt.value} className="resize-none h-[75px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
+								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.prompt.errorMessage}</div>
 							</div>
 							<div>
 								<Label className="ml-1 flex items-center justify-between mr-1">
