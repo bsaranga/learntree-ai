@@ -252,7 +252,7 @@ export function ConceptMapCreatorDialog() {
 									<div className='flex gap-2 items-center'>
 										<Label className="ml-1">Intent</Label>
 										{
-											/* intentValidationInProgress?.busy && */
+											intentValidationInProgress?.busy &&
 											<div className="w-[0.8rem] h-[0.8rem] border-[0.2rem] border-t-[0.2rem] border-t-transparent border-slate-400 rounded-full animate-spin"></div>
 										}
 									</div>
