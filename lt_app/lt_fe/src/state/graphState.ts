@@ -11,14 +11,14 @@ function initializeEphemeralGraphState() {
             selected_node: null
         } as GraphState;
 
-        console.log('State container initialized');
+        console.log('Graph state container initialized');
     }
 }
 
 function removeEphemeralGraphState() {
     if (Object.hasOwn(window, 'graph_state')) {
         delete (window as any)['graph_state'];
-        console.log('State container removed');
+        console.log('Graph state container removed');
     }
 }
 
