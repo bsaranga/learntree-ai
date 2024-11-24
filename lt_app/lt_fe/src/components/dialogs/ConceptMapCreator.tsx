@@ -27,6 +27,7 @@ import { prevalidate } from '@/actions/dataActions';
 import Spinner from '../elements/Spinner';
 import { toast } from 'sonner';
 import { createConceptMapMetadata } from '@/actions/dataActions';
+import ContextualButton from '../ui/contextualbtn';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -203,25 +204,30 @@ export function ConceptMapCreatorDialog() {
 				<Button variant="outline">New Concept Map</Button>
 			</DialogTrigger>
 			<DialogContent className="w-[512px]">
-				<DialogHeader>
+				<DialogHeader className='mb-1'>
 					<DialogTitle>Create Concept Map</DialogTitle>
-					<DialogDescription>{"These parameters will seed the concept map generation"}</DialogDescription>
+					<DialogDescription className='text-xs'>{"This is where you will initialize the concept map. Describe an intent, a list of initial concepts, and if necessary additional documents for context."}</DialogDescription>
 				</DialogHeader>
 				<form>
 					<div className="grid w-full items-center gap-4">
 						<div className="flex flex-col gap-4">
 							<div>
-								<Label className="ml-1 flex items-center gap-1">Seed Topics<span title="For best results keep the seed topics related to one another"><Info className="text-slate-500" strokeWidth={2.5} size={16}/></span></Label>
-								<div className="ml-1 flex flex-wrap gap-1 my-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
-								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="Mention a list of initial topics you'd like to explore..."/>
-								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.seedTopics.errorMessage}</div>
-							</div>
-							<div>
-								<div className='flex mb-2 justify-between'>
-									<Label className="ml-1">Prompt <span className="text-slate-500">(Optional)</span></Label>
+								<div className='flex mb-2 items-center justify-between'>
+									<div className='flex gap-2 items-center'>
+										<Label className="ml-1">Intent</Label>
+									</div>
 									<span className={cn('text-xs font-semibold text-slate-600', form.promptEndWarn == true ? 'text-red-500' : '')}>{form.promptLength}/120</span>
 								</div>
 								<Textarea maxLength={120} onChange={e => dispatch({type: 'prompt:change', payload: e.target.value})} value={form.prompt.value} className="resize-none h-[75px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
+							</div>
+							<div>
+								<Label className="ml-1 flex items-center justify-between mr-1">
+									Seed Concepts
+									<ContextualButton displayText='Generate' onClick={() => {}} />
+								</Label>
+								<div className="ml-1 flex flex-wrap gap-1 mb-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
+								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="A list of (comma separated) concepts you'd like to explore."/>
+								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.seedTopics.errorMessage}</div>
 							</div>
 							<div className='-mt-4'>
 								<Accordion type="single" collapsible>
