@@ -1,7 +1,7 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ import { toast } from 'sonner';
 import { createConceptMapMetadata } from '@/actions/dataActions';
 import ContextualButton from '../ui/contextualbtn';
 import { debounce } from '@/helpers/clientUtils';
+import { intentValidationEvent, useIntentValidationHook } from '@/events/customEvents';
 
 const initialFormState: IConceptMapFormState = {
 	seedTopicEntry: {
@@ -72,11 +73,13 @@ const initialFormState: IConceptMapFormState = {
 }
 
 const debouncedValidator = debounce((prompt: string) => {
-	if (prompt.length > 10) {
+	if (prompt.length > 2) {
 		prevalidateIntent(prompt).then(res => {
 			const {valid, reason} = res;
-			console.log(valid, reason);
+			document.dispatchEvent(intentValidationEvent(valid, reason));
 		});
+	} else if (prompt.length == 0) {
+		document.dispatchEvent(intentValidationEvent(false, "Please provide a prompt"));
 	}
 }, 1000);
 
@@ -175,9 +178,15 @@ export function ConceptMapCreatorDialog() {
 
 	const router = useRouter();
 	const fileHandleRef = useRef<HTMLInputElement>(null);
+	const intentElementRef = useRef<HTMLTextAreaElement>(null);
 
 	const [form, dispatch] = useImmerReducer(formReducer, initialFormState);
 	const [validating, setValidating] = useState(false);
+	const intentValidation = useIntentValidationHook();
+
+	useEffect(() => {
+		intentElementRef.current?.setCustomValidity(intentValidation?.reason || "");
+	}, [intentValidation])
 
 	function handleSubmit(event: React.MouseEvent) {
 		event.preventDefault();
@@ -229,13 +238,16 @@ export function ConceptMapCreatorDialog() {
 									</div>
 									<span className={cn('text-xs font-semibold text-slate-600', form.promptEndWarn == true ? 'text-red-500' : '')}>{form.promptLength}/120</span>
 								</div>
-								<Textarea maxLength={120} onChange={e => {dispatch({type: 'prompt:change', payload: e.target.value})}} value={form.prompt.value} className="resize-none h-[75px]" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
-								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.prompt.errorMessage}</div>
+								<Textarea ref={intentElementRef} maxLength={120} onChange={e => {dispatch({type: 'prompt:change', payload: e.target.value})}} value={form.prompt.value} className="resize-none h-[75px] invalid:border-red-500" placeholder={`Use this prompt to describe your intent when generating concept maps, example: "I want to learn the basics of particle physics..."`} />
+								<div className='ml-1 mt-2 text-xs font-medium text-red-500'>{intentValidation?.reason}</div>
 							</div>
 							<div>
 								<Label className="ml-1 flex items-center justify-between mr-1">
 									Seed Concepts
-									<ContextualButton displayText='Generate' busy={false} busyText="Generating" onClick={() => {}} />
+									{
+										intentValidation?.validity &&
+										<ContextualButton displayText='Generate' busy={false} busyText="Generating" onClick={() => {}} />
+									}
 								</Label>
 								<div className="ml-1 flex flex-wrap gap-1 mb-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
 								<Input className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="A list of (comma separated) concepts you'd like to explore."/>
