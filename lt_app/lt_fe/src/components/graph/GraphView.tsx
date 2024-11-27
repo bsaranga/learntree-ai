@@ -209,7 +209,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {console.log(node.data)}}
                         d3VelocityDecay={0.44}
-                        nodeRelSize={12}
+                        nodeRelSize={16}
                         onNodeHover={(node) => {
                             if (node != null) {
                                 graphState.hovered_node = node.id

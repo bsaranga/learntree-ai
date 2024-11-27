@@ -62,6 +62,8 @@ def get_seed_concept_chain(model:str, user_id:str):
     concepts that will lead me to understand more about what I want. Suppose I ask you why the sky is blue, you will give me a list of \
     fundamental concepts like 'Scattering of light', 'Rayleigh scattering', 'Atmospheric Composition', etc...
 
+    Avoid making the concepts too long, instead focus on giving concise "actual" concepts rather than collective topics.
+
     Always give 5 concepts that are fundamental to the understanding of the intent.
 
     Intent: {intent}
