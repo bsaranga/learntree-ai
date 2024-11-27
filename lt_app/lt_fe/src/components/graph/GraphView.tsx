@@ -14,13 +14,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     function getNodeColorByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
         switch (type) {
             case 'leaf':
-                return '#86DCD9'
+                return '#C5B56F'
             case 'shared':
-                return '#6A9AB0'
+                return '#D18CAA'
             case 'hub':
                 return '#F59D8E'
             case 'sink':
-                return '#DC99F5'
+                return '#99CDF5'
             default:
                 return '#715D5D'
         }
