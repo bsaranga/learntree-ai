@@ -49,8 +49,25 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         switch (action) {
             case 'hover':
                 return chroma(color).brighten(0.25).hex()
+            case 'select':
+                return chroma(color).brighten(0.25).hex()
             default:
                 return color
+        }
+    }
+
+    function getFontStyleByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
+        switch (type) {
+            case 'leaf':
+                return '8px Arial'
+            case 'shared':
+                return '10px Arial'
+            case 'hub':
+                return 'bold 10px Arial'
+            case 'sink':
+                return '10px Arial'
+            default:
+                return '10px Arial'
         }
     }
 
@@ -59,7 +76,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx: CanvasRenderingContext2D,
         scale: number
     ) {
-        let fontSize = 10;
         let textY = 0;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
@@ -90,9 +106,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             false
         )
 
-        ctx.fillStyle = "#715D5D";
-
-        if (currentNodeAction == 'select') {
+        if (selectedNode.current?.id == node.id) {
+            ctx.fillStyle = chroma(getNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
             ctx.fill(bgCircle);
         }
 
@@ -106,25 +121,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         )
         
         if (nodeType == 'leaf') {
-            // LEAF NODES
-            fontSize = 8;
             textY = 10;
-            ctx.font = `${fontSize}px Arial`;
-        }
-        else if (nodeType == 'shared') {
-            // SHARED NODES
-            fontSize = 10;
-            ctx.font = `${fontSize}px Arial`;
-        } else if (nodeType == 'hub') {
-            // HUBS
-            fontSize = 10;
-            ctx.font = `bold ${fontSize}px Arial`;
-        } else if (nodeType == 'sink') {
-            // SINKS
-            fontSize = 10;
-            ctx.font = `${fontSize}px Arial`;
         }
 
+        ctx.font = getFontStyleByType(nodeType);
         ctx.fillStyle = getNodeColorByAction(currentNodeAction, getNodeColorByType(nodeType));
         ctx.fill(circle);
     
