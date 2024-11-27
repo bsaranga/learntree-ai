@@ -13,27 +13,35 @@ def get_cmap_initializer_chain(model: str, user_id: str):
     llm = get_openai_gpt_model(model, user_id, temperature=0.85)
 
     user_template = """\
-    You're an expert mentor of {field_of_study} and related fields of science.
-    A student has the following guiding prompt: "{guiding_prompt}". \n
-    Consider the guiding prompt as our big picture when generating related topics.
-    A student has collected the following seed topics: {seed_topics}.
+    You're an expert mentor of {field_of_study} and related fields.
+
     The student wants to create a concept map named "{name_of_concept_map}".
+
+    A student also has the following guiding prompt: "{guiding_prompt}".
+
+    Consider the guiding prompt as our big picture when generating related concepts.
+
+    A student has collected the following seed concepts: {seed_topics}.
     
-    For the topic of {selected_seed_topic}, list {num} other conceptually related topics, \
-    that also has a close conceptual relationship with one of {seed_topics}\
-    The topics should fit the following JSON schema:
+    For the concept of {selected_seed_topic}, list {num} other closely related concepts, \
+    that also has a close hierarchical relationship with one of {seed_topics}
+    
+    Avoid making the concepts too long, instead focus on giving concise "actual" concepts rather \
+    than collective concepts that may look like a topic of a book chapter or contents of a book.
+
+    The concepts should fit the following JSON schema:
     ```json
     [
-        "topic 1",
-        "topic 2"
+        "concept 1",
+        "concept 2"
         ...
     ]
     ```
-    Optionally, if the new topic relates to a seed topic from the list above, append that seed topic after a colon
+    Optionally, if the new concept relates to a seed concept from the list above, append that seed concept after a colon
     ```json
     [
-        "topic 1:seed topic",
-        "topic 2:seed topic"
+        "concept 1:seed concept",
+        "concept 2:seed concept"
         ...
     ]
     ```
@@ -41,9 +49,9 @@ def get_cmap_initializer_chain(model: str, user_id: str):
     Use normal english capitalization. Don't leave a space between the colon and topics during separation.
     
     Rules and constraints:
-    1. The new topics should be conceptually related to the seed topics.
-    2. The new topics should be related to the field of {field_of_study}.
-    3. The new topics should be generated with the guiding prompt in mind.
+    1. The new concept should be conceptually related to the seed concept.
+    2. The new concept should be related to the field of {field_of_study}.
+    3. The new concept should be generated with the guiding prompt in mind.
     """
 
     prompt = ChatPromptTemplate.from_messages([
