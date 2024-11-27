@@ -7,11 +7,42 @@ import { neoFetchClient } from "@/helpers/clientUtils"
 import { toast } from "sonner"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
-import { getEphemeralGraphState } from "@/state/graphState"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
 
-    const graphState = getEphemeralGraphState();
+    function getNodeColorByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
+        switch (type) {
+            case 'leaf':
+                return '#86DCD9'
+            case 'shared':
+                return '#6A9AB0'
+            case 'hub':
+                return '#F59D8E'
+            case 'sink':
+                return '#DC99F5'
+            default:
+                return '#715D5D'
+        }
+    }
+    
+    function getNodeType(node: any): 'leaf' | 'shared' | 'hub' | 'sink' | undefined {
+        if (node.data.outgoing == 0 && node.data.incoming == 1) {
+            // LEAF NODES
+            return 'leaf'
+        }
+        else if (node.data.incoming == 1 && node.data.outgoing == 1) {
+            // SHARED NODES
+            return 'shared'
+        } else if (node.data.outgoing > node.data.incoming || node.data.outgoing == node.data.incoming) {
+            // HUBS
+            return 'hub'
+        } else if (node.data.incoming > node.data.outgoing) {
+            // SINKS
+            return 'sink'
+        }
+
+        return undefined
+    }
 
     function nodeCanvasCustomizer(
         node: any,
@@ -22,7 +53,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         let textY = 0;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
+
         const defaultRadius = 3;
+        const nodeType = getNodeType(node);
         const thisIsHovered = hoveredNode.current?.id == node.id;
         const thisIsSelected = selectedNode.current?.id == node.id;
     
@@ -31,6 +64,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         const circle = new Path2D();
         const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
         const radius = (defaultRadius + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+
+        bgCircle.arc(
+            node.x as number,
+            node.y as number,
+            radius + 5/Math.sqrt(scale),
+            0,
+            2 * Math.PI,
+            false
+        )
+
+        ctx.fillStyle = "#715D5D";
+
+        if (thisIsSelected) {
+            ctx.fill(bgCircle);
+        }
 
         circle.arc(
             node.x as number,
@@ -41,24 +89,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             false
         )
         
-        if (node.data.outgoing == 0 && node.data.incoming == 1) {
+        if (nodeType == 'leaf') {
             // LEAF NODES
             fontSize = 8;
             ctx.fillStyle = thisIsHovered ? "#ADF0EE" : "#86DCD9";
             textY = 10;
             ctx.font = `${fontSize}px Arial`;
         }
-        else if (node.data.incoming == 1 && node.data.outgoing == 1) {
+        else if (nodeType == 'shared') {
             // SHARED NODES
             fontSize = 10;
             ctx.fillStyle = thisIsHovered ? "#98C7DD" : "#6A9AB0";
             ctx.font = `${fontSize}px Arial`;
-        } else if (node.data.outgoing > node.data.incoming || node.data.outgoing == node.data.incoming) {
+        } else if (nodeType == 'hub') {
             // HUBS
             fontSize = 10;
             ctx.fillStyle = thisIsHovered ? "#F1BFB7" : "#F59D8E";
             ctx.font = `bold ${fontSize}px Arial`;
-        } else if (node.data.incoming > node.data.outgoing) {
+        } else if (nodeType == 'sink') {
             // SINKS
             ctx.fillStyle = thisIsHovered ? "#D8ABE9" : "#DC99F5";
             fontSize = 10;
