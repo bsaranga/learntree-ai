@@ -23,7 +23,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         const defaultRadius = 3;
-        const thisIsSelected = graphState.hovered_node == node.id;
+        const thisIsHovered = hoveredNode.current?.id == node.id;
+        const thisIsSelected = selectedNode.current?.id == node.id;
     
         // Circle
         const bgCircle = new Path2D();
@@ -43,23 +44,23 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
             fontSize = 8;
-            ctx.fillStyle = thisIsSelected ? "#ADF0EE" : "#86DCD9";
+            ctx.fillStyle = thisIsHovered ? "#ADF0EE" : "#86DCD9";
             textY = 10;
             ctx.font = `${fontSize}px Arial`;
         }
         else if (node.data.incoming == 1 && node.data.outgoing == 1) {
             // SHARED NODES
             fontSize = 10;
-            ctx.fillStyle = thisIsSelected ? "#98C7DD" : "#6A9AB0";
+            ctx.fillStyle = thisIsHovered ? "#98C7DD" : "#6A9AB0";
             ctx.font = `${fontSize}px Arial`;
         } else if (node.data.outgoing > node.data.incoming || node.data.outgoing == node.data.incoming) {
             // HUBS
             fontSize = 10;
-            ctx.fillStyle = thisIsSelected ? "#F1BFB7" : "#F59D8E";
+            ctx.fillStyle = thisIsHovered ? "#F1BFB7" : "#F59D8E";
             ctx.font = `bold ${fontSize}px Arial`;
         } else if (node.data.incoming > node.data.outgoing) {
             // SINKS
-            ctx.fillStyle = thisIsSelected ? "#D8ABE9" : "#DC99F5";
+            ctx.fillStyle = thisIsHovered ? "#D8ABE9" : "#DC99F5";
             fontSize = 10;
             ctx.font = `${fontSize}px Arial`;
         }
@@ -194,6 +195,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     }, [nodes, edges])
 
     console.log('graph view rendered')
+    const selectedNode = useRef<any>(null)
+    const hoveredNode = useRef<any>(null)
+
     return (
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
@@ -207,16 +211,19 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         height={document.body.clientHeight - 58} 
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
-                        onNodeClick={(node: any) => {console.log(node.data)}}
+                        onNodeClick={(node: any) => {
+                            selectedNode.current = node;
+                        }}
+                        onNodeHover={(node: any) => {
+                            hoveredNode.current = node;
+                        }}
+                        onBackgroundClick={() => {
+                            selectedNode.current = null;
+                            hoveredNode.current = null; 
+                        }}
+                        autoPauseRedraw={false}
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
-                        onNodeHover={(node) => {
-                            if (node != null) {
-                                graphState.hovered_node = node.id
-                            } else {
-                                graphState.hovered_node = null
-                            }
-                        }}
                         linkColor={l => '#D8D8D8'}
                         linkCurvature={linkCurvatureCalc}
                     />
