@@ -1,12 +1,13 @@
 'use client'
 
+import { toast } from "sonner"
 import { useEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { neoFetchClient } from "@/helpers/clientUtils"
-import { toast } from "sonner"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
+import chroma from 'chroma-js'
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
 
@@ -24,7 +25,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                 return '#715D5D'
         }
     }
-    
+
     function getNodeType(node: any): 'leaf' | 'shared' | 'hub' | 'sink' | undefined {
         if (node.data.outgoing == 0 && node.data.incoming == 1) {
             // LEAF NODES
@@ -44,6 +45,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         return undefined
     }
 
+    function getNodeColorByAction(action: string, color: string) {
+        switch (action) {
+            case 'hover':
+                return chroma(color).brighten(0.25).hex()
+            default:
+                return color
+        }
+    }
+
     function nodeCanvasCustomizer(
         node: any,
         ctx: CanvasRenderingContext2D,
@@ -56,8 +66,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
 
         const defaultRadius = 3;
         const nodeType = getNodeType(node);
-        const thisIsHovered = hoveredNode.current?.id == node.id;
-        const thisIsSelected = selectedNode.current?.id == node.id;
+        
+        let currentNodeAction = 'none';
+
+        if (hoveredNode.current?.id == node.id) {
+            currentNodeAction = 'hover';
+        } else if (selectedNode.current?.id == node.id) {
+            currentNodeAction = 'select';
+        }
     
         // Circle
         const bgCircle = new Path2D();
@@ -76,7 +92,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
 
         ctx.fillStyle = "#715D5D";
 
-        if (thisIsSelected) {
+        if (currentNodeAction == 'select') {
             ctx.fill(bgCircle);
         }
 
@@ -92,27 +108,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         if (nodeType == 'leaf') {
             // LEAF NODES
             fontSize = 8;
-            ctx.fillStyle = thisIsHovered ? "#ADF0EE" : "#86DCD9";
             textY = 10;
             ctx.font = `${fontSize}px Arial`;
         }
         else if (nodeType == 'shared') {
             // SHARED NODES
             fontSize = 10;
-            ctx.fillStyle = thisIsHovered ? "#98C7DD" : "#6A9AB0";
             ctx.font = `${fontSize}px Arial`;
         } else if (nodeType == 'hub') {
             // HUBS
             fontSize = 10;
-            ctx.fillStyle = thisIsHovered ? "#F1BFB7" : "#F59D8E";
             ctx.font = `bold ${fontSize}px Arial`;
         } else if (nodeType == 'sink') {
             // SINKS
-            ctx.fillStyle = thisIsHovered ? "#D8ABE9" : "#DC99F5";
             fontSize = 10;
             ctx.font = `${fontSize}px Arial`;
         }
-    
+
+        ctx.fillStyle = getNodeColorByAction(currentNodeAction, getNodeColorByType(nodeType));
         ctx.fill(circle);
     
         // Text
