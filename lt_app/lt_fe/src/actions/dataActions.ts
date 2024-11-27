@@ -1,8 +1,8 @@
 "use server"
 
+import GenAIModel from "@/enums/genAIModels";
 import { neoFetch } from "@/helpers/extensions";
 import { IConceptMap, IConceptMapResponse } from "@/interfaces/conceptmap";
-import GenAIModel from "@/enums/genAIModels";
 
 async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> {
 
