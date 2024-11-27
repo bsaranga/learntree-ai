@@ -9,6 +9,8 @@ from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
+from application.dtos.prevalidation import IntentDTO
+from application.providers.chains.graph import get_seed_concept_chain
 from infrastructure.redis.redis_manager import RedisManager
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from presentation.utils.headers import CommonHeaders
@@ -184,4 +186,19 @@ async def delete_conceptmap_metadata_by_id(
         await cmap_repo.remove_conceptmapmetadata_by_id(cmap_id)
         return None
     except RuntimeError as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.post("/cmapmetadata/generate/seedconcepts", tags=["Concept Map Metadata"])
+async def generate_seed_concepts(
+    body: IntentDTO,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,):
+    """
+    Generate seed concepts for a Concept Map Metadata by its ID.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        return await get_seed_concept_chain(model, user_id).ainvoke({"intent": body.intent})
+    except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

@@ -51,3 +51,30 @@ def get_cmap_initializer_chain(model: str, user_id: str):
     ])
 
     return prompt | llm | JsonOutputParser()
+
+def get_seed_concept_chain(model:str, user_id:str):
+    """Generates seed concepts"""
+
+    llm = get_openai_gpt_model(model, user_id, temperature=0.85)
+
+    seed_concept_prompt = """\
+    Here's an intent of inquiry to gain knowledge or understand something. You're an expert in pointing out the most fundamental \
+    concepts that will lead me to understand more about what I want. Suppose I ask you why the sky is blue, you will give me a list of \
+    fundamental concepts like 'Scattering of light', 'Rayleigh scattering', 'Atmospheric Composition', etc...
+
+    Always give 5 concepts that are fundamental to the understanding of the intent.
+
+    Intent: {intent}
+
+    Formatting Instructions:
+    Always return a JSON string with the following structure:
+    {{
+        "seed_concepts": ["concept_1", "concept 2", "concept 3", ....]
+    }}
+    """
+
+    prompt = ChatPromptTemplate.from_messages([
+        ('user', seed_concept_prompt)
+    ])
+
+    return prompt | llm | JsonOutputParser()

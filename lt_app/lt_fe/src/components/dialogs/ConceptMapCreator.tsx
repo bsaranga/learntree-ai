@@ -1,9 +1,9 @@
 'use client'
 
 import { useImmerReducer } from 'use-immer';
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, Info, X } from "lucide-react";
+import { FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -23,7 +23,7 @@ import { Badge } from "../ui/badge";
 import { cn } from '@/components/lib/utils';
 import { IAction } from '@/interfaces/generic';
 import { IConceptMap, IConceptMapFormState, IWebPage } from '@/interfaces/conceptmap';
-import { prevalidate, prevalidateIntent } from '@/actions/dataActions';
+import { generateSeedConcepts, prevalidate, prevalidateIntent } from '@/actions/dataActions';
 import Spinner from '../elements/Spinner';
 import { toast } from 'sonner';
 import { createConceptMapMetadata } from '@/actions/dataActions';
@@ -112,6 +112,14 @@ function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 			} else {
 				draft.seedTopics.errorMessage = "No leading spaces, numbers, or special characters allowed";
 			}
+			break;
+		case "seedtopic:bulkAdd":
+			const concepts = action.payload as Array<string>
+			concepts.forEach(concept => {
+				draft.seedTopics.value.push(concept)
+				draft.seedTopics.errorMessage = ""
+				draft.seedTopicEntry.errorMessage = ""
+			})
 			break;
 		case "seedtopic:blur":
 			if (draft.seedTopics.value.length == 0) {
@@ -228,6 +236,16 @@ export function ConceptMapCreatorDialog() {
 		})
 	}
 
+	function handleGenerate(event: React.MouseEvent) {
+		event.preventDefault()
+		generateSeedConcepts(form.prompt.value).then(res => {
+			dispatch({
+				type: 'seedtopic:bulkAdd',
+				payload: res['seed_concepts']
+			})
+		})
+	}
+
 	const hasValidationErrors = () => {
 		const unfilled = Object.entries(form).filter(e => ['seedTopics'].includes(e[0])).map(e => e[1]).every(o => o.value == "");
 		const hasErrors = !Object.entries(form).map(e => e[1]).filter(o => typeof(o) === 'object').every(o => o.errorMessage == "");
@@ -266,10 +284,10 @@ export function ConceptMapCreatorDialog() {
 									Seed Concepts
 									{
 										intentValidation?.validity &&
-										<ContextualButton displayText='Generate' busy={false} busyText="Generating" onClick={() => {}} />
+										<ContextualButton displayText='Generate' busy={false} busyText="Generating" onClick={handleGenerate} />
 									}
 								</Label>
-								<div className="ml-1 flex flex-wrap gap-1 mb-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
+								<div className="mt-2 ml-1 flex flex-wrap gap-1 mb-2">{form.seedTopics.value.map((s, i) => <Badge variant='outline' className="flex gap-1 select-none" key={`seed_${i}`}>{s}<X onClick={() => dispatch({ type: 'seedtopic:delete', payload: s})} className="cursor-pointer text-slate-500 hover:text-slate-700" size={14} strokeWidth={3} /></Badge>)}</div>
 								<Input ref={seedConceptElementRef} className="invalid:border-red-500 invalid:focus-visible:ring-0" minLength={3} maxLength={50} type="text" onChange={e => dispatch({ type: "seedtopic:change", payload: e.target.value })} onBlur={() => dispatch({ type: "seedtopic:blur" })} value={form.seedTopicEntry.value} disabled={form.seedTopics.value.length === MAX_SEED_TOPIC} placeholder="A list of (comma separated) concepts you'd like to explore."/>
 								<div className='ml-1 mt-1 text-xs font-medium text-red-500'>{form.seedTopics.errorMessage}</div>
 							</div>

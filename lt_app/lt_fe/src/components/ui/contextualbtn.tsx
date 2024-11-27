@@ -1,6 +1,6 @@
 import { cn } from "../lib/utils";
 
-export default function ContextualButton({ displayText, busy, busyText, onClick }: { displayText: string, busy: boolean, busyText: string, onClick: () => void }) {
+export default function ContextualButton({ displayText, busy, busyText, onClick }: { displayText: string, busy: boolean, busyText: string, onClick: (event: React.MouseEvent) => void }) {
   return (
     <div
         className={cn([
