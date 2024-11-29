@@ -172,15 +172,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             try {
                 const response = await neoFetchClient(`/cmapmetadata/${cmapMetadata.id}/progress`, { signal: progressController.signal })
                 for await (const progress of (response.body as any)) {
+                    
                     if (progressController.signal.aborted) {
                         break;
                     }
-                    const chunk = new TextDecoder().decode(progress)
 
-                    console.log(chunk)
+                    const chunk = (new TextDecoder().decode(progress)).split('\n').filter(n => n != '')
 
-                    if (Object.hasOwn(JSON.parse(chunk), 'message')) {
-                        switch (JSON.parse(chunk).message) {
+                    let selectedChunk = chunk[0]
+                    if (chunk.length > 1) {
+                        selectedChunk = chunk[chunk.length - 1]
+                    }
+
+                    if (Object.hasOwn(JSON.parse(selectedChunk), 'message')) {
+                        switch (JSON.parse(selectedChunk).message) {
                             case 'task_not_started':
                                 toast.error('Concept map initialization error, task not started');
                                 setShowLoader(false);
@@ -193,7 +198,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                         }
                     }
 
-                    setProgress(Number(JSON.parse(chunk).progress))
+                    setProgress(Number(JSON.parse(selectedChunk).progress))
                 }   
             } catch (error: any) {
                 if (error.name === 'AbortError') {
