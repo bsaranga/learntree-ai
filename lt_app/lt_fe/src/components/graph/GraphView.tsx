@@ -1,13 +1,28 @@
 'use client'
 
 import { toast } from "sonner"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { neoFetchClient } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
+
+function memoizeFn<T extends (...args: any[]) => any>(fn: T): T {
+    const cache = new Map<string, ReturnType<T>>();
+
+    return function (...args: Parameters<T>): ReturnType<T> {
+        const key = JSON.stringify(args);
+        if (cache.has(key)) {
+            return cache.get(key) as ReturnType<T>;
+        }
+
+        const result = fn(...args);
+        cache.set(key, result);
+        return result;
+    } as T;
+}
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
 
@@ -25,25 +40,27 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                 return '#715D5D'
         }
     }
+    const mGetNodeColorByType = memoizeFn(getNodeColorByType)
 
-    function getNodeType(node: any): 'leaf' | 'shared' | 'hub' | 'sink' | undefined {
-        if (node.data.outgoing == 0 && node.data.incoming == 1) {
+    function getNodeType(nodeData: any, id:string): 'leaf' | 'shared' | 'hub' | 'sink' | undefined {
+        if (nodeData.outgoing == 0 && nodeData.incoming == 1) {
             // LEAF NODES
             return 'leaf'
         }
-        else if (node.data.incoming == 1 && node.data.outgoing == 1) {
+        else if (nodeData.incoming == 1 && nodeData.outgoing == 1) {
             // SHARED NODES
             return 'shared'
-        } else if (node.data.outgoing > node.data.incoming || node.data.outgoing == node.data.incoming) {
+        } else if (nodeData.outgoing > nodeData.incoming || nodeData.outgoing == nodeData.incoming) {
             // HUBS
             return 'hub'
-        } else if (node.data.incoming > node.data.outgoing) {
+        } else if (nodeData.incoming > nodeData.outgoing) {
             // SINKS
             return 'sink'
         }
 
         return undefined
     }
+    const mGetNodeType = memoizeFn(getNodeType)
 
     function getNodeColorByAction(action: string, color: string) {
         switch (action) {
@@ -55,6 +72,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                 return color
         }
     }
+    const mGetNodeColorByAction = memoizeFn(getNodeColorByAction)
 
     function getFontStyleByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
         switch (type) {
@@ -70,6 +88,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                 return '10px Arial'
         }
     }
+    const mGetFontStyleByType = memoizeFn(getFontStyleByType)
 
     function nodeCanvasCustomizer(
         node: any,
@@ -81,7 +100,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx.imageSmoothingQuality = "high";
 
         const defaultRadius = 3;
-        const nodeType = getNodeType(node);
+        const nodeType = mGetNodeType(node.data, node.id);
         
         let currentNodeAction = 'none';
 
@@ -107,7 +126,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         )
 
         if (selectedNode.current?.id == node.id) {
-            ctx.fillStyle = chroma(getNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
+            ctx.fillStyle = chroma(mGetNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
             ctx.fill(bgCircle);
         }
 
@@ -124,8 +143,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             textY = 10;
         }
 
-        ctx.font = getFontStyleByType(nodeType);
-        ctx.fillStyle = getNodeColorByAction(currentNodeAction, getNodeColorByType(nodeType));
+        ctx.font = mGetFontStyleByType(nodeType);
+        ctx.fillStyle = mGetNodeColorByAction(currentNodeAction, mGetNodeColorByType(nodeType));
         ctx.fill(circle);
     
         // Text
@@ -268,13 +287,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
-            <div className="bg-[#ffffff]">
+            <div id="graph_container" className="bg-[#ffffff] debug-2 h-full">
                 {
                     edges.length > 0 ?
                     <ForceGraph2D
                         ref={graphRef}
-                        width={document.body.clientWidth - 4} 
-                        height={document.body.clientHeight - 58} 
+                        width={document.getElementById('graph_container')?.clientWidth} 
+                        height={document.getElementById('graph_container')?.clientHeight} 
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {
