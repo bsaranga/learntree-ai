@@ -40,7 +40,7 @@ export default function ConceptMapCard({
 
 
     return (
-      <div id="outer_card" key={key} className="group hover:-translate-y-[2px] hover:border-slate-200 transition-all duration-200 shadow-lg w-[420px] h-[240px] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
+      <div id="outer_card" key={key} className="group hover:-translate-y-[2px] hover:border-slate-200 transition-all duration-200 shadow-lg w-[26rem] h-[15rem] p-5 border-2 border-slate-100 rounded-md flex flex-col justify-between">
         <div id="upper-section">
           <div id="top-row" className="flex justify-between items-center">
             <div className="group/title flex flex-col hover:cursor-pointer" onClick={(event) => handleClick(id, event)}>
@@ -49,11 +49,11 @@ export default function ConceptMapCard({
             </div>
             <CloseIcon size={18} onClick={(event) => handleDelete(id, event)} className="opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-300 text-slate-500 hover:text-red-600 hover:cursor-pointer"/>
           </div>
-          <div className="text-[0.75rem] mt-2 px-1 h-[80px] overflow-y-auto">{description}</div>
+          <div className="text-[0.75rem] mt-2 px-1 h-[5rem] overflow-y-auto">{description}</div>
         </div>
         {/*--------------------------------------------------------------*/}
-        <div id="lower-section">
-          <div className="mt-4 px-1 flex flex-wrap gap-1">
+        <div id="lower-section" className="h-[3.5rem] overflow-y-auto">
+          <div className="px-1 flex flex-wrap gap-1">
             {
               seedTopics.map((topic, index) => (
                 <span key={index} className="bg-gray-200 text-xs px-2 py-1 rounded-sm">{topic}</span>
