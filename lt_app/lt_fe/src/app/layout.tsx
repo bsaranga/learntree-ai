@@ -36,7 +36,9 @@ export default async function RootLayout({ children,}: Readonly<{children: React
             { isAuthenticated && (
               <>
                 <AppSidebar/>
-                <SidebarTrigger/>
+                <div className="w-0">
+                  <SidebarTrigger className="relative z-10"/>
+                </div>
               </>
             )}
             <div id="container" className={cn("flex-grow", "overflow-y-scroll", "flex", "flex-col")}>
