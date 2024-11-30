@@ -66,7 +66,7 @@ app.add_middleware(JwtMiddleware, ignore_for=[
     ("GET", r"/docs(\?.*)?"), ("GET", r"/openapi.json"),
     ("POST", r"/token"), ("GET", r"/user(\?.*)?"),
     ("POST", r"/user(\?.*)?"), ("OPTIONS", r"/.*"),
-    ("GET", r"/dev(/[\w]+)?(\?.*)?")
+    ("GET", r"/dev(/[\w]+)?(\?.*)?"), ("POST", r"/auth_cred(\?.*)?"),
     ])
 
 app.add_middleware(ApiKeyMiddleware, activated_for=[

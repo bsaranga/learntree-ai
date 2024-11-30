@@ -6,6 +6,7 @@ import logging
 from typing import Any, Optional, Sequence
 
 from psycopg import Cursor, Error
+from common.identity_utils import verify_password
 from core.entities.user import User
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
@@ -22,7 +23,7 @@ class UserRowFactory:
         return User(
             user_id=data['user_id'],
             name=data['name'],
-            password_hash=None,
+            password_hash=data['password_hash'],
             email=data['email'],
             image=data['image'],
             created_at=data['created_at'],
@@ -100,3 +101,19 @@ class UserRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while setting password") from e
+
+    async def verify_credentials(self, email: str, password_plain: str) -> bool:
+        """Verifies user password"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        "select password_hash from \"user\" as u where u.\"email\" = %s",
+                        (email)
+                    )
+                    pw_hash = await cur.fetchone()
+                    return verify_password(pw_hash, password_plain)
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while verifying password") from e
