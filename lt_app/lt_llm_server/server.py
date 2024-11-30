@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from application.services.memcache_service import MemCacheService
+from config import get_settings
 from infrastructure.redis.redis_manager import RedisManager
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
@@ -84,4 +85,11 @@ app.include_router(dev.memcache_router)
 
 if __name__ == "__main__":
     import uvicorn
+    settings = get_settings()
+    print("CPU Memory Cost Factor", settings['cpu_mem_cost_factor'])
+    print(settings['cpu_block_size'])
+    print(settings['cpu_parallelization'])
+    print(settings['cpu_derived_key_length'])
+    print(settings['memory_limit'])
+    print(settings['salt_length'])
     uvicorn.run("server:app", host="localhost", port=8000)

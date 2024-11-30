@@ -82,3 +82,21 @@ class UserRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while adding user") from e
+
+    async def set_password(self, user_id: str, password_hash: str) -> Optional[User]:
+        """Sets password for a user"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor(row_factory=UserRowFactory) as cur:
+                    await cur.execute(
+                        """update \"user\" set \"password_hash\" = %s\
+                            where \"user_id\" = %s returning *""",
+                        (password_hash, user_id)
+                    )
+                    updated_user = await cur.fetchone()
+                    await conn.commit()
+                    return updated_user
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while setting password") from e
