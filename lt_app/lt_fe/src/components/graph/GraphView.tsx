@@ -4,25 +4,10 @@ import { toast } from "sonner"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
-import { neoFetchClient } from "@/helpers/clientUtils"
+import { memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
-
-function memoizeFn<T extends (...args: any[]) => any>(fn: T): T {
-    const cache = new Map<string, ReturnType<T>>();
-
-    return function (...args: Parameters<T>): ReturnType<T> {
-        const key = JSON.stringify(args);
-        if (cache.has(key)) {
-            return cache.get(key) as ReturnType<T>;
-        }
-
-        const result = fn(...args);
-        cache.set(key, result);
-        return result;
-    } as T;
-}
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
 
