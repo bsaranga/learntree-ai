@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children,}: Readonly<{children: React.ReactNode;}>) {
   
   const { isAuthenticated } = await getSession();
+  const triggerVisible = false;
 
   return (
     <html lang="en">
@@ -36,9 +37,13 @@ export default async function RootLayout({ children,}: Readonly<{children: React
             { isAuthenticated && (
               <>
                 <AppSidebar/>
-                <div className="w-0">
-                  <SidebarTrigger className="relative z-10"/>
-                </div>
+                {
+                  triggerVisible && (
+                    <div className="w-0 flex items-center">
+                      <SidebarTrigger className="relative z-10"/>
+                    </div>
+                  )
+                }
               </>
             )}
             <div id="container" className={cn("flex-grow", "overflow-y-scroll", "flex", "flex-col")}>

@@ -270,8 +270,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             graphRef.current.d3Force('charge').strength(-150);
             graphRef.current.d3Force('link').distance((l: any) => {
                 const len = 10;
-                const scaling_factor = 0.25;
-                const power = 2;
+                const scaling_factor = 0.26;
+                const power = 1.75;
                 const min_text_len = 12;
                 const target_source_avg = (l.source.name.length + l.target.name.length) / 2;
                 return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
