@@ -39,7 +39,9 @@ export default async function Login() {
                             </div>
                         </div>
                     </div>
-                    <Button>Sign in with credentials</Button>
+                    <Link href={'/login/cred'}>
+                        <Button className="w-full">Sign in with credentials</Button>
+                    </Link>
                     <Button>Continue with email</Button>
                 </CardContent>
                 <CardFooter className="flex-col">
