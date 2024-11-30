@@ -1,7 +1,7 @@
 'use client'
 
 import { toast } from "sonner"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { memoizeFn, neoFetchClient } from "@/helpers/clientUtils"

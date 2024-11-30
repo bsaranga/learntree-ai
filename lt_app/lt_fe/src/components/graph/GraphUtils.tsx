@@ -4,10 +4,10 @@ import { Progress } from "../ui/progress"
 
 function GraphTitle({name, field}: {name: string, field: string}) {
     return (
-        <div id="concept-map-header" className="p-4 absolute">
-            <div className="w-[350px] break-keep">
+        <div id="concept-map-header" className="p-4 absolute mt-4 ml-4">
+            <div className="w-[25rem] break-keep flex flex-col">
+                <span className="text-slate-500 text-sm">{field}</span>
                 <span className="font-semibold text-lg text-slate-700">{name}</span>
-                <span className="ml-1 text-slate-600">({field})</span>
             </div>
         </div>
     )

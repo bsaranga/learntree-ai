@@ -17,9 +17,7 @@ export default async function Login() {
                 </div>
                 <CardHeader>
                     <CardTitle className="text-2xl">Login</CardTitle>
-                    <CardDescription>
-                        Pick your preferred method of authentication
-                    </CardDescription>
+                    <CardDescription>Pick your preferred method of authentication</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
                     <div id="google_btn">
