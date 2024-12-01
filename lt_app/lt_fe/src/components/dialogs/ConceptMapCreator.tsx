@@ -86,7 +86,7 @@ const debouncedValidator = debounce((prompt: string) => {
 	} else if (prompt.length == 0) {
 		document.dispatchEvent(intentValidationEvent(false, "Please provide a prompt"));
 	}
-}, 1000);
+}, 400);
 
 function formReducer(draft: IConceptMapFormState, action: IAction<any>) {
 	switch (action.type) {
@@ -220,13 +220,15 @@ export function ConceptMapCreatorDialog() {
 		prevalidate(conceptMapMetadata).then(res => {
 			if (res.validation_state === 'false') {
 				toast.error(res.message);
+				setValidating(false);
 			} else {
 				createConceptMapMetadata(conceptMapMetadata).then(cmapId => {
-					console.log(cmapId)
+					setValidating(false);
 					router.push(`/graph/${cmapId}`);
 					toast.success('Creating concept map');
 				}).catch(err => {
 					console.error(err);
+					setValidating(false);
 					toast.error('Failed to create concept map, an unexpected error occurred');
 				});
 			}
@@ -260,7 +262,9 @@ export function ConceptMapCreatorDialog() {
 			<DialogContent className="w-[512px]">
 				<DialogHeader className='mb-1'>
 					<DialogTitle>Create Concept Map</DialogTitle>
-					<DialogDescription className='text-xs'>{"This is where you will initialize the concept map. Describe an intent, a list of initial concepts, and if necessary additional documents for context."}</DialogDescription>
+					<DialogDescription className='text-xs'>
+						{"A concept map starts with a few seeds, it grows with the context you provide. Use the prompt to describe your intent, and add a few seed concepts or generate them based on the prompt."}
+					</DialogDescription>
 				</DialogHeader>
 				<form>
 					<div className="grid w-full items-center gap-4">
@@ -268,7 +272,7 @@ export function ConceptMapCreatorDialog() {
 							<div>
 								<div className='flex mb-2 items-center justify-between'>
 									<div className='flex gap-2 items-center'>
-										<Label className="ml-1">Intent</Label>
+										<Label className="ml-1">Prompt</Label>
 										{
 											intentValidationInProgress?.busy &&
 											<div className="w-[0.8rem] h-[0.8rem] border-[0.2rem] border-t-[0.2rem] border-t-transparent border-slate-400 rounded-full animate-spin"></div>
