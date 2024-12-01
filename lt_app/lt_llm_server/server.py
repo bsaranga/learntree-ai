@@ -44,6 +44,7 @@ app = FastAPI(
 origins = [
     "http://localhost",
     "http://localhost:3000",
+    "http://192.168.1.6:3000"
 ]
 
 app.add_middleware(
@@ -91,4 +92,4 @@ if __name__ == "__main__":
     print(f"CPU Parallelization: {settings.cpu_parallelization}")
     print(f"Memory Limit: {settings.memory_limit}")
     print(f"CPU Derived Key Length: {settings.cpu_derived_key_length}")
-    uvicorn.run("server:app", host="localhost", port=8000)
+    uvicorn.run("server:app", host="0.0.0.0", port=8000)
