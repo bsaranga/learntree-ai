@@ -1,4 +1,4 @@
-import './customscroll.css'
+import '../customscroll.css'
 import { getAllConceptMapMetadata } from "@/actions/dataActions";
 import ConceptMapCard from "@/components/ConceptMapCard";
 import { ConceptMapCreatorDialog } from "@/components/dialogs/ConceptMapCreator";
@@ -11,7 +11,21 @@ function NoData({message}: {message?: string}) {
   </>
 }
 
-export default async function Home() {
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return [
+    { slug: [""] },
+    { slug: ["1"] },
+    { slug: ["2"] },
+    { slug: ["3"] },
+    { slug: ["4"] },
+  ]
+}
+
+export default async function Home({params}: {params: {slug: string}}) {
+  const { slug } = await params;
+  console.log(`Current Page: ${slug}`);
   const allConceptMapMetadata = await getAllConceptMapMetadata();
   return (
     <main className="flex w-full justify-center">

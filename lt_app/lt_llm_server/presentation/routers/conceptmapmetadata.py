@@ -1,24 +1,31 @@
 #pylint: disable=line-too-long
+#pylint: disable=broad-exception-caught
 """
 All the routes related to Concept Map Metadata are defined here.
 """
 import threading
 import time
 import asyncio
+
 from typing import Annotated, List
+
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
+
 from langchain_core.runnables import RunnableParallel
+
 from application.dtos.prevalidation import IntentDTO
-from application.providers.chains.graph import get_seed_concept_chain
-from infrastructure.redis.redis_manager import RedisManager
-from core.entities.conceptmapmetadata import ConceptMapMetadata
-from presentation.utils.headers import CommonHeaders
-from application.services.memcache_service import MemCacheService
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
+from application.providers.chains.graph import get_seed_concept_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.services.cmap_service import initialize_cmap_background
+from application.services.memcache_service import MemCacheService
+from infrastructure.redis.redis_manager import RedisManager
+
+from core.entities.conceptmapmetadata import ConceptMapMetadata
+
+from presentation.utils.headers import CommonHeaders
 
 conceptmapmetadata_router = APIRouter()
 
@@ -200,5 +207,19 @@ async def generate_seed_concepts(
         user_id = request.state.user["id"]
         model = headers.GenAIModel
         return await get_seed_concept_chain(model, user_id).ainvoke({"intent": body.intent})
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.get("/cmapmetadata/pagination/lookup", tags=["Concept Map Metadata"])
+async def get_number_of_concept_maps(
+    request: Request,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    """
+    Get the number of Concept Maps.
+    """
+    try:
+        user_id = request.state.user["id"]
+        num = await cmap_repo.get_number_of_concept_maps(user_id)
+        return JSONResponse(content={"total_concept_maps": num, "items_per_page": 9}, status_code=200)
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

@@ -53,6 +53,11 @@ async function getAllConceptMapMetadata(): Promise<IConceptMapResponse[]> {
     }));
 }
 
+async function getPaginationLookup(): Promise<any> {
+    const response = await neoFetch('/cmapmetadata/pagination/lookup');
+    return await response.json();
+}
+
 async function prevalidate(payload: IConceptMap) {
     const response = await neoFetch(`/prevalidation`, {
         method: 'POST',
@@ -95,5 +100,6 @@ export {
     getAllConceptMapMetadata,
     prevalidate,
     prevalidateIntent,
-    generateSeedConcepts
+    generateSeedConcepts,
+    getPaginationLookup
 }

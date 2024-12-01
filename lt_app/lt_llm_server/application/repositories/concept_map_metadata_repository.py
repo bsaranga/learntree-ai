@@ -65,6 +65,18 @@ class ConceptMapMetadataRepository():
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while saving concept map metadata") from e
 
+    async def get_number_of_concept_maps(self, user_id: str) -> int:
+        """Gets the number of concept maps for a user"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    cmapquery = await cur.execute("select count(*) from \"concept_map_metadata\" WHERE \"fk_user_id\" = %s", (user_id,))
+                    return (await cmapquery.fetchone())[0]
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving concept map metadata") from e
+
     async def get_conceptmapmetadata_by_user(self, user_id: str) -> List[ConceptMapMetadata]:
         """Gets concept map metadata by user"""
         async with self.pool_provider.get_connection() as conn:

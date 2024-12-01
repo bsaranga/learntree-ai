@@ -60,7 +60,7 @@ def get_descriptor_chain(model: str, user_id: str):
         "concept_map_description": "description of the concept map",
     }}
 
-    Important: The description should NOT begin with "This concept map...", instead begin with words like, Explore, Discover, Learn, etc.
+    Important: The description should begin with words like, Explore, Discover, Learn, Uncover, Unravel, etc.
 
     The `description` you provide should be based on the following input for a concept map creator, the `seed topics` \
     are the initial topics that are used to initialize the concept map. And the `prompt` (if not empty) is a \
@@ -68,7 +68,7 @@ def get_descriptor_chain(model: str, user_id: str):
 
     Input: {input}
 
-    Important: The "description" should be short.
+    Important: The "description" should be between 30-40 words long.
     """
 
     prompt_template = ChatPromptTemplate.from_messages([
