@@ -269,7 +269,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     useEffect(() => {
         const stateSetter = debounce((contentRect: any) => {
             setDim({width: contentRect.width, height: contentRect.height});
-        }, 500);
+        }, 250);
 
         const observer = new ResizeObserver((entries) => {
             const observedEntry = entries.filter(entry => entry.target.id == 'graph_container')[0];
@@ -293,7 +293,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
-            <div id="graph_container" className="bg-[#ffffff] debug-2 h-full">
+            <div id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     edges.length > 0 ?
                     <ForceGraph2D

@@ -44,7 +44,3 @@
     @apply border border-slate-500;
   }
 }
-
-canvas {
-  border: 1px solid dimgray;
-}
