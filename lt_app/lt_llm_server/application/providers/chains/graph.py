@@ -10,7 +10,7 @@ from application.factories.ai_model_factory import get_openai_gpt_model
 def get_cmap_initializer_chain(model: str, user_id: str):
     """Initializes the basic cmap"""
 
-    llm = get_openai_gpt_model(model, user_id, temperature=0.85)
+    llm = get_openai_gpt_model(model, user_id, temperature=0.25)
 
     user_template = """\
     You're an expert mentor of {field_of_study} and related fields.
@@ -26,8 +26,8 @@ def get_cmap_initializer_chain(model: str, user_id: str):
     For the concept of {selected_seed_topic}, list {num} other closely related concepts, \
     that also has a close hierarchical relationship with one of {seed_topics}
     
-    Avoid making the concepts too long, instead focus on giving concise "actual" concepts rather \
-    than collective concepts that may look like a topic of a book chapter or contents of a book.
+    Avoid making the concepts too long. A concept is different from a topic, therefore focus on giving concise \
+    terminology, phenomenon or idea(s) that pertain to {field_of_study}.
 
     The concepts should fit the following JSON schema:
     ```json
@@ -66,13 +66,16 @@ def get_seed_concept_chain(model:str, user_id:str):
     llm = get_openai_gpt_model(model, user_id, temperature=0.85)
 
     seed_concept_prompt = """\
-    Here's an intent of inquiry to gain knowledge or understand something. You're an expert in pointing out the most fundamental \
-    concepts that will lead me to understand more about what I want. Suppose I ask you why the sky is blue, you will give me a list of \
+    Here's an intent of inquiry to gain knowledge about something. You're an expert in listing core concepts \
+    that will lead me to understand more about what I want. Suppose I ask you why the sky is blue, you will give me a list of \
     fundamental concepts like 'Scattering of light', 'Rayleigh scattering', 'Atmospheric Composition', etc...
 
-    Avoid making the concepts too long, instead focus on giving concise "actual" concepts rather than collective topics.
+    Avoid making the concepts too long, be concise and focus on listing phenomenon, terminology and ideas pertaining to the field \
+    inferred from the intent. Do not generate concepts that are too specific or too general, and avoid making them sound like \
+    contents of a textbook.
 
-    Always give 5 concepts that are fundamental to the understanding of the intent.
+    Always give 5 concepts that are fundamental to the understanding of the intent, the first concept should be the \
+    topic of interest as inferred from the intent.
 
     Intent: {intent}
 
