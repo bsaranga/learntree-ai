@@ -22,8 +22,8 @@ export default async function LoginWithCredentials() {
                 </CardHeader>
                 <CardContent>
                     <form action="/login/cred/api" method="POST" className="flex flex-col gap-3">
-                        <Input name="email" type="email" placeholder="Email" />
-                        <Input name="password" type="password" placeholder="Password" />
+                        <Input name="email" required type="email" placeholder="Email" />
+                        <Input name="password" required type="password" placeholder="Password" />
                         <Button type="submit" className="mt-4">Sign in</Button>
                     </form>
                 </CardContent>

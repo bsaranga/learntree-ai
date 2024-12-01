@@ -89,10 +89,7 @@ async def auth_with_credentials(email: str, password: str, user_repo: UserReposi
 
             token = jwt.encode(payload, auth_secret, algorithm=algorithm)
 
-            response = JSONResponse({"message": "Token set in cookie"})
-
-            response.set_cookie(key="learntree_token", value=token, httponly=True, secure=True, samesite="Lax")
-            return response
+            return JSONResponse({"token": token})
     else:
         return JSONResponse({"error": "User not found"}, status_code=404)
 
