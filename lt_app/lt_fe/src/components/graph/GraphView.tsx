@@ -1,10 +1,10 @@
 'use client'
 
 import { toast } from "sonner"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { GraphTitle, Loader } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
-import { memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
+import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
@@ -160,13 +160,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         return 0
     }
 
-    const [nodes, setNodes] = useState<INode[]>([])
-    const [edges, setEdges] = useState<IEdge[]>([])
+    const [nodes, setNodes] = useState<INode[]>([]);
+    const [edges, setEdges] = useState<IEdge[]>([]);
+    const [dim, setDim] = useState({ width: null, height: null });
 
-    const [progress, setProgress] = useState(0)
-    const [showLoader, setShowLoader] = useState(progress < 100)
+    const [progress, setProgress] = useState(0);
+    const [showLoader, setShowLoader] = useState(progress < 100);
 
-    const graphRef = useRef<any>(null)
+    const graphRef = useRef<any>(null);
 
     // Progress reporting
     useEffect(() => {
@@ -264,6 +265,26 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         }
     }, [nodes, edges])
 
+    // Resize Observer
+    useEffect(() => {
+        const stateSetter = debounce((contentRect: any) => {
+            setDim({width: contentRect.width, height: contentRect.height});
+        }, 500);
+
+        const observer = new ResizeObserver((entries) => {
+            const observedEntry = entries.filter(entry => entry.target.id == 'graph_container')[0];
+            stateSetter(observedEntry.contentRect.toJSON());
+        });
+
+        const element = document.getElementById('graph_container');
+        observer.observe(element as Element);
+        
+        return () => {
+            observer.unobserve(element as Element);
+            observer.disconnect();
+        }
+    }, [])
+
     console.log('graph view rendered')
     const selectedNode = useRef<any>(null)
     const hoveredNode = useRef<any>(null)
@@ -277,8 +298,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
                     edges.length > 0 ?
                     <ForceGraph2D
                         ref={graphRef}
-                        width={document.getElementById('graph_container')?.clientWidth} 
-                        height={document.getElementById('graph_container')?.clientHeight} 
+                        width={ dim.width ?? document.getElementById('graph_container')?.clientWidth }
+                        height={ dim.height ?? document.getElementById('graph_container')?.clientHeight }
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {
