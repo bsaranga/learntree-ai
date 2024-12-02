@@ -8,10 +8,6 @@ import logging
 from psycopg_pool import AsyncConnectionPool
 from config import get_settings
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-)
-
 logging.getLogger("psycopg.pool").setLevel(logging.INFO)
 
 class AsyncConnectionPoolProvider:

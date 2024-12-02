@@ -8,8 +8,6 @@ from core.entities.model_pricing import ModelPricing
 from application.cache_objects.cmap import CMapProgressCacheObject
 from application.repositories.model_pricing_repository import ModelPricingRepository
 
-logging.basicConfig(level=logging.INFO)
-
 class CacheRegister():
     """Maintains known cache references"""
     def __init__(self):

@@ -1,7 +1,10 @@
 """
 The server module where the FastAPI app is created and configured.
 """
+
 from contextlib import asynccontextmanager
+import logging
+import logfire
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from application.services.memcache_service import MemCacheService
@@ -12,6 +15,11 @@ from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
 from presentation.routers import classifier, dev, graph, identity, prevalidation, profile, conceptmapmetadata, user
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    handlers=[logfire.LogfireLoggingHandler()]
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
@@ -83,6 +91,10 @@ app.include_router(identity.identity_router)
 app.include_router(user.user_router)
 app.include_router(graph.graph_router)
 app.include_router(dev.memcache_router)
+
+logfire.configure()
+logfire.instrument_psycopg()
+logfire.instrument_fastapi(app)
 
 if __name__ == "__main__":
     import uvicorn

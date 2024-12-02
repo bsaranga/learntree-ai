@@ -10,10 +10,6 @@ from config import get_settings
 
 # pylint: disable=protected-access
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-)
-
 logging.getLogger("psycopg.pool").setLevel(logging.INFO)
 
 class SyncConnectionPoolProvider:

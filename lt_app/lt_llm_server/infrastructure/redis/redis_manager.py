@@ -3,10 +3,6 @@ import logging
 import threading
 import redis.asyncio as redis
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-)
-
 class RedisManager:
     """Manages the Redis connection pool"""
     _instance = None
