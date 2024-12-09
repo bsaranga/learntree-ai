@@ -10,7 +10,7 @@ from webdriver_manager.chrome import ChromeDriverManager
 encoding = tiktoken.get_encoding('cl100k_base')
 
 options = Options()
-options.add_argument("--headless=new")
+#options.add_argument("--headless=new")
 options.add_argument("start-maximized")
 options.add_argument("--disable-blink-features=AutomationControlled")
 options.add_experimental_option("excludeSwitches", ["enable-automation"])
@@ -35,12 +35,14 @@ final_chunks = []
 for chunk in chunk_array(
     split_text_by_tables(
         normalize_text(
-            strip_tags(page_content, minify=True, keep_tags=['table', 'caption', 'tbody' 'tr', 'th', 'td'], all_attrs=True)
+            strip_tags(
+                page_content,
+                minify=True,
+                keep_tags=['table', 'caption', 'tbody' 'tr', 'th', 'td', 'image'], all_attrs=True)
         )
-    ), 1000, ['table']):
+    ), 1000, ['table', 'img']):
     print(chunk)
     print(f"\nTokens: {len(encoding.encode(chunk))}\n")
-    print('\n')
 
 
 # Close the WebDriver

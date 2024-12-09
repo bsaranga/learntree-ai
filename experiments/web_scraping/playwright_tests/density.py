@@ -27,7 +27,7 @@ def split_text_by_tables(text):
                     if text:
                         result.append(text)
         return result
-    
+
     # Start extraction from the top-level parsed HTML
     return extract_content(soup)
 
