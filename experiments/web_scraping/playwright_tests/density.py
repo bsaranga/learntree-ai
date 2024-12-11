@@ -31,9 +31,6 @@ def split_text_by_tables(text):
     # Start extraction from the top-level parsed HTML
     return extract_content(soup)
 
-
-
-
 def split_text_by_sentence(text):
     """
     Splits text into sentences using regex.
