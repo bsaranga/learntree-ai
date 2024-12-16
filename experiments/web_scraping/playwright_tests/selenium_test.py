@@ -2,10 +2,10 @@
 """This script demonstrates how to scrape a webpage using Selenium and Chrome WebDriver in headless mode"""
 
 import time
-from strip_tags import strip_tags
-from bs4 import BeautifulSoup
+#from strip_tags import strip_tags
+#from bs4 import BeautifulSoup
 from boilerpy3 import extractors
-from density import normalize_text, split_text_by_tables, chunk_array
+#from density import normalize_text, split_text_by_tables, chunk_array
 from pyvirtualdisplay import Display
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
@@ -27,7 +27,6 @@ def scrape_gui(url:str):
         driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         driver.execute_cdp_cmd('Network.setUserAgentOverride', {"userAgent": 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36'})
         driver.get(url)
-        driver.get_screenshot_as_file("screenshot.png")
         page_content = driver.page_source
 
         """ normalized_text = normalize_text(
@@ -44,6 +43,6 @@ def scrape_gui(url:str):
     driver.quit()
 
 start_time = time.time()
-scrape_gui('https://hmaker.github.io/selenium-detector/')
+scrape_gui('https://en.wikipedia.org/wiki/Pole_of_inaccessibility')
 end_time = time.time()
 print(f"Time taken: {end_time - start_time} seconds")
