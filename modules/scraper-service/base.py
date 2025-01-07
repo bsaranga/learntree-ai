@@ -1,5 +1,6 @@
 """Base module for playwright scraping"""
 import asyncio
+import time
 from playwright.async_api import Browser, async_playwright
 
 async def scrape(url: str):
