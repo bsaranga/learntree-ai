@@ -1,12 +1,14 @@
 # pylint: disable=global-statement
 """The server module for the FastAPI application."""
+import uuid
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, PlainTextResponse
 from httpx import HTTPStatusError
 from html2markdown import parse
-from utils.http_helper import get_error
-from utils.transformers import filter_raw_html
+from models.Meta import Meta
 from models.UrlModel import UrlModel
+from utils.http_helper import get_error
+from utils.transformers import extract_images_and_captions, filter_raw_html, extract_metadata, extract_text_only
 from brightdata import webunlocker
 from config import get_settings
 
@@ -16,14 +18,30 @@ app = FastAPI()
 async def scrape(body: UrlModel):
     """Scrape the URL and return the HTML content."""
     try:
+        scrape_id = str(uuid.uuid4())
+        meta = Meta(id=scrape_id, url=body.url)
+
         raw_html = await webunlocker(body.url, get_settings().zone, "raw", "GET")
+
+        if raw_html is None:
+            return JSONResponse(content={"error": "Failed to fetch the URL."})
 
         filtered_html = filter_raw_html(raw_html)
 
         markdown = await parse(filtered_html, body.url)
 
+        if len(markdown) == 0:
+            return JSONResponse(content={"error": "Failed to parse the HTML content."})
+        elif len(markdown) <= 250:
+            return JSONResponse(content={"error": "Couldn't extract enough content."})
+
         if body.type == "json":
-            return JSONResponse(content={"markdown": markdown})
+            return JSONResponse(content={
+                "markdown": markdown,
+                "text_content": extract_text_only(filtered_html),
+                "images": extract_images_and_captions(filtered_html, body.url),
+                "metadata": extract_metadata(meta, filtered_html)
+            })
         elif body.type == "raw":
             return PlainTextResponse(content=markdown)
         else:
