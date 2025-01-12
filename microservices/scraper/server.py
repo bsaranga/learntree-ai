@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from utils.http_helper import get_error
 from models.UrlModel import UrlModel
+from brightdata import webunlocker
 from config import get_settings
 
 @asynccontextmanager
@@ -20,17 +21,13 @@ app = FastAPI(lifespan=lifespan)
 async def scrape(body: UrlModel):
     """Scrape the URL and return the HTML content."""
 
-    page_error = get_error(422)
+    #page_error = get_error(422)
+
+    raw_html = await webunlocker(body.url, get_settings().zone, "raw", "GET")
 
     json_compatible_item_data = {
-        "content": "",
-        "pageStatusCode": "none",
-        "pageError": page_error
+        "content": raw_html,
     }
-
-    print(get_settings().bd_webunlocker_root)
-    print(get_settings().zone)
-    print(get_settings().token)
 
     return JSONResponse(content=json_compatible_item_data)
 
