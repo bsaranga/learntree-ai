@@ -1,5 +1,7 @@
 # pylint: disable=global-statement
 """The server module for the FastAPI application."""
+import ctypes
+from urllib.parse import urlparse
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -25,8 +27,24 @@ async def scrape(body: UrlModel):
 
     raw_html = await webunlocker(body.url, get_settings().zone, "raw", "GET")
 
+    parsed_url = urlparse(body.url)
+    host_url = f"{parsed_url.scheme}://{parsed_url.netloc}"
+
+    lib = ctypes.cdll.LoadLibrary('./html2markdown/index.so')
+
+    convert = lib.convert
+    convert.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    convert.restype = ctypes.c_char_p
+    out = convert(
+        raw_html.encode('utf-8'),
+        host_url.encode('utf-8')
+    )
+
+    out_bytes = ctypes.string_at(out)
+    out_str = out_bytes.decode('utf-8')
+
     json_compatible_item_data = {
-        "content": raw_html,
+        "markdown": out_str,
     }
 
     return JSONResponse(content=json_compatible_item_data)
