@@ -3,53 +3,34 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-from playwright.async_api import Browser, async_playwright
 from utils.http_helper import get_error
 from models.UrlModel import UrlModel
-
-browser: Browser
+from config import get_settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Event handler for application startup to initialize the browser."""
-    playwright = await async_playwright().start()
-    global browser
-    browser = await playwright.chromium.launch(headless=False)
+    print("starting up server...")
     yield
-    await playwright.stop()
-    await browser.close()
+    print("shutting down server...")
 
 app = FastAPI(lifespan=lifespan)
 
 @app.post("/scrape")
 async def scrape(body: UrlModel):
     """Scrape the URL and return the HTML content."""
-    context = await browser.new_context()
-    page = await context.new_page()
 
-    if body.headers:
-        await page.set_extra_http_headers(body.headers)
-
-    response = await page.goto(
-        body.url,
-        wait_until="load",
-        timeout=body.timeout,
-    )
-    page_status_code = response.status
-    page_error = get_error(page_status_code)
-
-    if body.wait_after_load > 0:
-        await page.wait_for_timeout(body.wait_after_load)
-
-    page_content = await page.content()
-
-    await context.close()
+    page_error = get_error(422)
 
     json_compatible_item_data = {
-        "content": page_content,
-        "pageStatusCode": page_status_code,
+        "content": "",
+        "pageStatusCode": "none",
         "pageError": page_error
     }
+
+    print(get_settings().bd_webunlocker_root)
+    print(get_settings().zone)
+    print(get_settings().token)
 
     return JSONResponse(content=json_compatible_item_data)
 
