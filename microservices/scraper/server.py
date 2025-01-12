@@ -3,8 +3,9 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, PlainTextResponse
 from httpx import HTTPStatusError
-from html2markdown import parse, parse_gh_flavored
+from html2markdown import parse
 from utils.http_helper import get_error
+from utils.transformers import filter_raw_html
 from models.UrlModel import UrlModel
 from brightdata import webunlocker
 from config import get_settings
@@ -17,7 +18,9 @@ async def scrape(body: UrlModel):
     try:
         raw_html = await webunlocker(body.url, get_settings().zone, "raw", "GET")
 
-        markdown = await parse(raw_html, body.url)
+        filtered_html = filter_raw_html(raw_html)
+
+        markdown = await parse(filtered_html, body.url)
 
         if body.type == "json":
             return JSONResponse(content={"markdown": markdown})
