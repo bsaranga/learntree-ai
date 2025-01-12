@@ -1,3 +1,4 @@
+#pylint: disable=broad-exception-caught
 """Module for calling Bright Data APIs."""
 
 from typing import Optional
@@ -5,7 +6,7 @@ import httpx
 from httpx import HTTPStatusError, RequestError
 from config import get_settings
 
-async def webunlocker(url: str, zone: str, format: str, method: str) -> Optional[str]:
+async def webunlocker(url: str, zone: str, out_format: str, method: str) -> Optional[str]:
     """Scrape URL via Bright Data Web Unlocker API."""
 
     root = get_settings().bd_webunlocker_root
@@ -19,7 +20,7 @@ async def webunlocker(url: str, zone: str, format: str, method: str) -> Optional
             response =  await client.post(f"{root}/request", json={
                 "url": url,
                 "zone": zone,
-                "format": format,
+                "format": out_format,
                 "method": method
             }, headers=headers)
 
@@ -27,6 +28,7 @@ async def webunlocker(url: str, zone: str, format: str, method: str) -> Optional
 
         except HTTPStatusError as http_err:
             print(f"HTTP status error: {http_err.response.status_code} - {http_err}")
+            raise http_err
         except RequestError as req_err:
             print(f"An error occurred during the request: {req_err}")
         except Exception as err:
