@@ -1,9 +1,9 @@
 # pylint: disable=global-statement
 """The server module for the FastAPI application."""
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from httpx import HTTPStatusError
-from html2markdown import parse
+from html2markdown import parse, parse_gh_flavored
 from utils.http_helper import get_error
 from models.UrlModel import UrlModel
 from brightdata import webunlocker
@@ -19,10 +19,10 @@ async def scrape(body: UrlModel):
 
         markdown = await parse(raw_html, body.url)
 
-        if body.type == "markdown":
+        if body.type == "json":
             return JSONResponse(content={"markdown": markdown})
         elif body.type == "raw":
-            return markdown
+            return PlainTextResponse(content=markdown)
         else:
             return JSONResponse(content={"error": "Invalid type specified."})
 
