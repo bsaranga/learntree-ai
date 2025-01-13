@@ -6,3 +6,4 @@ class UrlModel(BaseModel):
     """Model representing the URL and associated parameters for the request."""
     url: str
     type: str
+    include_images: bool

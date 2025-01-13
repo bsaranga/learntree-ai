@@ -2,8 +2,8 @@
 #pylint: disable=line-too-long
 """Transformers for the HTML content."""
 from urllib.parse import urljoin, urlparse
-from bs4 import BeautifulSoup
 import re
+from bs4 import BeautifulSoup
 
 def filter_raw_html(html: str) -> str:
     """Remove specific tags from the HTML content."""

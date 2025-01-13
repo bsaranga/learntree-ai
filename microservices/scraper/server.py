@@ -37,11 +37,17 @@ async def scrape(body: UrlModel):
             return JSONResponse(content={"error": "Couldn't extract enough content."}, status_code=400)
 
         if body.type == "json":
-            return JSONResponse(content={
-                "markdown": markdown,
-                "images": extract_images_and_captions(filtered_html, body.url),
-                "metadata": extract_metadata(meta, filtered_html)
-            })
+            if body.include_images:
+                return JSONResponse(content={
+                    "markdown": markdown,
+                    "images": extract_images_and_captions(filtered_html, body.url),
+                    "metadata": extract_metadata(meta, filtered_html)
+                })
+            else :
+                return JSONResponse(content={
+                    "markdown": markdown,
+                    "metadata": extract_metadata(meta, filtered_html)
+                })
         elif body.type == "raw":
             return PlainTextResponse(content=markdown)
         else:
