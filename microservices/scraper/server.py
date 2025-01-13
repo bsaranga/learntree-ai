@@ -1,4 +1,5 @@
 # pylint: disable=global-statement
+# pylint: disable=line-too-long
 """The server module for the FastAPI application."""
 import uuid
 from fastapi import FastAPI
@@ -24,16 +25,16 @@ async def scrape(body: UrlModel):
         raw_html = await webunlocker(body.url, get_settings().zone, "raw", "GET")
 
         if raw_html is None:
-            return JSONResponse(content={"error": "Failed to fetch the URL."})
+            return JSONResponse(content={"error": "Failed to fetch the URL."}, status_code=400)
 
         filtered_html = filter_raw_html(raw_html)
 
         markdown = await parse(filtered_html, body.url)
 
         if len(markdown) == 0:
-            return JSONResponse(content={"error": "Failed to parse the HTML content."})
+            return JSONResponse(content={"error": "Failed to parse the HTML content."}, status_code=500)
         elif len(markdown) <= 250:
-            return JSONResponse(content={"error": "Couldn't extract enough content."})
+            return JSONResponse(content={"error": "Couldn't extract enough content."}, status_code=400)
 
         if body.type == "json":
             return JSONResponse(content={
@@ -45,10 +46,10 @@ async def scrape(body: UrlModel):
         elif body.type == "raw":
             return PlainTextResponse(content=markdown)
         else:
-            return JSONResponse(content={"error": "Invalid type specified."})
+            return JSONResponse(content={"error": "Invalid type specified."}, status_code=400)
 
     except HTTPStatusError as http_err:
-        return JSONResponse(content={"error": get_error(http_err.response.status_code)})
+        return JSONResponse(content={"error": get_error(http_err.response.status_code)}, status_code=http_err.response.status_code)
 
 if __name__ == "__main__":
     import uvicorn

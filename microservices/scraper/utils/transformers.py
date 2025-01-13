@@ -3,6 +3,7 @@
 """Transformers for the HTML content."""
 from urllib.parse import urljoin, urlparse
 from bs4 import BeautifulSoup
+import re
 
 def filter_raw_html(html: str) -> str:
     """Remove specific tags from the HTML content."""
@@ -223,7 +224,10 @@ def extract_images_and_captions(html_content, base_url=None):
                 img_url = urljoin(base_url, img_url)
             caption_tag = figure.find('figcaption')
             caption = caption_tag.get_text(strip=True) if caption_tag else img.get('alt', 'No caption found')
-            images_info.append({'image_url': img_url, 'caption': caption})
+            if caption is not None or caption != '':
+                # Check if the image URL ends with a valid image format extension
+                if re.search(r'\.(jpg|jpeg|png|gif|webp)$', img_url, re.IGNORECASE):
+                    images_info.append({'image_url': img_url, 'caption': caption})
 
     # Next, handle <img> tags not inside <figure>
     for img in soup.find_all('img'):
@@ -253,6 +257,8 @@ def extract_images_and_captions(html_content, base_url=None):
             # Fallback to alt attribute
             caption = img.get('alt', 'No caption found')
 
-        images_info.append({'image_url': img_url, 'caption': caption})
+        if caption is not None or caption != '':
+            if re.search(r'\.(jpg|jpeg|png|gif|webp)$', img_url, re.IGNORECASE):
+                images_info.append({'image_url': img_url, 'caption': caption})
 
     return images_info
