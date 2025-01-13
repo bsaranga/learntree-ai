@@ -9,7 +9,7 @@ from html2markdown import parse
 from models.Meta import Meta
 from models.UrlModel import UrlModel
 from utils.http_helper import get_error
-from utils.transformers import extract_images_and_captions, filter_raw_html, extract_metadata, extract_text_only
+from utils.transformers import extract_images_and_captions, filter_raw_html, extract_metadata
 from brightdata import webunlocker
 from config import get_settings
 
@@ -39,7 +39,6 @@ async def scrape(body: UrlModel):
         if body.type == "json":
             return JSONResponse(content={
                 "markdown": markdown,
-                "text_content": extract_text_only(filtered_html),
                 "images": extract_images_and_captions(filtered_html, body.url),
                 "metadata": extract_metadata(meta, filtered_html)
             })
