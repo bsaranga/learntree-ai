@@ -1,0 +1,13 @@
+1. seed topics + prompt + web pages + pdf
+
+2. chunk and embed web pages
+
+3. chunk and embed pdf [keyword search top 10 pages and embed] ---> embed remaining pages as background process
+
+4. use prompt + follow up prompts based on seed topics to retreive relevant documents
+
+5. extract initial set of [entity, edge] pairs with document augmented gpt4o prompts
+
+6. map
+
+7. explorative mapping based on clicked node
