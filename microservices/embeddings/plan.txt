@@ -10,4 +10,8 @@
 
 6. map
 
-7. explorative mapping based on clicked node
+7. explorative mapping based on clicked node (cache relevant documents for every node upfront to save retreival cost)
+
+8. SERP scraping for each node --> rank SERP summaries to get most relevant page --> embed
+
+9. Retreive embedded page context during explanations
