@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     bd_webunlocker_root: str
     zone: str
     token: str
+    proxy_host: str
+    proxy_port: int
+    proxy_user: str
+    proxy_pass: str
 
 def get_settings():
     """Function that returns the settings for the application."""

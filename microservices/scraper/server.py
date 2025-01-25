@@ -2,10 +2,12 @@
 # pylint: disable=line-too-long
 """The server module for the FastAPI application."""
 import uuid
+import requests
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, PlainTextResponse
 from httpx import HTTPStatusError
 from html2markdown import parse
+from models.SearchQuery import SearchQuery
 from models.Meta import Meta
 from models.UrlModel import UrlModel
 from utils.http_helper import get_error
@@ -53,6 +55,26 @@ async def scrape(body: UrlModel):
         else:
             return JSONResponse(content={"error": "Invalid type specified."}, status_code=400)
 
+    except HTTPStatusError as http_err:
+        return JSONResponse(content={"error": get_error(http_err.response.status_code)}, status_code=http_err.response.status_code)
+
+@app.post("/search")
+async def search(body: SearchQuery):
+    """Search the web for the query and return the results."""
+    try:
+        username = get_settings().proxy_user
+        password = get_settings().proxy_pass
+        host = get_settings().proxy_host
+        port = get_settings().proxy_port
+
+        proxy_url = f"http://{username}:{password}@{host}:{port}"
+        proxies = {
+            "http": proxy_url,
+            "https": proxy_url
+        }
+        url = f"https://www.bing.com/search?q={body.query}&&cc=us"
+        response = requests.get(url, proxies=proxies, timeout=15, verify="bd_cert.crt")
+        return PlainTextResponse(content=response.text)
     except HTTPStatusError as http_err:
         return JSONResponse(content={"error": get_error(http_err.response.status_code)}, status_code=http_err.response.status_code)
 
