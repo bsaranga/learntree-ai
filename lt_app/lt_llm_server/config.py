@@ -17,6 +17,15 @@ class Settings(BaseSettings):
     memory_limit: int
     salt_length: int
 
+class APISettings(BaseSettings):
+    """Settings class that uses pydantic to configure the application."""
+    brave_root: str
+    brave_api_key: str
+
 def get_settings():
     """Function that returns the settings for the application."""
     return Settings()
+
+def get_api_settings():
+    """Function that returns the settings for the application."""
+    return APISettings()
