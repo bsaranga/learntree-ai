@@ -16,7 +16,7 @@ export default function MotionClient() {
                     {
                         isVisible &&
                         <motion.div 
-                            className="bg-lime-400 w-fit p-2 rounded-sm"
+                            className="bg-lime-400 w-fit p-2 rounded-xs"
                             initial={{ opacity: 0, x: "0%" }}
                             animate={{ opacity: 1, x: "50%" }}
                             whileTap={{ scale: 0.5 }}

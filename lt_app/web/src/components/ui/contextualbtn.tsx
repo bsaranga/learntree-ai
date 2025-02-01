@@ -11,7 +11,7 @@ export default function ContextualButton({ displayText, busy, busyText, onClick 
             'hover:bg-[#a1e1d1]',
             'hover:text-[#2c5a58]',
             'cursor-pointer',
-            'ring-1 text-xs py-[0.1rem] px-[1rem] rounded-sm'])}
+            'ring-1 text-xs py-[0.1rem] px-[1rem] rounded-xs'])}
         onClick={onClick}
     >
         {

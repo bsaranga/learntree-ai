@@ -1,6 +1,83 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@utility debug-1 {
+  @apply border border-red-500;
+}
+
+@utility debug-2 {
+  @apply border border-green-500;
+}
+
+@utility debug-3 {
+  @apply border border-blue-500;
+}
+
+@utility debug-4 {
+  @apply border border-violet-500;
+}
+
+@utility debug-5 {
+  @apply border border-teal-500;
+}
+
+@utility debug-6 {
+  @apply border border-slate-500;
+}
+
 @layer base {
   :root {
     --sidebar-background: 0 0% 98%;
@@ -21,26 +98,5 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%
-  }
-}
-
-@layer components {
-  .debug-1 {
-    @apply border border-red-500;
-  }
-  .debug-2 {
-    @apply border border-green-500;
-  }
-  .debug-3 {
-    @apply border border-blue-500;
-  }
-  .debug-4 {
-    @apply border border-violet-500;
-  }
-  .debug-5 {
-    @apply border border-teal-500;
-  }
-  .debug-6 {
-    @apply border border-slate-500;
   }
 }

@@ -46,7 +46,7 @@ export default async function RootLayout({ children,}: Readonly<{children: React
                 }
               </>
             )}
-            <div id="container" className={cn("flex-grow", "overflow-y-scroll", "flex", "flex-col")}>
+            <div id="container" className={cn("grow", "overflow-y-scroll", "flex", "flex-col")}>
               {children}
               <Toaster richColors/>
             </div>

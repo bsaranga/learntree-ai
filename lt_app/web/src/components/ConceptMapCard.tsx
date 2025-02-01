@@ -56,7 +56,7 @@ export default function ConceptMapCard({
           <div className="px-1 flex flex-wrap gap-1">
             {
               seedTopics.map((topic, index) => (
-                <span key={index} className="bg-gray-200 text-xs px-2 py-1 rounded-sm">{topic}</span>
+                <span key={index} className="bg-gray-200 text-xs px-2 py-1 rounded-xs">{topic}</span>
               ))
             }
           </div>
