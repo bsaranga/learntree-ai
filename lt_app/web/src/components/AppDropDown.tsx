@@ -8,7 +8,6 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
-import { ChevronsUpDown } from 'lucide-react'
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
 	return (
@@ -33,7 +32,7 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 				<DropdownMenuSeparator />
 				<DropdownMenuItem>
 					<form action="/auth/logout" method="post" className="w-full">
-						<button className="flex w-full" type="submit">Log out</button>
+						<button className="flex w-full" type="submit">Sign out</button>
 					</form>
 				</DropdownMenuItem>
 			</DropdownMenuContent>

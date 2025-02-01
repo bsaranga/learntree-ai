@@ -1,8 +1,8 @@
 "use client"
 
 import './appsidebar_overrides.css';
-import { Brain, BrainCircuit } from "lucide-react"
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
+import { Sparkles, BrainCircuit, CircleDotDashed } from "lucide-react"
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
 import LearnTreeLogo from "../LearnTreeLogo";
 import { memo, useEffect, useState } from "react";
 import { getSession, Session } from "@/actions/sessionActions";
@@ -12,9 +12,14 @@ import Link from 'next/link';
 // Menu items.
 const items = [
   {
-    title: "Concept Maps",
+    title: "Home",
     url: "/",
-    icon: Brain,
+    icon: CircleDotDashed,
+  },
+  {
+    title: "Concept Maps",
+    url: "/cmaps",
+    icon: Sparkles,
   },
   {
     title: "Knowledge Graphs",
@@ -35,7 +40,6 @@ export function AppSidebar() {
   }, [])
 
   const UserCard = memo(function UserCard({ session }: { session: Session }) {
-    console.log('rendering UserCard');
     return (
       <div className='flex gap-2 items-center'>
         <div className="overridden_avatar">
@@ -55,7 +59,7 @@ export function AppSidebar() {
   })
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className='w-[14rem]'>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem className="flex justify-center mt-2">
@@ -68,7 +72,6 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Root</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
