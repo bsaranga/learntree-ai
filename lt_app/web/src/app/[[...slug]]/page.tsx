@@ -1,4 +1,5 @@
 import '../customscroll.css'
+import HomeBackground from './HomeBackground';
 
 export const dynamicParams = false;
 
@@ -24,8 +25,9 @@ export default async function Home({params}: {params: {slug: string}}) {
             <textarea placeholder='Satisfy your curiosity...' className='border-2 p-2 rounded-md' />
           </div>
         </div>
-        <div className='absolute w-full h-full'>
+        <div className='absolute w-full h-full top-0'>
           {/*background here...*/}
+          <HomeBackground />
         </div>
       </div>
     </main>
