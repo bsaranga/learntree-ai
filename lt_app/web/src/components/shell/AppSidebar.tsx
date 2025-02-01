@@ -59,7 +59,7 @@ export function AppSidebar() {
   })
 
   return (
-    <Sidebar collapsible="icon" className='w-[14rem]'>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem className="flex justify-center mt-2">

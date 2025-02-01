@@ -1,15 +1,4 @@
 import '../customscroll.css'
-import { getAllConceptMapMetadata } from "@/actions/dataActions";
-import ConceptMapCard from "@/components/ConceptMapCard";
-import { ConceptMapCreatorDialog } from "@/components/dialogs/ConceptMapCreator";
-
-function NoData({message}: {message?: string}) {
-  return <>
-    <div className="w-full flex justify-center items-center h-[75%]">
-      <div className="text-lg text-slate-500">{message}</div>
-    </div>
-  </>
-}
 
 export const dynamicParams = false;
 
@@ -26,10 +15,16 @@ export async function generateStaticParams() {
 export default async function Home({params}: {params: {slug: string}}) {
   const { slug } = await params;
   console.log(`Current Page: ${slug}`);
-  const allConceptMapMetadata = await getAllConceptMapMetadata();
   return (
-    <main className="flex w-full justify-center">
-      <div>Home Page</div>
+    <main className="flex w-full">
+      <div className='w-full bg-white m-1 rounded-md'>
+        <div className='flex justify-center items-center h-full'>
+          <div className='flex flex-col w-[46rem]'>
+            <h1 className='text-3xl text-slate-600 text-center mb-4'>What&apos;s your deep dive today?</h1>
+            <textarea placeholder='Satisfy your curiosity...' className='border-2 p-2 rounded-md' />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }
