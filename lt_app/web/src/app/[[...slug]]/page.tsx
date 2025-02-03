@@ -25,7 +25,7 @@ export default async function Home({params}: {params: {slug: string}}) {
             <textarea placeholder='Satisfy your curiosity...' className='border-2 p-2 rounded-md bg-white' />
           </div>
         </div>
-        <div className='absolute w-full h-full top-0 bg-white -z-[1] blur-[2px]'>
+        <div className='absolute w-full h-full top-0 bg-white -z-[1]'>
           <HomeBackground />
         </div>
       </div>

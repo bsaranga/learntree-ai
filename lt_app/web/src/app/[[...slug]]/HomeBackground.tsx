@@ -24,59 +24,30 @@ const dataset = {
     { "id": 86 }, { "id": 87 }, { "id": 88 }, { "id": 89 }, { "id": 90 },
     { "id": 91 }, { "id": 92 }, { "id": 93 }, { "id": 94 }, { "id": 95 },
     { "id": 96 }, { "id": 97 }, { "id": 98 }, { "id": 99 }, { "id": 100 }
-  ],
-  "links": [
-    { "source": 1, "target": 2 }, { "source": 1, "target": 3 },
-    { "source": 2, "target": 4 }, { "source": 2, "target": 5 },
-    { "source": 3, "target": 6 }, { "source": 3, "target": 7 },
-    { "source": 4, "target": 8 }, { "source": 4, "target": 9 },
-    { "source": 5, "target": 10 }, { "source": 5, "target": 11 },
-    { "source": 6, "target": 12 }, { "source": 6, "target": 13 },
-    { "source": 7, "target": 14 }, { "source": 7, "target": 15 },
-    { "source": 8, "target": 16 }, { "source": 8, "target": 17 },
-    { "source": 9, "target": 18 }, { "source": 9, "target": 19 },
-    { "source": 10, "target": 20 }, { "source": 10, "target": 21 },
-    { "source": 11, "target": 22 }, { "source": 11, "target": 23 },
-    { "source": 12, "target": 24 }, { "source": 12, "target": 25 },
-    { "source": 13, "target": 26 }, { "source": 13, "target": 27 },
-    { "source": 14, "target": 28 }, { "source": 14, "target": 29 },
-    { "source": 15, "target": 30 }, { "source": 15, "target": 31 },
-    { "source": 16, "target": 32 }, { "source": 16, "target": 33 },
-    { "source": 17, "target": 34 }, { "source": 17, "target": 35 },
-    { "source": 18, "target": 36 }, { "source": 18, "target": 37 },
-    { "source": 19, "target": 38 }, { "source": 19, "target": 39 },
-    { "source": 20, "target": 40 }, { "source": 20, "target": 41 },
-    { "source": 21, "target": 42 }, { "source": 21, "target": 43 },
-    { "source": 22, "target": 44 }, { "source": 22, "target": 45 },
-    { "source": 23, "target": 46 }, { "source": 23, "target": 47 },
-    { "source": 24, "target": 48 }, { "source": 24, "target": 49 },
-    { "source": 25, "target": 50 }, { "source": 25, "target": 51 },
-    { "source": 26, "target": 52 }, { "source": 26, "target": 53 },
-    { "source": 27, "target": 54 }, { "source": 27, "target": 55 },
-    { "source": 28, "target": 56 }, { "source": 28, "target": 57 },
-    { "source": 29, "target": 58 }, { "source": 29, "target": 59 },
-    { "source": 30, "target": 60 }, { "source": 30, "target": 61 },
-    { "source": 31, "target": 62 }, { "source": 31, "target": 63 },
-    { "source": 32, "target": 64 }, { "source": 32, "target": 65 },
-    { "source": 33, "target": 66 }, { "source": 33, "target": 67 },
-    { "source": 34, "target": 68 }, { "source": 34, "target": 69 },
-    { "source": 35, "target": 70 }, { "source": 35, "target": 71 },
-    { "source": 36, "target": 72 }, { "source": 36, "target": 73 },
-    { "source": 37, "target": 74 }, { "source": 37, "target": 75 },
-    { "source": 38, "target": 76 }, { "source": 38, "target": 77 },
-    { "source": 39, "target": 78 }, { "source": 39, "target": 79 },
-    { "source": 40, "target": 80 }, { "source": 40, "target": 81 },
-    { "source": 41, "target": 82 }, { "source": 41, "target": 83 },
-    { "source": 42, "target": 84 }, { "source": 42, "target": 85 },
-    { "source": 43, "target": 86 }, { "source": 43, "target": 87 },
-    { "source": 44, "target": 88 }, { "source": 44, "target": 89 },
-    { "source": 45, "target": 90 }, { "source": 45, "target": 91 },
-    { "source": 46, "target": 92 }, { "source": 46, "target": 93 },
-    { "source": 47, "target": 94 }, { "source": 47, "target": 95 },
-    { "source": 48, "target": 96 }, { "source": 48, "target": 97 },
-    { "source": 49, "target": 98 }, { "source": 49, "target": 99 },
-    { "source": 50, "target": 100 }
   ]
+}
+
+function generateRandomLinks(dataset: any, numLinks: number) {
+  const nodes = dataset.nodes.map(node => node.id);
+  const links = new Set();
+
+  while (links.size < numLinks) {
+    const source = nodes[Math.floor(Math.random() * nodes.length)];
+    const target = nodes[Math.floor(Math.random() * nodes.length)];
+    
+    if (source !== target) {
+      const link = { source, target };
+      const reverseLink = { source: target, target: source };
+
+      // Ensure no duplicate or reverse links
+      if (![...links].some(l => (l.source === link.source && l.target === link.target) ||
+                                (l.source === link.target && l.target === link.source))) {
+        links.add(link);
+      }
+    }
+  }
+
+  return [...links];
 }
 
 export default function HomeBackground() {
@@ -91,7 +62,12 @@ export default function HomeBackground() {
     graphRef.current.d3Force('charge').strength(-95);
   }, []);
 
-  return <>
-    <ForceGraph2D width={dims.width} height={dims.height} ref={graphRef} graphData={dataset} />
-  </>
+  return <div className="opacity-20">
+    <ForceGraph2D width={dims.width} height={dims.height} ref={graphRef} graphData={
+      {
+        nodes: dataset.nodes,
+        links: generateRandomLinks(dataset, 100)
+      }
+    } />
+  </div>
 }
