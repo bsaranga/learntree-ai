@@ -6,7 +6,7 @@ import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/toolti
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
 
-const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
+const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const [value, setValue] = useState("");
@@ -75,7 +75,7 @@ const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
                                     <FilePlus2 className="text-slate-500 hover:text-slate-700" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <motion.div className="text-sm bg-slate-100 p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+                                    <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Attach PDF(s)
                                     </motion.div>
                                 </TooltipContent>
@@ -87,7 +87,7 @@ const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
                                 <CirclePlus className="text-slate-500 hover:text-slate-700" />
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <motion.div className="text-sm bg-slate-100 p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+                                    <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Add Web Page(s)
                                     </motion.div>
                                 </TooltipContent>
@@ -103,4 +103,4 @@ const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
 	);
 };
 
-export default AutoExpandTextarea;
+export default MainEntryPoint;

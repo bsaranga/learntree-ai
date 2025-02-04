@@ -1,5 +1,5 @@
 import '../customscroll.css'
-import AutoExpandTextarea from './AutoExpandTextArea';
+import MainEntryPoint from './MainEntryPoint';
 import HomeBackground from './HomeBackground';
 
 export const dynamicParams = false;
@@ -23,7 +23,7 @@ export default async function Home({params}: {params: {slug: string}}) {
         <div className='flex justify-center items-center h-full'>
           <div className='flex flex-col w-[40rem]'>
             <h1 className='text-3xl text-slate-600 text-center mb-6'>What&apos;s your deep dive today?</h1>
-            <AutoExpandTextarea placeholder='Satisfy your curiosity...' />
+            <MainEntryPoint placeholder='Satisfy your curiosity...' />
           </div>
         </div>
         <div className='absolute w-full h-full top-0 bg-white -z-[1]'>
