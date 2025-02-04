@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
-import { CircleChevronRight, FilePlus2, CirclePlus } from 'lucide-react'
+import { CircleArrowRight, FilePlus2, CirclePlus } from 'lucide-react'
 import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
@@ -94,8 +94,8 @@ const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
                             </Tooltip>
                         </TooltipProvider>
                     </div>
-                    <button className="rounded-full hover:bg-blue-400 transition-all cursor-pointer">
-                        <CircleChevronRight className="text-slate-500 hover:text-white transition-all"/>
+                    <button className="rounded-full cursor-pointer">
+                        <CircleArrowRight className="text-slate-500 hover:text-slate-700 transition-all"/>
                     </button>
                 </div>
 			</div>
