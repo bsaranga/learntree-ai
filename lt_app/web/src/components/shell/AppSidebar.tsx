@@ -39,7 +39,7 @@ export function AppSidebar() {
     })
   }, [])
 
-  const UserCard = memo(function UserCard({ session }: { session: Session }) {
+  const UserCard = memo(function UserCard({ session, open }: { session: Session, open: boolean }) {
     return (
       <div className='flex gap-2 items-center'>
         <div className="overridden_avatar">
@@ -50,10 +50,12 @@ export function AppSidebar() {
             !session?.image && <div>{session?.name?.split(' ').map(k => k.charAt(0)).join('')}</div>
           }
         </div>
-        <div id='user_info'>
-          <div className='font-semibold text-sm'>{session?.name}</div>
-          <div className='text-xs'>{session?.email}</div>
-        </div>
+        {
+          open && <div id='user_info'>
+            <div className='font-semibold text-sm'>{session?.name}</div>
+            <div className='text-xs'>{session?.email}</div>
+          </div>
+        }
       </div>
     )
   })
@@ -92,9 +94,9 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             {
-              session != null && open && (
+              session != null && (
                 <AppDropDown>
-                  <UserCard session={session} />
+                  <UserCard session={session} open={open} />
                 </AppDropDown>
               )
             }

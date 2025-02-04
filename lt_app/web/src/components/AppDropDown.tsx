@@ -8,12 +8,13 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
+import { cn } from "./lib/utils";
 
 export default function AppDropDown(props: { children: React.ReactNode }) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<div className="flex items-center justify-between hover:bg-slate-200 rounded-md p-2">
+				<div className={cn("flex items-center justify-between", (props.children as any).props.open && "rounded-md p-2 hover:bg-slate-200")}>
 					{props.children}
 				</div>
 			</DropdownMenuTrigger>
