@@ -1,6 +1,10 @@
 "use client";
 
 import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { CircleChevronRight, FilePlus2, CirclePlus } from 'lucide-react'
+import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { TooltipContent } from "@radix-ui/react-tooltip";
+import { AnimatePresence, motion } from "motion/react";
 
 const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -21,13 +25,13 @@ const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
 		if (textarea) {
 			auxPartRef.current?.classList.add("border-blue-300");
 			textarea.classList.add("focus:border-blue-300");
-			textarea.style.height = textarea.scrollHeight + 4 + "px";
+			textarea.style.height = (textarea.scrollHeight + 2) + "px";
 
             textarea.addEventListener("focus", fakeFocus);
             textarea.addEventListener("blur", fakeBlur);
 
 			if (value == "") {
-				textarea.style.height = "auto";
+				textarea.style.height = "auto"
 			}
 		}
 
@@ -48,22 +52,52 @@ const AutoExpandTextarea = ({ placeholder }: { placeholder: string }) => {
 	};
 
 	return (
-		<div className="flex">
+		<div className="flex flex-col">
 			<textarea
 				ref={textareaRef}
 				value={value}
 				onChange={(e) => setValue(e.target.value)}
 				placeholder={placeholder}
-				className="flex-1 border-2 border-r-0 rounded-r-none p-2 rounded-md focus:outline-0 transition-colors bg-white"
+				className="border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white"
 				style={cssProps}
 				autoFocus={true}
 				rows={1}
 			/>
 			<div
 				ref={auxPartRef}
-				className="border-2 border-l-0 p-2 rounded-md rounded-l-none transition-colors bg-white"
+				className="border-2 border-t-0 p-2 rounded-md rounded-t-none transition-colors bg-white"
 			>
-				Search
+				<div className="flex justify-between">
+                    <div className="flex gap-2">
+                        <TooltipProvider delayDuration={50}>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <FilePlus2 className="text-slate-500 hover:text-slate-700" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <motion.div className="text-sm bg-slate-100 p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+                                        Attach PDF(s)
+                                    </motion.div>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                        <TooltipProvider delayDuration={50}>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                <CirclePlus className="text-slate-500 hover:text-slate-700" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <motion.div className="text-sm bg-slate-100 p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+                                        Add Web Page(s)
+                                    </motion.div>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </div>
+                    <button className="rounded-full hover:bg-blue-400 transition-all cursor-pointer">
+                        <CircleChevronRight className="text-slate-500 hover:text-white transition-all"/>
+                    </button>
+                </div>
 			</div>
 		</div>
 	);
