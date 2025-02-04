@@ -90,7 +90,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className='mb-2'>
         <SidebarMenu>
           <SidebarMenuItem>
             {
