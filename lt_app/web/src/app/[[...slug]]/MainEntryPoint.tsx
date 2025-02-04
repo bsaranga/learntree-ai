@@ -94,8 +94,8 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                             </Tooltip>
                         </TooltipProvider>
                     </div>
-                    <button className="rounded-full cursor-pointer">
-                        <CircleArrowRight className="text-slate-500 hover:text-slate-700 transition-all"/>
+                    <button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all" disabled={value == ""} onClick={() => console.log("Submit")}>
+                        <CircleArrowRight />
                     </button>
                 </div>
 			</div>
