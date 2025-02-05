@@ -6,11 +6,14 @@ import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/toolti
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
+import { set } from "react-hook-form";
+import Spinner from "@/components/elements/Spinner";
 
 const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const [value, setValue] = useState("");
+	const [waiting, setWaiting] = useState(false);
 	const router = useRouter();
 
 	useLayoutEffect(() => {
@@ -56,21 +59,24 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 	function sumbitPrompt(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
 		console.log(value);
+		setWaiting(true);
 		setTimeout(() => {
 			console.log('validating');
 			console.log('getting graph id');
-			router.push("/deep/908sdf09s8d0f9")
-		}, 1000);
+			router.push("/deep/908sdf09s8d0f9");
+			setWaiting(false);
+		}, 3000);
 	}
 
 	return (
 		<div className="flex flex-col">
 			<textarea
 				ref={textareaRef}
+				disabled={waiting}
 				value={value}
 				onChange={(e) => setValue(e.target.value)}
 				placeholder={placeholder}
-				className="border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white"
+				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
 				style={cssProps}
 				autoFocus={true}
 				rows={1}
@@ -84,31 +90,39 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                         <TooltipProvider delayDuration={50}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <FilePlus2 className="text-slate-500 hover:text-slate-700" />
+									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all">
+										<FilePlus2 />
+									</button>
                                 </TooltipTrigger>
-                                <TooltipContent>
+                                {!waiting && <TooltipContent>
                                     <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Attach PDF(s)
                                     </motion.div>
-                                </TooltipContent>
+                                </TooltipContent>}
                             </Tooltip>
                         </TooltipProvider>
                         <TooltipProvider delayDuration={50}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                <CirclePlus className="text-slate-500 hover:text-slate-700" />
+									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all">
+										<CirclePlus />
+									</button>
                                 </TooltipTrigger>
-                                <TooltipContent>
+                                {!waiting && <TooltipContent>
                                     <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Add Web Page(s)
                                     </motion.div>
-                                </TooltipContent>
+                                </TooltipContent>}
                             </Tooltip>
                         </TooltipProvider>
                     </div>
-                    <button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all" disabled={value == ""} onClick={sumbitPrompt}>
-                        <CircleArrowRight />
-                    </button>
+					{
+						!waiting ?
+						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all" disabled={value == ""} onClick={sumbitPrompt}>
+                        	<CircleArrowRight />
+                    	</button> :
+						<Spinner />
+					}
                 </div>
 			</div>
 		</div>
