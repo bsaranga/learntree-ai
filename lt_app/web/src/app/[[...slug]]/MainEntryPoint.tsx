@@ -5,11 +5,13 @@ import { CircleArrowRight, FilePlus2, CirclePlus } from 'lucide-react'
 import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
 
 const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const [value, setValue] = useState("");
+	const router = useRouter();
 
 	useLayoutEffect(() => {
 		const textarea = textareaRef.current;
@@ -50,6 +52,16 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 				: "hidden",
 		maxHeight: "180px",
 	};
+
+	function sumbitPrompt(event: React.MouseEvent<HTMLButtonElement>) {
+		event.preventDefault();
+		console.log(value);
+		setTimeout(() => {
+			console.log('validating');
+			console.log('getting graph id');
+			router.push("/deep/908sdf09s8d0f9")
+		}, 1000);
+	}
 
 	return (
 		<div className="flex flex-col">
@@ -94,7 +106,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                             </Tooltip>
                         </TooltipProvider>
                     </div>
-                    <button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all" disabled={value == ""} onClick={() => console.log("Submit")}>
+                    <button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all" disabled={value == ""} onClick={sumbitPrompt}>
                         <CircleArrowRight />
                     </button>
                 </div>
