@@ -6,8 +6,8 @@ import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/toolti
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { set } from "react-hook-form";
 import Spinner from "@/components/elements/Spinner";
+import { toast } from "sonner";
 
 const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -60,6 +60,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 		event.preventDefault();
 		console.log(value);
 		setWaiting(true);
+		toast.info("Creating Concept Map")
 		setTimeout(() => {
 			console.log('validating');
 			console.log('getting graph id');
