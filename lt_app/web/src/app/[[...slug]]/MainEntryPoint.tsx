@@ -91,7 +91,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                         <TooltipProvider delayDuration={50}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all">
+									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
 										<FilePlus2 />
 									</button>
                                 </TooltipTrigger>
@@ -105,7 +105,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                         <TooltipProvider delayDuration={50}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all">
+									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
 										<CirclePlus />
 									</button>
                                 </TooltipTrigger>
@@ -119,7 +119,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                     </div>
 					{
 						!waiting ?
-						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all" disabled={value == ""} onClick={sumbitPrompt}>
+						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={sumbitPrompt}>
                         	<CircleArrowRight />
                     	</button> :
 						<Spinner />
