@@ -1,6 +1,7 @@
 import HomeBackground from "@/app/[[...slug]]/HomeBackground";
 import DeepGraphClient from "./DeepGraphClient";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import InfoPanel from "./InfoPanel";
 
 export default async function DeepGraph({params}: {params: {id: string}}) {
     console.log(params.id);
@@ -16,9 +17,7 @@ export default async function DeepGraph({params}: {params: {id: string}}) {
                         </ResizablePanel>
                         <ResizableHandle className="bg-slate-200 w-[0.2rem]"/>
                         <ResizablePanel>
-                            <div className="h-full flex items-center justify-center">
-                                <div>Info</div>
-                            </div>
+                            <InfoPanel/>
                         </ResizablePanel>
                     </ResizablePanelGroup>
                 </div>
