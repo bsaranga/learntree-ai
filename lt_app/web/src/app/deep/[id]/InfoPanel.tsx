@@ -11,7 +11,7 @@ export default function InfoPanel() {
         <div className="flex flex-1 pl-4 pt-2 pr-2 pb-2">
             <div className="text-sm">Lorem ipsum dolor sit amet consectetur adipisicing elit. Debitis unde sunt, id quod iusto vel. Cum libero placeat quod, minima quidem nisi reiciendis, consectetur nemo explicabo quo eveniet qui maiores.</div>
         </div>
-        <div className="pl-4 pt-2 pr-2 pb-2">
+        <div className="mx-4 mb-5 mt-2">
             <Prompter placeholder="Ask further..." type="compact" />
         </div>
     </div>
