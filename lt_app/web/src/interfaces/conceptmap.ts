@@ -30,7 +30,14 @@ interface IConceptMapFormState {
 	webPages: FormVal<IWebPage[]>
 }
 
+interface IPrompt {
+	prompt: string,
+	webpages: IWebPage[],
+	files: File[]
+}
+
 export type {
+	IPrompt,
     IWebPage,
     IConceptMap,
     IConceptMapFormState,

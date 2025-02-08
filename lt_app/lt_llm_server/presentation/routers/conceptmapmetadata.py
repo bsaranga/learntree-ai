@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
 
 from application.dtos.prevalidation import IntentDTO
-from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO
+from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO, PromptDTO
 from application.providers.chains.graph import get_seed_concept_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
@@ -34,6 +34,42 @@ async def initialize_cmap_key(cmap_id: str):
     Initialize cache key
     """
     await RedisManager.get_client().set(cmap_id, 0, ex=120)
+
+@conceptmapmetadata_router.post("/cmap", tags=["Concept Map Creation"])
+async def create_concept_map(
+    prompt_dto: PromptDTO, 
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    """
+    Create a new Concept Map.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        parallel_chain = RunnableParallel(
+            namer=get_namer_chain(model, user_id),
+            descriptor=get_descriptor_chain(model, user_id)
+        )
+        result = await parallel_chain.ainvoke({"input": prompt_dto.model_dump_json()})
+        classification = {**result["namer"], **result["descriptor"]}
+        cmapname = classification["concept_map_name"]
+        cmapfield = classification["concept_map_field"]
+        cmapdescription = classification["concept_map_description"]
+
+        conceptmapmetadata = ConceptMapMetadata(
+            seed_topics=[""],
+            prompt=prompt_dto.prompt,
+            name=cmapname,
+            field=cmapfield,
+            description=cmapdescription
+        )
+
+        await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+
+        return JSONResponse(content={"message": "Concept Map Created"}, status_code=201)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @conceptmapmetadata_router.post("/cmapmetadata", tags=["Concept Map Metadata"])
 async def create(

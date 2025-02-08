@@ -30,10 +30,7 @@ def get_namer_chain(model: str, user_id: str):
         "concept_map_field": "the field to which the concept map belongs to"
     }}
 
-    The `concept_map_name` you provide should be based on the following input for a concept map creator, the `seed topics` \
-    are the initial topics that are used to initialize the concept map. And the `prompt` (if not empty) is a \
-    sentence that helps the LLM align the generation of subsequent topics for the concept map. \
-    The `concept_map_field` is the field to which the concept map belongs to. Example: "Mathematics", "Physics", "Literature" etc.
+    Classify the user prompt given below into a `concept_map_name` and `concept_map_field`. \
 
     Input: {input}
 
@@ -42,7 +39,7 @@ def get_namer_chain(model: str, user_id: str):
 
     prompt_template = ChatPromptTemplate.from_messages([
         ('user', user_template)
-    ]) 
+    ])
 
     return prompt_template | llm | JsonOutputParser()
 
@@ -62,9 +59,8 @@ def get_descriptor_chain(model: str, user_id: str):
 
     Important: The description should begin with words like, Explore, Discover, Learn, Uncover, Unravel, etc.
 
-    The `description` you provide should be based on the following input for a concept map creator, the `seed topics` \
-    are the initial topics that are used to initialize the concept map. And the `prompt` (if not empty) is a \
-    sentence that helps the LLM align the generation of subsequent topics for the concept map. \
+    Write a description for a comprehensive concept map based for the user prompt given below. Assume the concept map \
+    already exists and you are describing it.
 
     Input: {input}
 

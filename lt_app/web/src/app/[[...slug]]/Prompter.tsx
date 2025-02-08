@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import Spinner from "@/components/elements/Spinner";
 import { toast } from "sonner";
+import { IPrompt } from "@/interfaces/conceptmap";
 
 const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact' }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -58,7 +59,13 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 
 	function sumbitPrompt(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
-		console.log(value);
+		
+		const promptBundle: IPrompt = {
+			prompt: value,
+			files: [],
+			webpages: []
+		}
+		
 		setWaiting(true);
 		toast.info("Creating Concept Map")
 		setTimeout(() => {
