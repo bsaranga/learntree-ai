@@ -64,7 +64,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 		setTimeout(() => {
 			console.log('validating');
 			console.log('getting graph id');
-			router.push("/deep/908sdf09s8d0f9");
+			router.push("/graph/z5ScKNVX4DdRNuh3");
 			setWaiting(false);
 		}, 3000);
 	}

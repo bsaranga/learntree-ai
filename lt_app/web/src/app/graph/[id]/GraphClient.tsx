@@ -2,7 +2,7 @@
 import { useSidebar } from "@/components/ui/sidebar";
 import { useEffect } from "react";
 
-export default function DeepGraphClient() {
+export default function GraphClient() {
     const { setOpen } = useSidebar();
     useEffect(() => {
         setOpen(false);
