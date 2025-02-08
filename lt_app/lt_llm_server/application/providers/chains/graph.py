@@ -6,6 +6,32 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser
 from application.factories.ai_model_factory import get_openai_gpt_model
 
+def create_level1_cmap(model: str, user_id: str):
+    """Creates the 1st level of the concept map"""
+
+    llm = get_openai_gpt_model(model, user_id, temperature=0.25)
+    user_template = """\
+    You're an expert of {field_of_study}, and you're tasked with creating a concept map \
+    named "{name_of_concept_map}". Also consider the prompt from the user: "{guiding_prompt}". \
+    As it contains the specific needs of the user.
+    
+    Create a central topic after considering the prompt and the field of study. \
+    Additionally, list {num} closely related concepts to the central topic. \
+    
+    Return the concepts in a JSON format matching this schema:
+    ```json
+    {{
+        "central_topic": "topic",
+        "related_concepts": ["concept 1", "concept 2", ...]
+    }}
+    ```
+    """
+
+    prompt = ChatPromptTemplate.from_messages([
+        ('user', user_template)
+    ])
+
+    return prompt | llm | JsonOutputParser()
 
 def get_cmap_initializer_chain(model: str, user_id: str):
     """Initializes the basic cmap"""

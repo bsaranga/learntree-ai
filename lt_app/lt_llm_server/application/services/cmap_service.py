@@ -96,6 +96,17 @@ def set_outgoing_incoming_count(nodes: List[Node], edges: List[Edge]) -> None:
             "incoming": incoming
         })
 
+async def initialize_level1_cmap(
+    model: str,
+    user_id: str,
+    cmap_id: str,
+    prompt: str,
+    name: str,
+    field: str
+    ):
+    """Initializes the 1st level of the cmap"""
+    pass
+
 async def initialize_cmap_background(
         model: str,
         user_id: str,

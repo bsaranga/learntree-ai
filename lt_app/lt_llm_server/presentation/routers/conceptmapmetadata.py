@@ -16,7 +16,7 @@ from langchain_core.runnables import RunnableParallel
 
 from application.dtos.prevalidation import IntentDTO
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO, PromptDTO
-from application.providers.chains.graph import get_seed_concept_chain
+from application.providers.chains.graph import create_level1_cmap, get_seed_concept_chain
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.services.cmap_service import initialize_cmap_background
@@ -37,7 +37,7 @@ async def initialize_cmap_key(cmap_id: str):
 
 @conceptmapmetadata_router.post("/cmap", tags=["Concept Map Creation"])
 async def create_concept_map(
-    prompt_dto: PromptDTO, 
+    prompt_dto: PromptDTO,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
     cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
@@ -65,9 +65,15 @@ async def create_concept_map(
             description=cmapdescription
         )
 
-        await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+        #await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+        level1cmap = await create_level1_cmap(model, user_id).ainvoke({
+            "field_of_study": cmapfield,
+            "name_of_concept_map": cmapname,
+            "guiding_prompt": prompt_dto.prompt,
+            "num": 10,
+        })
 
-        return JSONResponse(content={"message": "Concept Map Created"}, status_code=201)
+        return JSONResponse(content=level1cmap, status_code=201)
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
