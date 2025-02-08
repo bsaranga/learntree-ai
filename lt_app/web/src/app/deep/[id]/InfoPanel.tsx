@@ -1,4 +1,4 @@
-import MainEntryPoint from "@/app/[[...slug]]/MainEntryPoint";
+import Prompter from "@/app/[[...slug]]/Prompter";
 
 export default function InfoPanel() {
     return <div className="h-full flex flex-col">
@@ -12,7 +12,7 @@ export default function InfoPanel() {
             <div className="text-sm">Lorem ipsum dolor sit amet consectetur adipisicing elit. Debitis unde sunt, id quod iusto vel. Cum libero placeat quod, minima quidem nisi reiciendis, consectetur nemo explicabo quo eveniet qui maiores.</div>
         </div>
         <div className="pl-4 pt-2 pr-2 pb-2">
-            <MainEntryPoint placeholder="Ask further..." />
+            <Prompter placeholder="Ask further..." type="compact" />
         </div>
     </div>
 }

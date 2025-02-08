@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
-import { CircleArrowRight, FilePlus2, CirclePlus } from 'lucide-react'
+import { CircleArrowUp, CircleArrowRight, FilePlus2, CirclePlus } from 'lucide-react'
 import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { TooltipContent } from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion } from "motion/react";
@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import Spinner from "@/components/elements/Spinner";
 import { toast } from "sonner";
 
-const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
+const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact' }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const [value, setValue] = useState("");
@@ -77,7 +77,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 				value={value}
 				onChange={(e) => setValue(e.target.value)}
 				placeholder={placeholder}
-				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
+				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} ${type == 'compact' ? 'text-sm': 'text-base'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
 				style={cssProps}
 				autoFocus={true}
 				rows={1}
@@ -92,7 +92,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                             <Tooltip>
                                 <TooltipTrigger asChild>
 									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
-										<FilePlus2 />
+										<FilePlus2 size={ type == 'compact' ? 20 : 24} />
 									</button>
                                 </TooltipTrigger>
                                 {!waiting && <TooltipContent>
@@ -106,7 +106,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
                             <Tooltip>
                                 <TooltipTrigger asChild>
 									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
-										<CirclePlus />
+										<CirclePlus size={ type == 'compact' ? 20 : 24} />
 									</button>
                                 </TooltipTrigger>
                                 {!waiting && <TooltipContent>
@@ -120,7 +120,7 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 					{
 						!waiting ?
 						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={sumbitPrompt}>
-                        	<CircleArrowRight />
+                        	{ type == 'compact' ? <CircleArrowUp size={ type == 'compact' ? 20 : 24} /> : <CircleArrowRight />}
                     	</button> :
 						<Spinner />
 					}
@@ -130,4 +130,4 @@ const MainEntryPoint = ({ placeholder }: { placeholder: string }) => {
 	);
 };
 
-export default MainEntryPoint;
+export default Prompter;
