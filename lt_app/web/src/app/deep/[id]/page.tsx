@@ -16,7 +16,7 @@ export default async function DeepGraph({params}: {params: {id: string}}) {
                             </div>
                         </ResizablePanel>
                         <ResizableHandle className="bg-slate-200 w-[0.2rem]"/>
-                        <ResizablePanel>
+                        <ResizablePanel defaultSize={45}>
                             <InfoPanel/>
                         </ResizablePanel>
                     </ResizablePanelGroup>
