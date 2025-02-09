@@ -18,10 +18,12 @@ from langchain_core.runnables import RunnableParallel
 from application.dtos.prevalidation import IntentDTO
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO, PromptDTO
 from application.providers.chains.graph import create_level1_cmap, get_seed_concept_chain
+from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.services.cmap_service import initialize_cmap_background
 from application.services.memcache_service import MemCacheService
+from core.entities.auditlog import AuditLog
 from infrastructure.redis.redis_manager import RedisManager
 
 from core.entities.conceptmapmetadata import ConceptMapMetadata
@@ -41,7 +43,8 @@ async def create_concept_map(
     prompt_dto: PromptDTO,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository),
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
     """
     Create a new Concept Map.
     """
@@ -66,7 +69,8 @@ async def create_concept_map(
             description=cmapdescription
         )
 
-        #await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+        await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+
         async def streamer():
             async for event in create_level1_cmap(model, user_id).astream_events({
             "field_of_study": cmapfield,
@@ -77,7 +81,10 @@ async def create_concept_map(
                 if event["event"] == "on_chain_stream":
                     yield event["data"]["chunk"].content
                 if event["event"] == "on_chat_model_end":
-                    print(f'Token usage: {event["data"]["output"].usage_metadata}\n')
+                    usage_metadata = event["data"]["output"].usage_metadata
+                    auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+                    print(f"Token usage: {auditlog}")
 
         return StreamingResponse(streamer())
     except Exception as e:
