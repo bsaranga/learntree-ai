@@ -21,7 +21,7 @@ test.describe('concept maps', () => {
             "webPages": []
         }
 
-        const response = await fetch(`${baseUrl}/cmap`, {
+        const response = await fetch(`${baseUrl}/cmap/init`, {
             body: JSON.stringify(cmap_payload),
             method: 'POST',
             headers: {

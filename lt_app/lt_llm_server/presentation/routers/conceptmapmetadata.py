@@ -38,7 +38,7 @@ async def initialize_cmap_key(cmap_id: str):
     """
     await RedisManager.get_client().set(cmap_id, 0, ex=120)
 
-@conceptmapmetadata_router.post("/cmap", tags=["Concept Map Creation"])
+@conceptmapmetadata_router.post("/cmap/init", tags=["Concept Map Creation"])
 async def create_concept_map(
     prompt_dto: PromptDTO,
     headers: Annotated[CommonHeaders, Header()],
@@ -84,7 +84,6 @@ async def create_concept_map(
                     usage_metadata = event["data"]["output"].usage_metadata
                     auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
                     await auditlog_repo.save_auditlog(user_id, auditlog)
-                    print(f"Token usage: {auditlog}")
 
         return StreamingResponse(streamer())
     except Exception as e:
