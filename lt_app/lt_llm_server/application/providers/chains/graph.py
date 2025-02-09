@@ -18,13 +18,11 @@ def create_level1_cmap(model: str, user_id: str):
     Create a central concept after considering the prompt and the field of study. \
     Additionally, list {num} closely related concepts to the central concept. \
     
-    Return the response in a JSON format matching this schema:
-    ```json
-    {{
-        "root_concept": "central concept",
-        "related_concepts": ["concept 1", "concept 2", ...]
-    }}
-    ```
+    Return the response in the following custom format:
+    central concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5
+    
+    Custom formatting guide:
+    Each concept should be separated by the '⊕' symbol.
     
     Constraints:
     1. The central concept should be related to the field of {field_of_study}.
@@ -37,7 +35,7 @@ def create_level1_cmap(model: str, user_id: str):
         ('user', user_template)
     ])
 
-    return prompt | llm | JsonOutputParser()
+    return prompt | llm
 
 def get_cmap_initializer_chain(model: str, user_id: str):
     """Initializes the basic cmap"""

@@ -73,12 +73,12 @@ async def create_concept_map(
             "name_of_concept_map": cmapname,
             "guiding_prompt": prompt_dto.prompt,
             "num": 10}, version='v2'):
-                if event['event'] == 'on_chain_stream':
-                    yield json.dumps(event['data']['chunk']) + '\n'
+                if event["event"] == "on_chain_stream":
+                    yield event["data"]["chunk"].content
                 if event["event"] == "on_chat_model_end":
                     print(f'Token usage: {event["data"]["output"].usage_metadata}\n')
 
-        return StreamingResponse(streamer(), media_type="application/json")
+        return StreamingResponse(streamer())
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
