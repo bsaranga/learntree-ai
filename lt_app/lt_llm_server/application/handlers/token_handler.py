@@ -26,15 +26,18 @@ class TokenUsageHandler(AsyncCallbackHandler):
         # write model usage to the database
         response_metadata = response.generations[0][0].model_dump()["message"]["response_metadata"]
         model_name = response_metadata["model_name"]
-        token_usage = response_metadata["token_usage"]
-        system_fingerptint = response_metadata["system_fingerprint"]
-        output_tokens = int(token_usage["completion_tokens"])
-        input_tokens = int(token_usage["prompt_tokens"])
-        run_id = response.generations[0][0].model_dump()["message"]["id"]
+        token_usage = response_metadata.get("token_usage", {})
+        if token_usage:
+            system_fingerptint = response_metadata["system_fingerprint"]
+            output_tokens = int(token_usage["completion_tokens"])
+            input_tokens = int(token_usage["prompt_tokens"])
+            run_id = response.generations[0][0].model_dump()["message"]["id"]
 
-        print(f"Auditing token usage. run_id: {run_id}")
-        auditlog = AuditLog(input_tokens, run_id, model_name, output_tokens, system_fingerptint)
-        await auditlog_repo.save_auditlog(self.user_id, auditlog)
+            print(f"Auditing token usage. run_id: {run_id}")
+            auditlog = AuditLog(input_tokens, run_id, model_name, output_tokens, system_fingerptint)
+            await auditlog_repo.save_auditlog(self.user_id, auditlog)
+        else:
+            print("Token usage not found in the response metadata.")
 
     async def on_chat_model_start(
             self,

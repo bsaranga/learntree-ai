@@ -14,6 +14,7 @@ def get_openai_gpt_model(model_name:str, user_id:str, temperature=0.7) -> ChatOp
         model = ChatOpenAI(
             model="gpt-4o-mini",
             temperature=temperature,
+            stream_usage=True,
             callbacks=[TokenUsageHandler(user_id)]
         )
         logfire.instrument_openai(model.root_async_client)
@@ -22,6 +23,7 @@ def get_openai_gpt_model(model_name:str, user_id:str, temperature=0.7) -> ChatOp
         model = ChatOpenAI(
             model="gpt-4o",
             temperature=temperature,
+            stream_usage=True,
             callbacks=[TokenUsageHandler(user_id)]
         )
         logfire.instrument_openai(model.root_async_client)
@@ -30,6 +32,7 @@ def get_openai_gpt_model(model_name:str, user_id:str, temperature=0.7) -> ChatOp
         model = ChatOpenAI(
             model="gpt-4o-2024-05-13",
             temperature=temperature,
+            stream_usage=True,
             callbacks=[TokenUsageHandler(user_id)]
         )
         logfire.instrument_openai(model.root_async_client)
@@ -38,6 +41,7 @@ def get_openai_gpt_model(model_name:str, user_id:str, temperature=0.7) -> ChatOp
         model = ChatOpenAI(
             model="gpt-4o-2024-08-06",
             temperature=temperature,
+            stream_usage=True,
             callbacks=[TokenUsageHandler(user_id)]
         )
         logfire.instrument_openai(model.root_async_client)
@@ -46,6 +50,7 @@ def get_openai_gpt_model(model_name:str, user_id:str, temperature=0.7) -> ChatOp
         model = ChatOpenAI(
             model="gpt-4o-mini-2024-07-18",
             temperature=temperature,
+            stream_usage=True,
             callbacks=[TokenUsageHandler(user_id)]
         )
         logfire.instrument_openai(model.root_async_client)
