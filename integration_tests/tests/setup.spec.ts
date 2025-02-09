@@ -6,7 +6,8 @@ const x_api_key: string = process.env['LT_API_KEY'] as string;
 const test_user_email: string = process.env['TEST_USER_EMAIL'] as string;
 
 const baseUrl = "http://localhost:8000"
-test.describe("LT API", () => {
+
+test.describe('preliminaries group', () => {
     test.beforeAll(async ({ request }) => {
         await request.post(`${baseUrl}/token`, {
             headers: {
@@ -17,13 +18,13 @@ test.describe("LT API", () => {
                 json: false
             }
         });
-
+    
         await request.storageState({ path: authFile });
     });
-
+    
     test.use({ storageState: authFile });
-
-    test('Check API Health', async ({ request }) => {
+    
+    test('health check', async ({ request }) => {
         const response = await request.get(`${baseUrl}/health`);
         
         expect(response.status()).toBe(200);
