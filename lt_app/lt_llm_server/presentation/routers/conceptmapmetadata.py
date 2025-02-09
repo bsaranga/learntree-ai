@@ -3,6 +3,7 @@
 """
 All the routes related to Concept Map Metadata are defined here.
 """
+import json
 import threading
 import time
 import asyncio
@@ -66,14 +67,15 @@ async def create_concept_map(
         )
 
         #await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
-        level1cmap = await create_level1_cmap(model, user_id).ainvoke({
+        async def streamer():
+            async for chunk in create_level1_cmap(model, user_id).astream({
             "field_of_study": cmapfield,
             "name_of_concept_map": cmapname,
             "guiding_prompt": prompt_dto.prompt,
-            "num": 10,
-        })
+            "num": 10}):
+                yield json.dumps(chunk) + "\n"
 
-        return JSONResponse(content=level1cmap, status_code=201)
+        return StreamingResponse(streamer(), media_type="application/json")
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 

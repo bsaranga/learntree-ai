@@ -15,16 +15,22 @@ def create_level1_cmap(model: str, user_id: str):
     named "{name_of_concept_map}". Also consider the prompt from the user: "{guiding_prompt}". \
     As it contains the specific needs of the user.
     
-    Create a central topic after considering the prompt and the field of study. \
-    Additionally, list {num} closely related concepts to the central topic. \
+    Create a central concept after considering the prompt and the field of study. \
+    Additionally, list {num} closely related concepts to the central concept. \
     
-    Return the concepts in a JSON format matching this schema:
+    Return the response in a JSON format matching this schema:
     ```json
     {{
-        "central_topic": "topic",
+        "root_concept": "central concept",
         "related_concepts": ["concept 1", "concept 2", ...]
     }}
     ```
+    
+    Constraints:
+    1. The central concept should be related to the field of {field_of_study}.
+    2. The related concepts should be closely related to the central concept.
+    3. The related concepts should be generated with the prompt in mind.
+    4. The related concepts should be concise and not too long.
     """
 
     prompt = ChatPromptTemplate.from_messages([
