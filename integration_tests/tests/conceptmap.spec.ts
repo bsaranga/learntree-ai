@@ -15,7 +15,7 @@ test.describe('concept maps', () => {
         "documents": [],
         "webPages": []
     }
-    test('create concept map', async () => {
+    test('create concept map 1st layer', async () => {
 
         const response = await fetch(`${baseUrl}/cmap`, {
             body: JSON.stringify(cmap_payload),
@@ -32,6 +32,11 @@ test.describe('concept maps', () => {
         let split_buffer;
         let prev_count = 1;
 
+        const cmap_first_layer = {
+            root_concept: "",
+            related_concepts: [] as string[]
+        }
+
         while (true) {
             const { done, value } = await reader!.read();
             if (done) {
@@ -42,15 +47,20 @@ test.describe('concept maps', () => {
             split_buffer = received_data.split('⊕');
 
             if (split_buffer.length > prev_count) {
-                console.log(split_buffer[split_buffer.length - 2]);
+                if (cmap_first_layer.root_concept === "") {
+                    cmap_first_layer.root_concept = split_buffer[split_buffer.length - 2]
+                } else {
+                    cmap_first_layer.related_concepts.push(split_buffer[split_buffer.length - 2])
+                }
             }
             
             prev_count = split_buffer.length;
         }
 
-        console.log('--last--')
-        console.log(split_buffer[split_buffer.length - 1]);
-
+        cmap_first_layer.related_concepts.push(split_buffer[split_buffer.length - 1]);
         
+        expect(cmap_first_layer.root_concept).not.toBe("");
+        expect(cmap_first_layer.related_concepts.length).toBe(10);
+        console.log(cmap_first_layer);
     });
 }); 
