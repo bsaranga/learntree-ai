@@ -90,7 +90,7 @@ app.include_router(conceptmapmetadata.conceptmapmetadata_router)
 app.include_router(identity.identity_router)
 app.include_router(user.user_router)
 app.include_router(graph.graph_router)
-app.include_router(dev.memcache_router)
+app.include_router(dev.dev_router)
 
 logfire.configure()
 logfire.instrument_psycopg()
