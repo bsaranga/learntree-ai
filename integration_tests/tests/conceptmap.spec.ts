@@ -1,21 +1,25 @@
-import test, { expect } from "@playwright/test";
-import path from "path";
 import fs from 'fs';
+import path from "path";
+import test, { expect } from "@playwright/test";
 
+const baseUrl = "http://localhost:8000"
 const authFile = path.join(__dirname, '../playwright/.auth');
 const authData = JSON.parse(fs.readFileSync(authFile, 'utf-8'));
+
 const cookie_name = authData["cookies"][0]['name'];
 const cookie_value = authData["cookies"][0]['value'];
-const baseUrl = "http://localhost:8000"
 
 test.describe('concept maps', () => {
     test.use({ storageState: authFile });
-    const cmap_payload = {
-        "prompt": "I want to know how the world war 2 broke out and the parties involved in it...",
-        "documents": [],
-        "webPages": []
-    }
+
     test('create concept map 1st layer', async () => {
+        
+        const cmap_payload = {
+            "prompt": "I want to know how the world war 2 broke out and the parties involved in it",
+            "initial_num_concepts": 7,
+            "documents": [],
+            "webPages": []
+        }
 
         const response = await fetch(`${baseUrl}/cmap`, {
             body: JSON.stringify(cmap_payload),
@@ -60,7 +64,7 @@ test.describe('concept maps', () => {
         cmap_first_layer.related_concepts.push(split_buffer[split_buffer.length - 1]);
         
         expect(cmap_first_layer.root_concept).not.toBe("");
-        expect(cmap_first_layer.related_concepts.length).toBe(10);
+        expect(cmap_first_layer.related_concepts.length).toBe(cmap_payload.initial_num_concepts);
         console.log(cmap_first_layer);
     });
-}); 
+});

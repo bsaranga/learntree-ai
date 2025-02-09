@@ -72,7 +72,8 @@ async def create_concept_map(
             "field_of_study": cmapfield,
             "name_of_concept_map": cmapname,
             "guiding_prompt": prompt_dto.prompt,
-            "num": 10}, version='v2'):
+            "num": prompt_dto.initial_num_concepts
+            }, version='v2'):
                 if event["event"] == "on_chain_stream":
                     yield event["data"]["chunk"].content
                 if event["event"] == "on_chat_model_end":

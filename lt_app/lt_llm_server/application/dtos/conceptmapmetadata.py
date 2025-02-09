@@ -9,6 +9,7 @@ class PromptDTO(BaseModel):
     Represents the prompt data.
     """
     prompt: str
+    initial_num_concepts: int = 10
     documents: List[str] | None = None
     webPages: List[str] | None = None
 
