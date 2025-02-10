@@ -11,15 +11,15 @@ def create_level1_cmap(model: str, user_id: str):
 
     llm = get_openai_gpt_model(model, user_id, temperature=0.25)
     user_template = """\
-    You're an expert of {field_of_study}, and you're tasked with creating a concept map \
-    named "{name_of_concept_map}". Also consider the prompt from the user: "{guiding_prompt}". \
+    You're an expert of {field_of_study}, and you're tasked with generating the core concepts for a concept map \
+    named "{name_of_concept_map}". Consider the prompt from the user: "{guiding_prompt}". \
     As it contains the specific needs of the user.
     
-    Create a central concept after considering the prompt and the field of study. \
-    Additionally, list {num} closely related concepts to the central concept. \
+    First, create a central concept after considering the prompt and the field of study. \
+    Then, list EXACTLY {num} closely related concepts to the central concept. \
     
-    Return the response in the following custom format:
-    central concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5
+    Finally, return the concepts in the following custom format:
+    central concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5⊕...
     
     Custom formatting guide:
     Each concept should be separated by the '⊕' symbol.
@@ -29,6 +29,7 @@ def create_level1_cmap(model: str, user_id: str):
     2. The related concepts should be closely related to the central concept.
     3. The related concepts should be generated with the prompt in mind.
     4. The related concepts should be concise and not too long.
+    5. Strictly follow the custom formatting guide. Do not include any other information in the output.
     """
 
     prompt = ChatPromptTemplate.from_messages([

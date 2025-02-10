@@ -79,7 +79,15 @@ async def create_concept_map(
             "num": prompt_dto.initial_num_concepts
             }, version='v2'):
                 if event["event"] == "on_chain_stream":
-                    yield event["data"]["chunk"].content
+                    yield json.dumps({
+                        "content": event["data"]["chunk"].content,
+                        "metadata": {
+                            "cmap_id": conceptmapmetadata.entity_id,
+                            "cmap_name": cmapname,
+                            "cmap_field": cmapfield,
+                            "cmap_description": cmapdescription
+                        }
+                    })
                 if event["event"] == "on_chat_model_end":
                     usage_metadata = event["data"]["output"].usage_metadata
                     auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")

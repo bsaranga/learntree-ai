@@ -38,7 +38,8 @@ test.describe('concept maps', () => {
 
         const cmap_first_layer = {
             root_concept: "",
-            related_concepts: [] as string[]
+            related_concepts: [] as string[],
+            metadata: {} as Record<string, any>
         }
 
         while (true) {
@@ -47,7 +48,13 @@ test.describe('concept maps', () => {
                 break;
             }
 
-            received_data += new TextDecoder().decode(value);
+            let decoded = JSON.parse(new TextDecoder().decode(value));
+            
+            if (Object.keys(cmap_first_layer.metadata).length === 0) {
+                cmap_first_layer.metadata = decoded['metadata'];
+            }
+
+            received_data += decoded['content']
             split_buffer = received_data.split('⊕');
 
             if (split_buffer.length > prev_count) {
