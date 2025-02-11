@@ -169,87 +169,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
 
     const graphRef = useRef<any>(null);
 
-    // Progress reporting
-    useEffect(() => {
-        const progressController = new AbortController();
-
-        (async () => {
-            try {
-                const response = await neoFetchClient(`/cmapmetadata/${cmapMetadata.id}/progress`, { signal: progressController.signal })
-                for await (const progress of (response.body as any)) {
-                    
-                    if (progressController.signal.aborted) {
-                        break;
-                    }
-
-                    const chunk = (new TextDecoder().decode(progress)).split('\n').filter(n => n != '')
-
-                    let selectedChunk = chunk[0]
-                    if (chunk.length > 1) {
-                        selectedChunk = chunk[chunk.length - 1]
-                    }
-
-                    if (Object.hasOwn(JSON.parse(selectedChunk), 'message')) {
-                        switch (JSON.parse(selectedChunk).message) {
-                            case 'task_not_started':
-                                toast.error('Concept map initialization error, task not started');
-                                setShowLoader(false);
-                                break;
-                            case 'task_completed':
-                                setShowLoader(false);
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-
-                    setProgress(Number(JSON.parse(selectedChunk).progress))
-                }   
-            } catch (error: any) {
-                if (error.name === 'AbortError') {
-                    console.log(error.message)
-                } else {
-                    console.error(error)
-                }
-            }
-        })()
-
-        return () => {
-            progressController.abort();
-            console.log('Component unmounted');
-        }
-    }, [setProgress, cmapMetadata.id])
-
-    // Data fetching
-    useEffect(() => {
-        if (showLoader == false) {
-            (async () => {
-                try {
-                    const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json()
-                    const nodes: INode[] = (response['nodes'] as any[]).map(n => {
-                        return {
-                            id: n.id,
-                            name: n.name,
-                            data: n.data
-                        }
-                    })
-                    const edges: IEdge[] = (response['edges'] as any[]).map(e => {
-                        return {
-                            id: e.id,
-                            source: e.from,
-                            target: e.to,
-                            data: e.data
-                        }
-                    })
-                    setNodes(nodes)
-                    setEdges(edges)
-                } catch (error: any) {
-                    console.error(error)
-                }
-            })()
-        }
-    }, [showLoader, cmapMetadata.id])
-
     // Graph configuration
     useEffect(() => {
         if (graphRef.current != null) {
@@ -292,7 +211,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     return (
         <div className="h-full w-full flex flex-col">
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            { showLoader ? <Loader message="Loading Concept Map" percentage={progress}/> : null }
             <div id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     edges.length > 0 ?
