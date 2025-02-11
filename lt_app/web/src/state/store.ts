@@ -70,3 +70,6 @@ const useStore = create<State & Actions>((set) => ({
         }
     })),
 }));
+
+export default useStore;
+export type { Node, Edge, Metadata };
