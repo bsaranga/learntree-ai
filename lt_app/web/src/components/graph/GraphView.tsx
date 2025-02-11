@@ -1,10 +1,9 @@
 'use client'
 
-import { toast } from "sonner"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { GraphTitle, Loader } from "./GraphUtils"
+import { GraphTitle } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
-import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
+import { debounce, memoizeFn } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
@@ -163,9 +162,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
     const [nodes, setNodes] = useState<INode[]>([]);
     const [edges, setEdges] = useState<IEdge[]>([]);
     const [dim, setDim] = useState({ width: null, height: null });
-
-    const [progress, setProgress] = useState(0);
-    const [showLoader, setShowLoader] = useState(progress < 100);
 
     const graphRef = useRef<any>(null);
 

@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 
+type NodeType = 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
+
 type Node = {
     id: string,
     name: string,
     incoming: number,
     outgoing: number,
-    type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined,
+    type: NodeType,
     x: number,
     y: number,
     color: string,
@@ -72,4 +74,4 @@ const useStore = create<State & Actions>((set) => ({
 }));
 
 export default useStore;
-export type { Node, Edge, Metadata };
+export type { NodeType, Node, Edge, Metadata };

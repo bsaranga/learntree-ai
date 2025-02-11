@@ -68,11 +68,13 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 		
 		setWaiting(true);
 		toast.info("Creating Concept Map")
-		setTimeout(() => {
+		const to_id = setTimeout(() => {
 			console.log('validating');
 			console.log('getting graph id');
+			// do the state changes here asynchronously...
 			router.push("/graph/z5ScKNVX4DdRNuh3");
 			setWaiting(false);
+			clearTimeout(to_id);
 		}, 3000);
 	}
 
