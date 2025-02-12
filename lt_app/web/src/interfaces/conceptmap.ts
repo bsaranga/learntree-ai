@@ -32,6 +32,7 @@ interface IConceptMapFormState {
 
 interface IPrompt {
 	prompt: string,
+	initial_num_concepts: number,
 	webpages: IWebPage[],
 	files: File[]
 }

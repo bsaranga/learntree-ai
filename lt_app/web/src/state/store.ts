@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
 
 type NodeType = 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
 
@@ -42,36 +43,40 @@ type Actions = {
     addEdge: (edge: Edge) => void,
 }
 
-const useStore = create<State & Actions>((set) => ({
-    graph: {
-        metadata: {
-            title: '',
-            field: '',
-            description: '',
+type LearnTreeStore = State & Actions;
+
+const useStore = create<LearnTreeStore>()(
+    devtools((set) => ({
+        graph: {
+            metadata: {
+                title: '',
+                field: '',
+                description: '',
+            },
+            nodes: [],
+            edges: [],
         },
-        nodes: [],
-        edges: [],
-    },
-    setGraph: (graph) => set({ graph }),
-    addMetadata: (metadata) => set((state) => ({
-        graph: {
-            ...state.graph,
-            metadata,
-        }
-    })),
-    addNode: (node) => set((state) => ({
-        graph: {
-            ...state.graph,
-            nodes: [...state.graph.nodes, node],
-        }
-    })),
-    addEdge: (edge) => set((state) => ({
-        graph: {
-            ...state.graph,
-            edges: [...state.graph.edges, edge],
-        }
-    })),
-}));
+        setGraph: (graph) => set({ graph }),
+        addMetadata: (metadata) => set((state) => ({
+            graph: {
+                ...state.graph,
+                metadata,
+            }
+        }), undefined, { type: 'setMetadata', metadata }),
+        addNode: (node) => set((state) => ({
+            graph: {
+                ...state.graph,
+                nodes: [...state.graph.nodes, node],
+            }
+        })),
+        addEdge: (edge) => set((state) => ({
+            graph: {
+                ...state.graph,
+                edges: [...state.graph.edges, edge],
+            }
+        })),
+    }))
+);
 
 export default useStore;
 export type { NodeType, Node, Edge, Metadata };

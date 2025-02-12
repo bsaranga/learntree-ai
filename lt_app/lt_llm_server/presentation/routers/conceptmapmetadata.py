@@ -82,10 +82,7 @@ async def create_concept_map(
                     yield json.dumps({
                         "content": event["data"]["chunk"].content,
                         "metadata": {
-                            "cmap_id": conceptmapmetadata.entity_id,
-                            "cmap_name": cmapname,
-                            "cmap_field": cmapfield,
-                            "cmap_description": cmapdescription
+                            "cmap_id": conceptmapmetadata.entity_id
                         }
                     })
                 if event["event"] == "on_chat_model_end":

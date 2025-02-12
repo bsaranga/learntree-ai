@@ -2,8 +2,9 @@
 
 import GenAIModel from "@/enums/genAIModels";
 import { neoFetch } from "@/helpers/extensions";
-import { IConceptMap, IConceptMapResponse } from "@/interfaces/conceptmap";
+import { IConceptMap, IConceptMapResponse, IPrompt } from "@/interfaces/conceptmap";
 
+// Deprecated
 async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> {
 
     const cmapResponse: { id: string } = await (await neoFetch('/cmapmetadata', {
@@ -19,6 +20,19 @@ async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> 
     ).json();
 
     return cmapResponse.id;
+}
+
+// not usable
+async function createConceptMap(promptBundle: IPrompt): Promise<ReadableStreamDefaultReader<Uint8Array<ArrayBufferLike>>> {
+    const response = await neoFetch('/cmap/init', {
+        method: 'POST',
+        body: JSON.stringify(promptBundle),
+        headers: {
+            'GenAIModel': GenAIModel.GPT4o,
+        },
+    });
+
+    return response.body!.getReader();
 }
 
 async function getConceptMapMetadata(id: string): Promise<IConceptMapResponse> {
@@ -94,7 +108,8 @@ async function generateSeedConcepts(intent: string) {
     return await response.json();
 }
 
-export { 
+export {
+    createConceptMap, 
     createConceptMapMetadata,
     getConceptMapMetadata,
     getAllConceptMapMetadata,

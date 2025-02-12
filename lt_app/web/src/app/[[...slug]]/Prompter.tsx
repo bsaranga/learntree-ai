@@ -9,6 +9,11 @@ import { useRouter } from "next/navigation";
 import Spinner from "@/components/elements/Spinner";
 import { toast } from "sonner";
 import { IPrompt } from "@/interfaces/conceptmap";
+import useStore from "@/state/store";
+import { createConceptMap } from "@/actions/dataActions";
+import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
+import { neoFetchClient } from "@/helpers/clientUtils";
+import GenAIModel from "@/enums/genAIModels";
 
 const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact' }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -16,6 +21,19 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 	const [value, setValue] = useState("");
 	const [waiting, setWaiting] = useState(false);
 	const router = useRouter();
+
+	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
+		switch (type) {
+			case 'metadata':
+				setWaiting(false);
+				router.push(`/graph/${payload.cmap_id}`);
+				break;
+			case 'root_concept':
+				console.log(payload);
+			case 'related_concepts':
+				console.log(payload);
+		}
+	}
 
 	useLayoutEffect(() => {
 		const textarea = textareaRef.current;
@@ -62,20 +80,24 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 		
 		const promptBundle: IPrompt = {
 			prompt: value,
+			initial_num_concepts: 7,
 			files: [],
 			webpages: []
 		}
-		
+		// TODO: validate here before submitting
 		setWaiting(true);
 		toast.info("Creating Concept Map")
-		const to_id = setTimeout(() => {
-			console.log('validating');
-			console.log('getting graph id');
-			// do the state changes here asynchronously...
-			router.push("/graph/z5ScKNVX4DdRNuh3");
-			setWaiting(false);
-			clearTimeout(to_id);
-		}, 3000);
+		// do the state changes here asynchronously...
+		neoFetchClient('/cmap/init', {
+			method: 'POST',
+			body: JSON.stringify(promptBundle),
+			headers: {
+				'Content-Type': 'application/json',
+				'GenAIModel': GenAIModel.GPT4o,
+			},
+		}).then(response => {
+			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
+		})
 	}
 
 	return (
