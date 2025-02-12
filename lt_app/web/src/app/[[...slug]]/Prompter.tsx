@@ -10,7 +10,6 @@ import Spinner from "@/components/elements/Spinner";
 import { toast } from "sonner";
 import { IPrompt } from "@/interfaces/conceptmap";
 import useStore from "@/state/store";
-import { createConceptMap } from "@/actions/dataActions";
 import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import GenAIModel from "@/enums/genAIModels";
@@ -21,6 +20,15 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 	const [value, setValue] = useState("");
 	const [waiting, setWaiting] = useState(false);
 	const router = useRouter();
+
+	// THIS TRIGGERS SEVERAL API CALLS
+	// FIX IT IMMEADIATELY
+	useStore.subscribe((state) => {
+		setValue(state.selectedPrompt);
+		sumbit(state.selectedPrompt);
+	});
+
+	console.log('Prompter rendered');
 
 	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
 		switch (type) {
@@ -75,11 +83,9 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 		maxHeight: "180px",
 	};
 
-	function sumbitPrompt(event: React.MouseEvent<HTMLButtonElement>) {
-		event.preventDefault();
-		
+	function sumbit(prompt?: string) {
 		const promptBundle: IPrompt = {
-			prompt: value,
+			prompt: prompt ? prompt : value,
 			initial_num_concepts: 7,
 			files: [],
 			webpages: []
@@ -97,7 +103,12 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 			},
 		}).then(response => {
 			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
-		})
+		});
+	}
+
+	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
+		event.preventDefault();
+		sumbit();
 	}
 
 	return (
@@ -150,7 +161,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
                     </div>
 					{
 						!waiting ?
-						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={sumbitPrompt}>
+						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={handleSubmit}>
                         	{ type == 'compact' ? <CircleArrowUp size={ type == 'compact' ? 20 : 24} /> : <CircleArrowRight />}
                     	</button> :
 						<Spinner />

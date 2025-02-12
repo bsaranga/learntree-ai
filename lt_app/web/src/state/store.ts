@@ -29,6 +29,7 @@ type Metadata = {
 }
 
 type State = {
+    selectedPrompt: string,
     graph: {
         metadata: Metadata,
         nodes: Node[],
@@ -37,6 +38,7 @@ type State = {
 }
 
 type Actions = {
+    setSelectedPrompt: (prompt: string) => void,
     setGraph: (graph: State['graph']) => void,
     addMetadata: (metadata: Metadata) => void,
     addNode: (node: Node) => void,
@@ -47,6 +49,7 @@ type LearnTreeStore = State & Actions;
 
 const useStore = create<LearnTreeStore>()(
     devtools((set) => ({
+        selectedPrompt: '',
         graph: {
             metadata: {
                 title: '',
@@ -56,13 +59,14 @@ const useStore = create<LearnTreeStore>()(
             nodes: [],
             edges: [],
         },
+        setSelectedPrompt: (prompt) => set((state) => ({ ...state, selectedPrompt: prompt }), undefined, { type: 'setPrompt' }),
         setGraph: (graph) => set({ graph }),
         addMetadata: (metadata) => set((state) => ({
             graph: {
                 ...state.graph,
                 metadata,
             }
-        }), undefined, { type: 'setMetadata', metadata }),
+        }), undefined, { type: 'setMetadata' }),
         addNode: (node) => set((state) => ({
             graph: {
                 ...state.graph,
