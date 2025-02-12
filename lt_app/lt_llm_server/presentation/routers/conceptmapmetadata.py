@@ -84,7 +84,7 @@ async def create_concept_map(
                         "metadata": {
                             "cmap_id": conceptmapmetadata.entity_id
                         }
-                    })
+                    }) + "\n"
                 if event["event"] == "on_chat_model_end":
                     usage_metadata = event["data"]["output"].usage_metadata
                     auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")

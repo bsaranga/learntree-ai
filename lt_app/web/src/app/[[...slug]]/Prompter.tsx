@@ -29,9 +29,9 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 				router.push(`/graph/${payload.cmap_id}`);
 				break;
 			case 'root_concept':
-				console.log(payload);
+				console.log(`root_concept: ${payload}`);
 			case 'related_concepts':
-				console.log(payload);
+				console.log(`related_concepts: ${payload}`);
 		}
 	}
 

@@ -5,7 +5,7 @@ async function cmapInitializationStreamParser(
     reducer: (payload: string, type: cmapInitPayloads) => void
 ) {
     let received_data = '';
-    let split_buffer;
+    let split_buffer: string[] = [];
     let prev_count = 1;
     let metadata_set = false;
     let root_set = false;
@@ -17,29 +17,32 @@ async function cmapInitializationStreamParser(
             break;
         }
 
-        // TODO: Debug here
-        console.log(new TextDecoder().decode(value));
+        const valueArray = new TextDecoder().decode(value).split('\n');
 
-        let decoded = JSON.parse(new TextDecoder().decode(value));
+        valueArray.forEach((value) => {
+            if (value != "") {
+                let decoded = JSON.parse(value);
         
-        if (!metadata_set) {
-            reducer(decoded['metadata'], 'metadata');
-            metadata_set = true;
-        }
+                if (!metadata_set) {
+                    reducer(decoded['metadata'], 'metadata');
+                    metadata_set = true;
+                }
 
-        received_data += decoded['content']
-        split_buffer = received_data.split('⊕');
+                received_data += decoded['content']
+                split_buffer = received_data.split('⊕');
 
-        if (split_buffer.length > prev_count) {
-            if (!root_set) {
-                reducer(split_buffer[split_buffer.length - 2], 'root_concept');
-                root_set = true;
-            } else {
-                reducer(split_buffer[split_buffer.length - 2], 'related_concepts');
+                if (split_buffer.length > prev_count) {
+                    if (!root_set) {
+                        reducer(split_buffer[split_buffer.length - 2], 'root_concept');
+                        root_set = true;
+                    } else {
+                        reducer(split_buffer[split_buffer.length - 2], 'related_concepts');
+                    }
+                }
+                
+                prev_count = split_buffer.length;
             }
-        }
-        
-        prev_count = split_buffer.length;
+        });
     }
 
     // final entry
