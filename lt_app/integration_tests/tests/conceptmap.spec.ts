@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from "path";
 import test, { expect } from "@playwright/test";
+import cmapInitializationStreamParser, { cmapInitPayloads } from "../../web/src/parsers/conceptMapInitParser";
 
 const baseUrl = "http://localhost:8000"
 const authFile = path.join(__dirname, '../playwright/.auth');
@@ -14,8 +15,6 @@ const global_state = {
     "metadata": {} as Record<string, any>
 }
 
-type cmapInitPayloads = 'root_concept' | 'related_concepts' | 'metadata';
-
 function mock_cmapInitReducer(payload: any, type: cmapInitPayloads) {
     if (type == 'root_concept') {
         global_state.root_concept = payload;
@@ -28,48 +27,6 @@ function mock_cmapInitReducer(payload: any, type: cmapInitPayloads) {
     if (type == 'metadata') {
         global_state.metadata = payload;
     }
-}
-
-async function cmapInitializationStreamParser(
-    reader: ReadableStreamDefaultReader<Uint8Array<ArrayBufferLike>>,
-    reducer: (payload: string, type: cmapInitPayloads) => void
-) {
-    let received_data = '';
-    let split_buffer;
-    let prev_count = 1;
-    let metadata_set = false;
-    let root_set = false;
-
-    while (true) {
-        const { done, value } = await reader.read();
-        if (done) {
-            break;
-        }
-
-        let decoded = JSON.parse(new TextDecoder().decode(value));
-        
-        if (!metadata_set) {
-            reducer(decoded['metadata'], 'metadata');
-            metadata_set = true;
-        }
-
-        received_data += decoded['content']
-        split_buffer = received_data.split('⊕');
-
-        if (split_buffer.length > prev_count) {
-            if (!root_set) {
-                reducer(split_buffer[split_buffer.length - 2], 'root_concept');
-                root_set = true;
-            } else {
-                reducer(split_buffer[split_buffer.length - 2], 'related_concepts');
-            }
-        }
-        
-        prev_count = split_buffer.length;
-    }
-
-    // final entry
-    reducer(split_buffer[split_buffer.length - 1], 'related_concepts');
 }
 
 test.describe('concept maps', () => {
