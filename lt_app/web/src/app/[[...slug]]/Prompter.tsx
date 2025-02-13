@@ -13,6 +13,7 @@ import useStore from "@/state/store";
 import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import GenAIModel from "@/enums/genAIModels";
+import { cn } from "@/components/lib/utils";
 
 export type PrompterLocation = 'home' | 'graph';
 
@@ -23,13 +24,13 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 	const [value, setValue] = useState("");
 	const [waiting, setWaiting] = useState(false);
 	const router = useRouter();
-	const { selectedPrompt } = useStore();
+	const { selectedPrompt, setSelectedPrompt } = useStore();
 
 	useEffect(() => {
 		if (selectedPrompt != "" && location == 'home') {
 			setValue(selectedPrompt);
 			setWaiting(true);
-			sumbit(selectedPrompt);
+			sumbit(selectedPrompt, () => setSelectedPrompt(""));
 		}
 	}, [selectedPrompt]);
 
@@ -87,7 +88,7 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 	};
 
 	// TODO: validate here before submitting
-	function sumbit(prompt?: string) {
+	function sumbit(prompt?: string, callback?: () => void) {
 		const promptBundle: IPrompt = {
 			prompt: prompt ? prompt : value,
 			initial_num_concepts: 7,
@@ -104,6 +105,7 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 				'GenAIModel': GenAIModel.GPT4o,
 			},
 		}).then(response => {
+			callback && callback();
 			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
 		});
 	}
@@ -133,44 +135,49 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 				ref={auxPartRef}
 				className="border-2 border-t-0 p-2 rounded-md rounded-t-none transition-colors bg-white"
 			>
-				<div className="flex justify-between">
-                    <div className="flex gap-2">
-                        <TooltipProvider delayDuration={50}>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
-										<FilePlus2 size={ location == 'graph' ? 20 : 24} />
-									</button>
-                                </TooltipTrigger>
-                                {!waiting && <TooltipContent>
-                                    <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
-                                        Attach PDF(s)
-                                    </motion.div>
-                                </TooltipContent>}
-                            </Tooltip>
-                        </TooltipProvider>
-                        <TooltipProvider delayDuration={50}>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
-										<CirclePlus size={ location == 'graph' ? 20 : 24} />
-									</button>
-                                </TooltipTrigger>
-                                {!waiting && <TooltipContent>
-                                    <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
-                                        Add Web Page(s)
-                                    </motion.div>
-                                </TooltipContent>}
-                            </Tooltip>
-                        </TooltipProvider>
-                    </div>
+				<div className={cn(location == 'home' ? "flex justify-between" : "flex justify-end")}>
 					{
-						!waiting ?
-						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={handleSubmit}>
-                        	{ location == 'graph' ? <CircleArrowUp size={ location == 'graph' ? 20 : 24} /> : <CircleArrowRight />}
-                    	</button> :
-						<Spinner />
+						location == 'home'&&
+						<div className="flex gap-2">
+							<TooltipProvider delayDuration={50}>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
+											<FilePlus2 size="24" />
+										</button>
+									</TooltipTrigger>
+									{!waiting && <TooltipContent>
+										<motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+											Attach PDF(s)
+										</motion.div>
+									</TooltipContent>}
+								</Tooltip>
+							</TooltipProvider>
+							<TooltipProvider delayDuration={50}>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
+											<CirclePlus size="24" />
+										</button>
+									</TooltipTrigger>
+									{!waiting && <TooltipContent>
+										<motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+											Add Web Page(s)
+										</motion.div>
+									</TooltipContent>}
+								</Tooltip>
+							</TooltipProvider>
+                    	</div>
 					}
+					<div>
+						{
+							!waiting ?
+							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={handleSubmit}>
+								{ location == 'graph' ? <CircleArrowUp size={ location == 'graph' ? 20 : 24} /> : <CircleArrowRight />}
+							</button> :
+							<Spinner />
+						}
+					</div>
                 </div>
 			</div>
 		</div>

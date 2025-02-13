@@ -1,18 +1,14 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GraphTitle } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { debounce, memoizeFn } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
-import useStore from "@/state/store"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
-
-    const { graph } = useStore();
-    console.log(graph.metadata);
 
     function getNodeColorByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
         switch (type) {
