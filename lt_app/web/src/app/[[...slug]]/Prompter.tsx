@@ -1,6 +1,6 @@
 "use client";
 
-import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CircleArrowUp, CircleArrowRight, FilePlus2, CirclePlus } from 'lucide-react'
 import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { TooltipContent } from "@radix-ui/react-tooltip";
@@ -14,21 +14,24 @@ import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conc
 import { neoFetchClient } from "@/helpers/clientUtils";
 import GenAIModel from "@/enums/genAIModels";
 
-const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact' }) => {
+export type PrompterLocation = 'home' | 'graph';
+
+// DE-DUPLICATE AND MODULARIZE THIS COMPONENT WITHOUT USING IT DIRECTLY IN THE GRAPH PAGE
+const Prompter = ({ placeholder, location }: { placeholder: string, location: PrompterLocation }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const [value, setValue] = useState("");
 	const [waiting, setWaiting] = useState(false);
 	const router = useRouter();
+	const { selectedPrompt } = useStore();
 
-	// THIS TRIGGERS SEVERAL API CALLS
-	// FIX IT IMMEADIATELY
-	useStore.subscribe((state) => {
-		setValue(state.selectedPrompt);
-		sumbit(state.selectedPrompt);
-	});
-
-	console.log('Prompter rendered');
+	useEffect(() => {
+		if (selectedPrompt != "" && location == 'home') {
+			setValue(selectedPrompt);
+			setWaiting(true);
+			sumbit(selectedPrompt);
+		}
+	}, [selectedPrompt]);
 
 	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
 		switch (type) {
@@ -83,6 +86,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 		maxHeight: "180px",
 	};
 
+	// TODO: validate here before submitting
 	function sumbit(prompt?: string) {
 		const promptBundle: IPrompt = {
 			prompt: prompt ? prompt : value,
@@ -90,8 +94,6 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 			files: [],
 			webpages: []
 		}
-		// TODO: validate here before submitting
-		setWaiting(true);
 		toast.info("Creating Concept Map")
 		// do the state changes here asynchronously...
 		neoFetchClient('/cmap/init', {
@@ -108,7 +110,10 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
-		sumbit();
+		if (location == 'home') {
+			setWaiting(true);
+			sumbit();
+		}
 	}
 
 	return (
@@ -119,7 +124,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 				value={value}
 				onChange={(e) => setValue(e.target.value)}
 				placeholder={placeholder}
-				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} ${type == 'compact' ? 'text-sm': 'text-base'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
+				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} ${location == 'graph' ? 'text-sm': 'text-base'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
 				style={cssProps}
 				autoFocus={true}
 				rows={1}
@@ -134,7 +139,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
                             <Tooltip>
                                 <TooltipTrigger asChild>
 									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
-										<FilePlus2 size={ type == 'compact' ? 20 : 24} />
+										<FilePlus2 size={ location == 'graph' ? 20 : 24} />
 									</button>
                                 </TooltipTrigger>
                                 {!waiting && <TooltipContent>
@@ -148,7 +153,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
                             <Tooltip>
                                 <TooltipTrigger asChild>
 									<button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
-										<CirclePlus size={ type == 'compact' ? 20 : 24} />
+										<CirclePlus size={ location == 'graph' ? 20 : 24} />
 									</button>
                                 </TooltipTrigger>
                                 {!waiting && <TooltipContent>
@@ -162,7 +167,7 @@ const Prompter = ({ placeholder, type }: { placeholder: string, type?: 'compact'
 					{
 						!waiting ?
 						<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={handleSubmit}>
-                        	{ type == 'compact' ? <CircleArrowUp size={ type == 'compact' ? 20 : 24} /> : <CircleArrowRight />}
+                        	{ location == 'graph' ? <CircleArrowUp size={ location == 'graph' ? 20 : 24} /> : <CircleArrowRight />}
                     	</button> :
 						<Spinner />
 					}
