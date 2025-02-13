@@ -21,7 +21,7 @@ const samplePrompts = [
 ]
 
 export default function SamplePrompts() {
-    const { setSelectedPrompt } = useStore();
+    const { setStartingPrompt: setSelectedPrompt } = useStore();
 
     function handlePromptClick(prompt: string) {
         setSelectedPrompt(prompt);

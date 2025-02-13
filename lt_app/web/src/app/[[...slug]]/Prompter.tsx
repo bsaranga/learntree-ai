@@ -19,63 +19,11 @@ export type PrompterLocation = 'home' | 'graph';
 
 // DE-DUPLICATE AND MODULARIZE THIS COMPONENT WITHOUT USING IT DIRECTLY IN THE GRAPH PAGE
 const Prompter = ({ placeholder, location }: { placeholder: string, location: PrompterLocation }) => {
-	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
-	const [value, setValue] = useState("");
-	const [waiting, setWaiting] = useState(false);
+	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const router = useRouter();
-	const { selectedPrompt, setSelectedPrompt } = useStore();
-
-	useEffect(() => {
-		if (selectedPrompt != "" && location == 'home') {
-			setValue(selectedPrompt);
-			setWaiting(true);
-			sumbit(selectedPrompt, () => setSelectedPrompt(""));
-		}
-	}, [selectedPrompt]);
-
-	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
-		switch (type) {
-			case 'metadata':
-				setWaiting(false);
-				router.push(`/graph/${payload.cmap_id}`);
-				break;
-			case 'root_concept':
-				console.log(`root_concept: ${payload}`);
-			case 'related_concepts':
-				console.log(`related_concepts: ${payload}`);
-		}
-	}
-
-	useLayoutEffect(() => {
-		const textarea = textareaRef.current;
-
-		function fakeFocus() {
-			auxPartRef.current?.classList.add("border-blue-300");
-		}
-
-		function fakeBlur() {
-			auxPartRef.current?.classList.remove("border-blue-300");
-		}
-
-		if (textarea) {
-			auxPartRef.current?.classList.add("border-blue-300");
-			textarea.classList.add("focus:border-blue-300");
-			textarea.style.height = (textarea.scrollHeight + 2) + "px";
-
-            textarea.addEventListener("focus", fakeFocus);
-            textarea.addEventListener("blur", fakeBlur);
-
-			if (value == "") {
-				textarea.style.height = "auto"
-			}
-		}
-
-        return () => {
-            textarea?.removeEventListener("focus", fakeFocus);
-            textarea?.removeEventListener("blur", fakeBlur);
-        };
-	}, [value]);
+	const [waiting, setWaiting] = useState(false);
+	const { startingPrompt, setStartingPrompt } = useStore();
 
 	const cssProps: CSSProperties = {
 		resize: "none",
@@ -87,14 +35,69 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 		maxHeight: "180px",
 	};
 
+	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
+		switch (type) {
+			case 'metadata':
+				router.push(`/graph/${payload.cmap_id}`);
+				break;
+			case 'root_concept':
+				console.log(`root_concept: ${payload}`);
+			case 'related_concepts':
+				console.log(`related_concepts: ${payload}`);
+		}
+	}
+
+	useEffect(() => {
+		if (startingPrompt != "" && location == 'home') {
+			setWaiting(true);
+			sumbitStarterPrompt(() => {
+				setWaiting(false);
+				setStartingPrompt("");
+			});
+		}
+	}, [startingPrompt]);
+
+	useLayoutEffect(() => {
+		const textarea = textareaRef.current;
+
+		function fakeFocus() {
+			textarea?.classList.add("border-blue-300");
+			auxPartRef.current?.classList.add("border-blue-300");
+		}
+
+		function fakeBlur() {
+			textarea?.classList.remove("border-blue-300");
+			auxPartRef.current?.classList.remove("border-blue-300");
+		}
+
+		if (textarea) {
+			textarea.style.height = (textarea.scrollHeight + 2) + "px";
+            textarea.addEventListener("focus", fakeFocus);
+            textarea.addEventListener("blur", fakeBlur);
+
+			if (startingPrompt == "") {
+				textarea.style.height = "auto"
+			} else {
+				fakeFocus();
+			}
+		}
+
+        return () => {
+            textarea?.removeEventListener("focus", fakeFocus);
+            textarea?.removeEventListener("blur", fakeBlur);
+        };
+	}, [startingPrompt]);
+
 	// TODO: validate here before submitting
-	function sumbit(prompt?: string, callback?: () => void) {
+	function sumbitStarterPrompt(callback?: () => void) {
+		
 		const promptBundle: IPrompt = {
-			prompt: prompt ? prompt : value,
+			prompt: startingPrompt,
 			initial_num_concepts: 7,
 			files: [],
 			webpages: []
 		}
+
 		toast.info("Creating Concept Map")
 		// do the state changes here asynchronously...
 		neoFetchClient('/cmap/init', {
@@ -114,7 +117,13 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 		event.preventDefault();
 		if (location == 'home') {
 			setWaiting(true);
-			sumbit();
+			sumbitStarterPrompt();
+		}
+	}
+
+	function handleOnChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
+		if (location == 'home') {
+			setStartingPrompt(event.target.value);
 		}
 	}
 
@@ -123,8 +132,8 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 			<textarea
 				ref={textareaRef}
 				disabled={waiting}
-				value={value}
-				onChange={(e) => setValue(e.target.value)}
+				value={startingPrompt}
+				onChange={handleOnChange}
 				placeholder={placeholder}
 				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} ${location == 'graph' ? 'text-sm': 'text-base'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
 				style={cssProps}
@@ -172,7 +181,7 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 					<div>
 						{
 							!waiting ?
-							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={value == ""} onClick={handleSubmit}>
+							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={startingPrompt == ""} onClick={handleSubmit}>
 								{ location == 'graph' ? <CircleArrowUp size={ location == 'graph' ? 20 : 24} /> : <CircleArrowRight />}
 							</button> :
 							<Spinner />

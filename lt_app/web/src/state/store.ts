@@ -29,7 +29,7 @@ type Metadata = {
 }
 
 type State = {
-    selectedPrompt: string,
+    startingPrompt: string,
     graph: {
         metadata: Metadata,
         nodes: Node[],
@@ -38,7 +38,7 @@ type State = {
 }
 
 type Actions = {
-    setSelectedPrompt: (prompt: string) => void,
+    setStartingPrompt: (prompt: string) => void,
     setGraph: (graph: State['graph']) => void,
     addMetadata: (metadata: Metadata) => void,
     addNode: (node: Node) => void,
@@ -59,7 +59,7 @@ const useStore = create<LearnTreeStore>()(
             nodes: [],
             edges: [],
         },
-        setSelectedPrompt: (prompt) => set((state) => ({ ...state, selectedPrompt: prompt }), undefined, { type: 'setPrompt' }),
+        setStartingPrompt: (prompt) => set((state) => ({ ...state, startingPrompt: prompt }), undefined, { type: 'setStartingPrompt' }),
         setGraph: (graph) => set({ graph }),
         addMetadata: (metadata) => set((state) => ({
             graph: {
