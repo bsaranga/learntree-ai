@@ -59,12 +59,15 @@ def get_descriptor_chain(model: str, user_id: str):
 
     Important: The description should begin with words like, Explore, Discover, Learn, Uncover, Unravel, etc.
 
-    Write a description for a comprehensive concept map based for the user prompt given below. Assume the concept map \
-    already exists and you are describing it.
+    Based on the prompt below, write a `concept_map_description` based on the following thought process: \
+    - What is the prompt about?
+    - What is the main idea?
+    - What are the key points?
+    - What's most interesting about the prompt?
+    
+    Consolidate your thoughts into a 20-35 word description.
 
     Input: {input}
-
-    Important: The "description" should be between 30-40 words long.
     """
 
     prompt_template = ChatPromptTemplate.from_messages([

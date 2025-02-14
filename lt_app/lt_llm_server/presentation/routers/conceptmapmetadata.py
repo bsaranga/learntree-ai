@@ -24,9 +24,9 @@ from application.providers.chains.classifier import get_namer_chain, get_descrip
 from application.services.cmap_service import initialize_cmap_background
 from application.services.memcache_service import MemCacheService
 from core.entities.auditlog import AuditLog
+from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.redis.redis_manager import RedisManager
 
-from core.entities.conceptmapmetadata import ConceptMapMetadata
 
 from presentation.utils.headers import CommonHeaders
 

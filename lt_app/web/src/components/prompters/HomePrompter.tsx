@@ -23,6 +23,12 @@ export function HomePrompter() {
 	const [waiting, setWaiting] = useState(false);
 	const { startingPrompt, setStartingPrompt } = useStore();
 
+	useStore.subscribe((state, prevState) => {
+		if (state.startingPrompt !== prevState.startingPrompt) {
+			// set state here
+		}
+	})
+
 	const cssProps: CSSProperties = {
 		resize: "none",
 		overflowX: "hidden",
@@ -52,13 +58,14 @@ export function HomePrompter() {
 	useEffect(() => {
 		if (startingPrompt) {
 			setWaiting(true);
-            sumbitStarterPrompt(() => {
+            /* sumbitStarterPrompt(() => {
                 setStartingPrompt("");
-            });
+            }); */
 		}
 	}, [startingPrompt]);
 
 	useLayoutEffect(() => {
+		
 		const textarea = textareaRef.current;
 
 		function fakeFocus() {
@@ -123,9 +130,12 @@ export function HomePrompter() {
 		setTextAreaVal(event.target.value);
 	}
 
+	console.log("HomePrompter rendered");
+
 	return (
 		<div className="flex flex-col">
 			<textarea
+				id="home-prompter"
 				ref={textareaRef}
 				disabled={waiting}
 				value={textAreaVal}
@@ -149,8 +159,8 @@ export function HomePrompter() {
                                         <FilePlus2 size="24" />
                                     </button>
                                 </TooltipTrigger>
-                                {!waiting && <TooltipContent>
-                                    <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+                                {!waiting && <TooltipContent className="bg-blue-100 text-blue-950">
+                                    <motion.div initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Attach PDF(s)
                                     </motion.div>
                                 </TooltipContent>}
@@ -163,8 +173,8 @@ export function HomePrompter() {
                                         <CirclePlus size="24" />
                                     </button>
                                 </TooltipTrigger>
-                                {!waiting && <TooltipContent>
-                                    <motion.div className="text-slate-500 text-sm bg-white shadow p-1 rounded-sm" initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
+                                {!waiting && <TooltipContent className="bg-blue-100 text-blue-950">
+                                    <motion.div initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Add Web Page(s)
                                     </motion.div>
                                 </TooltipContent>}
