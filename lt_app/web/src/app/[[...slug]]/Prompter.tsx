@@ -17,11 +17,11 @@ import { cn } from "@/components/lib/utils";
 
 export type PrompterLocation = 'home' | 'graph';
 
-// DE-DUPLICATE AND MODULARIZE THIS COMPONENT WITHOUT USING IT DIRECTLY IN THE GRAPH PAGE
 const Prompter = ({ placeholder, location }: { placeholder: string, location: PrompterLocation }) => {
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const router = useRouter();
+	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
 	const { startingPrompt, setStartingPrompt } = useStore();
 
@@ -39,6 +39,10 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 		switch (type) {
 			case 'metadata':
 				router.push(`/graph/${payload.cmap_id}`);
+				const to = setTimeout(() => {
+					setWaiting(false);
+					clearTimeout(to);
+				}, 500);
 				break;
 			case 'root_concept':
 				console.log(`root_concept: ${payload}`);
@@ -48,10 +52,9 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 	}
 
 	useEffect(() => {
-		if (startingPrompt != "" && location == 'home') {
+		if ((startingPrompt && startingPrompt != "") && location == 'home') {
 			setWaiting(true);
 			sumbitStarterPrompt(() => {
-				setWaiting(false);
 				setStartingPrompt("");
 			});
 		}
@@ -116,15 +119,12 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
 		if (location == 'home') {
-			setWaiting(true);
-			sumbitStarterPrompt();
+			setStartingPrompt(textAreaVal);
 		}
 	}
 
 	function handleOnChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
-		if (location == 'home') {
-			setStartingPrompt(event.target.value);
-		}
+		setTextAreaVal(event.target.value);
 	}
 
 	return (
@@ -132,7 +132,7 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 			<textarea
 				ref={textareaRef}
 				disabled={waiting}
-				value={startingPrompt}
+				value={textAreaVal}
 				onChange={handleOnChange}
 				placeholder={placeholder}
 				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} ${location == 'graph' ? 'text-sm': 'text-base'} border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
@@ -181,7 +181,7 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 					<div>
 						{
 							!waiting ?
-							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={startingPrompt == ""} onClick={handleSubmit}>
+							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={textAreaVal == ""} onClick={handleSubmit}>
 								{ location == 'graph' ? <CircleArrowUp size={ location == 'graph' ? 20 : 24} /> : <CircleArrowRight />}
 							</button> :
 							<Spinner />
