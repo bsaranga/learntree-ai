@@ -52,11 +52,17 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 	}
 
 	useEffect(() => {
-		if ((startingPrompt && startingPrompt != "") && location == 'home') {
-			setWaiting(true);
-			sumbitStarterPrompt(() => {
-				setStartingPrompt("");
-			});
+		if (startingPrompt) {
+			switch (location) {
+				case "home":
+					setWaiting(true);
+					sumbitStarterPrompt(() => {
+						setStartingPrompt("");
+					});
+					break;
+				default:
+					break;
+			}
 		}
 	}, [startingPrompt]);
 
