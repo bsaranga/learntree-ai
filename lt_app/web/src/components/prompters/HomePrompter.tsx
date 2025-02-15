@@ -1,17 +1,17 @@
 'use client'
 
-import Spinner from "@/components/elements/Spinner";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import GenAIModel from "@/enums/genAIModels";
-import { neoFetchClient } from "@/helpers/clientUtils";
-import { IPrompt } from "@/interfaces/conceptmap";
-import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
+import { toast } from "sonner";
 import useStore from "@/state/store";
-import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import GenAIModel from "@/enums/genAIModels";
+import { IPrompt } from "@/interfaces/conceptmap";
+import Spinner from "@/components/elements/Spinner";
+import { neoFetchClient } from "@/helpers/clientUtils";
+import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
+import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export type PrompterLocation = 'home' | 'graph';
 
@@ -25,7 +25,7 @@ export function HomePrompter() {
 
 	useStore.subscribe((state, prevState) => {
 		if (state.startingPrompt !== prevState.startingPrompt) {
-			// set state here
+			setTextAreaVal(state.startingPrompt);
 		}
 	})
 
@@ -39,12 +39,13 @@ export function HomePrompter() {
 		maxHeight: "180px",
 	};
 
-	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
+	const cmapInitReducer = useCallback((payload: any, type: cmapInitPayloads) => {
 		switch (type) {
 			case 'metadata':
 				router.push(`/graph/${payload.cmap_id}`);
 				const to = setTimeout(() => {
 					setWaiting(false);
+					setStartingPrompt("");
 					clearTimeout(to);
 				}, 500);
 				break;
@@ -53,16 +54,7 @@ export function HomePrompter() {
 			case 'related_concepts':
 				console.log(`related_concepts: ${payload}`);
 		}
-	}
-
-	useEffect(() => {
-		if (startingPrompt) {
-			setWaiting(true);
-            /* sumbitStarterPrompt(() => {
-                setStartingPrompt("");
-            }); */
-		}
-	}, [startingPrompt]);
+	}, [router, setStartingPrompt]);
 
 	useLayoutEffect(() => {
 		
@@ -86,7 +78,11 @@ export function HomePrompter() {
 			if (startingPrompt == "") {
 				textarea.style.height = "auto"
 			} else {
-				fakeFocus();
+				// fake focus after text area blur
+				const focusTo = setTimeout(() => {
+					fakeFocus();
+					clearTimeout(focusTo);
+				}, 0);
 			}
 		}
 
@@ -97,8 +93,7 @@ export function HomePrompter() {
 	}, [startingPrompt]);
 
 	// TODO: validate here before submitting
-	function sumbitStarterPrompt(callback?: () => void) {
-		
+	const sumbitStarterPrompt = useCallback(() => {
 		const promptBundle: IPrompt = {
 			prompt: startingPrompt,
 			initial_num_concepts: 7,
@@ -116,10 +111,16 @@ export function HomePrompter() {
 				'GenAIModel': GenAIModel.GPT4o,
 			},
 		}).then(response => {
-			callback && callback();
 			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
 		});
-	}
+	}, [startingPrompt, cmapInitReducer]);
+
+	useEffect(() => {
+		if (startingPrompt) {
+			setWaiting(true);
+            sumbitStarterPrompt();
+		}
+	}, [startingPrompt, setStartingPrompt, sumbitStarterPrompt]);
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
@@ -129,8 +130,6 @@ export function HomePrompter() {
 	function handleOnChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
 		setTextAreaVal(event.target.value);
 	}
-
-	console.log("HomePrompter rendered");
 
 	return (
 		<div className="flex flex-col">
