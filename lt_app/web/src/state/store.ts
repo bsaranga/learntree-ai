@@ -6,8 +6,10 @@ type NodeType = 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
 type Node = {
     id: string,
     name: string,
-    incoming?: number,
-    outgoing?: number,
+    data: {
+        incoming?: number,
+        outgoing?: number,
+    },
     type?: NodeType,
     x?: number,
     y?: number,

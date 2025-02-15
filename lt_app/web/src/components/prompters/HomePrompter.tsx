@@ -10,7 +10,7 @@ import { IPrompt } from "@/interfaces/conceptmap";
 import Spinner from "@/components/elements/Spinner";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
-import { CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -22,7 +22,7 @@ export function HomePrompter() {
 	const router = useRouter();
 	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
-	const { startingPrompt, graph, setStartingPrompt, addRootNode, addNode, addEdge } = useStore();
+	const { startingPrompt, setStartingPrompt, addRootNode, addNode, addEdge } = useStore();
 
 	useStore.subscribe((state, prevState) => {
 		if (state.startingPrompt !== prevState.startingPrompt) {
@@ -40,9 +40,10 @@ export function HomePrompter() {
 		maxHeight: "180px",
 	};
 
-	const cmapInitReducer = useCallback((payload: any, type: cmapInitPayloads) => {
+	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
 		switch (type) {
 			case 'metadata':
+				console.log(`metadata: ${payload}`);
 				router.push(`/graph/${payload.cmap_id}`);
 				const to = setTimeout(() => {
 					setWaiting(false);
@@ -51,35 +52,41 @@ export function HomePrompter() {
 				}, 500);
 				break;
 			case 'root_concept':
+				const rootNodeId = uuidv4();
+				(window as any)["temp_graph_state"] = {
+					rootNodeId
+				};
 				addRootNode({
-					id: uuidv4(),
+					id: rootNodeId,
 					name: payload as string,
 					type: 'hub',
-					outgoing: 0,
-					incoming: 0,
-				})
+					data: {
+						outgoing: 0,
+						incoming: 0,
+					}
+				});
 				console.log(`root_concept: ${payload}`);
 				break;
 			case 'related_concepts':
 				const node_id = uuidv4();
-				const root_node_id = graph.rootNode.id;
-				console.log(graph.rootNode);
 				addNode({
 					id: node_id,
 					name: payload as string,
 					type: 'leaf',
-					outgoing: 0,
-					incoming: 0,
+					data: {
+						outgoing: 0,
+						incoming: 0,
+					}
 				});
 				addEdge({
 					id: uuidv4(),
-					source: root_node_id,
+					source: (window as any)["temp_graph_state"]["rootNodeId"],
 					target: node_id,
 				});
 				console.log(`related_concepts: ${payload}`);
 				break;
 		}
-	}, [router, graph, setStartingPrompt, addRootNode, addNode, addEdge]);
+	};
 
 	useLayoutEffect(() => {
 		
@@ -118,7 +125,7 @@ export function HomePrompter() {
 	}, [startingPrompt]);
 
 	// TODO: validate here before submitting
-	const sumbitStarterPrompt = useCallback(() => {
+	function sumbitStarterPrompt() {
 		const promptBundle: IPrompt = {
 			prompt: startingPrompt,
 			initial_num_concepts: 7,
@@ -138,14 +145,14 @@ export function HomePrompter() {
 		}).then(response => {
 			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
 		});
-	}, [startingPrompt, cmapInitReducer]);
+	};
 
 	useEffect(() => {
 		if (startingPrompt) {
 			setWaiting(true);
             sumbitStarterPrompt();
 		}
-	}, [startingPrompt, setStartingPrompt, sumbitStarterPrompt]);
+	}, [startingPrompt]);
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
