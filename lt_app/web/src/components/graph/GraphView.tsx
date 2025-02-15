@@ -7,6 +7,7 @@ import { debounce, memoizeFn } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
+import useStore from "@/state/store"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
 
@@ -159,8 +160,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         return 0
     }
 
-    const [nodes, setNodes] = useState<INode[]>([]);
-    const [edges, setEdges] = useState<IEdge[]>([]);
+    const nodes = useStore(state => state.graph.nodes);
+    const edges = useStore(state => state.graph.edges);
     const [dim, setDim] = useState({ width: null, height: null });
 
     const graphRef = useRef<any>(null);

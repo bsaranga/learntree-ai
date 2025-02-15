@@ -6,20 +6,20 @@ type NodeType = 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
 type Node = {
     id: string,
     name: string,
-    incoming: number,
-    outgoing: number,
-    type: NodeType,
-    x: number,
-    y: number,
-    color: string,
-    fontStyle: string,
+    incoming?: number,
+    outgoing?: number,
+    type?: NodeType,
+    x?: number,
+    y?: number,
+    color?: string,
+    fontStyle?: string,
 }
 
 type Edge = {
     id: string,
     source: string,
     target: string,
-    color: string,
+    color?: string,
 }
 
 type Metadata = {
@@ -31,6 +31,7 @@ type Metadata = {
 type State = {
     startingPrompt: string,
     graph: {
+        rootNode: Node,
         metadata: Metadata,
         nodes: Node[],
         edges: Edge[],
@@ -41,6 +42,7 @@ type Actions = {
     setStartingPrompt: (prompt: string) => void,
     setGraph: (graph: State['graph']) => void,
     addMetadata: (metadata: Metadata) => void,
+    addRootNode: (node: Node) => void,
     addNode: (node: Node) => void,
     addEdge: (edge: Edge) => void,
 }
@@ -51,6 +53,7 @@ const useStore = create<LearnTreeStore>()(
     devtools((set) => ({
         selectedPrompt: '',
         graph: {
+            rootNode: null,
             metadata: {
                 title: '',
                 field: '',
@@ -67,6 +70,13 @@ const useStore = create<LearnTreeStore>()(
                 metadata,
             }
         }), undefined, { type: 'setMetadata' }),
+        addRootNode: (rootNode) => set((state) => ({
+            graph: {
+                ...state.graph,
+                rootNode: rootNode,
+                nodes: [...state.graph.nodes, rootNode],
+            }
+        })),
         addNode: (node) => set((state) => ({
             graph: {
                 ...state.graph,

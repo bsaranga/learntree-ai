@@ -1,6 +1,7 @@
 'use client'
 
 import { toast } from "sonner";
+import { v4 as uuidv4 } from "uuid";
 import useStore from "@/state/store";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -21,7 +22,7 @@ export function HomePrompter() {
 	const router = useRouter();
 	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
-	const { startingPrompt, setStartingPrompt } = useStore();
+	const { startingPrompt, graph, setStartingPrompt, addRootNode, addNode, addEdge } = useStore();
 
 	useStore.subscribe((state, prevState) => {
 		if (state.startingPrompt !== prevState.startingPrompt) {
@@ -50,11 +51,35 @@ export function HomePrompter() {
 				}, 500);
 				break;
 			case 'root_concept':
+				addRootNode({
+					id: uuidv4(),
+					name: payload as string,
+					type: 'hub',
+					outgoing: 0,
+					incoming: 0,
+				})
 				console.log(`root_concept: ${payload}`);
+				break;
 			case 'related_concepts':
+				const node_id = uuidv4();
+				const root_node_id = graph.rootNode.id;
+				console.log(graph.rootNode);
+				addNode({
+					id: node_id,
+					name: payload as string,
+					type: 'leaf',
+					outgoing: 0,
+					incoming: 0,
+				});
+				addEdge({
+					id: uuidv4(),
+					source: root_node_id,
+					target: node_id,
+				});
 				console.log(`related_concepts: ${payload}`);
+				break;
 		}
-	}, [router, setStartingPrompt]);
+	}, [router, graph, setStartingPrompt, addRootNode, addNode, addEdge]);
 
 	useLayoutEffect(() => {
 		
