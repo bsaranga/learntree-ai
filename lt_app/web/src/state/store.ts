@@ -47,6 +47,7 @@ type Actions = {
     addRootNode: (node: Node) => void,
     addNode: (node: Node) => void,
     addEdge: (edge: Edge) => void,
+    setNodeData: (nodeId: string, data: any) => void
 }
 
 type LearnTreeStore = State & Actions;
@@ -91,6 +92,26 @@ const useStore = create<LearnTreeStore>()(
                 edges: [...state.graph.edges, edge],
             }
         })),
+        setNodeData: (nodeId: string, data: any) => set((state) => {
+            const nodes = state.graph.nodes.map((node) => {
+                if (node.id === nodeId) {
+                    return {
+                        ...node,
+                        data: {
+                            ...node.data,
+                            ...data,
+                        }
+                    }
+                }
+                return node;
+            });
+            return {
+                graph: {
+                    ...state.graph,
+                    nodes,
+                }
+            }
+        })
     }))
 );
 
