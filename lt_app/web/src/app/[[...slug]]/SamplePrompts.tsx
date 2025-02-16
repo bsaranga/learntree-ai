@@ -31,7 +31,7 @@ export default function SamplePrompts() {
         {
         samplePrompts.map((prompt, index) => {
             return <div key={index} onClick={() => handlePromptClick(prompt.text)} className='text-sm text-blue-950 bg-blue-200 ring-1 ring-blue-300 hover:bg-blue-100 hover:ring-blue-400 px-2 py-1 rounded-sm shadow transition-all cursor-pointer'>
-            {prompt.text}
+              {prompt.text}
             </div>
         })
         }

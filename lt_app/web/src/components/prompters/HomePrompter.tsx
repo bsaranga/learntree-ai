@@ -13,6 +13,8 @@ import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
 import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Prompt } from "@/dtos/request/prompt";
+import { CmapInit } from "@/dtos/response/cmapinit";
 
 export type PrompterLocation = 'home' | 'graph';
 
@@ -22,7 +24,6 @@ export function HomePrompter() {
 	const router = useRouter();
 	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
-	const { startingPrompt, setStartingPrompt, addRootNode, addNode, addEdge } = useStore();
 
 	useStore.subscribe((state, prevState) => {
 		if (state.startingPrompt !== prevState.startingPrompt) {
@@ -40,123 +41,35 @@ export function HomePrompter() {
 		maxHeight: "180px",
 	};
 
-	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
-		switch (type) {
-			case 'metadata':
-				console.log(`metadata: ${payload}`);
-				router.push(`/graph/${payload.cmap_id}`);
-				const to = setTimeout(() => {
-					setWaiting(false);
-					setStartingPrompt("");
-					clearTimeout(to);
-				}, 500);
-				break;
-			case 'root_concept':
-				const rootNodeId = uuidv4();
-				(window as any)["temp_graph_state"] = {
-					rootNodeId
-				};
-				addRootNode({
-					id: rootNodeId,
-					name: payload as string,
-					type: 'hub',
-					data: {
-						outgoing: 0,
-						incoming: 0,
-					}
-				});
-				console.log(`root_concept: ${payload}`);
-				break;
-			case 'related_concepts':
-				const node_id = uuidv4();
-				addNode({
-					id: node_id,
-					name: payload as string,
-					type: 'leaf',
-					data: {
-						outgoing: 0,
-						incoming: 0,
-					}
-				});
-				addEdge({
-					id: uuidv4(),
-					source: (window as any)["temp_graph_state"]["rootNodeId"],
-					target: node_id,
-				});
-				console.log(`related_concepts: ${payload}`);
-				break;
-		}
-	};
-
-	useLayoutEffect(() => {
+	async function cmapValidateAndInitialize(prompt: string) {
 		
-		const textarea = textareaRef.current;
-
-		function fakeFocus() {
-			textarea?.classList.add("border-blue-300");
-			auxPartRef.current?.classList.add("border-blue-300");
+		const promptDto: Prompt = {
+			prompt: prompt
 		}
 
-		function fakeBlur() {
-			textarea?.classList.remove("border-blue-300");
-			auxPartRef.current?.classList.remove("border-blue-300");
-		}
+		toast.info("Validating");
 
-		if (textarea) {
-			textarea.style.height = (textarea.scrollHeight + 2) + "px";
-            textarea.addEventListener("focus", fakeFocus);
-            textarea.addEventListener("blur", fakeBlur);
-
-			if (startingPrompt == "") {
-				textarea.style.height = "auto"
-			} else {
-				// fake focus after text area blur
-				const focusTo = setTimeout(() => {
-					fakeFocus();
-					clearTimeout(focusTo);
-				}, 0);
-			}
-		}
-
-        return () => {
-            textarea?.removeEventListener("focus", fakeFocus);
-            textarea?.removeEventListener("blur", fakeBlur);
-        };
-	}, [startingPrompt]);
-
-	// TODO: validate here before submitting
-	function sumbitStarterPrompt() {
-		const promptBundle: IPrompt = {
-			prompt: startingPrompt,
-			initial_num_concepts: 7,
-			files: [],
-			webpages: []
-		}
-
-		toast.info("Creating Concept Map")
-		// do the state changes here asynchronously...
-		neoFetchClient('/cmap/init', {
+		const validatedDto = await neoFetchClient('/cmap/initialize', {
 			method: 'POST',
-			body: JSON.stringify(promptBundle),
+			body: JSON.stringify(promptDto),
 			headers: {
 				'Content-Type': 'application/json',
 				'GenAIModel': GenAIModel.GPT4o,
 			},
-		}).then(response => {
-			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
 		});
-	};
 
-	useEffect(() => {
-		if (startingPrompt) {
-			setWaiting(true);
-            sumbitStarterPrompt();
+		const response: CmapInit = await validatedDto.json();
+		if (!response.valid) {
+			toast.error(response.reason);
+		} else {
+			toast.info("Initializing");
+			router.push(`graph/${response.cmap_id}`);
 		}
-	}, [startingPrompt]);
+	}
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
-		setStartingPrompt(textAreaVal);
+		cmapValidateAndInitialize(textAreaVal);
 	}
 
 	function handleOnChange(event: React.ChangeEvent<HTMLTextAreaElement>) {

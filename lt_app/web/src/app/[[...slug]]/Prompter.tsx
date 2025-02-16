@@ -8,19 +8,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import Spinner from "@/components/elements/Spinner";
 import { toast } from "sonner";
-import { IPrompt } from "@/interfaces/conceptmap";
 import useStore from "@/state/store";
-import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import GenAIModel from "@/enums/genAIModels";
 import { cn } from "@/components/lib/utils";
+import { Prompt } from "@/dtos/request/prompt";
 
 export type PrompterLocation = 'home' | 'graph';
 
 const Prompter = ({ placeholder, location }: { placeholder: string, location: PrompterLocation }) => {
 	const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-	const router = useRouter();
 	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
 	const { startingPrompt, setStartingPrompt } = useStore();
@@ -34,37 +32,6 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
 				: "hidden",
 		maxHeight: "180px",
 	};
-
-	function cmapInitReducer(payload: any, type: cmapInitPayloads) {
-		switch (type) {
-			case 'metadata':
-				router.push(`/graph/${payload.cmap_id}`);
-				const to = setTimeout(() => {
-					setWaiting(false);
-					clearTimeout(to);
-				}, 500);
-				break;
-			case 'root_concept':
-				console.log(`root_concept: ${payload}`);
-			case 'related_concepts':
-				console.log(`related_concepts: ${payload}`);
-		}
-	}
-
-	useEffect(() => {
-		if (startingPrompt) {
-			switch (location) {
-				case "home":
-					setWaiting(true);
-					sumbitStarterPrompt(() => {
-						setStartingPrompt("");
-					});
-					break;
-				default:
-					break;
-			}
-		}
-	}, [startingPrompt]);
 
 	useLayoutEffect(() => {
 		const textarea = textareaRef.current;
@@ -97,35 +64,30 @@ const Prompter = ({ placeholder, location }: { placeholder: string, location: Pr
         };
 	}, [startingPrompt]);
 
-	// TODO: validate here before submitting
-	function sumbitStarterPrompt(callback?: () => void) {
+	async function cmapValidateAndInitialize(prompt: string) {
 		
-		const promptBundle: IPrompt = {
-			prompt: startingPrompt,
-			initial_num_concepts: 7,
-			files: [],
-			webpages: []
+		const promptDto: Prompt = {
+			prompt: prompt
 		}
 
-		toast.info("Creating Concept Map")
-		// do the state changes here asynchronously...
-		neoFetchClient('/cmap/init', {
+		toast.info("Creating Concept Map");
+
+		const validatedDto = await neoFetchClient('/cmap/initialize', {
 			method: 'POST',
-			body: JSON.stringify(promptBundle),
+			body: JSON.stringify(promptDto),
 			headers: {
 				'Content-Type': 'application/json',
 				'GenAIModel': GenAIModel.GPT4o,
 			},
-		}).then(response => {
-			callback && callback();
-			cmapInitializationStreamParser(response.body!.getReader(), cmapInitReducer);
 		});
+
+		console.log(validatedDto);
 	}
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
 		if (location == 'home') {
-			setStartingPrompt(textAreaVal);
+			cmapValidateAndInitialize(textAreaVal);
 		}
 	}
 
