@@ -1,20 +1,17 @@
 'use client'
 
 import { toast } from "sonner";
-import { v4 as uuidv4 } from "uuid";
-import useStore from "@/state/store";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import GenAIModel from "@/enums/genAIModels";
-import { IPrompt } from "@/interfaces/conceptmap";
 import Spinner from "@/components/elements/Spinner";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
 import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import cmapInitializationStreamParser, { cmapInitPayloads } from "@/parsers/conceptMapInitParser";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Prompt } from "@/dtos/request/prompt";
 import { CmapInit } from "@/dtos/response/cmapinit";
+import { useLTStore } from "@/state/provider";
 
 export type PrompterLocation = 'home' | 'graph';
 
@@ -24,12 +21,47 @@ export function HomePrompter() {
 	const router = useRouter();
 	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
+	const { startingPrompt, setStartingPrompt } = useLTStore(state => state);
 
-	useStore.subscribe((state, prevState) => {
-		if (state.startingPrompt !== prevState.startingPrompt) {
-			setTextAreaVal(state.startingPrompt);
+	useLayoutEffect(() => {
+		const textarea = textareaRef.current;
+
+		function fakeFocus() {
+			textarea?.classList.add("border-blue-300");
+			auxPartRef.current?.classList.add("border-blue-300");
 		}
-	})
+
+		function fakeBlur() {
+			textarea?.classList.remove("border-blue-300");
+			auxPartRef.current?.classList.remove("border-blue-300");
+		}
+
+		if (textarea) {
+			textarea.style.height = (textarea.scrollHeight + 2) + "px";
+            textarea.addEventListener("focus", fakeFocus);
+            textarea.addEventListener("blur", fakeBlur);
+
+			if (startingPrompt == "") {
+				textarea.style.height = "auto"
+			} else {
+				fakeFocus();
+			}
+		}
+
+        return () => {
+            textarea?.removeEventListener("focus", fakeFocus);
+            textarea?.removeEventListener("blur", fakeBlur);
+        };
+	}, [startingPrompt]);
+
+	useEffect(() => {
+		console.log('rendered...');
+		return () => {
+			setStartingPrompt("");
+			setTextAreaVal("");
+			setWaiting(false);
+		};
+	}, []);
 
 	const cssProps: CSSProperties = {
 		resize: "none",
@@ -40,6 +72,16 @@ export function HomePrompter() {
 				: "hidden",
 		maxHeight: "180px",
 	};
+
+	useEffect(() => {
+		if (startingPrompt) {
+			setWaiting(true);
+			setTextAreaVal(startingPrompt);
+			console.log(startingPrompt);
+			console.log("calling api in useStore subscribe");
+			cmapValidateAndInitialize(startingPrompt);
+		}
+	}, [startingPrompt]);
 
 	async function cmapValidateAndInitialize(prompt: string) {
 		
@@ -59,8 +101,10 @@ export function HomePrompter() {
 		});
 
 		const response: CmapInit = await validatedDto.json();
+
 		if (!response.valid) {
 			toast.error(response.reason);
+			setWaiting(false);
 		} else {
 			toast.info("Initializing");
 			router.push(`graph/${response.cmap_id}`);
@@ -69,6 +113,8 @@ export function HomePrompter() {
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
+		setWaiting(true);
+		console.log("calling api in handleSubmit");
 		cmapValidateAndInitialize(textAreaVal);
 	}
 

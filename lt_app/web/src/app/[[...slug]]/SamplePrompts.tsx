@@ -1,6 +1,6 @@
 'use client'
 
-import useStore from "@/state/store"
+import { useLTStore } from "@/state/provider";
 
 const samplePrompts = [
     {
@@ -21,10 +21,10 @@ const samplePrompts = [
 ]
 
 export default function SamplePrompts() {
-    const { setStartingPrompt: setSelectedPrompt } = useStore();
+    const { setStartingPrompt } = useLTStore(state => state);
 
     function handlePromptClick(prompt: string) {
-        setSelectedPrompt(prompt);
+      setStartingPrompt(prompt);
     }
 
     return <div className='flex flex-wrap gap-x-4 gap-y-2 justify-center mt-2'>

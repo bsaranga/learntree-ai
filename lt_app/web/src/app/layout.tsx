@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shell/AppSidebar";
 import { getSession } from "@/actions/sessionActions";
+import { LearnTreeProvider } from "@/state/provider";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -47,7 +48,7 @@ export default async function RootLayout({ children,}: Readonly<{children: React
               </>
             )}
             <div id="container" className={cn("grow", "overflow-y-scroll", "flex", "flex-col")}>
-              {children}
+              <LearnTreeProvider>{children}</LearnTreeProvider>
               <Toaster richColors/>
             </div>
           </SidebarProvider>
