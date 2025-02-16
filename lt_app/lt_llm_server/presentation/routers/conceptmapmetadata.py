@@ -12,12 +12,13 @@ from typing import Annotated, List
 
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
-
 from langchain_core.runnables import RunnableParallel
-
 from application.dtos.prevalidation import IntentDTO
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO, PromptDTO
+from application.dtos.request.prompt import Prompt
+from application.dtos.response.cmapinit import CmapInit
 from application.providers.chains.graph import create_level1_cmap, get_seed_concept_chain
+from application.providers.chains.prevalidation import get_intentvalidaton_chain
 from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
@@ -37,6 +38,47 @@ async def initialize_cmap_key(cmap_id: str):
     Initialize cache key
     """
     await RedisManager.get_client().set(cmap_id, 0, ex=120)
+
+@conceptmapmetadata_router.post("/cmap/initialize", tags=["Concept Map Initialization"])
+async def initialize_concept_map(
+    prompt: Prompt,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> CmapInit:
+    """
+    Validate and initialize a Concept Map.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        validation_state = await get_intentvalidaton_chain(model, user_id).ainvoke({"intent": prompt.prompt})
+
+        if not validation_state["valid"]:
+            return CmapInit(valid=False, reason=validation_state["reason"])
+        else:
+            parallel_chain = RunnableParallel(
+                namer=get_namer_chain(model, user_id),
+                descriptor=get_descriptor_chain(model, user_id)
+            )
+            result = await parallel_chain.ainvoke({"input": prompt.prompt})
+            classification = {**result["namer"], **result["descriptor"]}
+            cmapname = classification["concept_map_name"]
+            cmapfield = classification["concept_map_field"]
+            cmapdescription = classification["concept_map_description"]
+
+            conceptmapmetadata = ConceptMapMetadata(
+                seed_topics=[""],
+                prompt=prompt.prompt,
+                name=cmapname,
+                field=cmapfield,
+                description=cmapdescription
+            )
+
+            await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
+
+        return CmapInit(valid=True, cmap_id=conceptmapmetadata.entity_id)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @conceptmapmetadata_router.post("/cmap/init", tags=["Concept Map Creation"])
 async def create_concept_map(

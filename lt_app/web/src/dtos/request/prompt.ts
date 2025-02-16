@@ -5,6 +5,9 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+/**
+ * Represents a plain AI text prompt from the user
+ */
 export interface Prompt {
   prompt: string;
 }
