@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react"
 import { GraphTitle } from "./GraphUtils"
-import { IConceptMapResponse } from "@/interfaces/conceptmap"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
@@ -11,6 +10,7 @@ import { CmapCreate } from "@/dtos/request/cmapcreate"
 import GenAIModel from "@/enums/genAIModels"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
+import { v4 as uuidv4 } from 'uuid'
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
@@ -165,11 +165,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return 0
     }
 
-    const nodes = useState<INode[]>([]);
-    const edges = useState<IEdge[]>([]);
+    const [nodes, setNode] = useState<INode[]>([]);
+    const [edges, setEdge] = useState<IEdge[]>([]);
     const [dim, setDim] = useState({ width: null, height: null });
 
     const graphRef = useRef<any>(null);
+    const tempGraphState = useRef<any>({});
 
     // Data loader
     useEffect(() => {
@@ -177,19 +178,50 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             prompt: cmapMetadata.prompt!,
             name: cmapMetadata.name,
             field: cmapMetadata.field,
+            init_num: 7
         };
-        
-        console.log(payload);
 
         neoFetchClient('/cmap/init', {
             method: 'POST',
             body: JSON.stringify(payload),
             headers: {
+                'Content-Type': 'application/json',
                 'GenAIModel': GenAIModel.GPT4o
             }
         }).then((response) => {
             const reader = response.body?.getReader()!;
             cmapInitializationStreamParser(reader, (payload, type) => {
+                if (type == 'root_concept') {
+                    tempGraphState.current = {
+                        id: uuidv4(),
+                        name: payload,
+                        data: {
+                            incoming: 0,
+                            outgoing: 0
+                        }
+                    };
+                    setNode([...nodes, tempGraphState.current]);
+                }
+
+                if (type == 'related_concepts') {
+                    const nodeId = uuidv4();
+                    const node: INode = {
+                        id: nodeId,
+                        name: payload,
+                        data: {
+                            incoming: 1,
+                            outgoing: 0
+                        }
+                    }
+                    setNode([...nodes, node]);
+                    
+                    setEdge([...edges, {
+                        id: uuidv4(),
+                        source: tempGraphState.current,
+                        target: node,
+                        data: {}
+                    }]);
+                }
                 console.log(type, payload);
             });
         }).catch((error) => {
@@ -199,6 +231,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Graph configuration
     useEffect(() => {
+        console.log(nodes)
         if (graphRef.current != null) {
             graphRef.current.d3Force('charge').strength(-150);
             graphRef.current.d3Force('link').distance((l: any) => {
@@ -247,7 +280,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         width={ dim.width ?? document.getElementById('graph_container')?.clientWidth }
                         height={ dim.height ?? document.getElementById('graph_container')?.clientHeight }
                         graphData={{ nodes: nodes, links: edges}}
-                        nodeCanvasObject={nodeCanvasCustomizer}
+                        /* nodeCanvasObject={nodeCanvasCustomizer} */
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                         }}
@@ -262,7 +295,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
                         linkColor={l => '#D8D8D8'}
-                        linkCurvature={linkCurvatureCalc}
+                        /* linkCurvature={linkCurvatureCalc} */
                     />
                     : null
                 }

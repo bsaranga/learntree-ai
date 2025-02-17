@@ -7,8 +7,8 @@ interface INode {
 
 interface IEdge {
     id: string,
-    source: string,
-    target: string,
+    source: any,
+    target: any,
     data: any,
     [others: string]: any
 }
