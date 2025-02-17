@@ -29,6 +29,21 @@ for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json; do
     filenames["$filename"]=1
 done
 
+# check for title property in JSON files
+declare -A titles
+for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json; do
+    title=$(jq -r '.title' "$file")
+    if [[ -z "$title" ]]; then
+        echo "Error: File '$file' does not have a title property."
+        exit 1
+    fi
+    if [[ -n "${titles[$title]}" ]]; then
+        echo "Error: Duplicate title '$title' found in file '$file'."
+        exit 1
+    fi
+    titles["$title"]=1
+done
+
 # Pydantic v2
 # Loop through each JSON file in the RESPONSE_DTO_DIR
 for file in "$REQUEST_DTO_DIR"/*.json; do

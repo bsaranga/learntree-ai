@@ -7,7 +7,6 @@ import { debounce, memoizeFn } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
-import useStore from "@/state/store"
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
 
@@ -80,64 +79,66 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         ctx: CanvasRenderingContext2D,
         scale: number
     ) {
-        let textY = 0;
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
+        if (Object.hasOwn(node, 'data')) {
+            let textY = 0;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
 
-        const defaultRadius = 3;
-        const nodeType = mGetNodeType(node.data, node.id);
+            const defaultRadius = 3;
+            const nodeType = mGetNodeType(node.data, node.id);
+            
+            let currentNodeAction = 'none';
+
+            if (hoveredNode.current?.id == node.id) {
+                currentNodeAction = 'hover';
+            } else if (selectedNode.current?.id == node.id) {
+                currentNodeAction = 'select';
+            }
         
-        let currentNodeAction = 'none';
+            // Circle
+            const bgCircle = new Path2D();
+            const circle = new Path2D();
+            const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
+            const radius = (defaultRadius + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
-        if (hoveredNode.current?.id == node.id) {
-            currentNodeAction = 'hover';
-        } else if (selectedNode.current?.id == node.id) {
-            currentNodeAction = 'select';
-        }
-    
-        // Circle
-        const bgCircle = new Path2D();
-        const circle = new Path2D();
-        const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
-        const radius = (defaultRadius + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+            bgCircle.arc(
+                node.x as number,
+                node.y as number,
+                radius + 5/Math.sqrt(scale),
+                0,
+                2 * Math.PI,
+                false
+            )
 
-        bgCircle.arc(
-            node.x as number,
-            node.y as number,
-            radius + 5/Math.sqrt(scale),
-            0,
-            2 * Math.PI,
-            false
-        )
+            if (selectedNode.current?.id == node.id) {
+                ctx.fillStyle = chroma(mGetNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
+                ctx.fill(bgCircle);
+            }
 
-        if (selectedNode.current?.id == node.id) {
-            ctx.fillStyle = chroma(mGetNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
-            ctx.fill(bgCircle);
-        }
+            circle.arc(
+                node.x as number,
+                node.y as number,
+                radius,
+                0,
+                2 * Math.PI,
+                false
+            )
+            
+            if (nodeType == 'leaf') {
+                textY = 10;
+            }
 
-        circle.arc(
-            node.x as number,
-            node.y as number,
-            radius,
-            0,
-            2 * Math.PI,
-            false
-        )
+            ctx.font = mGetFontStyleByType(nodeType);
+            ctx.fillStyle = mGetNodeColorByAction(currentNodeAction, mGetNodeColorByType(nodeType));
+            ctx.fill(circle);
         
-        if (nodeType == 'leaf') {
-            textY = 10;
+            // Text
+            ctx.fillStyle = "#343434";
+            ctx.textAlign = "center";
+            ctx.textRendering = 'optimizeLegibility';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number + textY));
         }
-
-        ctx.font = mGetFontStyleByType(nodeType);
-        ctx.fillStyle = mGetNodeColorByAction(currentNodeAction, mGetNodeColorByType(nodeType));
-        ctx.fill(circle);
-    
-        // Text
-        ctx.fillStyle = "#343434";
-        ctx.textAlign = "center";
-        ctx.textRendering = 'optimizeLegibility';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`${(node as INode).name}`, node.x as number, (node.y as number + textY));
     }
 
     function linkCurvatureCalc(link: any) {
@@ -160,11 +161,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
         return 0
     }
 
-    const nodes = useStore(state => state.graph.nodes);
-    const edges = useStore(state => state.graph.edges);
+    const nodes = useState<INode[]>([]);
+    const edges = useState<IEdge[]>([]);
     const [dim, setDim] = useState({ width: null, height: null });
 
     const graphRef = useRef<any>(null);
+
+    // Data loader
+    useEffect(() => {
+        console.log(cmapMetadata);
+    }, []);
 
     // Graph configuration
     useEffect(() => {
@@ -210,7 +216,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             <div id="graph_container" className="bg-[#ffffff] h-full">
                 {
-                    edges.length > 0 ?
+                    (nodes.length > 0 && edges.length > 0) ?
                     <ForceGraph2D
                         ref={graphRef}
                         width={ dim.width ?? document.getElementById('graph_container')?.clientWidth }

@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
 from application.dtos.prevalidation import IntentDTO
 from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO, PromptDTO
+from application.dtos.request.cmapcreate import CmapCreate
 from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
 from application.providers.chains.graph import create_level1_cmap, get_seed_concept_chain
@@ -82,10 +83,9 @@ async def initialize_concept_map(
 
 @conceptmapmetadata_router.post("/cmap/init", tags=["Concept Map Creation"])
 async def create_concept_map(
-    prompt_dto: PromptDTO,
+    payload: CmapCreate,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository),
     auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
     """
     Create a new Concept Map.
@@ -93,39 +93,17 @@ async def create_concept_map(
     try:
         user_id = request.state.user["id"]
         model = headers.GenAIModel
-        parallel_chain = RunnableParallel(
-            namer=get_namer_chain(model, user_id),
-            descriptor=get_descriptor_chain(model, user_id)
-        )
-        result = await parallel_chain.ainvoke({"input": prompt_dto.model_dump_json()})
-        classification = {**result["namer"], **result["descriptor"]}
-        cmapname = classification["concept_map_name"]
-        cmapfield = classification["concept_map_field"]
-        cmapdescription = classification["concept_map_description"]
-
-        conceptmapmetadata = ConceptMapMetadata(
-            seed_topics=[""],
-            prompt=prompt_dto.prompt,
-            name=cmapname,
-            field=cmapfield,
-            description=cmapdescription
-        )
-
-        await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
 
         async def streamer():
             async for event in create_level1_cmap(model, user_id).astream_events({
-            "field_of_study": cmapfield,
-            "name_of_concept_map": cmapname,
-            "guiding_prompt": prompt_dto.prompt,
-            "num": prompt_dto.initial_num_concepts
+            "field_of_study": payload.field,
+            "name_of_concept_map": payload.name,
+            "guiding_prompt": payload.prompt,
+            "num": payload.init_num
             }, version='v2'):
                 if event["event"] == "on_chain_stream":
                     yield json.dumps({
-                        "content": event["data"]["chunk"].content,
-                        "metadata": {
-                            "cmap_id": conceptmapmetadata.entity_id
-                        }
+                        "content": event["data"]["chunk"].content
                     }) + "\n"
                 if event["event"] == "on_chat_model_end":
                     usage_metadata = event["data"]["output"].usage_metadata
