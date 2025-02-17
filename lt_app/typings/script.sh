@@ -17,6 +17,18 @@ for dir in "$REQUEST_DTO_OUTDIR_TS" "$REQUEST_DTO_OUTDIR_PY" "$RESPONSE_DTO_OUTD
     fi
 done
 
+# Check for duplicated filenames
+declare -A filenames
+for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json; do
+    filename=$(basename -- "$file")
+    filename="${filename%.*}"
+    if [[ -n "${filenames[$filename]}" ]]; then
+        echo "Error: Duplicate filename '$filename' found in both REQUEST_DTO_DIR and RESPONSE_DTO_DIR."
+        exit 1
+    fi
+    filenames["$filename"]=1
+done
+
 # Pydantic v2
 # Loop through each JSON file in the RESPONSE_DTO_DIR
 for file in "$REQUEST_DTO_DIR"/*.json; do
