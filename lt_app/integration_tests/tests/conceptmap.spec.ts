@@ -35,10 +35,10 @@ test.describe('concept maps', () => {
     test('create concept map 1st layer', async () => {
         
         const cmap_payload = {
+            "name": "Causes of World War 2",
+            "field": "history",
             "prompt": "I want to know how the world war 2 broke out and the parties involved in it",
-            "initial_num_concepts": 7,
-            "documents": [],
-            "webPages": []
+            "init_num": 7
         }
 
         const response = await fetch(`${baseUrl}/cmap/init`, {
@@ -55,7 +55,7 @@ test.describe('concept maps', () => {
         await cmapInitializationStreamParser(reader!, mock_cmapInitReducer);
         
         expect(global_state.root_concept).not.toBe("");
-        expect(global_state.related_concepts.length).toBe(cmap_payload.initial_num_concepts);
+        expect(global_state.related_concepts.length).toBe(cmap_payload.init_num);
         console.log(global_state);
     });
 });

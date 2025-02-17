@@ -1,5 +1,6 @@
 "use server"
 
+import { CmapMetadata } from "@/dtos/response/cmapmetadata";
 import GenAIModel from "@/enums/genAIModels";
 import { neoFetch } from "@/helpers/extensions";
 import { IConceptMap, IConceptMapResponse, IPrompt } from "@/interfaces/conceptmap";
@@ -35,7 +36,7 @@ async function createConceptMap(promptBundle: IPrompt): Promise<ReadableStreamDe
     return response.body!.getReader();
 }
 
-async function getConceptMapMetadata(id: string): Promise<IConceptMapResponse> {
+async function getConceptMapMetadata(id: string): Promise<CmapMetadata> {
     
     const cmapMetadata = await (await neoFetch(`/cmapmetadata/${id}`)).json();
 
@@ -43,11 +44,7 @@ async function getConceptMapMetadata(id: string): Promise<IConceptMapResponse> {
         id: cmapMetadata.id,
         name: cmapMetadata.name,
         field: cmapMetadata.field,
-        seedTopics: cmapMetadata.seedTopics,
-        description: cmapMetadata.description,
-        documents: [],
-        webPages: [],
-        created_at: cmapMetadata.created_at
+        prompt: cmapMetadata.prompt,
     }
 }
 

@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from "react"
 import { GraphTitle } from "./GraphUtils"
 import { IConceptMapResponse } from "@/interfaces/conceptmap"
-import { debounce, memoizeFn } from "@/helpers/clientUtils"
+import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { IEdge, INode } from "@/interfaces/graph"
 import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
+import { CmapCreate } from "@/dtos/request/cmapcreate"
+import GenAIModel from "@/enums/genAIModels"
+import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
+import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 
-export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResponse}) {
+export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
     function getNodeColorByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
         switch (type) {
@@ -169,7 +173,28 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: IConceptMapResp
 
     // Data loader
     useEffect(() => {
-        console.log(cmapMetadata);
+        const payload: CmapCreate = {
+            prompt: cmapMetadata.prompt!,
+            name: cmapMetadata.name,
+            field: cmapMetadata.field,
+        };
+        
+        console.log(payload);
+
+        neoFetchClient('/cmap/init', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: {
+                'GenAIModel': GenAIModel.GPT4o
+            }
+        }).then((response) => {
+            const reader = response.body?.getReader()!;
+            cmapInitializationStreamParser(reader, (payload, type) => {
+                console.log(type, payload);
+            });
+        }).catch((error) => {
+            console.error(error);
+        });
     }, []);
 
     // Graph configuration
