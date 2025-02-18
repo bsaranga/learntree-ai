@@ -14,7 +14,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import classifier, dev, graph, identity, prevalidation, profile, conceptmapmetadata, user
+from presentation.routers import classifier, dev, graph, identity, profile, conceptmapmetadata, user
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -65,7 +65,6 @@ app.add_middleware(
 
 # middleware are executed reverse order, last added is executed first
 app.add_middleware(GenAIModelValidation, activated_for=[
-        ("POST", r"/prevalidation(\?.*)?"),
         ("POST", r"/cmapmetadata(\?.*)?"),
         ("GET", r"/cmapmetadata(\?.*)?"),
         ("POST", r"/classify(\?.*)?")
@@ -83,7 +82,6 @@ app.add_middleware(ApiKeyMiddleware, activated_for=[
         ("GET", r"/dev(/[\w]+)?(\?.*)?")
     ])
 
-app.include_router(prevalidation.prevalidation_router)
 app.include_router(classifier.classification_router)
 app.include_router(profile.profile_router)
 app.include_router(conceptmapmetadata.conceptmapmetadata_router)

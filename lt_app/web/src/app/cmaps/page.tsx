@@ -1,6 +1,5 @@
 import { getAllConceptMapMetadata } from "@/actions/dataActions";
 import ConceptMapCard from "@/components/ConceptMapCard";
-import { ConceptMapCreatorDialog } from "@/components/dialogs/ConceptMapCreator";
 
 function NoData({message}: {message?: string}) {
     return <>
@@ -17,7 +16,6 @@ export default async function ConceptMaps() {
       <div id="main_container" className="mt-9 w-[82rem] flex flex-col gap-6">
         <div className='flex justify-between px-4'>
           <div className="text-3xl font-medium">Concept Maps</div>
-          <span><ConceptMapCreatorDialog /></span>
         </div>
         <div className="flex flex-wrap gap-4 pl-2">
           {

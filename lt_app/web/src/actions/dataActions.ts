@@ -1,40 +1,8 @@
 "use server"
 
 import { CmapMetadata } from "@/dtos/response/cmapmetadata";
-import GenAIModel from "@/enums/genAIModels";
 import { neoFetch } from "@/helpers/extensions";
-import { IConceptMap, IConceptMapResponse, IPrompt } from "@/interfaces/conceptmap";
-
-// Deprecated
-async function createConceptMapMetadata(metadata: IConceptMap): Promise<string> {
-
-    const cmapResponse: { id: string } = await (await neoFetch('/cmapmetadata', {
-            method: 'POST',
-            body: JSON.stringify({
-                seedTopics: metadata.seedTopics,
-                prompt: metadata.prompt,
-            }),
-            headers: {
-                'GenAIModel': GenAIModel.GPT4o,
-            },
-        })
-    ).json();
-
-    return cmapResponse.id;
-}
-
-// not usable
-async function createConceptMap(promptBundle: IPrompt): Promise<ReadableStreamDefaultReader<Uint8Array<ArrayBufferLike>>> {
-    const response = await neoFetch('/cmap/init', {
-        method: 'POST',
-        body: JSON.stringify(promptBundle),
-        headers: {
-            'GenAIModel': GenAIModel.GPT4o,
-        },
-    });
-
-    return response.body!.getReader();
-}
+import { IConceptMapResponse } from "@/interfaces/conceptmap";
 
 async function getConceptMapMetadata(id: string): Promise<CmapMetadata> {
     
@@ -69,49 +37,8 @@ async function getPaginationLookup(): Promise<any> {
     return await response.json();
 }
 
-async function prevalidate(payload: IConceptMap) {
-    const response = await neoFetch(`/prevalidation`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-        headers: {
-            'GenAIModel': GenAIModel.GPT4o2024_08_06,
-        },
-    });
-    
-    return await response.json();
-}
-
-async function prevalidateIntent(intent: string) {
-    const response = await neoFetch(`/prevalidation/intent`, {
-        method: 'POST',
-        body: JSON.stringify({ intent }),
-        headers: {
-            'GenAIModel': GenAIModel.GPT4oMini,
-        },
-    });
-    
-    return await response.json();
-}
-
-async function generateSeedConcepts(intent: string) {
-    const response = await neoFetch(`/cmapmetadata/generate/seedconcepts`, {
-        method: 'POST',
-        body: JSON.stringify({ intent }),
-        headers: {
-            'GenAIModel': GenAIModel.GPT4oMini,
-        },
-    })
-
-    return await response.json();
-}
-
 export {
-    createConceptMap, 
-    createConceptMapMetadata,
     getConceptMapMetadata,
     getAllConceptMapMetadata,
-    prevalidate,
-    prevalidateIntent,
-    generateSeedConcepts,
     getPaginationLookup
 }
