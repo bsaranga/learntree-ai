@@ -11,6 +11,16 @@ import GenAIModel from "@/enums/genAIModels"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 import { v4 as uuidv4 } from 'uuid'
+import { error } from "console"
+
+function markCmapAsInitialized(cmapId: string) {
+    return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    });
+}
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
@@ -241,9 +251,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     });
                 }
             });
-        }).catch((error) => {
+        })
+        .catch((error) => {
             console.error(error);
-        });
+        })
+        .finally(() => {
+            console.log("MARKING INITIALIZED...");
+            markCmapAsInitialized(cmapMetadata.id).then((res) => {
+                res.json().then(data => {
+                    console.log(data);
+                });
+            }).catch(error => console.error(error));
+        })
     }, []);
 
     // Graph configuration

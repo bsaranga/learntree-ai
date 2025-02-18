@@ -49,6 +49,12 @@ async function cmapInitializationStreamParser(
     if (split_buffer) {
         reducer(split_buffer[split_buffer.length - 1], 'related_concepts');
     }
+
+    reader.cancel().then(cancelled => {
+        console.log('Stream cancelled:', cancelled);
+    });
+
+    reader.releaseLock();
 }
 
 export default cmapInitializationStreamParser;

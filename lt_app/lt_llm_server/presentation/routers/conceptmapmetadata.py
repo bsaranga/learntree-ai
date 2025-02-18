@@ -163,6 +163,16 @@ async def get_conceptmap_metadata_by_id(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
+@conceptmapmetadata_router.patch("/cmapmetadata/markasinit/{cmap_id}", tags=["Concept Map Mark As Initialized"])
+async def mark_as_initialized(cmap_id: str,
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
+    """Mark a Concept Map as initialized."""
+    try:
+        await cmap_repo.set_concept_map_initialized(cmap_id)
+        return JSONResponse(content={"initialized": True }, status_code=200)
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
 @conceptmapmetadata_router.delete("/cmapmetadata/{cmap_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Concept Map Metadata"])
 async def delete_conceptmap_metadata_by_id(
     cmap_id: str,

@@ -101,6 +101,17 @@ class ConceptMapMetadataRepository():
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving concept map metadata") from e
 
+    async def set_concept_map_initialized(self, cmap_id: str):
+        """Sets the concept map as initialized"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    await cur.execute("update \"concept_map_metadata\" set \"initialized\" = true WHERE \"concept_map_id\" = %s", (cmap_id,))
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while setting concept map metadata as initialized") from e
+
     async def is_concept_map_initialized(self, cmap_id: str) -> bool:
         """Returns whether the concept map is initialized"""
         async with self.pool_provider.get_connection() as conn:
