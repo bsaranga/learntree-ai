@@ -2,8 +2,8 @@
 """
 This module contains the implementation of the concept map metadata repository.
 """
-from json import loads, dumps
 import logging
+from json import dumps
 from typing import Any, List, Optional, Sequence
 from psycopg import Cursor, Error
 from core.entities.conceptmapmetadata import ConceptMapMetadata
@@ -19,11 +19,9 @@ class ConceptMapMetadataRowFactory:
 
     def __call__(self, values: Sequence[Any]):
         data = dict(zip(self.fields, values))
-        data['seed_topics'] = loads(data['seed_topics'])
         return ConceptMapMetadata(
             name=data['name'],
             field=data['field'],
-            seed_topics=data['seed_topics'],
             prompt=data['prompt'],
             description=data['description'],
             cmap_id=data['concept_map_id'],
@@ -51,13 +49,12 @@ class ConceptMapMetadataRepository():
                         """\
                         insert into \"concept_map_metadata\" \
                         (\"concept_map_id\", \"name\", \"field\", \"description\", \"fk_user_id\", \
-                        \"seed_topics\", \"prompt\", \"created_at\", \"updated_at\") \
+                        \"prompt\", \"created_at\", \"updated_at\") \
                         values (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                         (
                             conceptmapmetadata.entity_id, conceptmapmetadata.name,
                             conceptmapmetadata.field, conceptmapmetadata.description, user_id,
-                            dumps(conceptmapmetadata.seed_topics), conceptmapmetadata.prompt,
-                            conceptmapmetadata.created_at, conceptmapmetadata.updated_at
+                            conceptmapmetadata.prompt, conceptmapmetadata.created_at, conceptmapmetadata.updated_at
                         )
                     )
             except Error as e:

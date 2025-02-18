@@ -62,7 +62,6 @@ async def initialize_concept_map(
             cmapdescription = classification["concept_map_description"]
 
             conceptmapmetadata = ConceptMapMetadata(
-                seed_topics=[""],
                 prompt=prompt.prompt,
                 name=cmapname,
                 field=cmapfield,
@@ -124,7 +123,6 @@ async def get(
             id=cmap.entity_id,
             name=cmap.name,
             field=cmap.field,
-            seedTopics=cmap.seed_topics,
             prompt=cmap.prompt,
             description=cmap.description,
             created_at=cmap.created_at.strftime("%Y-%m-%dT%H:%M:%S.%fZ")  # ISO 8601 format
@@ -150,7 +148,6 @@ async def get_conceptmap_metadata_by_id(
                 id=cmap.entity_id,
                 name=cmap.name,
                 field=cmap.field,
-                seedTopics=cmap.seed_topics,
                 prompt=cmap.prompt,
                 description=cmap.description,
                 created_at=cmap.created_at.strftime("%Y-%m-%dT%H:%M:%S.%fZ")  # ISO 8601 format

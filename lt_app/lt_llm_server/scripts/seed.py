@@ -1,3 +1,4 @@
+#pylint: disable=line-too-long
 """
 This script is used to seed the database with some initial data.
 """
@@ -51,14 +52,12 @@ async def main():
         ConceptMapMetadata(
             name='Natural optimization processes',
             field='Biology',
-            seed_topics=['Natural selection', 'Genetic drift', 'Gene flow', 'Mutation'],
             prompt='I want to understand the natural optimization processes in nature',
             description='This concept map describes the natural optimization processes in nature, including natural selection, genetic drift, gene flow, and mutation',
         ),
         ConceptMapMetadata(
             name='The least action principle',
             field='Physics',
-            seed_topics=['Action', 'Hamiltonian', 'Lagrangian', 'Principle of least action'],
             prompt='I want to understand the least action principle',
             description='This concept map describes the least action principle in physics, including action, Hamiltonian, Lagrangian, and the principle of least action',
         ),

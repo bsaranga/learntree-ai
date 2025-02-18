@@ -8,7 +8,6 @@ class ConceptMapMetadataRequestDTO(BaseModel):
     """
     Represents the request data for the concept map metadata.
     """
-    seedTopics: List[str]
     prompt: str
     documents: List[str] | None = None
     webPages: List[str] | None = None
