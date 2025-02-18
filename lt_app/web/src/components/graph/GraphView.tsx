@@ -11,11 +11,19 @@ import GenAIModel from "@/enums/genAIModels"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 import { v4 as uuidv4 } from 'uuid'
-import { error } from "console"
 
-function markCmapAsInitialized(cmapId: string) {
+function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
         method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    });
+}
+
+function isCmapInitialized(cmapId: string): Promise<Response> {
+    return neoFetchClient(`/cmapmetadata/isinit/${cmapId}`, {
+        method: 'GET',
         headers: {
             'Content-Type': 'application/json'
         }
@@ -184,90 +192,99 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Data loader
     useEffect(() => {
-        const payload: CmapCreate = {
-            prompt: cmapMetadata.prompt!,
-            name: cmapMetadata.name,
-            field: cmapMetadata.field,
-            init_num: 7
-        };
+        isCmapInitialized(cmapMetadata.id).then(res => {
+            res.json().then(data => {
+                if (!data['initialized']) {
 
-        neoFetchClient('/cmap/init', {
-            method: 'POST',
-            body: JSON.stringify(payload),
-            headers: {
-                'Content-Type': 'application/json',
-                'GenAIModel': GenAIModel.GPT4o
-            }
-        }).then((response) => {
-            const reader = response.body?.getReader()!;
-            cmapInitializationStreamParser(reader, (payload, type) => {
-                
-                if (payload) {
-                    const nodeId = uuidv4();
-                
-                    const currentNode: INode = {
-                        id: nodeId,
-                        name: payload,
-                        data: {
-                            incoming: 1,
-                            outgoing: 0
-                        }
+                    const payload: CmapCreate = {
+                        prompt: cmapMetadata.prompt!,
+                        name: cmapMetadata.name,
+                        field: cmapMetadata.field,
+                        init_num: 7
                     };
-
-                    setNode(nodes => {
-                        if (type == 'root_concept') {
-                            tempGraphState.current = {
-                                id: uuidv4(),
-                                name: payload,
-                                data: {
-                                    incoming: 0,
-                                    outgoing: 0
-                                }
-                            };
-
-                            return [...nodes, tempGraphState.current];
-                        } else {
-                            
-                            nodes.map((node) => {
-                                if (node.id == tempGraphState.current.id) {
-                                    node.data.outgoing += 1;
-                                }
-                                return node;
-                            });
-
-                            return [...nodes, currentNode];
+            
+                    neoFetchClient('/cmap/init', {
+                        method: 'POST',
+                        body: JSON.stringify(payload),
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'GenAIModel': GenAIModel.GPT4o
                         }
+                    }).then((response) => {
+                        const reader = response.body?.getReader()!;
+                        cmapInitializationStreamParser(reader, (payload, type) => {
+                            
+                            if (payload) {
+                                const nodeId = uuidv4();
+                            
+                                const currentNode: INode = {
+                                    id: nodeId,
+                                    name: payload,
+                                    data: {
+                                        incoming: 1,
+                                        outgoing: 0
+                                    }
+                                };
+            
+                                setNode(nodes => {
+                                    if (type == 'root_concept') {
+                                        tempGraphState.current = {
+                                            id: uuidv4(),
+                                            name: payload,
+                                            data: {
+                                                incoming: 0,
+                                                outgoing: 0
+                                            }
+                                        };
+            
+                                        return [...nodes, tempGraphState.current];
+                                    } else {
+                                        
+                                        nodes.map((node) => {
+                                            if (node.id == tempGraphState.current.id) {
+                                                node.data.outgoing += 1;
+                                            }
+                                            return node;
+                                        });
+            
+                                        return [...nodes, currentNode];
+                                    }
+                                });
+            
+                                setEdge(edges => {
+                                    if (type == 'related_concepts') {
+                                        return [...edges, {
+                                            id: uuidv4(),
+                                            source: tempGraphState.current,
+                                            target: currentNode,
+                                            data: { }
+                                        }];
+                                    } else return [...edges];
+                                });
+                            }
+                        });
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                    })
+                    .finally(() => {
+                        markCmapAsInitialized(cmapMetadata.id).then((res) => {
+                            res.json().then(data => {
+                                console.log(data);
+                            });
+                        }).catch(error => console.error(error));
                     });
-
-                    setEdge(edges => {
-                        if (type == 'related_concepts') {
-                            return [...edges, {
-                                id: uuidv4(),
-                                source: tempGraphState.current,
-                                target: currentNode,
-                                data: { }
-                            }];
-                        } else return [...edges];
-                    });
+                } else {
+                    console.log('Cmap already initialized');
+                    console.log('Load saved cmap data');
                 }
-            });
-        })
-        .catch((error) => {
-            console.error(error);
-        })
-        .finally(() => {
-            console.log("MARKING INITIALIZED...");
-            markCmapAsInitialized(cmapMetadata.id).then((res) => {
-                res.json().then(data => {
-                    console.log(data);
-                });
-            }).catch(error => console.error(error));
-        })
+            })
+        });
+
     }, []);
 
     // Graph configuration
     useEffect(() => {
-        console.log(nodes)
         if (graphRef.current != null) {
             graphRef.current.d3Force('charge').strength(-150);
             graphRef.current.d3Force('link').distance((l: any) => {
