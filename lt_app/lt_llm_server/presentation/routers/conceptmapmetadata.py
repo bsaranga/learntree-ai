@@ -4,27 +4,21 @@
 All the routes related to Concept Map Metadata are defined here.
 """
 import json
-import threading
-import time
-import asyncio
 
 from typing import Annotated, List
 
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
-from application.dtos.prevalidation import IntentDTO
-from application.dtos.conceptmapmetadata import ConceptMapMetadataRequestDTO, ConceptMapMetadataResponseDTO, PromptDTO
+from application.dtos.conceptmapmetadata import ConceptMapMetadataResponseDTO
 from application.dtos.request.cmapcreate import CmapCreate
 from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
-from application.providers.chains.graph import create_level1_cmap, get_seed_concept_chain
+from application.providers.chains.graph import create_level1_cmap
+from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.providers.chains.prevalidation import get_intentvalidaton_chain
 from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
-from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
-from application.services.cmap_service import initialize_cmap_background
-from application.services.memcache_service import MemCacheService
 from core.entities.auditlog import AuditLog
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.redis.redis_manager import RedisManager
@@ -114,67 +108,6 @@ async def create_concept_map(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
-@conceptmapmetadata_router.post("/cmapmetadata", tags=["Concept Map Metadata"])
-async def create(
-        cmapmetadto: ConceptMapMetadataRequestDTO,
-        headers: Annotated[CommonHeaders, Header()],
-        request: Request,
-        cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
-    """
-    Create a new Concept Map Metadata.
-    """
-    try:
-        t = time.time()
-        user_id = request.state.user["id"]
-        model = headers.GenAIModel
-        parallel_chain = RunnableParallel(
-            namer=get_namer_chain(model, user_id),
-            descriptor=get_descriptor_chain(model, user_id)
-        )
-        result = await parallel_chain.ainvoke({"input": cmapmetadto.model_dump_json()})
-        classification = {**result["namer"], **result["descriptor"]}
-        cmapname = classification["concept_map_name"]
-        cmapfield = classification["concept_map_field"]
-        cmapdescription = classification["concept_map_description"]
-
-        conceptmapmetadata = ConceptMapMetadata(
-            seed_topics=cmapmetadto.seedTopics,
-            prompt=cmapmetadto.prompt,
-            name=cmapname,
-            field=cmapfield,
-            description=cmapdescription
-        )
-
-        await cmap_repo.save_conceptmapmetadata_for_user(user_id, conceptmapmetadata)
-
-        #await initialize_cmap_key(conceptmapmetadata.entity_id)
-        MemCacheService.set_cmap_progress(conceptmapmetadata.entity_id, 0)
-
-        _t = time.time()
-
-        print(f"Pre-BG task duration: {_t - t}")
-
-        def exec_in_eventloop():
-            loop = asyncio.new_event_loop()
-            loop.run_until_complete(initialize_cmap_background(
-                model,
-                user_id,
-                conceptmapmetadata.entity_id,
-                conceptmapmetadata.seed_topics,
-                conceptmapmetadata.prompt,
-                conceptmapmetadata.name,
-                conceptmapmetadata.field
-            ))
-            loop.close()
-
-        bg_thread = threading.Thread(target=exec_in_eventloop)
-        bg_thread.start()
-
-        return JSONResponse({ "id": conceptmapmetadata.entity_id }, status_code=201)
-
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
 @conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
 async def get(
     request: Request,
@@ -230,37 +163,6 @@ async def get_conceptmap_metadata_by_id(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
-@conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}/progress", tags=["Concept Map Metadata"])
-async def get_conceptmap_metadata_progress_by_id(cmap_id: str, cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> StreamingResponse:
-    """
-    Get a Concept Map Metadata by its ID.
-    """
-    try:
-        initialized = await cmap_repo.is_concept_map_initialized(cmap_id)
-
-        if initialized:
-            return JSONResponse(content={"progress": "100", "message": "task_completed"}, status_code=200)
-
-        async def progress_streamer(cmap_id: str):
-            progress = 0
-            while progress <= 100:
-                #val = (await RedisManager.get_client().get(cmap_id)).decode("utf-8")
-                progress = MemCacheService.get_cmap_progress(cmap_id)
-                if progress is None:
-                    yield f"{{\"progress\": \"{0}\", \"message\": \"task_not_started\"}}\n"
-                    break
-                elif progress == 100:
-                    yield f"{{\"progress\": \"{progress}\", \"message\": \"task_completed\"}}\n"
-                    break
-                else:
-                    yield f"{{\"progress\": \"{progress}\"}}\n"
-                await asyncio.sleep(0.01)
-
-        return StreamingResponse(progress_streamer(cmap_id), media_type="application/json")
-
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
 @conceptmapmetadata_router.delete("/cmapmetadata/{cmap_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Concept Map Metadata"])
 async def delete_conceptmap_metadata_by_id(
     cmap_id: str,
@@ -272,21 +174,6 @@ async def delete_conceptmap_metadata_by_id(
         await cmap_repo.remove_conceptmapmetadata_by_id(cmap_id)
         return None
     except RuntimeError as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
-@conceptmapmetadata_router.post("/cmapmetadata/generate/seedconcepts", tags=["Concept Map Metadata"])
-async def generate_seed_concepts(
-    body: IntentDTO,
-    headers: Annotated[CommonHeaders, Header()],
-    request: Request,):
-    """
-    Generate seed concepts for a Concept Map Metadata by its ID.
-    """
-    try:
-        user_id = request.state.user["id"]
-        model = headers.GenAIModel
-        return await get_seed_concept_chain(model, user_id).ainvoke({"intent": body.intent})
-    except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @conceptmapmetadata_router.get("/cmapmetadata/pagination/lookup", tags=["Concept Map Metadata"])
