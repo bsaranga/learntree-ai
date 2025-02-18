@@ -5,14 +5,12 @@ MemCacheService class
 import logging
 from typing import List
 from core.entities.model_pricing import ModelPricing
-from application.cache_objects.cmap import CMapProgressCacheObject
 from application.repositories.model_pricing_repository import ModelPricingRepository
 
 class CacheRegister():
     """Maintains known cache references"""
     def __init__(self):
         self.model_cache: List[ModelPricing] = []
-        self.cmap_progress_registry: List[CMapProgressCacheObject] = []
 
 class MemCacheService():
     """
@@ -44,45 +42,3 @@ class MemCacheService():
         Get the model pricing from the cache.
         """
         return MemCacheService.instance.reg.model_cache
-
-    @staticmethod
-    def set_cmap_progress(cmap_id: str, progress: int):
-        """
-        Set the progress of a cmap in the cache.
-        """
-        cmap_progress = CMapProgressCacheObject(cmap_id, progress)
-        for i, existing_cmap in enumerate(MemCacheService.instance.reg.cmap_progress_registry):
-            if existing_cmap.cmap_id == cmap_id:
-                MemCacheService.instance.reg.cmap_progress_registry[i] = cmap_progress
-                break
-        else:
-            MemCacheService.instance.reg.cmap_progress_registry.append(cmap_progress)
-
-    @staticmethod
-    def get_cmap_progress(cmap_id: str):
-        """
-        Get the progress of a cmap from the cache.
-        """
-        for cmap in MemCacheService.instance.reg.cmap_progress_registry:
-            if cmap.cmap_id == cmap_id:
-                return cmap.progress
-        return None
-
-    @staticmethod
-    def has_cmap_progress(cmap_id: str):
-        """
-        Check if the cmap has progress in the cache.
-        """
-        return any(
-            cmap.cmap_id == cmap_id for cmap in MemCacheService.instance.reg.cmap_progress_registry
-        )
-
-    @staticmethod
-    def remove_cmap_progress(cmap_id: str):
-        """
-        Remove the cmap progress from the cache.
-        """
-        MemCacheService.instance.reg.cmap_progress_registry = [
-            cmap for cmap in MemCacheService.instance.reg.cmap_progress_registry if cmap.cmap_id != cmap_id
-        ]
-        logging.log(logging.INFO, "Evicted cache on cmap_id: %s", cmap_id)
