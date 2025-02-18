@@ -191,38 +191,55 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }).then((response) => {
             const reader = response.body?.getReader()!;
             cmapInitializationStreamParser(reader, (payload, type) => {
-                if (type == 'root_concept') {
-                    tempGraphState.current = {
-                        id: uuidv4(),
-                        name: payload,
-                        data: {
-                            incoming: 0,
-                            outgoing: 0
-                        }
-                    };
-                    setNode([...nodes, tempGraphState.current]);
-                }
-
-                if (type == 'related_concepts') {
+                
+                if (payload) {
                     const nodeId = uuidv4();
-                    const node: INode = {
+                
+                    const currentNode: INode = {
                         id: nodeId,
                         name: payload,
                         data: {
                             incoming: 1,
                             outgoing: 0
                         }
-                    }
-                    setNode([...nodes, node]);
-                    
-                    setEdge([...edges, {
-                        id: uuidv4(),
-                        source: tempGraphState.current,
-                        target: node,
-                        data: {}
-                    }]);
+                    };
+
+                    setNode(nodes => {
+                        if (type == 'root_concept') {
+                            tempGraphState.current = {
+                                id: uuidv4(),
+                                name: payload,
+                                data: {
+                                    incoming: 0,
+                                    outgoing: 0
+                                }
+                            };
+
+                            return [...nodes, tempGraphState.current];
+                        } else {
+                            
+                            nodes.map((node) => {
+                                if (node.id == tempGraphState.current.id) {
+                                    node.data.outgoing += 1;
+                                }
+                                return node;
+                            });
+
+                            return [...nodes, currentNode];
+                        }
+                    });
+
+                    setEdge(edges => {
+                        if (type == 'related_concepts') {
+                            return [...edges, {
+                                id: uuidv4(),
+                                source: tempGraphState.current,
+                                target: currentNode,
+                                data: { }
+                            }];
+                        } else return [...edges];
+                    });
                 }
-                console.log(type, payload);
             });
         }).catch((error) => {
             console.error(error);
@@ -280,7 +297,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         width={ dim.width ?? document.getElementById('graph_container')?.clientWidth }
                         height={ dim.height ?? document.getElementById('graph_container')?.clientHeight }
                         graphData={{ nodes: nodes, links: edges}}
-                        /* nodeCanvasObject={nodeCanvasCustomizer} */
+                        nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                         }}
@@ -295,7 +312,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
                         linkColor={l => '#D8D8D8'}
-                        /* linkCurvature={linkCurvatureCalc} */
+                        linkCurvature={linkCurvatureCalc}
                     />
                     : null
                 }
