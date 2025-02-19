@@ -8,7 +8,7 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 
@@ -29,6 +29,12 @@ function isCmapInitialized(cmapId: string): Promise<Response> {
         }
     });
 }
+
+const cmapInitAbortController = new AbortController();
+cmapInitAbortController.signal.addEventListener('abort', (ev) => {
+    console.log(ev);
+    console.log('REQUEST ABORTED...');
+})
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
@@ -190,6 +196,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const graphRef = useRef<any>(null);
     const tempGraphState = useRef<any>({});
+    const tempNodes = useRef<INode[]>([]);
+    const tempEdges = useRef<IEdge[]>([]);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -207,92 +215,107 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         isCmapInitialized(metadata.id).then(res => {
             res.json().then(data => {
                 if (!data['initialized']) {
-            
                     neoFetchClient('/cmap/init', {
                         method: 'POST',
                         body: JSON.stringify(payload),
                         headers: {
                             'Content-Type': 'application/json',
                             'GenAIModel': GenAIModel.GPT4o
-                        }
+                        },
+                        signal: cmapInitAbortController.signal
                     }).then((response) => {
-                        const reader = response.body?.getReader()!;
-                        cmapInitializationStreamParser(reader, (payload, type) => {
-                            
-                            if (payload) {
-                                const nodeId = uuidv4();
-                            
-                                const currentNode: INode = {
-                                    id: nodeId,
-                                    name: payload,
-                                    data: {
-                                        incoming: 1,
-                                        outgoing: 0,
-                                        timestamp: new Date().toISOString()
-                                    }
-                                };
-            
-                                setNode(nodes => {
-                                    if (type == 'root_concept') {
-                                        tempGraphState.current = {
-                                            id: uuidv4(),
-                                            name: payload,
-                                            data: {
-                                                incoming: 0,
-                                                outgoing: 0,
-                                                timestamp: new Date().toISOString()
-                                            }
-                                        };
-            
-                                        return [...nodes, tempGraphState.current];
-                                    } else {
-                                        
-                                        nodes.map((node) => {
-                                            if (node.id == tempGraphState.current.id) {
-                                                node.data.outgoing += 1;
-                                            }
-                                            return node;
-                                        });
-            
-                                        return [...nodes, currentNode];
-                                    }
-                                });
-            
-                                setEdge(edges => {
-                                    if (type == 'related_concepts') {
-                                        return [...edges, {
-                                            id: uuidv4(),
-                                            source: tempGraphState.current,
-                                            target: currentNode,
-                                            data: { }
-                                        }];
-                                    } else return [...edges];
-                                });
-                            }
-                        });
+                        
+                        try {
+                            const reader = response.body?.getReader()!;
+                        
+                            cmapInitializationStreamParser(reader, (payload, type) => {
+                                
+                                if (payload) {
+                                    const nodeId = uuidv4();
+                                
+                                    const currentNode: INode = {
+                                        id: nodeId,
+                                        name: payload,
+                                        data: {
+                                            incoming: 1,
+                                            outgoing: 0,
+                                            timestamp: new Date().toISOString()
+                                        }
+                                    };
+                
+                                    setNode(nodes => {
+                                        if (type == 'root_concept') {
+                                            tempGraphState.current = {
+                                                id: uuidv4(),
+                                                name: payload,
+                                                data: {
+                                                    incoming: 0,
+                                                    outgoing: 0,
+                                                    timestamp: new Date().toISOString()
+                                                }
+                                            };
 
-                        reader.closed.then(() => {
-                            // write back to server
-                        })
+                                            tempNodes.current = [...nodes, tempGraphState.current];
+                                            return [...nodes, tempGraphState.current];
+                                        } else {
+                                            
+                                            nodes.map((node) => {
+                                                if (node.id == tempGraphState.current.id) {
+                                                    node.data.outgoing += 1;
+                                                }
+                                                return node;
+                                            });
+                                            
+                                            tempNodes.current = [...nodes, currentNode];
+                                            return [...nodes, currentNode];
+                                        }
+                                    });
+                
+                                    setEdge(edges => {
+                                        if (type == 'related_concepts') {
+                                            const newEdge = {
+                                                id: uuidv4(),
+                                                source: tempGraphState.current,
+                                                target: currentNode,
+                                                data: { }
+                                            };
+                                            tempEdges.current = [...edges, newEdge]
+                                            return [...edges, newEdge];
+                                        } else {
+                                            tempEdges.current = [...edges];
+                                            return [...edges]
+                                        };
+                                    });
+                                }
+                            });
+
+                            reader.closed.then(() => {
+                                markCmapAsInitialized(metadata.id).then((res) => {
+                                    res.json().then(data => {
+                                        if (Object.hasOwn(data, 'initialized') && data['initialized']) {
+                                            setInitialized(true);
+                                            console.log('writing back to server...');
+                                            console.log(tempNodes.current);
+                                            console.log(tempEdges.current);
+                                        }
+                                    });
+                                }).catch(error => console.error(error));
+                            });
+                        } catch (error) {
+                            console.error(error);
+                            cmapInitAbortController.abort('An error occurred while initializing cmap');
+                        }
                     })
                     .catch((error) => {
                         console.error(error);
-                    })
-                    .finally(() => {
-                        markCmapAsInitialized(metadata.id).then((res) => {
-                            res.json().then(data => {
-                                console.log(data);
-                            });
-                        }).catch(error => console.error(error));
                     });
-                } else {
-                    setInitialized(true);
                 }
             })
         });
 
     }, [payload, cmapMetadata]);
 
+    // Post-initialized data loader
     useEffect(() => {
         if (initialized && nodes.length == 0 && edges.length == 0) {
             console.log('pre-existing cmap, load graph...');
@@ -301,38 +324,42 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Graph configuration
     useEffect(() => {
-        if (graphRef.current != null) {
-            graphRef.current.d3Force('charge').strength(-150);
-            graphRef.current.d3Force('link').distance((l: any) => {
-                const len = 10;
-                const scaling_factor = 0.26;
-                const power = 1.75;
-                const min_text_len = 12;
-                const target_source_avg = (l.source.name.length + l.target.name.length) / 2;
-                return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
-            });
+        if (initialized) {
+            if (graphRef.current != null) {
+                graphRef.current.d3Force('charge').strength(-150);
+                graphRef.current.d3Force('link').distance((l: any) => {
+                    const len = 10;
+                    const scaling_factor = 0.26;
+                    const power = 1.75;
+                    const min_text_len = 12;
+                    const target_source_avg = (l.source.name.length + l.target.name.length) / 2;
+                    return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
+                });
+            }
         }
-    }, [nodes, edges])
+    }, [nodes, edges, initialized])
 
     // Resize Observer
     useEffect(() => {
-        const stateSetter = debounce((contentRect: any) => {
-            setDim({width: contentRect.width, height: contentRect.height});
-        }, 250);
-
-        const observer = new ResizeObserver((entries) => {
-            const observedEntry = entries.filter(entry => entry.target.id == 'graph_container')[0];
-            stateSetter(observedEntry.contentRect.toJSON());
-        });
-
-        const element = document.getElementById('graph_container');
-        observer.observe(element as Element);
-        
-        return () => {
-            observer.unobserve(element as Element);
-            observer.disconnect();
+        if (initialized) {
+            const stateSetter = debounce((contentRect: any) => {
+                setDim({width: contentRect.width, height: contentRect.height});
+            }, 250);
+    
+            const observer = new ResizeObserver((entries) => {
+                const observedEntry = entries.filter(entry => entry.target.id == 'graph_container')[0];
+                stateSetter(observedEntry.contentRect.toJSON());
+            });
+    
+            const element = document.getElementById('graph_container');
+            observer.observe(element as Element);
+            
+            return () => {
+                observer.unobserve(element as Element);
+                observer.disconnect();
+            }
         }
-    }, [])
+    }, [initialized])
 
     console.log('graph view rendered')
     const selectedNode = useRef<any>(null)
