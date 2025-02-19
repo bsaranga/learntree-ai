@@ -4,16 +4,25 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import InfoPanel from "./InfoPanel";
 import { getConceptMapMetadata } from "@/actions/dataActions";
 import dynamic from "next/dynamic";
+import Spinner from "@/components/elements/Spinner";
 
 export default async function DeepGraph({params}: {params: {id: string}}) {
     const conceptMapMetadata = await getConceptMapMetadata(params.id);
-    const GraphView = dynamic(() => import('../../../components/graph/GraphView'), {ssr: false});
+    const GraphView = dynamic(() => import('../../../components/graph/GraphView'), {
+        ssr: false,
+        loading: () => <div className="h-full w-full flex items-center justify-center">
+            <div className="flex items-center flex-col gap-2">
+                <Spinner/>
+                <div className="font-medium text-slate-600">Loading</div>
+            </div>
+        </div>
+    });
     return <>
         <main className="flex w-full">
             <div id='reduced_container' className='w-full m-1 rounded-md relative overflow-clip'>
                 <div className="w-full h-full bg-white">
                     <ResizablePanelGroup direction="horizontal">
-                        <ResizablePanel>
+                        <ResizablePanel defaultSize={55} maxSize={65} minSize={100/3}>
                             <div className="h-full flex items-center justify-center">
                                 <GraphView cmapMetadata={conceptMapMetadata} />
                             </div>
