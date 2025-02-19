@@ -13,4 +13,6 @@ export interface CmapMetadata {
   name: string;
   field: string;
   prompt: string;
+  description?: string;
+  created_at?: string;
 }

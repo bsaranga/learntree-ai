@@ -10,10 +10,10 @@ from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
-from application.dtos.conceptmapmetadata import ConceptMapMetadataResponseDTO
 from application.dtos.request.cmapcreate import CmapCreate
 from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
+from application.dtos.response.cmapmetadata import CmapMetadata
 from application.providers.chains.graph import create_level1_cmap
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.providers.chains.prevalidation import get_intentvalidaton_chain
@@ -110,7 +110,7 @@ async def create_concept_map(
 @conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
 async def get(
     request: Request,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> List[ConceptMapMetadataResponseDTO]:
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> List[CmapMetadata]:
     """
     Get all Concept Map Metadata.
     """
@@ -119,7 +119,7 @@ async def get(
 
         cmaps = await cmap_repo.get_conceptmapmetadata_by_user(user_id)
 
-        cmaps_dto = [ConceptMapMetadataResponseDTO(
+        cmaps_dto = [CmapMetadata(
             id=cmap.entity_id,
             name=cmap.name,
             field=cmap.field,
@@ -136,7 +136,7 @@ async def get(
 @conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}", tags=["Concept Map Metadata"])
 async def get_conceptmap_metadata_by_id(
     cmap_id: str,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> ConceptMapMetadataResponseDTO:
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> CmapMetadata:
     """
     Get a Concept Map Metadata by its ID.
     """
@@ -144,7 +144,7 @@ async def get_conceptmap_metadata_by_id(
         cmap = await cmap_repo.get_conceptmapmetadata_by_id(cmap_id)
 
         if cmap is not None:
-            cmap_dto = ConceptMapMetadataResponseDTO(
+            cmap_dto = CmapMetadata(
                 id=cmap.entity_id,
                 name=cmap.name,
                 field=cmap.field,

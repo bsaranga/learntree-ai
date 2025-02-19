@@ -15,7 +15,14 @@
         },
         "prompt": {
             "type": "string"
+        },
+        "description": {
+            "type": "string"
+        },
+        "created_at": {
+            "type": "string"
         }
+        
     },
     "required": [
         "id", "name", "field", "prompt"
