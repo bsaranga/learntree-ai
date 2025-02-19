@@ -1,12 +1,12 @@
-import HomeBackground from "@/app/[[...slug]]/HomeBackground";
-import GraphClient from "./GraphClient";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import InfoPanel from "./InfoPanel";
-import { getConceptMapMetadata } from "@/actions/dataActions";
 import dynamic from "next/dynamic";
+import InfoPanel from "./InfoPanel";
+import GraphClient from "./GraphClient";
 import Spinner from "@/components/elements/Spinner";
+import HomeBackground from "@/app/[[...slug]]/HomeBackground";
+import { getConceptMapMetadata } from "@/actions/dataActions";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 
-export default async function DeepGraph({params}: {params: {id: string}}) {
+export default async function Graph({params}: {params: {id: string}}) {
     const conceptMapMetadata = await getConceptMapMetadata(params.id);
     const GraphView = dynamic(() => import('../../../components/graph/GraphView'), {
         ssr: false,

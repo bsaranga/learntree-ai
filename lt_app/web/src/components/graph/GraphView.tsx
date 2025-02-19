@@ -1,16 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from "react"
-import { GraphTitle } from "./GraphUtils"
-import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
-import { IEdge, INode } from "@/interfaces/graph"
-import { ForceGraph2D } from "react-force-graph"
 import chroma from 'chroma-js'
-import { CmapCreate } from "@/dtos/request/cmapcreate"
-import GenAIModel from "@/enums/genAIModels"
-import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
-import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 import { v4 as uuidv4 } from 'uuid'
+import { GraphTitle } from "./GraphUtils"
+import GenAIModel from "@/enums/genAIModels"
+import { ForceGraph2D } from "react-force-graph"
+import { IEdge, INode } from "@/interfaces/graph"
+import { CmapCreate } from "@/dtos/request/cmapcreate"
+import { CmapMetadata } from "@/dtos/response/cmapmetadata"
+import { useEffect, useMemo, useRef, useState } from "react"
+import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
+import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -185,23 +185,28 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const [nodes, setNode] = useState<INode[]>([]);
     const [edges, setEdge] = useState<IEdge[]>([]);
+    const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
     const graphRef = useRef<any>(null);
     const tempGraphState = useRef<any>({});
 
+    const payload: CmapCreate = useMemo(() => {
+        const metadata = cmapMetadata;
+        return {
+            prompt: metadata.prompt,
+            name: metadata.name,
+            field: metadata.field,
+            init_num: 7
+        } as CmapCreate;  
+    }, [cmapMetadata]);
+
     // Data loader
     useEffect(() => {
-        isCmapInitialized(cmapMetadata.id).then(res => {
+        const metadata = cmapMetadata;
+        isCmapInitialized(metadata.id).then(res => {
             res.json().then(data => {
                 if (!data['initialized']) {
-
-                    const payload: CmapCreate = {
-                        prompt: cmapMetadata.prompt!,
-                        name: cmapMetadata.name,
-                        field: cmapMetadata.field,
-                        init_num: 7
-                    };
             
                     neoFetchClient('/cmap/init', {
                         method: 'POST',
@@ -222,7 +227,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     name: payload,
                                     data: {
                                         incoming: 1,
-                                        outgoing: 0
+                                        outgoing: 0,
+                                        timestamp: new Date().toISOString()
                                     }
                                 };
             
@@ -233,7 +239,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                             name: payload,
                                             data: {
                                                 incoming: 0,
-                                                outgoing: 0
+                                                outgoing: 0,
+                                                timestamp: new Date().toISOString()
                                             }
                                         };
             
@@ -263,25 +270,34 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 });
                             }
                         });
+
+                        reader.closed.then(() => {
+                            // write back to server
+                        })
                     })
                     .catch((error) => {
                         console.error(error);
                     })
                     .finally(() => {
-                        markCmapAsInitialized(cmapMetadata.id).then((res) => {
+                        markCmapAsInitialized(metadata.id).then((res) => {
                             res.json().then(data => {
                                 console.log(data);
                             });
                         }).catch(error => console.error(error));
                     });
                 } else {
-                    console.log('Cmap already initialized');
-                    console.log('Load saved cmap data');
+                    setInitialized(true);
                 }
             })
         });
 
-    }, []);
+    }, [payload, cmapMetadata]);
+
+    useEffect(() => {
+        if (initialized && nodes.length == 0 && edges.length == 0) {
+            console.log('pre-existing cmap, load graph...');
+        }
+    }, [initialized, nodes, edges])
 
     // Graph configuration
     useEffect(() => {
