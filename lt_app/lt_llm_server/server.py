@@ -65,21 +65,27 @@ app.add_middleware(
 
 # middleware are executed reverse order, last added is executed first
 app.add_middleware(GenAIModelValidation, activated_for=[
-        ("POST", r"/cmapmetadata(\?.*)?"),
-        ("GET", r"/cmapmetadata(\?.*)?")
-    ])
+    ("POST", r"/cmapmetadata(\?.*)?"),
+    ("GET", r"/cmapmetadata(\?.*)?")
+])
 
 app.add_middleware(JwtMiddleware, ignore_for=[
-    ("GET", r"/docs(\?.*)?"), ("GET", r"/openapi.json"),
-    ("POST", r"/token"), ("GET", r"/user(\?.*)?"),
-    ("POST", r"/user(\?.*)?"), ("OPTIONS", r"/.*"),
-    ("GET", r"/dev(/[\w]+)?(\?.*)?"), ("POST", r"/auth_cred"),
-    ])
+    ("GET", r"/docs(\?.*)?"),
+    ("GET", r"/openapi.json"),
+    ("POST", r"/token"),
+    ("GET", r"/user(\?.*)?"),
+    ("POST", r"/user(\?.*)?"),
+    ("OPTIONS", r"/.*"),
+    ("GET", r"/dev(/[\w]+)?(\?.*)?"),
+    ("POST", r"/auth_cred"),
+])
 
 app.add_middleware(ApiKeyMiddleware, activated_for=[
-        ("POST",r"/token"), ("GET", r"/user(\?.*)?"), ("POST", r"/user(\?.*)?"),
-        ("GET", r"/dev(/[\w]+)?(\?.*)?")
-    ])
+    ("POST",r"/token"),
+    ("GET", r"/user(\?.*)?"),
+    ("POST", r"/user(\?.*)?"),
+    ("GET", r"/dev(/[\w]+)?(\?.*)?")
+])
 
 app.include_router(profile.profile_router)
 app.include_router(conceptmapmetadata.conceptmapmetadata_router)
