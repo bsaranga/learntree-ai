@@ -198,6 +198,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const tempGraphState = useRef<any>({});
     const tempNodes = useRef<INode[]>([]);
     const tempEdges = useRef<IEdge[]>([]);
+    const chunkIdBuffer = useRef<string>('');
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -227,16 +228,19 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         
                         try {
                             const reader = response.body?.getReader()!;
-                        
+                            chunkIdBuffer.current = uuidv4(); // we maintain a constant chunk id for each chunk of data
+                            
+                            // the callback in the below function executes in a while loop for each chunk of data
                             cmapInitializationStreamParser(reader, (payload, type) => {
                                 
                                 if (payload) {
+                                    
                                     const nodeId = uuidv4();
-                                
                                     const currentNode: INode = {
                                         id: nodeId,
                                         name: payload,
                                         data: {
+                                            chunk_id: chunkIdBuffer.current,
                                             incoming: 1,
                                             outgoing: 0,
                                             timestamp: new Date().toISOString()
@@ -249,6 +253,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                                 id: uuidv4(),
                                                 name: payload,
                                                 data: {
+                                                    chunk_id: chunkIdBuffer.current,
                                                     incoming: 0,
                                                     outgoing: 0,
                                                     timestamp: new Date().toISOString()
@@ -277,7 +282,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                                 id: uuidv4(),
                                                 source: tempGraphState.current,
                                                 target: currentNode,
-                                                data: { }
+                                                data: {
+                                                    chunk_id: chunkIdBuffer.current,
+                                                }
                                             };
                                             tempEdges.current = [...edges, newEdge]
                                             return [...edges, newEdge];
@@ -295,8 +302,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         if (Object.hasOwn(data, 'initialized') && data['initialized']) {
                                             setInitialized(true);
                                             console.log('writing back to server...');
-                                            console.log(tempNodes.current);
-                                            console.log(tempEdges.current);
+                                            const graphStr = {
+                                                nodes: tempNodes.current,
+                                                edges: tempEdges.current
+                                            };
+                                            console.log(JSON.stringify(graphStr));
                                         }
                                     });
                                 }).catch(error => console.error(error));
