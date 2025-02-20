@@ -359,6 +359,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     data.forEach((chunk: any) => {
                         const edges = chunk.edges.map((edge: any) => {
                             return {
+                                id: edge.id,
                                 source: edge.source.id, 
                                 target: edge.target.id,
                             }
