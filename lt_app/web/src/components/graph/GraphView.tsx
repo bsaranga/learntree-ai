@@ -4,13 +4,15 @@ import chroma from 'chroma-js'
 import { v4 as uuidv4 } from 'uuid'
 import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
+import { GraphDTO } from '@/dtos/request/graph'
 import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
+import { nanoId } from '../lib/utils'
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -228,7 +230,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         
                         try {
                             const reader = response.body?.getReader()!;
-                            chunkIdBuffer.current = uuidv4(); // we maintain a constant chunk id for each chunk of data
+                            chunkIdBuffer.current = nanoId(); // we maintain a constant chunk id for each chunk of data
                             
                             // the callback in the below function executes in a while loop for each chunk of data
                             cmapInitializationStreamParser(reader, (payload, type) => {
@@ -301,12 +303,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     res.json().then(data => {
                                         if (Object.hasOwn(data, 'initialized') && data['initialized']) {
                                             setInitialized(true);
+                                            
                                             console.log('writing back to server...');
-                                            const graphStr = {
-                                                nodes: tempNodes.current,
-                                                edges: tempEdges.current
+                                            
+                                            const graphDTO: GraphDTO = {
+                                                chunk_id: chunkIdBuffer.current,
+                                                cmap_id: metadata.id,
+                                                graph_data: JSON.stringify({
+                                                    nodes: tempNodes.current,
+                                                    edges: tempEdges.current
+                                                }),
+                                                timestamp: new Date().toISOString()
                                             };
-                                            console.log(JSON.stringify(graphStr));
+
+                                            console.log(graphDTO);
                                         }
                                     });
                                 }).catch(error => console.error(error));
