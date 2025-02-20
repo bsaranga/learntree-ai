@@ -5,6 +5,7 @@ for handling the profile related requests.
 """
 import json
 import logging
+from typing import Any, List
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from core.entities.graph import Graph
@@ -16,26 +17,16 @@ graph_router = APIRouter()
 @graph_router.get("/graph/{cmap_id}", tags=["Graph Data"])
 async def get_graph_data_by_id(
     cmap_id: str,
-    graph_repo: GraphRepository = Depends(GraphRepository)):
+    graph_repo: GraphRepository = Depends(GraphRepository)) -> List[Any]:
     """
     Gets graph data by cmap ID.
     """
-    graph_data = await graph_repo.get_graph_by_cmapid(cmap_id)
-    return JSONResponse({
-        "nodes": [{
-            "id": node.entity_id,
-            "name": node.name,
-            "data": node.data,
-            "cmap_id": node.cmap_id
-        } for node in graph_data['nodes']],
-        "edges": [{
-            "id": edge.entity_id,
-            "cmap_id": edge.cmap_id,
-            "from": edge.from_node,
-            "to": edge.to_node,
-            "data": edge.data
-        } for edge in graph_data['edges']]
-    })
+    try:
+        graph_data = await graph_repo.get_graph_by_cmapid(cmap_id)
+        return graph_data
+    except Exception as e:
+        logging.error("An error occurred: %s", e)
+        return JSONResponse({ "message": "An error occurred while fetching graph data."}, status_code=500)
 
 @graph_router.post("/graph", tags=["Graph Data"])
 async def save_graph_data(

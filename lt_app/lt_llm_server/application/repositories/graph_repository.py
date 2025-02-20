@@ -3,7 +3,7 @@
 This module contains the implementation of the concept map metadata repository.
 """
 import logging
-from typing import Dict, List
+from typing import Any, Dict, List
 from psycopg import Error
 from psycopg.types.json import Jsonb
 from core.entities.graph import Graph
@@ -17,11 +17,18 @@ class GraphRepository():
     def __init__(self):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
-    async def get_graph_by_cmapid(self, cmap_id: str) -> Dict[str, List]:
+    async def get_graph_by_cmapid(self, cmap_id: str) -> List[Any]:
         """Gets graph data by cmap ID"""
         async with self.pool_provider.get_connection() as conn:
             try:
-                pass
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """select * from \"graph\" as g \
+                        where g.\"fk_cmap_id\" = %s""",
+                        (cmap_id,)
+                    )
+                    res = await cur.fetchall()
+                    return [row[2] for row in res]
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)

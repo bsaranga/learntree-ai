@@ -196,6 +196,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
+    const cmapId = useRef<string>(cmapMetadata.id);
     const graphRef = useRef<any>(null);
     const tempGraphState = useRef<any>({});
     const tempNodes = useRef<INode[]>([]);
@@ -317,6 +318,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                             };
 
                                             console.log(graphDTO);
+
+                                            neoFetchClient('/graph', {
+                                                method: 'POST',
+                                                body: JSON.stringify(graphDTO),
+                                                headers: {
+                                                    'Content-Type': 'application/json'
+                                                }
+                                            }).then((response) => {
+                                                response.json().then(data => {
+                                                    console.log(data);
+                                                });
+                                            }).catch(error => console.error(error));
                                         }
                                     });
                                 }).catch(error => console.error(error));
@@ -329,6 +342,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     .catch((error) => {
                         console.error(error);
                     });
+                } else {
+                    setInitialized(true);
                 }
             })
         });
@@ -339,6 +354,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     useEffect(() => {
         if (initialized && nodes.length == 0 && edges.length == 0) {
             console.log('pre-existing cmap, load graph...');
+            neoFetchClient(`/graph/${cmapId.current}`).then((response) => {
+                response.json().then(data => {
+                    data.forEach((chunk: any) => {
+                        const edges = chunk.edges.map((edge: any) => {
+                            return {
+                                source: edge.source.id, 
+                                target: edge.target.id,
+                            }
+                        });
+                        setNode(chunk.nodes);
+                        setEdge(edges)
+                    })
+                })
+            });
         }
     }, [initialized, nodes, edges])
 
