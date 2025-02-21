@@ -2,7 +2,6 @@
 
 import { CmapMetadata } from "@/dtos/response/cmapmetadata";
 import { neoFetch } from "@/helpers/extensions";
-import { IConceptMapResponse } from "@/interfaces/conceptmap";
 
 async function getConceptMapMetadata(id: string): Promise<CmapMetadata> {
     
@@ -16,20 +15,20 @@ async function getConceptMapMetadata(id: string): Promise<CmapMetadata> {
     }
 }
 
-async function getAllConceptMapMetadata(): Promise<IConceptMapResponse[]> {
+async function getAllConceptMapMetadata(): Promise<CmapMetadata[]> {
     
     const allConceptMaps = await (await neoFetch(`/cmapmetadata`)).json();
 
-    return allConceptMaps.map((cmap: any) => ({
+    const cmapMetadata: CmapMetadata[] = allConceptMaps.map((cmap: any) => ({
         id: cmap.id,
         name: cmap.name,
         field: cmap.field,
-        seedTopics: cmap.seedTopics,
+        prompt: cmap.prompt,
         description: cmap.description,
-        documents: [],
-        webPages: [],
         created_at: cmap.created_at
-    }));
+    })); 
+
+    return cmapMetadata;
 }
 
 async function getPaginationLookup(): Promise<any> {

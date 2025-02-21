@@ -18,7 +18,7 @@ export default async function ConceptMaps() {
         <div className="flex flex-col items-center gap-4 mt-2">
           {
             allConceptMapMetadata.length == 0 ? <NoData message="Create a new concept map to get started"/> : 
-            allConceptMapMetadata.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).map((cmap, i) => <ConceptMapCard 
+            allConceptMapMetadata.sort((a, b) => Date.parse(a.created_at!) - Date.parse(b.created_at!)).map((cmap, i) => <ConceptMapCard 
               key={`cmap_${i}`}
               id={cmap.id}
               name={cmap.name} 
