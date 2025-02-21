@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { nanoId } from '../lib/utils'
+import { useLTStore } from '@/state/provider'
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -196,6 +197,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
+    const { setActiveTopic } = useLTStore((state) => state);
+
     const cmapId = useRef<string>(cmapMetadata.id);
     const graphRef = useRef<any>(null);
     const tempGraphState = useRef<any>({});
@@ -252,6 +255,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 
                                     setNode(nodes => {
                                         if (type == 'root_concept') {
+                                            setActiveTopic(payload);
                                             tempGraphState.current = {
                                                 id: uuidv4(),
                                                 name: payload,
@@ -356,6 +360,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             console.log('pre-existing cmap, load graph...');
             neoFetchClient(`/graph/${cmapId.current}`).then((response) => {
                 response.json().then(data => {
+                    setActiveTopic(data[0].nodes[0].name);
                     data.forEach((chunk: any) => {
                         const edges = chunk.edges.map((edge: any) => {
                             return {
@@ -429,6 +434,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
+                            setActiveTopic(node.name);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
