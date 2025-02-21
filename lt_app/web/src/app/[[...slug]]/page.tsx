@@ -1,5 +1,4 @@
 import '../customscroll.css'
-import Prompter from './Prompter';
 import HomeBackground from './HomeBackground';
 import SamplePrompts from './SamplePrompts';
 import PrompterFactory from './PrompterFactory';
