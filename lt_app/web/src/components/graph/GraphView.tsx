@@ -490,6 +490,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             num_sub_concepts: 5,
         }
 
+        // we need to keep track of the current root node
+        currentRoot.current = selectedNode.current;
+
         neoFetchClient('/cmap/node/expand', {
             method: 'POST',
             body: JSON.stringify(expandNodePayload),
@@ -501,7 +504,42 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }).then((response) => {
             const reader = response.body?.getReader()!;
             nodeExpansionStreamParser(reader, (payload) => {
-                console.log(payload);
+                const newNode = createNewNode(payload);
+                const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
+                setNode(nodes => {
+                    if (!existingNode) {
+                        nodes.map((node) => {
+                            if (node.id == currentRoot.current.id) {
+                                node.data.outgoing += 1;
+                            }
+                            return node;
+                        });
+                        return [...nodes, newNode];
+                    }
+                    return nodes;
+                });
+                
+                setEdge(edges => {
+                    if (!existingNode) {
+                        const newEdge: IEdge = {
+                            id: uuidv4(),
+                            source: currentRoot.current.id as string,
+                            target: newNode.id as string,
+                            data: {
+                                chunk_id: chunkIdBuffer.current,
+                            }
+                        };
+                        return [...edges, newEdge];
+                    }
+                    return [...edges, {
+                        id: uuidv4(),
+                        source: currentRoot.current.id as string,
+                        target: existingNode.id as string,
+                        data: {
+                            chunk_id: chunkIdBuffer.current,
+                        }
+                    }]
+                });
             });
         })
     }
