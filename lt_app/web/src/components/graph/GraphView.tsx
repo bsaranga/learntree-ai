@@ -9,12 +9,12 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { nanoId } from '../lib/utils'
 import { useLTStore } from '@/state/provider'
-import { PlusCircleIcon, PlusIcon, ScanSearch, ScanSearchIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -110,24 +110,34 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const mGetFontStyleByType = memoizeFn(getFontStyleByType);
 
-    function nodeCanvasCustomizer(
-        node: any,
-        ctx: CanvasRenderingContext2D,
-        scale: number
-    ) {
+    function renderNodeHoverActions() {
         if (graphRef.current && selectedNode.current) {
             const screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
             if (hoveringElement.current) {
-                hoveringElement.current.style.display = 'block';
-                const clientRect = hoveringElement.current.getBoundingClientRect();
-                hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+                
+                if (Object.hasOwn(selectedNode.current.data, "is_root") && selectedNode.current.data.is_root) {
+                    hoveringElement.current.style.display = 'none';
+                } else {
+                    hoveringElement.current.style.display = 'block';
+                    const clientRect = hoveringElement.current.getBoundingClientRect();
+                    hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+                }
             }
         } else if (selectedNode.current == null) {
             if (hoveringElement.current) {
                 hoveringElement.current.style.display = 'none';
             }
         }
+    }
 
+    function nodeCanvasCustomizer(
+        node: any,
+        ctx: CanvasRenderingContext2D,
+        scale: number
+    ) {
+        
+        renderNodeHoverActions();
+        
         if (Object.hasOwn(node, 'data')) {
             let textY = 0;
             ctx.imageSmoothingEnabled = true;
@@ -281,6 +291,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                                     chunk_id: chunkIdBuffer.current,
                                                     incoming: 0,
                                                     outgoing: 0,
+                                                    is_root: true,
                                                     timestamp: new Date().toISOString()
                                                 }
                                             };
@@ -439,11 +450,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const hoveredNode = useRef<any>(null)
     const hoveringElement = useRef<HTMLDivElement>(null)
 
+    function handleNodeExpand(event: MouseEvent): void {
+        event.preventDefault();
+        console.log('expanding....');
+    }
+
     return (
         <div className="h-full w-full flex flex-col">
-            <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute border border-red-500 pointer-events-none z-10 overflow-hidden'>
+            <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
                 <div ref={hoveringElement} className='w-12 h-12'>
-                    <div title='Expand' className='group pointer-events-auto translate-x-[40px] translate-y-[0px] p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
+                    <div onClick={handleNodeExpand} title='Expand' className='group pointer-events-auto translate-x-[40px] translate-y-[0px] p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
                         <PlusIcon className='text-white' size={18} />
                     </div>
                 </div>
@@ -461,6 +477,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name);
+                            console.log(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
