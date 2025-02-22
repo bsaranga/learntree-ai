@@ -321,15 +321,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                             tempNodes.current = [...nodes, currentRoot.current];
                                             return [...nodes, currentRoot.current];
                                         } else {
-                                            nodes.map((node) => {
+                                            const mappedNodes = nodes.map((node) => {
                                                 if (node.id == currentRoot.current.id) {
                                                     node.data.outgoing += 1;
                                                 }
                                                 return node;
                                             });
                                             
-                                            tempNodes.current = [...nodes, currentNode];
-                                            return [...nodes, currentNode];
+                                            tempNodes.current = [...mappedNodes, currentNode];
+                                            return [...mappedNodes, currentNode];
                                         }
                                     });
                 
@@ -480,6 +480,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExpand(event: MouseEvent): void {
         event.preventDefault();
+        
+        // we need to keep track of the current root node
+        currentRoot.current = selectedNode.current;
+
         const expandNodePayload: ExpandNodeDTO = {
             metadata: {
                 cmap_id: cmapMetadata.id,
@@ -489,9 +493,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             selected_node: selectedNode.current.name,
             num_sub_concepts: 5,
         }
-
-        // we need to keep track of the current root node
-        currentRoot.current = selectedNode.current;
 
         neoFetchClient('/cmap/node/expand', {
             method: 'POST',
@@ -508,17 +509,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
                 setNode(nodes => {
                     if (!existingNode) {
-                        nodes.map((node) => {
+                        const mappedNodes = nodes.map((node) => {
                             if (node.id == currentRoot.current.id) {
                                 node.data.outgoing += 1;
                             }
                             return node;
                         });
-                        return [...nodes, newNode];
+                        tempNodes.current = [...mappedNodes, newNode];
+                        return [...mappedNodes, newNode];
                     }
                     return nodes;
                 });
-                
+
                 setEdge(edges => {
                     if (!existingNode) {
                         const newEdge: IEdge = {
@@ -529,18 +531,27 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 chunk_id: chunkIdBuffer.current,
                             }
                         };
+                        tempEdges.current = [...edges, newEdge];
                         return [...edges, newEdge];
                     }
-                    return [...edges, {
+
+                    const newEdge: IEdge = {
                         id: uuidv4(),
                         source: currentRoot.current.id as string,
                         target: existingNode.id as string,
                         data: {
                             chunk_id: chunkIdBuffer.current,
                         }
-                    }]
+                    };
+
+                    tempEdges.current = [...edges, newEdge];
+                    return [...edges, newEdge]
                 });
             });
+
+            reader.closed.then(() => {
+                console.log(nodes.map(n => n.name));
+            })
         })
     }
 
