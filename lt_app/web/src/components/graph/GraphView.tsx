@@ -16,6 +16,8 @@ import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { nanoId } from '../lib/utils'
 import { PlusIcon } from 'lucide-react'
 import { useLTStore } from '@/state/provider'
+import { ExpandNodeDTO } from '@/dtos/request/expandnode'
+import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -221,6 +223,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return 0
     }
 
+    // Abort Controllers
+    const nodeExpansionRequestAbortController = new AbortController();
+    nodeExpansionRequestAbortController.signal.addEventListener('abort', (ev) => {
+        console.log(ev);
+        console.log('REQUEST ABORTED...');
+    });  
+
     const [nodes, setNode] = useState<INode[]>([]);
     const [edges, setEdge] = useState<IEdge[]>([]);
     const [initialized, setInitialized] = useState(false);
@@ -247,6 +256,33 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             init_num: 7
         } as CmapCreate;  
     }, [cmapMetadata]);
+
+    // Graph Creation Utils
+    function createNewNode(name: string, type: 'root' | 'related' = 'related'):INode {
+        if (type == 'root') {
+            return {
+                id: hash(name.replace(" ", "").toLowerCase()),
+                name: name,
+                data: {
+                    chunk_id: chunkIdBuffer.current,
+                    incoming: 0,
+                    outgoing: 0,
+                    is_root: true,
+                    timestamp: new Date().toISOString()
+                }
+            }
+        }
+        return {
+            id: hash(name.replace(" ", "").toLowerCase()),
+            name: name,
+            data: {
+                chunk_id: chunkIdBuffer.current,
+                incoming: 1,
+                outgoing: 0,
+                timestamp: new Date().toISOString()
+            }
+        }
+    }
 
     // Data loader
     useEffect(() => {
@@ -276,37 +312,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     if (type == 'root_concept') {
                                         setActiveTopic(payload);
                                     }
-
-                                    const nodeIdHash = hash(payload.replace(" ", "").toLowerCase());
-                                    const currentNode: INode = {
-                                        id: nodeIdHash,
-                                        name: payload,
-                                        data: {
-                                            chunk_id: chunkIdBuffer.current,
-                                            incoming: 1,
-                                            outgoing: 0,
-                                            timestamp: new Date().toISOString()
-                                        }
-                                    };
+                                    
+                                    const currentNode: INode = createNewNode(payload);
                 
                                     setNode(nodes => {
                                         if (type == 'root_concept') {
-                                            currentRoot.current = {
-                                                id: nodeIdHash,
-                                                name: payload,
-                                                data: {
-                                                    chunk_id: chunkIdBuffer.current,
-                                                    incoming: 0,
-                                                    outgoing: 0,
-                                                    is_root: true,
-                                                    timestamp: new Date().toISOString()
-                                                }
-                                            };
-
+                                            currentRoot.current = createNewNode(payload, 'root');
                                             tempNodes.current = [...nodes, currentRoot.current];
                                             return [...nodes, currentRoot.current];
                                         } else {
-                                            
                                             nodes.map((node) => {
                                                 if (node.id == currentRoot.current.id) {
                                                     node.data.outgoing += 1;
@@ -466,7 +480,30 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExpand(event: MouseEvent): void {
         event.preventDefault();
-        console.log('expanding....');
+        const expandNodePayload: ExpandNodeDTO = {
+            metadata: {
+                cmap_id: cmapMetadata.id,
+                title: cmapMetadata.name,
+                field: cmapMetadata.field
+            },
+            selected_node: selectedNode.current.name,
+            num_sub_concepts: 5,
+        }
+
+        neoFetchClient('/cmap/node/expand', {
+            method: 'POST',
+            body: JSON.stringify(expandNodePayload),
+            headers: {
+                'Content-Type': 'application/json',
+                'GenAIModel': GenAIModel.GPT4o
+            },
+            signal: nodeExpansionRequestAbortController.signal
+        }).then((response) => {
+            const reader = response.body?.getReader()!;
+            nodeExpansionStreamParser(reader, (payload) => {
+                console.log(payload);
+            });
+        })
     }
 
     return (
@@ -497,7 +534,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }}
                         onBackgroundClick={() => {
                             selectedNode.current = null;
-                            hoveredNode.current = null; 
+                            hoveredNode.current = null;
+                            nodeExpansionRequestAbortController.abort('Node expansion request aborted');
                         }}
                         autoPauseRedraw={false}
                         d3VelocityDecay={0.44}

@@ -36,3 +36,41 @@ def create_level1_cmap(model: str, user_id: str):
     ])
 
     return prompt | llm
+
+def expand_given_node(model: str, user_id: str):
+    """
+    Expands a node in the concept map
+    
+    Args:
+    model: The model to use
+    user_id: The user id
+    field_of_study: The field of study
+    cmap_name: The concept map name
+    node_name: The node name
+    num: The number of sub-concepts
+    """
+
+    llm = get_openai_gpt_model(model, user_id, temperature=0.25)
+    user_template = """\
+    You're an expert of {field_of_study} in the context of {cmap_name}, and you're tasked with expanding the concept of "{node_name}" to \
+    several sub-concepts.
+    
+    By `expansion`, we mean that you need to list EXACTLY {num} sub-concepts that are closely related to "{node_name}" \
+    
+    Return the concepts in the following custom format:
+    sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...
+    
+    Custom formatting guide:
+    Each concept should be separated by the '⊕' symbol.
+    
+    Constraints:
+    1. The sub-concepts should be closely related to the main concept given above.
+    2. The sub-concept should be concise and not too long.
+    4. Strictly follow the custom formatting guide. Do not include any other information in the output.
+    """
+
+    prompt = ChatPromptTemplate.from_messages([
+        ('user', user_template)
+    ])
+
+    return prompt | llm

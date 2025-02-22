@@ -1,0 +1,32 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "ExpandNodeDTO",
+    "description": "Represents request object for node expansion",
+    "type": "object",
+    "properties": {
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "cmap_id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "field": {
+                    "type": "string"
+                }
+            }
+        },
+        "selected_node": {
+            "type": "string"
+        },
+        "num_sub_concepts": {
+            "type": "integer"
+        }
+    },
+    "required": [
+
+    ],
+    "additionalProperties": false
+}

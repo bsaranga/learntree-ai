@@ -11,10 +11,11 @@ from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
 from application.dtos.request.cmapcreate import CmapCreate
+from application.dtos.request.expandnode import ExpandNodeDTO
 from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
 from application.dtos.response.cmapmetadata import CmapMetadata
-from application.providers.chains.graph import create_level1_cmap
+from application.providers.chains.graph import create_level1_cmap, expand_given_node
 from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.providers.chains.prevalidation import get_intentvalidaton_chain
 from application.repositories.audit_log_repository import AuditLogRepository
@@ -93,6 +94,37 @@ async def create_concept_map(
             "name_of_concept_map": payload.name,
             "guiding_prompt": payload.prompt,
             "num": payload.init_num
+            }, version='v2'):
+                if event["event"] == "on_chain_stream":
+                    yield json.dumps({
+                        "content": event["data"]["chunk"].content
+                    }) + "\n"
+                if event["event"] == "on_chat_model_end":
+                    usage_metadata = event["data"]["output"].usage_metadata
+                    auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+
+        return StreamingResponse(streamer())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@conceptmapmetadata_router.post("/cmap/node/expand", tags=["Concept Map Expansion"])
+async def expand_node(
+    payload: ExpandNodeDTO,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """Expand a node in a Concept Map."""
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+
+        async def streamer():
+            async for event in expand_given_node(model, user_id).astream_events({
+                "field_of_study": payload.metadata.field,
+                "cmap_name": payload.metadata.title,
+                "node_name": payload.selected_node,
+                "num": payload.num_sub_concepts
             }, version='v2'):
                 if event["event"] == "on_chain_stream":
                     yield json.dumps({
