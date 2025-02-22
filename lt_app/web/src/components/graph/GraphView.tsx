@@ -14,6 +14,7 @@ import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { nanoId } from '../lib/utils'
 import { useLTStore } from '@/state/provider'
+import { PlusCircleIcon, PlusIcon, ScanSearch, ScanSearchIcon } from 'lucide-react'
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -55,7 +56,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return '#715D5D'
         }
     }
-    const mGetNodeColorByType = memoizeFn(getNodeColorByType)
+
+    const mGetNodeColorByType = memoizeFn(getNodeColorByType);
 
     function getNodeType(nodeData: any, id:string): 'leaf' | 'shared' | 'hub' | 'sink' | undefined {
         if (nodeData.outgoing == 0 && nodeData.incoming == 1) {
@@ -75,7 +77,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         return undefined
     }
-    const mGetNodeType = memoizeFn(getNodeType)
+
+    const mGetNodeType = memoizeFn(getNodeType);
 
     function getNodeColorByAction(action: string, color: string) {
         switch (action) {
@@ -87,7 +90,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return color
         }
     }
-    const mGetNodeColorByAction = memoizeFn(getNodeColorByAction)
+    
+    const mGetNodeColorByAction = memoizeFn(getNodeColorByAction);
 
     function getFontStyleByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
         switch (type) {
@@ -103,13 +107,27 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return '10px Arial'
         }
     }
-    const mGetFontStyleByType = memoizeFn(getFontStyleByType)
+
+    const mGetFontStyleByType = memoizeFn(getFontStyleByType);
 
     function nodeCanvasCustomizer(
         node: any,
         ctx: CanvasRenderingContext2D,
         scale: number
     ) {
+        if (graphRef.current && selectedNode.current) {
+            const screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
+            if (hoveringElement.current) {
+                hoveringElement.current.style.display = 'block';
+                const clientRect = hoveringElement.current.getBoundingClientRect();
+                hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+            }
+        } else if (selectedNode.current == null) {
+            if (hoveringElement.current) {
+                hoveringElement.current.style.display = 'none';
+            }
+        }
+
         if (Object.hasOwn(node, 'data')) {
             let textY = 0;
             ctx.imageSmoothingEnabled = true;
@@ -419,9 +437,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     console.log('graph view rendered')
     const selectedNode = useRef<any>(null)
     const hoveredNode = useRef<any>(null)
+    const hoveringElement = useRef<HTMLDivElement>(null)
 
     return (
         <div className="h-full w-full flex flex-col">
+            <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute border border-red-500 pointer-events-none z-10 overflow-hidden'>
+                <div ref={hoveringElement} className='w-12 h-12'>
+                    <div title='Expand' className='group pointer-events-auto translate-x-[40px] translate-y-[0px] p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
+                        <PlusIcon className='text-white' size={18} />
+                    </div>
+                </div>
+            </div>
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             <div id="graph_container" className="bg-[#ffffff] h-full">
                 {
