@@ -1,5 +1,6 @@
 'use client'
 
+import { hash } from 'ohash'
 import chroma from 'chroma-js'
 import { v4 as uuidv4 } from 'uuid'
 import { GraphTitle } from "./GraphUtils"
@@ -13,8 +14,8 @@ import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { nanoId } from '../lib/utils'
-import { useLTStore } from '@/state/provider'
 import { PlusIcon } from 'lucide-react'
+import { useLTStore } from '@/state/provider'
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -137,7 +138,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     ) {
         
         renderNodeHoverActions();
-        
+
         if (Object.hasOwn(node, 'data')) {
             let textY = 0;
             ctx.imageSmoothingEnabled = true;
@@ -229,7 +230,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const cmapId = useRef<string>(cmapMetadata.id);
     const graphRef = useRef<any>(null);
-    const tempGraphState = useRef<any>({});
+    
+    // the root changes during each node expansion
+    const currentRoot = useRef<any>({});
+
     const tempNodes = useRef<INode[]>([]);
     const tempEdges = useRef<IEdge[]>([]);
     const chunkIdBuffer = useRef<string>('');
@@ -269,9 +273,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 
                                 if (payload) {
                                     
-                                    const nodeId = uuidv4();
+                                    if (type == 'root_concept') {
+                                        setActiveTopic(payload);
+                                    }
+
+                                    const nodeIdHash = hash(payload.replace(" ", "").toLowerCase());
                                     const currentNode: INode = {
-                                        id: nodeId,
+                                        id: nodeIdHash,
                                         name: payload,
                                         data: {
                                             chunk_id: chunkIdBuffer.current,
@@ -283,9 +291,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 
                                     setNode(nodes => {
                                         if (type == 'root_concept') {
-                                            setActiveTopic(payload);
-                                            tempGraphState.current = {
-                                                id: uuidv4(),
+                                            currentRoot.current = {
+                                                id: nodeIdHash,
                                                 name: payload,
                                                 data: {
                                                     chunk_id: chunkIdBuffer.current,
@@ -296,12 +303,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                                 }
                                             };
 
-                                            tempNodes.current = [...nodes, tempGraphState.current];
-                                            return [...nodes, tempGraphState.current];
+                                            tempNodes.current = [...nodes, currentRoot.current];
+                                            return [...nodes, currentRoot.current];
                                         } else {
                                             
                                             nodes.map((node) => {
-                                                if (node.id == tempGraphState.current.id) {
+                                                if (node.id == currentRoot.current.id) {
                                                     node.data.outgoing += 1;
                                                 }
                                                 return node;
@@ -314,10 +321,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 
                                     setEdge(edges => {
                                         if (type == 'related_concepts') {
-                                            const newEdge = {
+                                            const newEdge: IEdge = {
                                                 id: uuidv4(),
-                                                source: tempGraphState.current,
-                                                target: currentNode,
+                                                source: currentRoot.current.id as string,
+                                                target: currentNode.id as string,
                                                 data: {
                                                     chunk_id: chunkIdBuffer.current,
                                                 }
@@ -336,21 +343,28 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 markCmapAsInitialized(metadata.id).then((res) => {
                                     res.json().then(data => {
                                         if (Object.hasOwn(data, 'initialized') && data['initialized']) {
-                                            setInitialized(true);
                                             
-                                            console.log('writing back to server...');
+                                            setInitialized(true);
+
+                                            // map before saving, we don't want to save full fledged nodes
+                                            // in source and target
+                                            const mappedEdges = tempEdges.current.map((edge) => {
+                                                return {
+                                                    id: edge.id,
+                                                    source: edge.source.id, 
+                                                    target: edge.target.id,
+                                                }
+                                            });
                                             
                                             const graphDTO: GraphDTO = {
                                                 chunk_id: chunkIdBuffer.current,
                                                 cmap_id: metadata.id,
                                                 graph_data: JSON.stringify({
                                                     nodes: tempNodes.current,
-                                                    edges: tempEdges.current
+                                                    edges: mappedEdges
                                                 }),
                                                 timestamp: new Date().toISOString()
                                             };
-
-                                            console.log(graphDTO);
 
                                             neoFetchClient('/graph', {
                                                 method: 'POST',
@@ -394,8 +408,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         const edges = chunk.edges.map((edge: any) => {
                             return {
                                 id: edge.id,
-                                source: edge.source.id, 
-                                target: edge.target.id,
+                                source: edge.source,
+                                target: edge.target,
                             }
                         });
                         setNode(chunk.nodes);
@@ -477,7 +491,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name);
-                            console.log(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;

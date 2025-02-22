@@ -17,6 +17,11 @@
         "name": "Next.js: debug full stack",
         "type": "node",
         "request": "launch",
+        "resolveSourceMapLocations": [
+          "${workspaceFolder}/**",
+          "!**/node_modules/**",
+          "!**/public/**"
+        ],
         "program": "${workspaceFolder}/node_modules/.bin/next",
         "runtimeArgs": ["--inspect"],
         "skipFiles": ["<node_internals>/**"],
