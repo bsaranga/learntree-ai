@@ -3,12 +3,18 @@
 This module contains the Profile router which is responsible 
 for handling the profile related requests.
 """
+import json
 import logging
-from typing import Any, List
-from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
+from typing import Annotated
+from fastapi import APIRouter, Depends, Header, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from application.dtos.request.expandnode import ExpandNodeDTO
 from application.dtos.request.subgraph import SubGraphDTO
 from application.repositories.graph_repository import GraphRepository
+from application.repositories.audit_log_repository import AuditLogRepository
+from presentation.utils.headers import CommonHeaders
+from core.entities.auditlog import AuditLog
+from application.providers.chains.graph import expand_given_node
 
 graph_router = APIRouter()
 
@@ -41,3 +47,34 @@ async def save_graph_chunk(
     except Exception as e:
         logging.error("An error occurred: %s", e)
         return JSONResponse({ "message": "An error occurred while saving graph data."}, status_code=500)
+
+@graph_router.post("/graph/node/expand", tags=["Node Expansion"])
+async def expand_node(
+    payload: ExpandNodeDTO,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """Expand a node in a Concept Map."""
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+
+        async def streamer():
+            async for event in expand_given_node(model, user_id).astream_events({
+                "field_of_study": payload.metadata.field,
+                "cmap_name": payload.metadata.title,
+                "node_name": payload.selected_node,
+                "num": payload.num_sub_concepts
+            }, version='v2'):
+                if event["event"] == "on_chain_stream":
+                    yield json.dumps({
+                        "content": event["data"]["chunk"].content
+                    }) + "\n"
+                if event["event"] == "on_chat_model_end":
+                    usage_metadata = event["data"]["output"].usage_metadata
+                    auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+
+        return StreamingResponse(streamer())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)

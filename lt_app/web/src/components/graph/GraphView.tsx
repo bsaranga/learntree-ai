@@ -312,8 +312,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
 
-        console.log(subGraphDTO);
-
         neoFetchClient('/graph', {
             method: 'POST',
             body: JSON.stringify(subGraphDTO),
@@ -523,7 +521,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             num_sub_concepts: 5,
         }
 
-        neoFetchClient('/cmap/node/expand', {
+        neoFetchClient('/graph/node/expand', {
             method: 'POST',
             body: JSON.stringify(expandNodePayload),
             headers: {

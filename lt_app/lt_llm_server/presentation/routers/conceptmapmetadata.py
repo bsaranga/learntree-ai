@@ -108,37 +108,6 @@ async def create_concept_map(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
-@conceptmapmetadata_router.post("/cmap/node/expand", tags=["Concept Map Expansion"])
-async def expand_node(
-    payload: ExpandNodeDTO,
-    headers: Annotated[CommonHeaders, Header()],
-    request: Request,
-    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
-    """Expand a node in a Concept Map."""
-    try:
-        user_id = request.state.user["id"]
-        model = headers.GenAIModel
-
-        async def streamer():
-            async for event in expand_given_node(model, user_id).astream_events({
-                "field_of_study": payload.metadata.field,
-                "cmap_name": payload.metadata.title,
-                "node_name": payload.selected_node,
-                "num": payload.num_sub_concepts
-            }, version='v2'):
-                if event["event"] == "on_chain_stream":
-                    yield json.dumps({
-                        "content": event["data"]["chunk"].content
-                    }) + "\n"
-                if event["event"] == "on_chat_model_end":
-                    usage_metadata = event["data"]["output"].usage_metadata
-                    auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
-                    await auditlog_repo.save_auditlog(user_id, auditlog)
-
-        return StreamingResponse(streamer())
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
 @conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
 async def get(
     request: Request,
