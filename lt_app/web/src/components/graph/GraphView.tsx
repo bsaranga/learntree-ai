@@ -2,10 +2,8 @@
 
 import { hash } from 'ohash'
 import chroma from 'chroma-js'
-import { v4 as uuidv4 } from 'uuid'
 import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
-import { GraphDTO } from '@/dtos/request/graph'
 import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
@@ -18,7 +16,7 @@ import { PlusIcon } from 'lucide-react'
 import { useLTStore } from '@/state/provider'
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
-import dayjs from 'dayjs'
+import { SubGraphDTO } from '@/dtos/request/subgraph'
 
 const DEBUG = true;
 
@@ -290,27 +288,35 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function saveGraphChunk(cmap_id: string) {
         // map before saving, we don't want to save full fledged nodes
         // in source and target
-        const mappedEdges = tempEdges.current.map((edge) => {
-            return {
-                id: edge.id,
-                source: edge.source.id, 
-                target: edge.target.id,
-            }
-        });
-        
-        const graphDTO: GraphDTO = {
-            chunk_id: chunkIdBuffer.current,
+
+        const subGraphDTO: SubGraphDTO = {
             cmap_id: cmap_id,
-            graph_data: JSON.stringify({
-                nodes: tempNodes.current,
-                edges: mappedEdges
-            }),
-            timestamp: new Date().toISOString()
-        };
+            graph_data: {
+                nodes: tempNodes.current.map(node => ({
+                    id: node.id,
+                    node_data: JSON.stringify({
+                        name: node.name,
+                        ...node.data
+                    }),
+                    timestamp: node.data.timestamp
+                })),
+                edges: tempEdges.current.map(edge => ({
+                    id: edge.id,
+                    source: edge.source.id,
+                    target: edge.target.id,
+                    edge_data: JSON.stringify({
+                        ...edge.data
+                    }),
+                    timestamp: edge.data.timestamp
+                }))
+            }
+        }
+
+        console.log(subGraphDTO);
 
         neoFetchClient('/graph', {
             method: 'POST',
-            body: JSON.stringify(graphDTO),
+            body: JSON.stringify(subGraphDTO),
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -382,11 +388,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     setEdges(edges => {
                                         if (type == 'related_concepts') {
                                             const newEdge: IEdge = {
-                                                id: uuidv4(),
+                                                id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
                                                 source: currentRoot.current.id as string,
                                                 target: currentNode.id as string,
                                                 data: {
                                                     chunk_id: chunkIdBuffer.current,
+                                                    timestamp: new Date().toISOString()
                                                 }
                                             };
                                             tempEdges.current = [...edges, newEdge]
@@ -431,14 +438,22 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         if (initialized && nodes.length == 0 && edges.length == 0) {
             console.log('pre-existing cmap, load graph...');
             neoFetchClient(`/graph/${cmapId.current}`).then((response) => {
-                response.json().then(data => {
-                    setActiveTopic(data[0].nodes[0].name);
-                    const newNodes: INode[] = [];
-                    const newEdges: IEdge[] = [];
-                    data.forEach((chunk: any) => {
-                        newNodes.push(...chunk.nodes);
-                        newEdges.push(...chunk.edges);
-                    });
+                response.json().then((data: SubGraphDTO) => {
+                    const rootTopic = JSON.parse(data.graph_data.nodes[0].node_data)['name'];
+                    setActiveTopic(rootTopic);
+                    
+                    const newNodes: INode[] = data.graph_data.nodes.map((node) => ({
+                        id: node.id,
+                        name: JSON.parse(node.node_data)['name'],
+                        data: JSON.parse(node.node_data)
+                    }));
+
+                    const newEdges: IEdge[] = data.graph_data.edges.map((edge) => ({
+                        id: edge.id,
+                        source: edge.source,
+                        target: edge.target,
+                        data: JSON.parse(edge.edge_data)
+                    }));
                     
                     setNodes(newNodes);
                     setEdges(newEdges);
@@ -541,11 +556,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 setEdges(edges => {
                     if (!existingNode) {
                         const newEdge: IEdge = {
-                            id: uuidv4(),
+                            id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${newNode.name.replace(" ", "").toLowerCase()}`),
                             source: currentRoot.current.id as string,
                             target: newNode.id as string,
                             data: {
                                 chunk_id: chunkIdBuffer.current,
+                                timestamp: new Date().toISOString()
                             }
                         };
                         tempEdges.current.push(newEdge);
@@ -553,11 +569,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     }
 
                     const newEdge: IEdge = {
-                        id: uuidv4(),
+                        id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${existingNode.name.replace(" ", "").toLowerCase()}`),
                         source: currentRoot.current.id as string,
                         target: existingNode.id as string,
                         data: {
                             chunk_id: chunkIdBuffer.current,
+                            timestamp: new Date().toISOString()
                         }
                     };
 

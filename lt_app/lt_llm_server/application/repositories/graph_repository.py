@@ -3,10 +3,9 @@
 This module contains the implementation of the concept map metadata repository.
 """
 import logging
-from typing import Any, Dict, List
 from psycopg import Error
 from psycopg.types.json import Jsonb
-from core.entities.graph import Graph
+from application.dtos.request.subgraph import Edge, GraphData, Node, SubGraphDTO
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
 class GraphRepository():
@@ -17,67 +16,94 @@ class GraphRepository():
     def __init__(self):
         self.pool_provider = AsyncConnectionPoolProvider._instance
 
-    async def get_graph_by_cmapid(self, cmap_id: str) -> List[Any]:
-        """Gets graph data by cmap ID"""
+    async def save_sub_graph(self, sub_graph: SubGraphDTO) -> None:
+        """Saves sub graph"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                nodes = sub_graph.graph_data.nodes
+                edges = sub_graph.graph_data.edges
+                async with conn.cursor() as cur:
+                    for node in nodes:
+                        await cur.execute(
+                            """insert into nodes (node_id, node_data, fk_cmap_id, created_at, updated_at) values (%s, %s, %s, %s, %s)""",
+                            (
+                                node.id,
+                                Jsonb(node.node_data),
+                                sub_graph.cmap_id,
+                                node.timestamp,
+                                None
+                            )
+                        )
+                    for edge in edges:
+                        await cur.execute(
+                            """insert into edges (edge_id, edge_data, fk_source_node_id, fk_target_node_id, fk_cmap_id, created_at, updated_at) values (%s, %s, %s, %s, %s, %s, %s)""",
+                            (
+                                edge.id,
+                                Jsonb(edge.edge_data),
+                                edge.source,
+                                edge.target,
+                                sub_graph.cmap_id,
+                                edge.timestamp,
+                                None
+                            )
+                        )
+                await conn.commit()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while saving sub graph") from e
+
+    async def get_sub_graph(self, cmap_id: str) -> SubGraphDTO:
+        """Retreives graph as list of sub-graph objects"""
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
                     await cur.execute(
-                        """select * from \"graph\" as g \
-                        where g.\"fk_cmap_id\" = %s \
-                        order by g.\"created_at\"""",
+                        """select * from nodes \
+                        where fk_cmap_id = %s \
+                        order by created_at""",
                         (cmap_id,)
                     )
-                    res = await cur.fetchall()
-                    return [row[2] for row in res]
-            except Error as e:
-                await conn.rollback()
-                logging.error("An error occurred: %s", e)
-                raise RuntimeError("An error occurred while retreiving graph data") from e
+                    nodes = await cur.fetchall()
 
-    async def save_graph_chunk(self, graph_chunk: Graph) -> None:
-        """Saves graph chunk"""
-        async with self.pool_provider.get_connection() as conn:
-            try:
-                async with conn.cursor() as cur:
                     await cur.execute(
-                        """insert into \"graph\" (\
-                        \"chunk_id\", \
-                        \"graph_data\", \
-                        \"fk_cmap_id\", \
-                        \"created_at\", \
-                        \"updated_at\") values \
-                        (%s, %s, %s, %s, %s)""",
-                        (
-                            graph_chunk.chunk_id,
-                            Jsonb(graph_chunk.graph_data),
-                            graph_chunk.fk_cmap_id,
-                            graph_chunk.created_at,
-                            graph_chunk.updated_at
-                        )
+                        """select * from edges \
+                        where fk_cmap_id = %s \
+                        order by created_at""",
+                        (cmap_id,)
                     )
-            except Error as e:
-                await conn.rollback()
-                logging.error("An error occurred: %s", e)
-                raise RuntimeError("An error occurred while saving graph chunk") from e
+                    edges = await cur.fetchall()
 
-    async def update_graph_chunk(self, graph_chunk: Graph) -> None:
-        """Updates graph chunk"""
-        async with self.pool_provider.get_connection() as conn:
-            try:
-                async with conn.cursor() as cur:
-                    await cur.execute(
-                        """update \"graph\" \
-                        set \"graph_data\" = %s, \
-                        \"updated_at\" = %s \
-                        where \"chunk_id\" = %s""",
-                        (
-                            Jsonb(graph_chunk.graph_data),
-                            graph_chunk.updated_at,
-                            graph_chunk.chunk_id
-                        )
+                    node_list = [
+                        Node(
+                            id=node[1],
+                            node_data=node[2],
+                            timestamp=node[4].isoformat()
+                        ) for node in nodes
+                    ]
+
+                    edge_list = [
+                        Edge(
+                            id=edge[1],
+                            edge_data=edge[2],
+                            source=edge[3],
+                            target=edge[4],
+                            timestamp=(edge[7] or edge[6]).isoformat()
+                        ) for edge in edges
+                    ]
+
+                    graph_data = GraphData(
+                        nodes=node_list,
+                        edges=edge_list
                     )
+
+                    sub_graph_dto = SubGraphDTO(
+                        cmap_id=cmap_id,
+                        graph_data=graph_data
+                    )
+
+                    return sub_graph_dto
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
-                raise RuntimeError("An error occurred while updating graph chunk") from e
+                raise RuntimeError("An error occurred while retreiving sub graph data") from e
