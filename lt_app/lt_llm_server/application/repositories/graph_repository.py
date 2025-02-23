@@ -107,3 +107,23 @@ class GraphRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving sub graph data") from e
+
+    async def update_nodes(self, nodes: list[Node]) -> None:
+        """Updates nodes"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    for node in nodes:
+                        await cur.execute(
+                            """update nodes set node_data = %s, updated_at = %s where node_id = %s""",
+                            (
+                                Jsonb(node.node_data),
+                                node.timestamp,
+                                node.id
+                            )
+                        )
+                await conn.commit()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while updating nodes") from e

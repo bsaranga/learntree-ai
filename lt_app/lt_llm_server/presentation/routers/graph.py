@@ -5,16 +5,16 @@ for handling the profile related requests.
 """
 import json
 import logging
-from typing import Annotated
+from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from application.providers.chains.graph import expand_given_node
 from application.dtos.request.expandnode import ExpandNodeDTO
-from application.dtos.request.subgraph import SubGraphDTO
+from application.dtos.request.subgraph import Node, SubGraphDTO
 from application.repositories.graph_repository import GraphRepository
 from application.repositories.audit_log_repository import AuditLogRepository
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
-from application.providers.chains.graph import expand_given_node
 
 graph_router = APIRouter()
 
@@ -76,5 +76,16 @@ async def expand_node(
                     await auditlog_repo.save_auditlog(user_id, auditlog)
 
         return StreamingResponse(streamer())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.put("/graph/node", tags=["Update Nodes"])
+async def update_node(
+    payload: List[Node],
+    graph_repo: GraphRepository = Depends(GraphRepository)):
+    """Update a node in a Concept Map."""
+    try:
+        await graph_repo.update_nodes(payload)
+        return JSONResponse({"message": "Node(s) updated successfully."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

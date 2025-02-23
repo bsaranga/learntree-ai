@@ -16,7 +16,7 @@ import { PlusIcon } from 'lucide-react'
 import { useLTStore } from '@/state/provider'
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
-import { SubGraphDTO } from '@/dtos/request/subgraph'
+import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 
 const DEBUG = true;
 
@@ -330,8 +330,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         });
     };
 
-    function updateGraphChunk(chunk_id: string) {
+    function updateNodes(nodes: INode[]) {
+        const mappedNodes: Node[] = nodes.map((node: INode) => ({
+            id: node.id,
+            node_data: JSON.stringify(node.data),
+            timestamp: node.data['timestamp']
+        }));
 
+        neoFetchClient('/graph/node', {
+            method: 'PUT',
+            body: JSON.stringify(mappedNodes),
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        }).then((response) => {
+            response.json().then(data => {
+                console.log(data);
+            });
+        }).catch(error => console.error(error));
     }
 
     // Data loader
@@ -542,6 +558,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         const mappedNodes = nodes.map((node) => {
                             if (node.id == currentRoot.current.id) {
                                 node.data.outgoing += 1;
+                                node.data.timestamp = new Date().toISOString();
+                                currentRoot.current = node;
                             }
                             return node;
                         });
@@ -583,6 +601,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
             reader.closed.then(() => {
                 saveGraphChunk(cmapMetadata.id);
+                updateNodes([currentRoot.current]);
             });
         })
     }

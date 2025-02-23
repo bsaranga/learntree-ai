@@ -66,7 +66,8 @@ app.add_middleware(
 # middleware are executed reverse order, last added is executed first
 app.add_middleware(GenAIModelValidation, activated_for=[
     ("POST", r"/cmapmetadata(\?.*)?"),
-    ("GET", r"/cmapmetadata(\?.*)?")
+    ("GET", r"/cmapmetadata(\?.*)?"),
+    ("POST", r"/graph/node/expand"),
 ])
 
 app.add_middleware(JwtMiddleware, ignore_for=[
