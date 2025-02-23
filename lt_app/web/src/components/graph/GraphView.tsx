@@ -19,6 +19,8 @@ import { useLTStore } from '@/state/provider'
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 
+const DEBUG = true;
+
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
         method: 'PATCH',
@@ -555,8 +557,19 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         })
     }
 
+    function __handleShowState() {
+        console.log(nodes);
+        console.log(edges);
+    }
+
     return (
         <div className="h-full w-full flex flex-col">
+            {
+                DEBUG &&
+                <div className='flex justify-center items-center bg-[#bdbdbd] p-2 z-50'>
+                    <button onClick={__handleShowState} className='bg-black text-white p-1 text-xs'>Show State</button>
+                </div>
+            }
             <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
                 <div ref={hoveringElement} className='w-12 h-12'>
                     <div onClick={handleNodeExpand} title='Expand' className='group pointer-events-auto translate-x-[40px] translate-y-[0px] p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
