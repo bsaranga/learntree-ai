@@ -18,6 +18,7 @@ import { PlusIcon } from 'lucide-react'
 import { useLTStore } from '@/state/provider'
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
+import dayjs from 'dayjs'
 
 const DEBUG = true;
 
@@ -232,8 +233,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         console.log('REQUEST ABORTED...');
     });  
 
-    const [nodes, setNode] = useState<INode[]>([]);
-    const [edges, setEdge] = useState<IEdge[]>([]);
+    const [nodes, setNodes] = useState<INode[]>([]);
+    const [edges, setEdges] = useState<IEdge[]>([]);
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
@@ -286,6 +287,49 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
+    function saveGraphChunk(cmap_id: string) {
+        // map before saving, we don't want to save full fledged nodes
+        // in source and target
+        const mappedEdges = tempEdges.current.map((edge) => {
+            return {
+                id: edge.id,
+                source: edge.source.id, 
+                target: edge.target.id,
+            }
+        });
+        
+        const graphDTO: GraphDTO = {
+            chunk_id: chunkIdBuffer.current,
+            cmap_id: cmap_id,
+            graph_data: JSON.stringify({
+                nodes: tempNodes.current,
+                edges: mappedEdges
+            }),
+            timestamp: new Date().toISOString()
+        };
+
+        neoFetchClient('/graph', {
+            method: 'POST',
+            body: JSON.stringify(graphDTO),
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        }).then((response) => {
+            response.json().then(data => {
+                console.log(data);
+            });
+        }).catch(error => console.error(error))
+        .finally(() => {
+            // clear
+            tempNodes.current = [];
+            tempEdges.current = [];
+        });
+    };
+
+    function updateGraphChunk(chunk_id: string) {
+
+    }
+
     // Data loader
     useEffect(() => {
         const metadata = cmapMetadata;
@@ -317,7 +361,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     
                                     const currentNode: INode = createNewNode(payload);
                 
-                                    setNode(nodes => {
+                                    setNodes(nodes => {
                                         if (type == 'root_concept') {
                                             currentRoot.current = createNewNode(payload, 'root');
                                             tempNodes.current = [...nodes, currentRoot.current];
@@ -335,7 +379,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         }
                                     });
                 
-                                    setEdge(edges => {
+                                    setEdges(edges => {
                                         if (type == 'related_concepts') {
                                             const newEdge: IEdge = {
                                                 id: uuidv4(),
@@ -361,38 +405,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         if (Object.hasOwn(data, 'initialized') && data['initialized']) {
                                             
                                             setInitialized(true);
-
-                                            // map before saving, we don't want to save full fledged nodes
-                                            // in source and target
-                                            const mappedEdges = tempEdges.current.map((edge) => {
-                                                return {
-                                                    id: edge.id,
-                                                    source: edge.source.id, 
-                                                    target: edge.target.id,
-                                                }
-                                            });
-                                            
-                                            const graphDTO: GraphDTO = {
-                                                chunk_id: chunkIdBuffer.current,
-                                                cmap_id: metadata.id,
-                                                graph_data: JSON.stringify({
-                                                    nodes: tempNodes.current,
-                                                    edges: mappedEdges
-                                                }),
-                                                timestamp: new Date().toISOString()
-                                            };
-
-                                            neoFetchClient('/graph', {
-                                                method: 'POST',
-                                                body: JSON.stringify(graphDTO),
-                                                headers: {
-                                                    'Content-Type': 'application/json'
-                                                }
-                                            }).then((response) => {
-                                                response.json().then(data => {
-                                                    console.log(data);
-                                                });
-                                            }).catch(error => console.error(error));
+                                            saveGraphChunk(metadata.id);
                                         }
                                     });
                                 }).catch(error => console.error(error));
@@ -420,17 +433,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             neoFetchClient(`/graph/${cmapId.current}`).then((response) => {
                 response.json().then(data => {
                     setActiveTopic(data[0].nodes[0].name);
+                    const newNodes: INode[] = [];
+                    const newEdges: IEdge[] = [];
                     data.forEach((chunk: any) => {
-                        const edges = chunk.edges.map((edge: any) => {
-                            return {
-                                id: edge.id,
-                                source: edge.source,
-                                target: edge.target,
-                            }
-                        });
-                        setNode(chunk.nodes);
-                        setEdge(edges)
-                    })
+                        newNodes.push(...chunk.nodes);
+                        newEdges.push(...chunk.edges);
+                    });
+                    
+                    setNodes(newNodes);
+                    setEdges(newEdges);
                 })
             });
         }
@@ -479,6 +490,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const selectedNode = useRef<any>(null)
     const hoveredNode = useRef<any>(null)
     const hoveringElement = useRef<HTMLDivElement>(null)
+    const lastSignificantTimeIndicator = useRef<any>(null);
 
     function handleNodeExpand(event: MouseEvent): void {
         event.preventDefault();
@@ -506,10 +518,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             signal: nodeExpansionRequestAbortController.signal
         }).then((response) => {
             const reader = response.body?.getReader()!;
+            
+            chunkIdBuffer.current = nanoId();
+
             nodeExpansionStreamParser(reader, (payload) => {
                 const newNode = createNewNode(payload);
                 const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
-                setNode(nodes => {
+                setNodes(nodes => {
                     if (!existingNode) {
                         const mappedNodes = nodes.map((node) => {
                             if (node.id == currentRoot.current.id) {
@@ -517,13 +532,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             }
                             return node;
                         });
-                        tempNodes.current = [...mappedNodes, newNode];
+                        tempNodes.current.push(newNode);
                         return [...mappedNodes, newNode];
                     }
                     return nodes;
                 });
 
-                setEdge(edges => {
+                setEdges(edges => {
                     if (!existingNode) {
                         const newEdge: IEdge = {
                             id: uuidv4(),
@@ -533,7 +548,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 chunk_id: chunkIdBuffer.current,
                             }
                         };
-                        tempEdges.current = [...edges, newEdge];
+                        tempEdges.current.push(newEdge);
                         return [...edges, newEdge];
                     }
 
@@ -546,14 +561,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }
                     };
 
-                    tempEdges.current = [...edges, newEdge];
+                    tempEdges.current.push(newEdge);
                     return [...edges, newEdge]
                 });
             });
 
             reader.closed.then(() => {
-                console.log(nodes.map(n => n.name));
-            })
+                saveGraphChunk(cmapMetadata.id);
+            });
         })
     }
 
@@ -590,6 +605,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name);
+                            console.log(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;

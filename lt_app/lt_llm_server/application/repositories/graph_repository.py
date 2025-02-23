@@ -24,7 +24,8 @@ class GraphRepository():
                 async with conn.cursor() as cur:
                     await cur.execute(
                         """select * from \"graph\" as g \
-                        where g.\"fk_cmap_id\" = %s""",
+                        where g.\"fk_cmap_id\" = %s \
+                        order by g.\"created_at\"""",
                         (cmap_id,)
                     )
                     res = await cur.fetchall()
@@ -59,3 +60,24 @@ class GraphRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while saving graph chunk") from e
+
+    async def update_graph_chunk(self, graph_chunk: Graph) -> None:
+        """Updates graph chunk"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """update \"graph\" \
+                        set \"graph_data\" = %s, \
+                        \"updated_at\" = %s \
+                        where \"chunk_id\" = %s""",
+                        (
+                            Jsonb(graph_chunk.graph_data),
+                            graph_chunk.updated_at,
+                            graph_chunk.chunk_id
+                        )
+                    )
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while updating graph chunk") from e
