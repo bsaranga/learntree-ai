@@ -1,6 +1,7 @@
 'use client'
 
-import { hash } from 'ohash'
+// @ts-expect-error This is a javascript library without a typescript definition file
+import hashes from 'jshashes'
 import chroma from 'chroma-js'
 import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
@@ -19,7 +20,8 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { randomPointOnCircle } from '@/helpers/graphUtils'
 
-const DEBUG = false;
+const DEBUG = true;
+const sha256 = new hashes.SHA256;
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -252,6 +254,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     // the root changes during each node expansion
     const currentRoot = useRef<any>({});
 
+    const nodeIds = useRef<string[]>([]);
     const tempNodes = useRef<INode[]>([]);
     const tempEdges = useRef<IEdge[]>([]);
     const chunkIdBuffer = useRef<string>('');
@@ -268,10 +271,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Graph Creation Utils
     function createNewNode(name: string, type: 'root' | 'related' = 'related'):INode {
-        
+
         if (type == 'root') {
             return {
-                id: hash(name.replace(" ", "").toLowerCase()),
+                id: sha256.hex(name.replace(" ", "").toLowerCase()),
                 name: name,
                 data: {
                     chunk_id: chunkIdBuffer.current,
@@ -286,7 +289,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         if (selectedNode.current) {
             const [insX, insY] = randomPointOnCircle(selectedNode.current.x, selectedNode.current.y, 5);
             return {
-                id: hash(name.replace(" ", "").toLowerCase()),
+                id: sha256.hex(name.replace(" ", "").toLowerCase()),
                 name: name,
                 data: {
                     chunk_id: chunkIdBuffer.current,
@@ -300,7 +303,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         return {
-            id: hash(name.replace(" ", "").toLowerCase()),
+            id: sha256.hex(name.replace(" ", "").toLowerCase()),
             name: name,
             data: {
                 chunk_id: chunkIdBuffer.current,
@@ -434,7 +437,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     setEdges(edges => {
                                         if (type == 'related_concepts') {
                                             const newEdge: IEdge = {
-                                                id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
+                                                id: sha256.hex(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
                                                 source: currentRoot.current.id as string,
                                                 target: currentNode.id as string,
                                                 data: {
@@ -503,6 +506,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     
                     setNodes(newNodes);
                     setEdges(newEdges);
+                    nodeIds.current = [...data.graph_data.nodes.map((node) => node.id)]
                 })
             }).catch(err => console.error(err));
         }
@@ -606,7 +610,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         setEdges(edges => {
                             if (!existingNode) {
                                 const newEdge: IEdge = {
-                                    id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${newNode.name.replace(" ", "").toLowerCase()}`),
+                                    id: sha256.hex(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${newNode.name.replace(" ", "").toLowerCase()}`),
                                     source: currentRoot.current.id as string,
                                     target: newNode.id as string,
                                     data: {
@@ -619,7 +623,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             }
         
                             const newEdge: IEdge = {
-                                id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${existingNode.name.replace(" ", "").toLowerCase()}`),
+                                id: sha256.hex(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${existingNode.name.replace(" ", "").toLowerCase()}`),
                                 source: currentRoot.current.id as string,
                                 target: existingNode.id as string,
                                 data: {
