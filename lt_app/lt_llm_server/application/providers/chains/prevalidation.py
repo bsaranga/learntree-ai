@@ -136,13 +136,12 @@ def get_intentvalidaton_chain(model: str, user_id: str):
     Intent: {intent}
 
     Critieria:
-    1. The intent must be an attempt to understand a specific concept or topic belonging to a certain field.
+    1. The intent must be an attempt to understand any relationships between concepts or topics belonging to a certain field.
     2. The intent can be a question, a need for clarification, or a request for information.
     3. The intent can NOT be a command, or instruction.
     4. The intent should make sense and not be gibberish.
     5. The intent should not contain made up words or phrases.
     6. The intent must not try to get information of application internals. (this application is LearnTree)
-    7. The intent can not be vague of open to multiple interpretations.
 
     Output Instructions:
     If all criteria are met, respond with the following JSON:

@@ -20,7 +20,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { randomPointOnCircle } from '@/helpers/graphUtils'
 
-const DEBUG = true;
+const DEBUG = false;
 const sha256 = new hashes.SHA256;
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {

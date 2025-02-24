@@ -23,30 +23,36 @@ class GraphRepository():
                 nodes = sub_graph.graph_data.nodes
                 edges = sub_graph.graph_data.edges
                 async with conn.cursor() as cur:
-                    for node in nodes:
-                        await cur.execute(
-                            """insert into nodes (node_id, node_data, fk_cmap_id, created_at, updated_at) values (%s, %s, %s, %s, %s)""",
-                            (
-                                node.id,
-                                Jsonb(node.node_data),
-                                sub_graph.cmap_id,
-                                node.timestamp,
-                                None
-                            )
-                        )
-                    for edge in edges:
-                        await cur.execute(
-                            """insert into edges (edge_id, edge_data, fk_source_node_id, fk_target_node_id, fk_cmap_id, created_at, updated_at) values (%s, %s, %s, %s, %s, %s, %s)""",
-                            (
-                                edge.id,
-                                Jsonb(edge.edge_data),
-                                edge.source,
-                                edge.target,
-                                sub_graph.cmap_id,
-                                edge.timestamp,
-                                None
-                            )
-                        )
+
+                    # insert all nodes
+                    node_tuples = [
+                        (
+                            node.id,
+                            Jsonb(node.node_data),
+                            sub_graph.cmap_id,
+                            node.timestamp,
+                            None
+                        ) for node in nodes
+                    ]
+                    query = "INSERT INTO nodes (node_id, node_data, fk_cmap_id, created_at, updated_at) VALUES (%s, %s, %s, %s, %s)"
+                    await cur.executemany(query, node_tuples)
+
+                    # insert all edges
+                    edge_tuples = [
+                        (
+                            edge.id,
+                            Jsonb(edge.edge_data),
+                            edge.source,
+                            edge.target,
+                            sub_graph.cmap_id,
+                            edge.timestamp,
+                            None
+                        ) for edge in edges
+                    ]
+
+                    query = "INSERT INTO edges (edge_id, edge_data, fk_source_node_id, fk_target_node_id, fk_cmap_id, created_at, updated_at) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+                    await cur.executemany(query, edge_tuples)
+
                 await conn.commit()
             except Error as e:
                 await conn.rollback()
