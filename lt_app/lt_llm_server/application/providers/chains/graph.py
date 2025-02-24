@@ -55,7 +55,9 @@ def expand_given_node(model: str, user_id: str):
     You're an expert of {field_of_study} in the context of {cmap_name}, and you're tasked with expanding the concept of "{node_name}" to \
     several sub-concepts.
     
-    By `expansion`, we mean that you need to list EXACTLY {num} sub-concepts that are closely related to "{node_name}" \
+    By `expansion`, we mean that you need to list sub-concepts that are closely related to "{node_name}" \
+        
+    Feel free to list 1 to 7 sub-concepts ensuring relevance.
     
     Return the concepts in the following custom format:
     sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...

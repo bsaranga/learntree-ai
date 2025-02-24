@@ -13,10 +13,11 @@ import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { nanoId } from '../lib/utils'
 import { PlusIcon } from 'lucide-react'
-import { useLTStore } from '@/state/provider'
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
+import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
+import { randomPointOnCircle } from '@/helpers/graphUtils'
 
 const DEBUG = false;
 
@@ -236,7 +237,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
-    const { setActiveTopic } = useLTStore((state) => state);
+    function setActiveTopic(topic: string, node?: any) {
+        if (node) {
+            const {x, y} = node;
+            graphRef.current.zoom(2, 1000);
+            graphRef.current.centerAt(x, y, 1000);
+        }
+        publishEvent(createCustomEvent('setActiveTopic', topic));
+    }
 
     const cmapId = useRef<string>(cmapMetadata.id);
     const graphRef = useRef<any>(null);
@@ -260,6 +268,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Graph Creation Utils
     function createNewNode(name: string, type: 'root' | 'related' = 'related'):INode {
+        
         if (type == 'root') {
             return {
                 id: hash(name.replace(" ", "").toLowerCase()),
@@ -273,6 +282,23 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 }
             }
         }
+
+        if (selectedNode.current) {
+            const [insX, insY] = randomPointOnCircle(selectedNode.current.x, selectedNode.current.y, 5);
+            return {
+                id: hash(name.replace(" ", "").toLowerCase()),
+                name: name,
+                data: {
+                    chunk_id: chunkIdBuffer.current,
+                    incoming: 1,
+                    outgoing: 0,
+                    timestamp: new Date().toISOString()
+                },
+                x: insX,
+                y: insY
+            }
+        }
+
         return {
             id: hash(name.replace(" ", "").toLowerCase()),
             name: name,
@@ -283,6 +309,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 timestamp: new Date().toISOString()
             }
         }
+        
     }
 
     function saveGraphChunk(cmap_id: string) {
@@ -351,6 +378,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             });
         }).catch(error => console.error(error));
     }
+
+    // Event Listener
+    
 
     // Data loader
     useEffect(() => {
@@ -474,7 +504,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     setNodes(newNodes);
                     setEdges(newEdges);
                 })
-            });
+            }).catch(err => console.error(err));
         }
     }, [initialized, nodes, edges])
 
@@ -482,7 +512,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     useEffect(() => {
         if (initialized) {
             if (graphRef.current != null) {
-                graphRef.current.d3Force('charge').strength(-150);
+                graphRef.current.d3Force('charge').strength(-100);
                 graphRef.current.d3Force('link').distance((l: any) => {
                     const len = 10;
                     const scaling_factor = 0.26;
@@ -493,7 +523,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 });
             }
         }
-    }, [nodes, edges, initialized])
+    }, [initialized, nodes, edges])
 
     // Resize Observer
     useEffect(() => {
@@ -621,6 +651,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function __handleShowState() {
         console.log(nodes);
         console.log(edges);
+        console.log(graphRef.current);
     }
 
     return (
@@ -650,7 +681,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
-                            //setActiveTopic(node.name);
+                            setActiveTopic(node.name, node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;

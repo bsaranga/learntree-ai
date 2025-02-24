@@ -1,9 +1,21 @@
 'use client'
 import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
-import { useLTStore } from "@/state/provider";
+import { subscribe } from "@/events/PubSub";
+import { useEffect, useState } from "react";
 
 export default function InfoPanel() {
-    const { activeTopic } = useLTStore(state => state);
+    const [activeTopic, setActiveTopic] = useState<string | null>(null);
+
+    useEffect(() => {
+        const subscriber = subscribe('setActiveTopic', (event: CustomEvent<string>) => {
+            setActiveTopic(event.detail);
+        });
+        
+        return () => {
+            console.log('InfoPanel unmounted');
+            subscriber.unsubscribe();
+        }
+    }, []);
 
     return <div className="h-full flex flex-col">
         <div className="flex pl-4 pt-2 pr-2 pb-2">
