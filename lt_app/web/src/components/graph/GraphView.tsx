@@ -18,7 +18,7 @@ import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 
-const DEBUG = true;
+const DEBUG = false;
 
 function markCmapAsInitialized(cmapId: string): Promise<Response> {
     return neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
@@ -312,6 +312,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
 
+        console.log(subGraphDTO);
+
         neoFetchClient('/graph', {
             method: 'POST',
             body: JSON.stringify(subGraphDTO),
@@ -333,7 +335,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function updateNodes(nodes: INode[]) {
         const mappedNodes: Node[] = nodes.map((node: INode) => ({
             id: node.id,
-            node_data: JSON.stringify(node.data),
+            node_data: JSON.stringify({name: node.name, ...node.data}),
             timestamp: node.data['timestamp']
         }));
 
@@ -523,7 +525,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExpand(event: MouseEvent): void {
         event.preventDefault();
-        
+        console.log(selectedNode.current)
         // we need to keep track of the current root node
         currentRoot.current = selectedNode.current;
 
@@ -537,73 +539,83 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             num_sub_concepts: 5,
         }
 
-        neoFetchClient('/graph/node/expand', {
-            method: 'POST',
-            body: JSON.stringify(expandNodePayload),
-            headers: {
-                'Content-Type': 'application/json',
-                'GenAIModel': GenAIModel.GPT4o
-            },
-            signal: nodeExpansionRequestAbortController.signal
-        }).then((response) => {
-            const reader = response.body?.getReader()!;
-            
-            chunkIdBuffer.current = nanoId();
-
-            nodeExpansionStreamParser(reader, (payload) => {
-                const newNode = createNewNode(payload);
-                const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
-                setNodes(nodes => {
-                    if (!existingNode) {
-                        const mappedNodes = nodes.map((node) => {
-                            if (node.id == currentRoot.current.id) {
-                                node.data.outgoing += 1;
-                                node.data.timestamp = new Date().toISOString();
-                                currentRoot.current = node;
+        try {
+            neoFetchClient('/graph/node/expand', {
+                method: 'POST',
+                body: JSON.stringify(expandNodePayload),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'GenAIModel': GenAIModel.GPT4o
+                },
+                signal: nodeExpansionRequestAbortController.signal
+            }).then((response) => {
+                try {
+                    const reader = response.body?.getReader()!;
+                
+                    chunkIdBuffer.current = nanoId();
+        
+                    nodeExpansionStreamParser(reader, (payload) => {
+                        const newNode = createNewNode(payload);
+                        const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
+                        setNodes(nodes => {
+                            if (!existingNode) {
+                                const mappedNodes = nodes.map((node) => {
+                                    if (node.id == currentRoot.current.id) {
+                                        node.data.outgoing += 1;
+                                        node.data.timestamp = new Date().toISOString();
+                                        currentRoot.current = node;
+                                    }
+                                    return node;
+                                });
+                                tempNodes.current.push(newNode);
+                                return [...mappedNodes, newNode];
                             }
-                            return node;
+                            return nodes;
                         });
-                        tempNodes.current.push(newNode);
-                        return [...mappedNodes, newNode];
-                    }
-                    return nodes;
-                });
-
-                setEdges(edges => {
-                    if (!existingNode) {
-                        const newEdge: IEdge = {
-                            id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${newNode.name.replace(" ", "").toLowerCase()}`),
-                            source: currentRoot.current.id as string,
-                            target: newNode.id as string,
-                            data: {
-                                chunk_id: chunkIdBuffer.current,
-                                timestamp: new Date().toISOString()
+        
+                        setEdges(edges => {
+                            if (!existingNode) {
+                                const newEdge: IEdge = {
+                                    id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${newNode.name.replace(" ", "").toLowerCase()}`),
+                                    source: currentRoot.current.id as string,
+                                    target: newNode.id as string,
+                                    data: {
+                                        chunk_id: chunkIdBuffer.current,
+                                        timestamp: new Date().toISOString()
+                                    }
+                                };
+                                tempEdges.current.push(newEdge);
+                                return [...edges, newEdge];
                             }
-                        };
-                        tempEdges.current.push(newEdge);
-                        return [...edges, newEdge];
-                    }
-
-                    const newEdge: IEdge = {
-                        id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${existingNode.name.replace(" ", "").toLowerCase()}`),
-                        source: currentRoot.current.id as string,
-                        target: existingNode.id as string,
-                        data: {
-                            chunk_id: chunkIdBuffer.current,
-                            timestamp: new Date().toISOString()
-                        }
-                    };
-
-                    tempEdges.current.push(newEdge);
-                    return [...edges, newEdge]
-                });
+        
+                            const newEdge: IEdge = {
+                                id: hash(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${existingNode.name.replace(" ", "").toLowerCase()}`),
+                                source: currentRoot.current.id as string,
+                                target: existingNode.id as string,
+                                data: {
+                                    chunk_id: chunkIdBuffer.current,
+                                    timestamp: new Date().toISOString()
+                                }
+                            };
+        
+                            tempEdges.current.push(newEdge);
+                            return [...edges, newEdge]
+                        });
+                    });
+        
+                    reader.closed.then(() => {
+                        saveGraphChunk(cmapMetadata.id);
+                        updateNodes([currentRoot.current]);
+                    });
+                } catch (error) {
+                    console.error(error);
+                    nodeExpansionRequestAbortController.abort('An error occurred while expanding node');        
+                }
             });
-
-            reader.closed.then(() => {
-                saveGraphChunk(cmapMetadata.id);
-                updateNodes([currentRoot.current]);
-            });
-        })
+        } catch (error) {
+            console.error(error);
+            nodeExpansionRequestAbortController.abort('An error occurred while expanding node');
+        }
     }
 
     function __handleShowState() {
@@ -638,8 +650,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
-                            setActiveTopic(node.name);
-                            console.log(node);
+                            //setActiveTopic(node.name);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -647,7 +658,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onBackgroundClick={() => {
                             selectedNode.current = null;
                             hoveredNode.current = null;
-                            nodeExpansionRequestAbortController.abort('Node expansion request aborted');
                         }}
                         autoPauseRedraw={false}
                         d3VelocityDecay={0.44}
