@@ -12,13 +12,13 @@ import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
-import { nanoId } from '../lib/utils'
-import { PlusIcon } from 'lucide-react'
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
-import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
+import { createCustomEvent, publishEvent } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
+import GraphOverlay from './GraphOverlay'
+import { setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -248,7 +248,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             graphRef.current.zoom(2, 1000);
             graphRef.current.centerAt(x, y, 1000);
         }
-        publishEvent(createCustomEvent('setActiveTopic', topic));
+        publishEvent(createCustomEvent(setActiveTopicEvent, topic));
+    }
+
+    function setGraphBusy(busy: boolean) {
+        publishEvent(createCustomEvent(setGraphBusyEvent, busy));
     }
 
     const cmapId = useRef<string>(cmapMetadata.id);
@@ -555,7 +559,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
-        console.log(selectedNode.current)
+        setGraphBusy(true);
         // we need to keep track of the current root node
         currentRoot.current = selectedNode.current;
 
@@ -632,19 +636,27 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             tempEdges.current.push(newEdge);
                             return [...edges, newEdge];
                         }
-    
+                        
+                        const reverseEdgeId = sha256.hex(`${existingNode.name.replace(" ", "").toLowerCase()}->${currentRoot.current.name.replace(" ", "").toLowerCase()}`);
+                        
+                        if (edges.some(edge => edge.id === reverseEdgeId)) {
+                            console.log(`edge between ${existingNode.name} and ${currentRoot.current.name} already exists`);
+                            return edges;
+                        }
+                        
                         const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
-    
                         tempEdges.current.push(newEdge);
                         return [...edges, newEdge]
                     });
                 });
-
+                
             } else {
                 throw new Error("No stream reader");
             }
+            setGraphBusy(false);
         } catch (error) {
             console.error(error);
+            setGraphBusy(false);
             nodeExpansionRequestAbortController.abort('An error occurred while expanding node');
         }
     }
@@ -663,13 +675,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     <button onClick={__handleShowState} className='bg-black text-white p-1 text-xs'>Show State</button>
                 </div>
             }
-            <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
-                <div ref={hoveringElement} className='w-12 h-12'>
-                    <div onClick={handleNodeExpand} title='Expand' className='group pointer-events-auto translate-x-[40px] translate-y-[0px] p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
-                        <PlusIcon className='text-white' size={18} />
-                    </div>
-                </div>
-            </div>
+            <GraphOverlay dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
             <div id="graph_container" className="bg-[#ffffff] h-full">
                 {

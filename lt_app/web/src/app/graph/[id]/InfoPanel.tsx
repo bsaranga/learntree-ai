@@ -1,5 +1,6 @@
 'use client'
 import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
+import { setActiveTopicEvent } from "@/events/customEvents";
 import { subscribe } from "@/events/PubSub";
 import { useEffect, useState } from "react";
 
@@ -7,7 +8,7 @@ export default function InfoPanel() {
     const [activeTopic, setActiveTopic] = useState<string | null>(null);
 
     useEffect(() => {
-        const subscriber = subscribe('setActiveTopic', (event: CustomEvent<string>) => {
+        const subscriber = subscribe(setActiveTopicEvent, (event: CustomEvent<string>) => {
             setActiveTopic(event.detail);
         });
         
