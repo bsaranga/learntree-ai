@@ -15,7 +15,7 @@ import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
-import { createCustomEvent, publishEvent } from '@/events/PubSub'
+import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
 import { setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
@@ -257,6 +257,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const cmapId = useRef<string>(cmapMetadata.id);
     const graphRef = useRef<any>(null);
+    const graphContainerRef = useRef<HTMLDivElement>(null);
     
     // the root changes during each node expansion
     const currentRoot = useRef<any>({});
@@ -393,8 +394,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         console.log(response);
     }
 
-    // Event Listener
-    
+    // Event Subscribers
+    useEffect(() => {
+        const subscriber = subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
+            if (event.detail) {
+                graphContainerRef.current?.classList.add('pointer-events-none');
+            } else {
+                graphContainerRef.current?.classList.remove('pointer-events-none');
+            }
+        });
+
+        return () => {
+            subscriber.unsubscribe();
+        }
+    }, [])
 
     // Data loader
     useEffect(() => {
@@ -662,9 +675,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     function __handleShowState() {
-        console.log(nodes);
-        console.log(edges);
-        console.log(graphRef.current);
+        //
     }
 
     return (
@@ -677,7 +688,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
             <GraphOverlay dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            <div id="graph_container" className="bg-[#ffffff] h-full">
+            <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?
                     <ForceGraph2D
