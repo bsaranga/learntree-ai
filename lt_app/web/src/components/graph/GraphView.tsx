@@ -164,8 +164,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             // Circle
             const bgCircle = new Path2D();
             const circle = new Path2D();
-            const averageConnectionSize = (node.data.outgoing + node.data.incoming) / 2;
-            const radius = (defaultRadius + 16*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+            const averageConnectionSize = (Math.pow(node.data.outgoing, 2.0) + node.data.incoming) / 2;
+            const radius = (defaultRadius + 10*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
+
+            // add the radius
+            node.data['radius'] = radius;
 
             bgCircle.arc(
                 node.x as number,
@@ -407,7 +410,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 const reader = initResponse.body?.getReader();
                 if (reader) {
 
-                    cmapInitializationStreamParser(reader, (payload, type) => {
+                    reader.closed.then(async () => {
+                        const response = await (await markCmapAsInitialized(metadata.id)).json();
+                        if (Object.hasOwn(response, 'initialized') && response['initialized']) {
+                            setInitialized(true);
+                            await saveGraphChunk(metadata.id);
+                        }
+                    });
+
+                    await cmapInitializationStreamParser(reader, (payload, type) => {
                         
                         if (payload) {
                             if (type == 'root_concept') {
@@ -451,14 +462,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     return [...edges]
                                 };
                             });
-                        }
-                    });
-
-                    reader.closed.then(async () => {
-                        const response = await (await markCmapAsInitialized(metadata.id)).json();
-                        if (Object.hasOwn(response, 'initialized') && response['initialized']) {
-                            setInitialized(true);
-                            await saveGraphChunk(metadata.id);
                         }
                     });
                 } else {
@@ -512,7 +515,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             if (graphRef.current != null) {
                 graphRef.current.d3Force('charge').strength(-100);
                 graphRef.current.d3Force('link').distance((l: any) => {
-                    const len = 10;
+                    const len = l.source.data.radius + 10;
                     const scaling_factor = 0.26;
                     const power = 1.75;
                     const min_text_len = 12;
@@ -581,6 +584,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
             if (reader) {
 
+                reader.closed.then(async () => {
+                    await updateNodes([currentRoot.current]);
+                    await saveGraphChunk(cmapMetadata.id);
+                });
+
                 await nodeExpansionStreamParser(reader, (payload) => {
                     const newNode = createNewNode(payload);
                     const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
@@ -612,11 +620,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         tempEdges.current.push(newEdge);
                         return [...edges, newEdge]
                     });
-                });
-
-                reader.closed.then(async () => {
-                    await updateNodes([currentRoot.current]);
-                    await saveGraphChunk(cmapMetadata.id);
                 });
 
             } else {
