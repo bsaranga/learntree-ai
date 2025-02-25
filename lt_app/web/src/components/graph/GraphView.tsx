@@ -18,7 +18,7 @@ import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
-import { randomPointOnCircle } from '@/helpers/graphUtils'
+import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -591,7 +591,25 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                 await nodeExpansionStreamParser(reader, (payload) => {
                     const newNode = createNewNode(payload);
-                    const existingNode = nodes.filter((node) => node.id == newNode.id)[0];
+                    let existingNode = nodes.filter((node) => node.id == newNode.id)[0];
+
+                    if (!existingNode) {
+                        const similarNodes = nodes.filter((node) => {
+                            if (levenshteinSimilarity(node.name, payload) > 0.83) {
+                                return node;
+                            }
+                        });
+    
+                        if (similarNodes.length == 1) {
+                            existingNode = similarNodes[0];
+                            console.log('%cSIMILAR NODES FOUND', 'color: red');
+                            console.log(similarNodes);
+                        } else if (similarNodes.length > 1) {
+                            console.log('%cMORE THAN 1 SIMILAR NODES FOUND', 'color: red');
+                            console.log(similarNodes);
+                        }
+                    }
+
                     setNodes(nodes => {
                         if (!existingNode) {
                             const mappedNodes = nodes.map((node) => {
