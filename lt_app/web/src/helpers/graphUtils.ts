@@ -99,6 +99,11 @@ function levenshteinDistance(a: string, b: string): number {
 	return dd;
 }
 
+function levenshteinSimilarity(str1: string, str2: string): number {
+    const distance = levenshteinDistance(str1, str2)
+    return 1 - distance / Math.max(str1.length, str2.length)
+}
+
 function randomPointOnCircle(x: number, y: number, r: number) {
     // Generate a random angle in radians
     const theta = Math.random() * 2 * Math.PI;
@@ -114,4 +119,4 @@ function randomPointOnCircle(x: number, y: number, r: number) {
     return [randomPointX, randomPointY];
 }
 
-export { levenshteinDistance, randomPointOnCircle };
+export { levenshteinDistance, levenshteinSimilarity, randomPointOnCircle };
