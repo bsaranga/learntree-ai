@@ -257,7 +257,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const nodeIds = useRef<string[]>([]);
     const tempNodes = useRef<INode[]>([]);
     const tempEdges = useRef<IEdge[]>([]);
-    const chunkIdBuffer = useRef<string>('');
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -272,12 +271,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     // Graph Creation Utils
     function createNewNode(name: string, type: 'root' | 'related' = 'related'):INode {
 
+        const node_id = sha256.hex(name.replace(" ", "").toLowerCase());
+
         if (type == 'root') {
             return {
-                id: sha256.hex(name.replace(" ", "").toLowerCase()),
+                id: node_id,
                 name: name,
                 data: {
-                    chunk_id: chunkIdBuffer.current,
                     incoming: 0,
                     outgoing: 0,
                     is_root: true,
@@ -289,10 +289,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         if (selectedNode.current) {
             const [insX, insY] = randomPointOnCircle(selectedNode.current.x, selectedNode.current.y, 5);
             return {
-                id: sha256.hex(name.replace(" ", "").toLowerCase()),
+                id: node_id,
                 name: name,
                 data: {
-                    chunk_id: chunkIdBuffer.current,
                     incoming: 1,
                     outgoing: 0,
                     timestamp: new Date().toISOString()
@@ -303,16 +302,26 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         return {
-            id: sha256.hex(name.replace(" ", "").toLowerCase()),
+            id: node_id,
             name: name,
             data: {
-                chunk_id: chunkIdBuffer.current,
                 incoming: 1,
                 outgoing: 0,
                 timestamp: new Date().toISOString()
             }
         }
         
+    }
+
+    function createNewEdge(source: INode, target: INode): IEdge {
+        return {
+            id: sha256.hex(`${source.name.replace(" ", "").toLowerCase()}->${target.name.replace(" ", "").toLowerCase()}`),
+            source: source.id,
+            target: target.id,
+            data: {
+                timestamp: new Date().toISOString()
+            }
+        }
     }
 
     function saveGraphChunk(cmap_id: string) {
@@ -403,7 +412,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         
                         try {
                             const reader = response.body?.getReader()!;
-                            chunkIdBuffer.current = nanoId(); // we maintain a constant chunk id for each chunk of data
                             
                             // the callback in the below function executes in a while loop for each chunk of data
                             cmapInitializationStreamParser(reader, (payload, type) => {
@@ -441,7 +449,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                                 source: currentRoot.current.id as string,
                                                 target: currentNode.id as string,
                                                 data: {
-                                                    chunk_id: chunkIdBuffer.current,
                                                     timestamp: new Date().toISOString()
                                                 }
                                             };
@@ -585,8 +592,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }).then((response) => {
                 try {
                     const reader = response.body?.getReader()!;
-                
-                    chunkIdBuffer.current = nanoId();
         
                     nodeExpansionStreamParser(reader, (payload) => {
                         const newNode = createNewNode(payload);
@@ -609,28 +614,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         
                         setEdges(edges => {
                             if (!existingNode) {
-                                const newEdge: IEdge = {
-                                    id: sha256.hex(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${newNode.name.replace(" ", "").toLowerCase()}`),
-                                    source: currentRoot.current.id as string,
-                                    target: newNode.id as string,
-                                    data: {
-                                        chunk_id: chunkIdBuffer.current,
-                                        timestamp: new Date().toISOString()
-                                    }
-                                };
+                                const newEdge: IEdge = createNewEdge(currentRoot.current, newNode);
                                 tempEdges.current.push(newEdge);
                                 return [...edges, newEdge];
                             }
         
-                            const newEdge: IEdge = {
-                                id: sha256.hex(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${existingNode.name.replace(" ", "").toLowerCase()}`),
-                                source: currentRoot.current.id as string,
-                                target: existingNode.id as string,
-                                data: {
-                                    chunk_id: chunkIdBuffer.current,
-                                    timestamp: new Date().toISOString()
-                                }
-                            };
+                            const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
         
                             tempEdges.current.push(newEdge);
                             return [...edges, newEdge]
@@ -638,8 +627,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     });
         
                     reader.closed.then(() => {
-                        saveGraphChunk(cmapMetadata.id);
                         updateNodes([currentRoot.current]);
+                        saveGraphChunk(cmapMetadata.id);
                     });
                 } catch (error) {
                     console.error(error);
