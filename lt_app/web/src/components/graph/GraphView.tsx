@@ -343,6 +343,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     id: node.id,
                     node_data: JSON.stringify({
                         name: node.name,
+                        fx: node.fx,
+                        fy: node.fy,
+                        vx: node.vx,
+                        vy: node.vy,
+                        x: node.x,
+                        y: node.y,
                         ...node.data
                     }),
                     timestamp: node.data.timestamp
@@ -359,8 +365,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
 
-        console.log(subGraphDTO);
-
         const response = await (await neoFetchClient('/graph', {
             method: 'POST',
             body: JSON.stringify(subGraphDTO),
@@ -368,8 +372,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 'Content-Type': 'application/json'
             }
         })).json();
-
-        console.log(response);
 
         // clear
         tempNodes.current = [];
@@ -379,7 +381,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     async function updateNodes(nodes: INode[]) {
         const mappedNodes: Node[] = nodes.map((node: INode) => ({
             id: node.id,
-            node_data: JSON.stringify({name: node.name, ...node.data}),
+            node_data: JSON.stringify({
+                name: node.name,
+                fx: node.fx,
+                fy: node.fy,
+                vx: node.vx,
+                vy: node.vy,
+                x: node.x,
+                y: node.y,
+                ...node.data
+            }),
             timestamp: node.data['timestamp']
         }));
 
@@ -505,7 +516,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             const newNodes: INode[] = response.graph_data.nodes.map((node: Node) => ({
                 id: node.id,
                 name: JSON.parse(node.node_data)['name'],
-                data: JSON.parse(node.node_data)
+                data: JSON.parse(node.node_data),
+                fx: JSON.parse(node.node_data)['fx'],
+                fy: JSON.parse(node.node_data)['fy'],
+                vx: JSON.parse(node.node_data)['vx'],
+                vy: JSON.parse(node.node_data)['vy'],
+                x: JSON.parse(node.node_data)['x'],
+                y: JSON.parse(node.node_data)['y']
             }));
 
             const newEdges: IEdge[] = response.graph_data.edges.map((edge: any) => ({
@@ -700,6 +717,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name, node);
+                            console.log(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
