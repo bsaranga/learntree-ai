@@ -48,9 +48,10 @@ async def get_web_grounding_context(query):
             'favicon': result['profile']['img'],
         }
 
-        contexts.append({
-            'content': ' '.join(result['extra_snippets']),
-            'citation_id': i
-        })
+        if 'extra_snippets' in result:
+            contexts.append({
+                'content': ' '.join(result['extra_snippets']),
+                'citation_id': i
+            })
 
     return (contexts, citation_map)
