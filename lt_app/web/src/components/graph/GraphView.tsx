@@ -265,6 +265,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const nodeIds = useRef<string[]>([]);
     const tempNodes = useRef<INode[]>([]);
     const tempEdges = useRef<IEdge[]>([]);
+    const tempAuxNodes = useRef<INode[]>([]);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -403,6 +404,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         })).json();
 
         console.log(response);
+        tempAuxNodes.current = [];
     }
 
     // Event Subscribers
@@ -619,7 +621,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             if (reader) {
 
                 reader.closed.then(async () => {
-                    await updateNodes([currentRoot.current]);
+                    await updateNodes([...tempAuxNodes.current]);
                     await saveGraphChunk(cmapMetadata.id);
                 });
 
@@ -651,6 +653,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     node.data.outgoing += 1;
                                     node.data.timestamp = new Date().toISOString();
                                     currentRoot.current = node;
+                                    tempAuxNodes.current.push(currentRoot.current);
                                 }
                                 return node;
                             });
@@ -675,6 +678,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }
                         
                         const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
+                        
+                        // update target node
+                        existingNode.data['incoming'] += 1;
+                        existingNode.data.timestamp = new Date().toISOString();
+                        tempAuxNodes.current.push(existingNode);
+
+                        // update source node
+                        currentRoot.current.data['outgoing'] += 1;
+                        currentRoot.current.data.timestamp = new Date().toISOString();
+                        tempAuxNodes.current.push(currentRoot.current);
+
                         tempEdges.current.push(newEdge);
                         return [...edges, newEdge]
                     });
