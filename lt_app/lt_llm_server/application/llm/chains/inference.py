@@ -12,7 +12,7 @@ from application.factories.ai_model_factory import get_openai_gpt_model
 class ExplanationItem(TypedDict):
     """Structured explanation item from LLM"""
 
-    paraphrased_passage: Annotated[str, "A paraphrased passage of the full explanation"]
+    passage: Annotated[str, "A paraphrased passage of the full explanation"]
     citation_id: Annotated[int, "The citation id of the paraphrased passage"]
 
 class Explanation(TypedDict):
@@ -31,6 +31,8 @@ def explain_selected_topic(model: str, user_id: str):
     
     Use appropriate context from the following JSON collection:
     {context}
+    
+    Also feel free to use your own knowledge and experience to further enrich the explanation.
     """
 
     prompt = ChatPromptTemplate.from_messages([
