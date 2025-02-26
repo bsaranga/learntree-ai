@@ -47,10 +47,14 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
     console.log('REQUEST ABORTED...');
 })
 
+type NodeTypes = 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
+
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
-    function getNodeColorByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
+    function getNodeColorByType(type: NodeTypes) {
         switch (type) {
+            case 'root':
+                return '#9B8315'
             case 'leaf':
                 return '#C5B56F'
             case 'shared':
@@ -66,7 +70,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const mGetNodeColorByType = memoizeFn(getNodeColorByType);
 
-    function getNodeType(nodeData: any, id:string): 'leaf' | 'shared' | 'hub' | 'sink' | undefined {
+    function getNodeType(nodeData: any, id:string): NodeTypes {
+        
+        if (Object.hasOwn(nodeData, "is_root") && nodeData.is_root) {
+            return 'root'
+        }
+
         if (nodeData.outgoing == 0 && nodeData.incoming == 1) {
             // LEAF NODES
             return 'leaf'
@@ -100,7 +109,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     
     const mGetNodeColorByAction = memoizeFn(getNodeColorByAction);
 
-    function getFontStyleByType(type: 'leaf' | 'shared' | 'hub' | 'sink' | undefined) {
+    function getFontStyleByType(type: NodeTypes) {
         switch (type) {
             case 'leaf':
                 return '8px Arial'
