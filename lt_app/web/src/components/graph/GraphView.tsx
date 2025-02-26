@@ -54,15 +54,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function getNodeColorByType(type: NodeTypes) {
         switch (type) {
             case 'root':
-                return '#9B8315'
-            case 'leaf':
-                return '#C5B56F'
-            case 'shared':
-                return '#D18CAA'
+                return '#EF6F89'
             case 'hub':
-                return '#F59D8E'
+                return '#DF8993'
+            case 'shared':
+                return '#C98AD6'
             case 'sink':
-                return '#99CDF5'
+                return '#C195D6'
+            case 'leaf':
+                return '#9EAADA'
             default:
                 return '#715D5D'
         }
