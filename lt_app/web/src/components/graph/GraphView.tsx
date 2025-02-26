@@ -728,8 +728,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     <button onClick={__handleShowState} className='bg-black text-white p-1 text-xs'>Show State</button>
                 </div>
             }
-            <GraphOverlay dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
+            <GraphOverlay dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
             <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?
