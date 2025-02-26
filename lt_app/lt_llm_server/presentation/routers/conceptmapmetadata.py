@@ -14,9 +14,9 @@ from application.dtos.request.cmapcreate import CmapCreate
 from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
 from application.dtos.response.cmapmetadata import CmapMetadata
-from application.providers.chains.graph import create_level1_cmap
-from application.providers.chains.classifier import get_namer_chain, get_descriptor_chain
-from application.providers.chains.prevalidation import get_intentvalidaton_chain
+from application.llm.chains.graph import create_level1_cmap
+from application.llm.chains.classifier import get_namer_chain, get_descriptor_chain
+from application.llm.chains.prevalidation import get_intentvalidaton_chain
 from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.auditlog import AuditLog
