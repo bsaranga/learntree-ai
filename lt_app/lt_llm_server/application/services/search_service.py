@@ -31,3 +31,26 @@ async def search(params: dict):
     async with ClientSession(headers={"X-Subscription-Token": get_api_settings().brave_api_key}) as session:
         async with session.get(get_api_settings().brave_root, params=params) as response:
             return await response.json()
+
+async def get_web_grounding_context(query):
+    """Get the web grounding context for a given query."""
+    params = get_brave_search_params(query, 10)
+    results = await search(params)
+
+    citation_map = {}
+    contexts = []
+
+    for i, result in enumerate(results['web']['results'], start=1):
+
+        citation_map[i] = {
+            'source': result['profile']['name'],
+            'url': result['profile']['url'],
+            'favicon': result['profile']['img'],
+        }
+
+        contexts.append({
+            'content': ' '.join(result['extra_snippets']),
+            'citation_id': i
+        })
+
+    return (contexts, citation_map)
