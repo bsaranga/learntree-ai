@@ -117,6 +117,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return '10px Arial'
             case 'hub':
                 return 'bold 10px Arial'
+            case 'root':
+                return 'bold 16px Arial'
             case 'sink':
                 return '10px Arial'
             default:
@@ -740,7 +742,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name, node);
-                            console.log(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -753,6 +754,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
                         linkColor={l => '#D8D8D8'}
+                        linkWidth={1.56}
                         linkCurvature={linkCurvatureCalc}
                     />
                     : null
