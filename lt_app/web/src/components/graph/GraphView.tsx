@@ -741,6 +741,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         height={ dim.height ?? document.getElementById('graph_container')?.clientHeight }
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
+                        onZoom={z => {
+                            console.log(z.k)
+                            testRef.current.multiplyRadius(z.k);
+                        }}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name, node);

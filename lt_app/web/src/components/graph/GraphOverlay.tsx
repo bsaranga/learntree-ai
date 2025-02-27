@@ -15,7 +15,8 @@ interface GraphOverlayProps {
 
 function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
-    const [radius, setRadius] = useState(0);
+    const [radius, setRadius] = useState(1);
+    const [factor, setFactor] = useState(2);
 
     const expandIconRef = useRef<HTMLDivElement>(null);
     const explainIconRef = useRef<HTMLDivElement>(null);
@@ -23,17 +24,19 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
     useImperativeHandle(ref, () => {
         return {
             setNodeRadius(radius: number) {
-                console.log('Setting radius', radius);
                 setRadius(radius);
+            },
+            multiplyRadius(factor: number) {
+                setFactor(factor);
             }
         }
     })
 
     useLayoutEffect(() => {
         if (hoveringElementRef.current) {
-            let modRadius = radius + 10;
+            let modRadius = factor * radius + 10;
             const expandIconBB = expandIconRef.current!.getBoundingClientRect();
-            const [expX, expY] = polarToRectangular(modRadius, -Math.PI/4);
+            const [expX, expY] = polarToRectangular(modRadius, -Math.PI);
             expandIconRef.current!.style.top = `${(-expandIconBB.height / 2) + expY}px`;
             expandIconRef.current!.style.left = `${(-expandIconBB.width / 2) + expX}px`;
 
@@ -42,7 +45,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
             explainIconRef.current!.style.top = `${(-explainIconBB.height / 2) + explY}px`;
             explainIconRef.current!.style.left = `${(-explainIconBB.width / 2) + explX}px`;
         }
-    }, [hoveringElementRef, radius]);
+    }, [hoveringElementRef, radius, factor]);
 
     useEffect(() => {
         const subscriber = subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
