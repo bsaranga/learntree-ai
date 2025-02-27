@@ -119,4 +119,8 @@ function randomPointOnCircle(x: number, y: number, r: number) {
     return [randomPointX, randomPointY];
 }
 
-export { levenshteinDistance, levenshteinSimilarity, randomPointOnCircle };
+function polarToRectangular(r: number, theta: number) {
+	return [r * Math.cos(theta), r * Math.sin(theta)];
+}
+
+export { levenshteinDistance, levenshteinSimilarity, randomPointOnCircle, polarToRectangular };

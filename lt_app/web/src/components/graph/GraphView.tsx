@@ -9,7 +9,7 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
+import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
@@ -127,12 +127,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     const mGetFontStyleByType = memoizeFn(getFontStyleByType);
-
+    let updater = 0;
     function renderNodeHoverActions() {
         if (graphRef.current && selectedNode.current) {
             const screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
             if (hoveringElement.current) {
-                
+                updater += 1;
                 if (Object.hasOwn(selectedNode.current.data, "is_root") && selectedNode.current.data.is_root) {
                     hoveringElement.current.style.display = 'none';
                 } else {
@@ -600,6 +600,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const hoveredNode = useRef<any>(null)
     const hoveringElement = useRef<HTMLDivElement>(null)
 
+    const testRef = useRef<any>(null);
+
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
         setGraphBusy(true);
@@ -729,7 +731,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 </div>
             }
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            <GraphOverlay dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
+            <GraphOverlay ref={testRef} dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
             <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?
@@ -742,6 +744,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name, node);
+                            testRef.current.setNodeRadius(node['data']['radius']);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;

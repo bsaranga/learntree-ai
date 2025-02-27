@@ -1,10 +1,11 @@
 'use client'
 
-import { PlusIcon } from "lucide-react"
-import { MouseEvent, useEffect, useState } from "react"
+import { InfoIcon, PlusIcon } from "lucide-react"
+import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { subscribe } from "@/events/PubSub"
 import { setGraphBusyEvent } from "@/events/customEvents"
+import { polarToRectangular } from "@/helpers/graphUtils"
 
 interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
@@ -12,8 +13,36 @@ interface GraphOverlayProps {
     handleNodeExpand: (event: MouseEvent) => void
 }
 
-export default function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverlayProps) {
+function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
+    const [radius, setRadius] = useState(0);
+
+    const expandIconRef = useRef<HTMLDivElement>(null);
+    const explainIconRef = useRef<HTMLDivElement>(null);
+
+    useImperativeHandle(ref, () => {
+        return {
+            setNodeRadius(radius: number) {
+                console.log('Setting radius', radius);
+                setRadius(radius);
+            }
+        }
+    })
+
+    useLayoutEffect(() => {
+        if (hoveringElementRef.current) {
+            let modRadius = radius + 10;
+            const expandIconBB = expandIconRef.current!.getBoundingClientRect();
+            const [expX, expY] = polarToRectangular(modRadius, -Math.PI/4);
+            expandIconRef.current!.style.top = `${(-expandIconBB.height / 2) + expY}px`;
+            expandIconRef.current!.style.left = `${(-expandIconBB.width / 2) + expX}px`;
+
+            const explainIconBB = explainIconRef.current!.getBoundingClientRect();
+            const [explX, explY] = polarToRectangular(modRadius, -Math.PI/2);
+            explainIconRef.current!.style.top = `${(-explainIconBB.height / 2) + explY}px`;
+            explainIconRef.current!.style.left = `${(-explainIconBB.width / 2) + explX}px`;
+        }
+    }, [hoveringElementRef, radius]);
 
     useEffect(() => {
         const subscriber = subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
@@ -28,9 +57,12 @@ export default function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand
     
     return <>
         <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
-            <div ref={hoveringElementRef} className='w-12 h-12'>
-                <div onClick={handleNodeExpand} title='Expand' className='group pointer-events-auto translate-x-[40px] translate-y-[0px] p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
+            <div ref={hoveringElementRef} className='w-fit h-fit relative'>
+                <div ref={expandIconRef} onClick={handleNodeExpand} title='Expand' className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
                     <PlusIcon className='text-white' size={18} />
+                </div>
+                <div ref={explainIconRef} title="Explain" className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-blue-400 hover:bg-[#73bbe1]'>
+                    <InfoIcon className='text-white' size={18} />
                 </div>
             </div>
             {
@@ -43,3 +75,5 @@ export default function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand
         </div>
     </>
 }
+
+export default forwardRef<any, GraphOverlayProps>(GraphOverlay);

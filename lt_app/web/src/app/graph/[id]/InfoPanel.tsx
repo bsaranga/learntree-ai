@@ -18,6 +18,10 @@ export default function InfoPanel() {
         }
     }, []);
 
+    useEffect(() => {
+        console.log("LOAD ACTIVE TOPIC EXPLANATION...");
+    }, [activeTopic]);
+
     return <div className="h-full flex flex-col">
         <div className="flex pl-4 pt-2 pr-2 pb-2">
             <div className="mt-2.5">
