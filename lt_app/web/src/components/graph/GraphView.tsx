@@ -18,7 +18,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
-import { setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
+import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -242,13 +242,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
-    function setActiveTopic(topic: string, node?: any) {
-        if (node) {
-            const {x, y} = node;
-            graphRef.current.zoom(2, 1000);
-            graphRef.current.centerAt(x, y, 1000);
-        }
+    function setActiveTopic(topic: string) {
         publishEvent(createCustomEvent(setActiveTopicEvent, topic));
+    }
+
+    function zoomToNode(node: any) {
+        const {x, y} = node;
+        graphRef.current.zoom(2, 1000);
+        graphRef.current.centerAt(x, y, 1000);
     }
 
     function setGraphBusy(busy: boolean) {
@@ -589,7 +590,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const hoveredNode = useRef<any>(null)
     const hoveringElement = useRef<HTMLDivElement>(null)
 
-    const testRef = useRef<any>(null);
+    const graphOverlayRef = useRef<any>(null);
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
@@ -711,6 +712,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
+    function handleNodeExplain(event: MouseEvent) {
+        event.preventDefault();
+        publishEvent(createCustomEvent(nodeExplainEvent, null));
+    }
+
     function __handleShowState() {
         //
     }
@@ -724,7 +730,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 </div>
             }
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            <GraphOverlay ref={testRef} dim={dim} handleNodeExpand={handleNodeExpand} hoveringElementRef={hoveringElement} />
+            <GraphOverlay ref={graphOverlayRef} dim={dim} handleNodeExpand={handleNodeExpand} handleNodeExplain={handleNodeExplain} hoveringElementRef={hoveringElement} />
             <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?
@@ -735,7 +741,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onZoom={z => {
-                            testRef.current.setZoomFactor(z.k);
+                            graphOverlayRef.current.setZoomFactor(z.k);
                         }}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
@@ -745,7 +751,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 explained: false
                             }
 
-                            testRef.current.show(options);
+                            graphOverlayRef.current.show(options);
+                            zoomToNode(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -753,7 +760,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onBackgroundClick={() => {
                             selectedNode.current = null;
                             hoveredNode.current = null;
-                            testRef.current.hide();
+                            graphOverlayRef.current.hide();
                         }}
                         autoPauseRedraw={false}
                         nodeLabel={n => ""}

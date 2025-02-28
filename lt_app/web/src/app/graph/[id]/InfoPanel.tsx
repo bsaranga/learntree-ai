@@ -1,20 +1,26 @@
 'use client'
 import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
-import { setActiveTopicEvent } from "@/events/customEvents";
+import { nodeExplainEvent, setActiveTopicEvent } from "@/events/customEvents";
 import { subscribe } from "@/events/PubSub";
 import { useEffect, useState } from "react";
 
 export default function InfoPanel() {
     const [activeTopic, setActiveTopic] = useState<string | null>(null);
 
+    // subscriptions
     useEffect(() => {
-        const subscriber = subscribe(setActiveTopicEvent, (event: CustomEvent<string>) => {
+        const activeTopicSub = subscribe(setActiveTopicEvent, (event: CustomEvent<string>) => {
             setActiveTopic(event.detail);
+        });
+
+        const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<string>) => {
+            console.log('CAUGHT EXPLAIN EVENT');
         });
         
         return () => {
             console.log('InfoPanel unmounted');
-            subscriber.unsubscribe();
+            activeTopicSub.unsubscribe();
+            explainSub.unsubscribe();
         }
     }, []);
 

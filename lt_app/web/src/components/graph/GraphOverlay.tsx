@@ -1,17 +1,17 @@
 'use client'
 
 import { Eye, InfoIcon, PlusIcon } from "lucide-react"
-import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useInsertionEffect, useLayoutEffect, useRef, useState } from "react"
+import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { subscribe } from "@/events/PubSub"
 import { setGraphBusyEvent } from "@/events/customEvents"
-import { polarToRectangular } from "@/helpers/graphUtils"
 import { AnimatePresence, motion } from "motion/react"
 
 interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
     hoveringElementRef: React.RefObject<HTMLDivElement>
-    handleNodeExpand: (event: MouseEvent) => void
+    handleNodeExpand: (event: MouseEvent) => void,
+    handleNodeExplain: (event: MouseEvent) => void
 }
 
 export interface ShowHideOptions {
@@ -20,7 +20,7 @@ export interface ShowHideOptions {
 }
 
 const DEBUG = false;
-function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverlayProps, ref: any) {
+function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExplain }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
     const [zoomFactor, __setZoomFactor] = useState(2);
     const [visible, setVisible] = useState(false);
@@ -82,7 +82,8 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
                                 transition={{delay: !expanded ? 0.05 : 0}} 
                                 initial={{opacity: 0}} 
                                 animate={{opacity: 1, translateX: "56px"}} 
-                                exit={{opacity: 0, translateX: "-30px"}} 
+                                exit={{opacity: 0, translateX: "-30px"}}
+                                onClick={handleNodeExplain} 
                                 title="Explain" className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
                                     <Eye className='text-white' size={18} />
                                     <span>Explain</span>
