@@ -9,7 +9,7 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
+import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
@@ -17,7 +17,7 @@ import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
-import GraphOverlay from './GraphOverlay'
+import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 
 const DEBUG = false;
@@ -133,7 +133,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             if (hoveringElement.current) {
                 const clientRect = hoveringElement.current.getBoundingClientRect();
                 hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
-                testRef.current.setNodeRadius(selectedNode.current['data']['radius']);
             }
         }
     }
@@ -653,8 +652,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         if (!existingNode) {
                             const mappedNodes = nodes.map((node) => {
                                 if (node.id == currentRoot.current.id) {
+                                    // in-memory changes
                                     node.data.outgoing += 1;
                                     node.data.timestamp = new Date().toISOString();
+                                    node.data['expanded'] = true;
+
+                                    // persist changes
                                     currentRoot.current = node;
                                     tempAuxNodes.current.push(currentRoot.current);
                                 }
@@ -732,12 +735,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onZoom={z => {
-                            testRef.current.multiplyRadius(z.k);
+                            testRef.current.setZoomFactor(z.k);
                         }}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
-                            setActiveTopic(node.name, node);
-                            testRef.current.show();
+                            
+                            const options: ShowHideOptions = {
+                                expanded: node.data?.expanded ?? false,
+                                explained: false
+                            }
+
+                            testRef.current.show(options);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -748,6 +756,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             testRef.current.hide();
                         }}
                         autoPauseRedraw={false}
+                        nodeLabel={n => ""}
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
                         linkColor={l => '#D8D8D8'}

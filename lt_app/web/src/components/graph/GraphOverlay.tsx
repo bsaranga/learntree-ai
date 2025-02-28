@@ -1,11 +1,12 @@
 'use client'
 
 import { InfoIcon, PlusIcon } from "lucide-react"
-import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react"
+import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useInsertionEffect, useLayoutEffect, useRef, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { subscribe } from "@/events/PubSub"
 import { setGraphBusyEvent } from "@/events/customEvents"
 import { polarToRectangular } from "@/helpers/graphUtils"
+import { AnimatePresence, motion } from "motion/react"
 
 interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
@@ -13,55 +14,34 @@ interface GraphOverlayProps {
     handleNodeExpand: (event: MouseEvent) => void
 }
 
+export interface ShowHideOptions {
+    expanded: boolean
+    explained: boolean
+}
+
 const DEBUG = false;
 function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
-    const [radius, setRadius] = useState(1);
-    const [factor, setFactor] = useState(2);
+    const [zoomFactor, __setZoomFactor] = useState(2);
     const [visible, setVisible] = useState(false);
-
-    const expandIconRef = useRef<HTMLDivElement>(null);
-    const explainIconRef = useRef<HTMLDivElement>(null);
+    const [expanded, setExpanded] = useState(false);
+    const [explained, setExplained] = useState(false);
 
     useImperativeHandle(ref, () => {
         return {
-            setNodeRadius(radius: number) {
-                setRadius(radius);
+            setZoomFactor(factor: number) {
+                __setZoomFactor(factor);
             },
-            multiplyRadius(factor: number) {
-                setFactor(factor);
-            },
-            show() {
+            show(options: ShowHideOptions) {
                 setVisible(true);
+                setExpanded(options.expanded);
+                setExplained(options.explained);
             },
             hide() {
                 setVisible(false);
             }
         }
     })
-
-    useLayoutEffect(() => {
-        if (hoveringElementRef.current) {
-
-            let modRadius = factor * radius + 12;
-            const expandIconBB = expandIconRef.current!.getBoundingClientRect();
-            const [expX, expY] = polarToRectangular(modRadius, -Math.PI);
-            expandIconRef.current!.style.top = `${(-expandIconBB.height / 2) + expY}px`;
-            expandIconRef.current!.style.left = `${(-expandIconBB.width / 2) + expX}px`;
-
-            const explainIconBB = explainIconRef.current!.getBoundingClientRect();
-            const [explX, explY] = polarToRectangular(modRadius, -Math.PI/2);
-            explainIconRef.current!.style.top = `${(-explainIconBB.height / 2) + explY}px`;
-            explainIconRef.current!.style.left = `${(-explainIconBB.width / 2) + explX}px`;
-
-            if (DEBUG) {
-                console.log("%cradius: ", "color: greenyellow;", radius);
-                console.log("%ck-factor: ", "color: deepskyblue;", factor);
-                console.log(`%cexpandIcon: ${expX}, ${expY}`, "color: red;");
-                console.log(`%cexplainIcon: ${explX}, ${explY}`, "color: fuchsia;");
-            }
-        }
-    }, [hoveringElementRef, radius, factor, visible]);
 
     useEffect(() => {
         const subscriber = subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
@@ -73,19 +53,44 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
             subscriber.unsubscribe();
         }
     }, []);
+
+    function callNodeExpand(event: MouseEvent) {
+        setVisible(false);
+        handleNodeExpand(event);
+    }
     
     return <>
         <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
-            {   visible &&
-                <div ref={hoveringElementRef} className='w-fit h-fit relative'>
-                    <div ref={expandIconRef} onClick={handleNodeExpand} title='Expand' className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
-                        <PlusIcon className='text-white' size={18} />
+            <AnimatePresence>
+                {
+                    visible &&
+                    <div ref={hoveringElementRef} className='w-fit h-fit relative flex flex-col gap-1'>
+                        {
+                            !expanded && 
+                            <motion.div 
+                                initial={{opacity: 0}} 
+                                animate={{opacity: 1, translateX: "56px" }} 
+                                exit={{opacity: 0, translateX: "-30px"}} 
+                                onClick={callNodeExpand} title='Expand' className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-red-400 hover:bg-[#ff5353]'>
+                                    <PlusIcon className='text-white' size={18} />
+                                    <span>Expand</span>
+                            </motion.div>
+                        }
+                        {
+                            !explained &&
+                            <motion.div 
+                                transition={{delay: 0.05}} 
+                                initial={{opacity: 0}} 
+                                animate={{opacity: 1, translateX: "56px"}} 
+                                exit={{opacity: 0, translateX: "-30px"}} 
+                                title="Explain" className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-blue-400 hover:bg-[#73bbe1]'>
+                                    <InfoIcon className='text-white' size={18} />
+                                    <span>Explain</span>
+                            </motion.div>
+                        }
                     </div>
-                    <div ref={explainIconRef} title="Explain" className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-blue-400 hover:bg-[#73bbe1]'>
-                        <InfoIcon className='text-white' size={18} />
-                    </div>
-                </div>
-            }
+                }
+            </AnimatePresence>
             {
                 busy &&
                 <div className="absolute bottom-0 right-0 px-2.5 py-1 mb-2 mr-2 text-sm font-semibold flex items-center gap-x-1">
