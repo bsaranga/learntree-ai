@@ -127,23 +127,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     const mGetFontStyleByType = memoizeFn(getFontStyleByType);
-    let updater = 0;
     function renderNodeHoverActions() {
         if (graphRef.current && selectedNode.current) {
             const screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
             if (hoveringElement.current) {
-                updater += 1;
-                if (Object.hasOwn(selectedNode.current.data, "is_root") && selectedNode.current.data.is_root) {
-                    hoveringElement.current.style.display = 'none';
-                } else {
-                    hoveringElement.current.style.display = 'block';
-                    const clientRect = hoveringElement.current.getBoundingClientRect();
-                    hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
-                }
-            }
-        } else if (selectedNode.current == null) {
-            if (hoveringElement.current) {
-                hoveringElement.current.style.display = 'none';
+                const clientRect = hoveringElement.current.getBoundingClientRect();
+                hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+                testRef.current.setNodeRadius(selectedNode.current['data']['radius']);
             }
         }
     }
@@ -742,13 +732,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
                         onZoom={z => {
-                            console.log(z.k)
                             testRef.current.multiplyRadius(z.k);
                         }}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
                             setActiveTopic(node.name, node);
-                            testRef.current.setNodeRadius(node['data']['radius']);
+                            testRef.current.show();
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -756,6 +745,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onBackgroundClick={() => {
                             selectedNode.current = null;
                             hoveredNode.current = null;
+                            testRef.current.hide();
                         }}
                         autoPauseRedraw={false}
                         d3VelocityDecay={0.44}

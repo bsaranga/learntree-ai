@@ -13,10 +13,12 @@ interface GraphOverlayProps {
     handleNodeExpand: (event: MouseEvent) => void
 }
 
+const DEBUG = false;
 function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
     const [radius, setRadius] = useState(1);
     const [factor, setFactor] = useState(2);
+    const [visible, setVisible] = useState(false);
 
     const expandIconRef = useRef<HTMLDivElement>(null);
     const explainIconRef = useRef<HTMLDivElement>(null);
@@ -28,13 +30,20 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
             },
             multiplyRadius(factor: number) {
                 setFactor(factor);
+            },
+            show() {
+                setVisible(true);
+            },
+            hide() {
+                setVisible(false);
             }
         }
     })
 
     useLayoutEffect(() => {
         if (hoveringElementRef.current) {
-            let modRadius = factor * radius + 10;
+
+            let modRadius = factor * radius + 12;
             const expandIconBB = expandIconRef.current!.getBoundingClientRect();
             const [expX, expY] = polarToRectangular(modRadius, -Math.PI);
             expandIconRef.current!.style.top = `${(-expandIconBB.height / 2) + expY}px`;
@@ -44,8 +53,15 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
             const [explX, explY] = polarToRectangular(modRadius, -Math.PI/2);
             explainIconRef.current!.style.top = `${(-explainIconBB.height / 2) + explY}px`;
             explainIconRef.current!.style.left = `${(-explainIconBB.width / 2) + explX}px`;
+
+            if (DEBUG) {
+                console.log("%cradius: ", "color: greenyellow;", radius);
+                console.log("%ck-factor: ", "color: deepskyblue;", factor);
+                console.log(`%cexpandIcon: ${expX}, ${expY}`, "color: red;");
+                console.log(`%cexplainIcon: ${explX}, ${explY}`, "color: fuchsia;");
+            }
         }
-    }, [hoveringElementRef, radius, factor]);
+    }, [hoveringElementRef, radius, factor, visible]);
 
     useEffect(() => {
         const subscriber = subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
@@ -60,14 +76,16 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
     
     return <>
         <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
-            <div ref={hoveringElementRef} className='w-fit h-fit relative'>
-                <div ref={expandIconRef} onClick={handleNodeExpand} title='Expand' className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
-                    <PlusIcon className='text-white' size={18} />
+            {   visible &&
+                <div ref={hoveringElementRef} className='w-fit h-fit relative'>
+                    <div ref={expandIconRef} onClick={handleNodeExpand} title='Expand' className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-red-400 hover:bg-[#ff5353]'>
+                        <PlusIcon className='text-white' size={18} />
+                    </div>
+                    <div ref={explainIconRef} title="Explain" className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-blue-400 hover:bg-[#73bbe1]'>
+                        <InfoIcon className='text-white' size={18} />
+                    </div>
                 </div>
-                <div ref={explainIconRef} title="Explain" className='absolute pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full bg-blue-400 hover:bg-[#73bbe1]'>
-                    <InfoIcon className='text-white' size={18} />
-                </div>
-            </div>
+            }
             {
                 busy &&
                 <div className="absolute bottom-0 right-0 px-2.5 py-1 mb-2 mr-2 text-sm font-semibold flex items-center gap-x-1">
