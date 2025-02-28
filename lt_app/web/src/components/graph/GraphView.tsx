@@ -603,7 +603,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 title: cmapMetadata.name,
                 field: cmapMetadata.field
             },
-            selected_node: selectedNode.current.name,
+            selected_node: currentRoot.current.name,
             num_sub_concepts: 5,
         }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { InfoIcon, PlusIcon } from "lucide-react"
+import { Eye, InfoIcon, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useInsertionEffect, useLayoutEffect, useRef, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { subscribe } from "@/events/PubSub"
@@ -71,7 +71,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
                                 initial={{opacity: 0}} 
                                 animate={{opacity: 1, translateX: "56px" }} 
                                 exit={{opacity: 0, translateX: "-30px"}} 
-                                onClick={callNodeExpand} title='Expand' className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-red-400 hover:bg-[#ff5353]'>
+                                onClick={callNodeExpand} title='Expand' className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
                                     <PlusIcon className='text-white' size={18} />
                                     <span>Expand</span>
                             </motion.div>
@@ -79,12 +79,12 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand }: GraphOverla
                         {
                             !explained &&
                             <motion.div 
-                                transition={{delay: 0.05}} 
+                                transition={{delay: !expanded ? 0.05 : 0}} 
                                 initial={{opacity: 0}} 
                                 animate={{opacity: 1, translateX: "56px"}} 
                                 exit={{opacity: 0, translateX: "-30px"}} 
-                                title="Explain" className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-blue-400 hover:bg-[#73bbe1]'>
-                                    <InfoIcon className='text-white' size={18} />
+                                title="Explain" className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
+                                    <Eye className='text-white' size={18} />
                                     <span>Explain</span>
                             </motion.div>
                         }
