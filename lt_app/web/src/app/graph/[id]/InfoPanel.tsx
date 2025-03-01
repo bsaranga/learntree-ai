@@ -73,7 +73,7 @@ export default function InfoPanel() {
         }
     }
 
-    return <div className="h-full flex flex-col">
+    return <div className="h-full flex flex-col justify-around">
         <div className="flex pl-4 pt-2 pr-2 pb-2">
             <div className="mt-2.5">
                 {
@@ -82,13 +82,12 @@ export default function InfoPanel() {
                 }
             </div>
         </div>
-        <div className="flex flex-col flex-1 pl-4 pt-2 pr-2 pb-2">
+        <div className="flex flex-col flex-1 pl-4 pt-2 pr-2 max-h-[815px] overflow-y-scroll">
             {
                 explanation &&
                 <div id="explanation-block" className="flex flex-col gap-2 text-sm">
                     {
                         explanation.map((ex, index) => {
-                            console.log(citationMap)
                             return <div key={index}>
                                 {ex.passage}
                                 {
