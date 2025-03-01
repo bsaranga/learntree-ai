@@ -1,0 +1,34 @@
+type explanationType = 'explanation' | 'citation_map';
+
+async function explanationParser(
+    reader: ReadableStreamDefaultReader<Uint8Array<ArrayBufferLike>>,
+    reducer: (payload: string, type: explanationType) => void
+){
+    while (true) {
+        if (reader) {
+            const { done, value } = await reader.read();
+        
+            if (done) {
+                break;
+            }
+    
+            const decoded = new TextDecoder().decode(value);
+            try {
+                const parsed = JSON.parse(decoded);
+                
+                if (parsed.hasOwnProperty('citation_map')) {
+                    reducer(parsed, 'citation_map');
+                }
+    
+                if (parsed.hasOwnProperty('explanation')) {
+                    reducer(parsed, 'explanation');
+                }
+                
+            } catch (error) {
+                console.log('\x1b[31m%s\x1b[0m', 'PARSING ERROR');
+            }
+        }
+    }
+}
+
+export { explanationParser, type explanationType }

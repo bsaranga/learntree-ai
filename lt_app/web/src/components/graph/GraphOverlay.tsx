@@ -58,6 +58,12 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
         setVisible(false);
         handleNodeExpand(event);
     }
+
+    function callNodeExplain(event: MouseEvent) {
+        setVisible(false);
+        handleNodeExplain(event);
+        setBusy(true);
+    }
     
     return <>
         <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
@@ -83,7 +89,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                                 initial={{opacity: 0}} 
                                 animate={{opacity: 1, translateX: "56px"}} 
                                 exit={{opacity: 0, translateX: "-30px"}}
-                                onClick={handleNodeExplain} 
+                                onClick={callNodeExplain}
                                 title="Explain" className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
                                     <Eye className='text-white' size={18} />
                                     <span>Explain</span>

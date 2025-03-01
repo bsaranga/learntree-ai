@@ -714,7 +714,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
-        publishEvent(createCustomEvent(nodeExplainEvent, null));
+        publishEvent(createCustomEvent(nodeExplainEvent, {
+            topic: selectedNode.current.name,
+            field: cmapMetadata.field
+        }));
     }
 
     function __handleShowState() {
