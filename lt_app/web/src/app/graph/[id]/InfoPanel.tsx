@@ -93,10 +93,10 @@ export default function InfoPanel() {
                                 {ex.passage}
                                 {
                                     ex.citation_id &&
-                                    <span className="ml-2 text-xs text-slate-500 flex gap-2">
-                                        <img className="w-4 h-4" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
-                                        <a className="text-blue-900 hover:text-blue-700" href={(citationMap as any)['citation_map'][ex.citation_id]['url']}>{(citationMap as any)['citation_map'][ex.citation_id]['source']}</a>
-                                    </span>
+                                    <a href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={index} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                                        <img className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
+                                        <p className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
+                                    </a>
                                 }
                             </div>
                         })
