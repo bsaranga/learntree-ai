@@ -17,6 +17,70 @@ export default function InfoPanel() {
 
     // subscriptions
     useEffect(() => {
+        
+        function explanationReducer(payload: any, type: explanationType) {
+            if (type === 'citation_map') {
+                setCitationMap(payload);
+            }
+    
+            if (type === 'explanation') {
+                setExplanation(payload.explanation);
+            }
+        }
+
+        async function streamExplanation(topic: string, field: string, cancellationTokens: any[] = []) {
+
+            try {
+                setSearchingWeb(true);
+    
+                if (cancellationTokens.length > 0) {
+                    cancellationTokens.forEach((controller) => controller.abort());
+                }
+    
+                cancellationTokens.push(new AbortController());
+                const controller = cancellationTokens[cancellationTokens.length - 1];
+    
+                const response = await neoFetchClient('/inf/test', {
+                    body: JSON.stringify({
+                        "field_of_study": field,
+                        "topic": topic
+                    }),
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'GenAIModel': GenAIModel.GPT4o,
+                    },
+                    signal: controller.signal
+                });
+    
+                const reader = response.body?.getReader();
+    
+                controller.signal.addEventListener('abort', () => {
+                    reader?.closed.then((done) => {
+                        console.log('Reader closed', done);
+                        reader?.cancel().then((cancelled) => {
+                            console.log('Reader cancelled', cancelled);
+                            reader?.releaseLock();
+                        });
+                    })
+                });
+    
+                if (reader) {
+                    setSearchingWeb(false);
+                    await explanationParser(reader, explanationReducer);
+                }
+
+                await reader?.cancel();
+                reader?.releaseLock();
+
+                return true;
+    
+            } catch (error) {
+                console.log('Error fetching explanation', error);
+                setSearchingWeb(false);
+            }
+        }
+
         const activeTopicSub = subscribe(setActiveTopicEvent, (event: CustomEvent<string>) => {
             setActiveTopic(event.detail);
         });
@@ -26,11 +90,6 @@ export default function InfoPanel() {
             setActiveTopic(topic);
             setExplanation([]);
             setCitationMap(null);
-            
-            if (cancellationTokens.current.length > 1) {
-                cancellationTokens.current.slice(0, -1).forEach((controller) => controller.abort());
-                cancellationTokens.current = [cancellationTokens.current[cancellationTokens.current.length - 1]];
-            }
 
             streamExplanation(topic, field, cancellationTokens.current).then((done) => {
                 if (done) {
@@ -46,62 +105,6 @@ export default function InfoPanel() {
             explainSub.unsubscribe();
         }
     }, []);
-
-    async function streamExplanation(topic: string, field: string, cancellationTokens: any[] = []) {
-
-        try {
-            setSearchingWeb(true);
-
-            if (cancellationTokens.length > 0) {
-                cancellationTokens.forEach((controller) => controller.abort());
-            }
-
-            const controller = new AbortController();
-            cancellationTokens.push(controller);
-
-            const response = await neoFetchClient('/inf/test', {
-                body: JSON.stringify({
-                    "field_of_study": field,
-                    "topic": topic
-                }),
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'GenAIModel': GenAIModel.GPT4o,
-                },
-                signal: cancellationTokens[cancellationTokens.length - 1].signal
-            });
-
-            const reader = response.body?.getReader();
-
-            controller.signal.addEventListener('abort', async () => {
-                await reader?.cancel();
-                reader?.releaseLock();
-            });
-
-            if (reader) {
-                setSearchingWeb(false);
-                await explanationParser(reader, explanationReducer);
-            }
-
-            await reader?.cancel();
-            reader?.releaseLock();
-
-            return true;   
-        } catch (error) {
-            setSearchingWeb(false);
-        }
-    }
-
-    function explanationReducer(payload: any, type: explanationType) {
-        if (type === 'citation_map') {
-            setCitationMap(payload);
-        }
-
-        if (type === 'explanation') {
-            setExplanation(payload.explanation);
-        }
-    }
 
     return <div className="h-full flex flex-col justify-around px-4">
         <div className="flex pl-4 pt-2 pr-2 pb-2">
@@ -129,7 +132,7 @@ export default function InfoPanel() {
                                 {ex.passage}
                                 {
                                     ex.citation_id && citationMap &&
-                                    <a href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={index} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                                    <a target="_blank" href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={index} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
                                         <img className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
                                         <p className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
                                     </a>
