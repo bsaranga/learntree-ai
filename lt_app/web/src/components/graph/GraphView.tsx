@@ -127,6 +127,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     const mGetFontStyleByType = memoizeFn(getFontStyleByType);
+    
     function renderNodeHoverActions() {
         if (graphRef.current && selectedNode.current) {
             const screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
@@ -585,12 +586,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }, [initialized])
 
-    console.log('graph view rendered')
-    const selectedNode = useRef<any>(null)
-    const hoveredNode = useRef<any>(null)
-    const hoveringElement = useRef<HTMLDivElement>(null)
-
+    console.log('graph view rendered');
+    const hoveredNode = useRef<any>(null);
+    const selectedNode = useRef<any>(null);
     const graphOverlayRef = useRef<any>(null);
+    const hoveringElement = useRef<HTMLDivElement>(null);
+
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();

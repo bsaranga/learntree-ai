@@ -5,12 +5,15 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/even
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
-import { useEffect, useState } from "react";
+import { GlobeIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 export default function InfoPanel() {
     const [activeTopic, setActiveTopic] = useState<string | null>(null);
     const [citationMap, setCitationMap] = useState<object | null>(null);
     const [explanation, setExplanation] = useState<any[]>([]);
+    const [searchingWeb, setSearchingWeb] = useState<boolean>(false);
+    const cancellationTokens = useRef<AbortController[]>([]);
 
     // subscriptions
     useEffect(() => {
@@ -21,7 +24,15 @@ export default function InfoPanel() {
         const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
             const { topic, field } = event.detail as any;
             setActiveTopic(topic);
-            streamExplanation(topic, field).then((done) => {
+            setExplanation([]);
+            setCitationMap(null);
+            
+            if (cancellationTokens.current.length > 1) {
+                cancellationTokens.current.slice(0, -1).forEach((controller) => controller.abort());
+                cancellationTokens.current = [cancellationTokens.current[cancellationTokens.current.length - 1]];
+            }
+
+            streamExplanation(topic, field, cancellationTokens.current).then((done) => {
                 if (done) {
                     console.log('publisign event');
                     publishEvent(createCustomEvent(setGraphBusyEvent, false));
@@ -36,44 +47,63 @@ export default function InfoPanel() {
         }
     }, []);
 
-    async function streamExplanation(topic: string, field: string) {
-        const response = await neoFetchClient('/inf/test', {
-            body: JSON.stringify({
-                "field_of_study": field,
-                "topic": topic
-            }),
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'GenAIModel': GenAIModel.GPT4o,
-            },
-        });
+    async function streamExplanation(topic: string, field: string, cancellationTokens: any[] = []) {
 
-        const reader = response.body?.getReader();
+        try {
+            setSearchingWeb(true);
 
-        if (reader) {
-            await explanationParser(reader, explanationReducer);
+            if (cancellationTokens.length > 0) {
+                cancellationTokens.forEach((controller) => controller.abort());
+            }
+
+            const controller = new AbortController();
+            cancellationTokens.push(controller);
+
+            const response = await neoFetchClient('/inf/test', {
+                body: JSON.stringify({
+                    "field_of_study": field,
+                    "topic": topic
+                }),
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'GenAIModel': GenAIModel.GPT4o,
+                },
+                signal: cancellationTokens[cancellationTokens.length - 1].signal
+            });
+
+            const reader = response.body?.getReader();
+
+            controller.signal.addEventListener('abort', async () => {
+                await reader?.cancel();
+                reader?.releaseLock();
+            });
+
+            if (reader) {
+                setSearchingWeb(false);
+                await explanationParser(reader, explanationReducer);
+            }
+
+            await reader?.cancel();
+            reader?.releaseLock();
+
+            return true;   
+        } catch (error) {
+            setSearchingWeb(false);
         }
-
-        await reader?.cancel();
-        reader?.releaseLock();
-
-        return true;
     }
 
     function explanationReducer(payload: any, type: explanationType) {
         if (type === 'citation_map') {
-            console.log('CITATION MAP');
             setCitationMap(payload);
         }
 
         if (type === 'explanation') {
-            console.log(payload.explanation);
             setExplanation(payload.explanation);
         }
     }
 
-    return <div className="h-full flex flex-col justify-around">
+    return <div className="h-full flex flex-col justify-around px-4">
         <div className="flex pl-4 pt-2 pr-2 pb-2">
             <div className="mt-2.5">
                 {
@@ -82,6 +112,13 @@ export default function InfoPanel() {
                 }
             </div>
         </div>
+        {
+            searchingWeb &&
+            <div className="ml-4 w-fit flex items-center gap-2">
+                <GlobeIcon size={18} className="text-slate-700"/>
+                <div className="text-sm animate-pulse text-slate-700">Searching the web...</div>
+            </div>
+        }
         <div className="flex flex-col flex-1 pl-4 pt-2 pr-2 max-h-[815px] overflow-y-scroll">
             {
                 explanation &&
@@ -91,7 +128,7 @@ export default function InfoPanel() {
                             return <div key={index}>
                                 {ex.passage}
                                 {
-                                    ex.citation_id &&
+                                    ex.citation_id && citationMap &&
                                     <a href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={index} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
                                         <img className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
                                         <p className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
