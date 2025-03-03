@@ -9,7 +9,7 @@ async function explanationParser(
             const { done, value } = await reader.read();
         
             if (done) {
-                break;
+                return { done: true }
             }
     
             const decoded = new TextDecoder().decode(value);

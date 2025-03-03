@@ -38,7 +38,7 @@ export default function InfoPanel() {
                 }
     
                 cancellationTokens.push(new AbortController());
-                const controller = cancellationTokens[cancellationTokens.length - 1];
+                const controller: AbortController = cancellationTokens[cancellationTokens.length - 1];
     
                 const response = await neoFetchClient('/inf/test', {
                     body: JSON.stringify({
@@ -55,29 +55,26 @@ export default function InfoPanel() {
     
                 const reader = response.body?.getReader();
     
-                controller.signal.addEventListener('abort', () => {
-                    reader?.closed.then((done) => {
-                        console.log('Reader closed', done);
-                        reader?.cancel().then((cancelled) => {
-                            console.log('Reader cancelled', cancelled);
-                            reader?.releaseLock();
-                        });
-                    })
-                });
-    
                 if (reader) {
                     setSearchingWeb(false);
-                    await explanationParser(reader, explanationReducer);
+                    const { done } = await explanationParser(reader, explanationReducer);
+                    if (done) {
+                        reader.releaseLock();
+                    }
                 }
 
-                await reader?.cancel();
-                reader?.releaseLock();
+                controller.abort();
+                cancellationTokens = [];
 
                 return true;
     
-            } catch (error) {
-                console.log('Error fetching explanation', error);
-                setSearchingWeb(false);
+            } catch (error: any) {
+                if (error.name === 'AbortError') {
+                    console.log('Fetch aborted');
+                } else {
+                    console.log('Error fetching explanation', error);
+                    setSearchingWeb(false);
+                }
             }
         }
 
