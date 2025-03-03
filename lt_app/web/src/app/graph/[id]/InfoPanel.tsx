@@ -5,14 +5,33 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/even
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
-import { GlobeIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { GlobeIcon, XIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function InfoPanel() {
+    
+    const messages = useMemo(() => {
+        return [
+            null,
+            {
+                icon: <GlobeIcon size={18} className="text-slate-700"/>,
+                text: 'Searching the web...'
+            },
+            {
+                icon: <GlobeIcon size={18} className="text-slate-700"/>,
+                text: 'Citing sources...'
+            },
+            {
+                icon: <GlobeIcon size={18} className="text-slate-700"/>,
+                text: 'Generating explanation...'
+            }
+        ]
+    }, []);
+
     const [activeTopic, setActiveTopic] = useState<string | null>(null);
     const [citationMap, setCitationMap] = useState<object | null>(null);
     const [explanation, setExplanation] = useState<any[]>([]);
-    const [searchingWeb, setSearchingWeb] = useState<boolean>(false);
+    const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
 
     // subscriptions
@@ -31,7 +50,7 @@ export default function InfoPanel() {
         async function streamExplanation(topic: string, field: string, cancellationTokens: any[] = []) {
 
             try {
-                setSearchingWeb(true);
+                setStatusMessage(messages[1]);
     
                 if (cancellationTokens.length > 0) {
                     cancellationTokens.forEach((controller) => controller.abort());
@@ -56,7 +75,7 @@ export default function InfoPanel() {
                 const reader = response.body?.getReader();
     
                 if (reader) {
-                    setSearchingWeb(false);
+                    setStatusMessage(messages[2]);
                     const { done } = await explanationParser(reader, explanationReducer);
                     if (done) {
                         reader.releaseLock();
@@ -73,7 +92,7 @@ export default function InfoPanel() {
                     console.log('Fetch aborted');
                 } else {
                     console.log('Error fetching explanation', error);
-                    setSearchingWeb(false);
+                    setStatusMessage(messages[0]);
                 }
             }
         }
@@ -90,7 +109,7 @@ export default function InfoPanel() {
 
             streamExplanation(topic, field, cancellationTokens.current).then((done) => {
                 if (done) {
-                    console.log('publisign event');
+                    setStatusMessage(messages[0]);
                     publishEvent(createCustomEvent(setGraphBusyEvent, false));
                 }
             });
@@ -101,10 +120,16 @@ export default function InfoPanel() {
             activeTopicSub.unsubscribe();
             explainSub.unsubscribe();
         }
-    }, []);
+    }, [messages]);
+
+    useEffect(() => {
+        if (statusMessage != messages[3] && statusMessage != messages[0] && explanation.length > 0) {
+            setStatusMessage(messages[3]);
+        }
+    }, [explanation]);
 
     return <div className="h-full flex flex-col justify-around px-4">
-        <div className="flex pl-4 pt-2 pr-2 pb-2">
+        <div className="flex mx-2 mt-2">
             <div className="mt-2.5">
                 {
                     activeTopic &&
@@ -113,13 +138,19 @@ export default function InfoPanel() {
             </div>
         </div>
         {
-            searchingWeb &&
-            <div className="ml-4 w-fit flex items-center gap-2">
-                <GlobeIcon size={18} className="text-slate-700"/>
-                <div className="text-sm animate-pulse text-slate-700">Searching the web...</div>
+            statusMessage &&
+            <div className="ml-4 my-2.5 w-fit flex items-center gap-2 bg-[#fff6f8] px-2 py-1 rounded-sm">
+                {statusMessage.icon}
+                <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
+                <button onClick={() => {
+                    setStatusMessage(null);
+                    cancellationTokens.current.forEach((controller) => controller.abort());
+                }} className="text-slate-700 hover:text-red-500 hover:cursor-pointer">
+                    <XIcon size={16} />
+                </button>
             </div>
         }
-        <div className="flex flex-col flex-1 pl-4 pt-2 pr-2 max-h-[815px] overflow-y-scroll">
+        <div className="flex flex-col flex-1 mx-2 my-2 max-h-[790px] overflow-y-scroll">
             {
                 explanation &&
                 <div id="explanation-block" className="flex flex-col gap-2 text-sm">
