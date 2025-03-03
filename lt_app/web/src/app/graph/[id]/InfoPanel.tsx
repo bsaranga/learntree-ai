@@ -124,9 +124,10 @@ export default function InfoPanel() {
 
     useEffect(() => {
         if (statusMessage != messages[3] && statusMessage != messages[0] && explanation.length > 0) {
+            console.log('setting status message')
             setStatusMessage(messages[3]);
         }
-    }, [explanation]);
+    }, [explanation, messages, statusMessage]);
 
     return <div className="h-full flex flex-col justify-around px-4">
         <div className="flex mx-2 mt-2">

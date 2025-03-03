@@ -2,6 +2,7 @@
 
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
+import Graph from 'graphology'
 import chroma from 'chroma-js'
 import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
@@ -19,6 +20,7 @@ import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
+import { SerializedEdge, SerializedGraph, SerializedNode } from 'graphology-types'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -408,6 +410,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         console.log(response);
         tempAuxNodes.current = [];
     }
+
+    // TODO: Instantiate graphology instance
+    const graphologyInstance = useRef<Graph>(new Graph({multi: false, type: 'directed'}));
 
     // Event Subscribers
     useEffect(() => {
