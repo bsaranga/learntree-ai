@@ -2,7 +2,7 @@
 
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
-import Graph from 'graphology'
+import { default as Graph } from 'graphology'
 import chroma from 'chroma-js'
 import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
@@ -10,7 +10,7 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
+import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
@@ -20,9 +20,8 @@ import { createCustomEvent, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
-import { SerializedEdge, SerializedGraph, SerializedNode } from 'graphology-types'
 
-const DEBUG = false;
+const DEBUG = true;
 const sha256 = new hashes.SHA256;
 
 async function markCmapAsInitialized(cmapId: string): Promise<Response> {
@@ -412,7 +411,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     // TODO: Instantiate graphology instance
-    const graphologyInstance = useRef<Graph>(new Graph({multi: false, type: 'directed'}));
+    const graphologyInstance = useRef<Graph>(new Graph({
+        allowSelfLoops: false,
+        multi: false,
+        type: 'mixed'
+    }));
 
     // Event Subscribers
     useEffect(() => {
@@ -476,7 +479,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         }
                                         return node;
                                     });
-                                    
+
                                     tempNodes.current = [...mappedNodes, currentNode];
                                     return [...mappedNodes, currentNode];
                                 }
@@ -498,6 +501,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     tempEdges.current = [...edges];
                                     return [...edges]
                                 };
+                            });
+
+                            // GRAPHOLOGY ADDITION
+                            tempNodes.current.forEach((node) => {
+                                graphologyInstance.current.addNode(node.id, {
+                                    name: node.name,
+                                    ...node.data
+                                });
+                            });
+
+                            // GRAPHOLOGY ADDITION
+                            tempEdges.current.forEach((edge) => {
+                                graphologyInstance.current.addEdge(edge.source, edge.target, {
+                                    ...edge.data
+                                });
                             });
                         }
                     });
@@ -540,6 +558,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 target: edge.target,
                 data: JSON.parse(edge.edge_data)
             }));
+
+            // GRAPHOLOGY ADDITION
+            newNodes.forEach((node) => {
+                graphologyInstance.current.addNode(node.id, {
+                    name: node.name,
+                    ...node.data
+                });
+            });
+
+            // GRAPHOLOGY ADDITION
+            newEdges.forEach((edge) => {
+                graphologyInstance.current.addEdge(edge.source, edge.target, {
+                    ...edge.data
+                });
+            });
 
             setNodes(newNodes);
             setEdges(newEdges);
@@ -705,6 +738,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         tempEdges.current.push(newEdge);
                         return [...edges, newEdge]
                     });
+
+                    // GRAPHOLOGY ADDITION
+                    tempNodes.current.forEach((node) => {
+                        graphologyInstance.current.addNode(node.id, {
+                            name: node.name,
+                            ...node.data
+                        });
+                    });
+
+                    // GRAPHOLOGY ADDITION
+                    tempEdges.current.forEach((edge) => {
+                        graphologyInstance.current.addEdge(edge.source, edge.target, {
+                            ...edge.data
+                        });
+                    });
                 });
                 
             } else {
@@ -727,15 +775,38 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     function __handleShowState() {
-        //
+        const duplicates = nodes.filter((node, index, self) => {
+            const seen = new Set();
+            return self.some((n, i) => {
+                if (n.id === node.id) {
+                    if (seen.has(n.id)) return true;
+                    seen.add(n.id);
+                }
+                return false;
+            });
+        });
+        
+        const duplicateEdges = edges.filter((edge, index, self) => {
+            const seen = new Set();
+            return self.some((e, i) => {
+                if (e.id === edge.id) {
+                    if (seen.has(e.id)) return true;
+                    seen.add(e.id);
+                }
+                return false;
+            });
+        });
+        
+
+        console.log(graphologyInstance.current);
     }
 
     return (
         <div className="h-full w-full flex flex-col">
             {
                 DEBUG &&
-                <div className='flex justify-center items-center bg-[#bdbdbd] p-2 z-50'>
-                    <button onClick={__handleShowState} className='bg-black text-white p-1 text-xs'>Show State</button>
+                <div className='flex justify-center items-center bg-[#bdbdbd] p-2 z-100'>
+                    <button onClick={__handleShowState} className='bg-black hover:bg-slate-800 text-white p-1 text-xs'>Show State</button>
                 </div>
             }
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
