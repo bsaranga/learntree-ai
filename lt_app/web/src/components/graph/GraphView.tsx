@@ -266,9 +266,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const currentRoot = useRef<any>({});
 
     const nodeIds = useRef<string[]>([]);
-    const tempNodes = useRef<INode[]>([]);
-    const tempEdges = useRef<IEdge[]>([]);
-    const tempAuxNodes = useRef<INode[]>([]);
+    const nodeCache = useRef<INode[]>([]);
+    const edgeCache = useRef<IEdge[]>([]);
+    const expandedNodeCache = useRef<INode[]>([]);
+    const expandedEdgeCache = useRef<IEdge[]>([]);
+    const nodesToBeUpdatedCache = useRef<INode[]>([]);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -343,7 +345,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         const subGraphDTO: SubGraphDTO = {
             cmap_id: cmap_id,
             graph_data: {
-                nodes: tempNodes.current.map(node => ({
+                nodes: nodeCache.current.map(node => ({
                     id: node.id,
                     node_data: JSON.stringify({
                         name: node.name,
@@ -357,7 +359,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     }),
                     timestamp: node.data.timestamp
                 })),
-                edges: tempEdges.current.map(edge => ({
+                edges: edgeCache.current.map(edge => ({
                     id: edge.id,
                     source: edge.source.id,
                     target: edge.target.id,
@@ -378,39 +380,39 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         })).json();
 
         // clear
-        tempNodes.current = [];
-        tempEdges.current = [];
+        nodeCache.current = [];
+        edgeCache.current = [];
     };
 
-    async function updateNodes(nodes: INode[]) {
-        const mappedNodes: Node[] = nodes.map((node: INode) => ({
-            id: node.id,
-            node_data: JSON.stringify({
-                name: node.name,
-                fx: node.fx,
-                fy: node.fy,
-                vx: node.vx,
-                vy: node.vy,
-                x: node.x,
-                y: node.y,
-                ...node.data
-            }),
-            timestamp: node.data['timestamp']
-        }));
+    async function updateNodes() {
+        if (nodesToBeUpdatedCache.current) {
+            const mappedNodes: Node[] = nodesToBeUpdatedCache.current.map((node: INode) => ({
+                id: node.id,
+                node_data: JSON.stringify({
+                    name: node.name,
+                    fx: node.fx,
+                    fy: node.fy,
+                    vx: node.vx,
+                    vy: node.vy,
+                    x: node.x,
+                    y: node.y,
+                    ...node.data
+                }),
+                timestamp: node.data['timestamp']
+            }));
+    
+            const response = await (await neoFetchClient('/graph/node', {
+                method: 'PUT',
+                body: JSON.stringify(mappedNodes),
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })).json();
 
-        const response = await (await neoFetchClient('/graph/node', {
-            method: 'PUT',
-            body: JSON.stringify(mappedNodes),
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })).json();
-
-        console.log(response);
-        tempAuxNodes.current = [];
+            nodesToBeUpdatedCache.current = [];
+        }
     }
 
-    // TODO: Instantiate graphology instance
     const graphologyInstance = useRef<Graph>(new Graph({
         allowSelfLoops: false,
         multi: false,
@@ -470,7 +472,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             setNodes(nodes => {
                                 if (type == 'root_concept') {
                                     currentRoot.current = createNewNode(payload, 'root');
-                                    tempNodes.current = [...nodes, currentRoot.current];
+                                    nodeCache.current = [...nodes, currentRoot.current];
                                     return [...nodes, currentRoot.current];
                                 } else {
                                     const mappedNodes = nodes.map((node) => {
@@ -480,7 +482,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         return node;
                                     });
 
-                                    tempNodes.current = [...mappedNodes, currentNode];
+                                    nodeCache.current = [...mappedNodes, currentNode];
                                     return [...mappedNodes, currentNode];
                                 }
                             });
@@ -495,29 +497,29 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                             timestamp: new Date().toISOString()
                                         }
                                     };
-                                    tempEdges.current = [...edges, newEdge]
+                                    edgeCache.current = [...edges, newEdge]
                                     return [...edges, newEdge];
                                 } else {
-                                    tempEdges.current = [...edges];
+                                    edgeCache.current = [...edges];
                                     return [...edges]
                                 };
                             });
-
-                            // GRAPHOLOGY ADDITION
-                            tempNodes.current.forEach((node) => {
-                                graphologyInstance.current.addNode(node.id, {
-                                    name: node.name,
-                                    ...node.data
-                                });
-                            });
-
-                            // GRAPHOLOGY ADDITION
-                            tempEdges.current.forEach((edge) => {
-                                graphologyInstance.current.addEdge(edge.source, edge.target, {
-                                    ...edge.data
-                                });
-                            });
                         }
+                    });
+
+                    // GRAPHOLOGY ADDITION
+                    nodeCache.current.forEach((node) => {
+                        graphologyInstance.current.addNode(node.id, {
+                            name: node.name,
+                            ...node.data
+                        });
+                    });
+
+                    // GRAPHOLOGY ADDITION
+                    edgeCache.current.forEach((edge) => {
+                        graphologyInstance.current.addEdge(edge.source.id, edge.target.id, {
+                            ...edge.data
+                        });
                     });
                 } else {
                     cmapInitAbortController.abort('An error occurred while initializing cmap');
@@ -663,7 +665,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             if (reader) {
 
                 reader.closed.then(async () => {
-                    await updateNodes([...tempAuxNodes.current]);
+                    await updateNodes();
                     await saveGraphChunk(cmapMetadata.id);
                 });
 
@@ -699,11 +701,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                                     // persist changes
                                     currentRoot.current = node;
-                                    tempAuxNodes.current.push(currentRoot.current);
+                                    nodesToBeUpdatedCache.current.push(currentRoot.current);
                                 }
                                 return node;
                             });
-                            tempNodes.current.push(newNode);
+                            nodeCache.current.push(newNode);
+                            expandedNodeCache.current.push(newNode);
                             return [...mappedNodes, newNode];
                         }
                         return nodes;
@@ -712,48 +715,56 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     setEdges(edges => {
                         if (!existingNode) {
                             const newEdge: IEdge = createNewEdge(currentRoot.current, newNode);
-                            tempEdges.current.push(newEdge);
+                            edgeCache.current.push(newEdge);
+                            expandedEdgeCache.current.push(newEdge);
                             return [...edges, newEdge];
                         }
                         
                         const reverseEdgeId = sha256.hex(`${existingNode.name.replace(" ", "").toLowerCase()}->${currentRoot.current.name.replace(" ", "").toLowerCase()}`);
                         
+                        // check existing edge
                         if (edges.some(edge => edge.id === reverseEdgeId)) {
                             console.log(`edge between ${existingNode.name} and ${currentRoot.current.name} already exists`);
                             return edges;
                         }
                         
+                        // add new edge between existing nodes
                         const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
                         
                         // update target node
                         existingNode.data['incoming'] += 1;
                         existingNode.data.timestamp = new Date().toISOString();
-                        tempAuxNodes.current.push(existingNode);
-
+                        nodesToBeUpdatedCache.current.push(existingNode);
+                        
                         // update source node
                         currentRoot.current.data['outgoing'] += 1;
                         currentRoot.current.data.timestamp = new Date().toISOString();
-                        tempAuxNodes.current.push(currentRoot.current);
-
-                        tempEdges.current.push(newEdge);
+                        nodesToBeUpdatedCache.current.push(currentRoot.current);
+                        
+                        edgeCache.current.push(newEdge);
+                        expandedEdgeCache.current.push(newEdge);
                         return [...edges, newEdge]
                     });
+                });
 
-                    // GRAPHOLOGY ADDITION
-                    tempNodes.current.forEach((node) => {
-                        graphologyInstance.current.addNode(node.id, {
-                            name: node.name,
-                            ...node.data
-                        });
-                    });
-
-                    // GRAPHOLOGY ADDITION
-                    tempEdges.current.forEach((edge) => {
-                        graphologyInstance.current.addEdge(edge.source, edge.target, {
-                            ...edge.data
-                        });
+                // GRAPHOLOGY ADDITION
+                expandedNodeCache.current.forEach((node) => {
+                    graphologyInstance.current.addNode(node.id, {
+                        name: node.name,
+                        ...node.data
                     });
                 });
+
+                // GRAPHOLOGY ADDITION
+                expandedEdgeCache.current.forEach((edge) => {
+                    graphologyInstance.current.addEdge(edge.source.id, edge.target.id, {
+                        ...edge.data
+                    });
+                });
+
+                // CLEAR EXPANDED NODE CACHE
+                expandedNodeCache.current = [];
+                expandedEdgeCache.current = [];
                 
             } else {
                 throw new Error("No stream reader");
