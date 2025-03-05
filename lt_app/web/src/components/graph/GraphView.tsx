@@ -730,6 +730,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         
                         // add new edge between existing nodes
                         const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
+
+                        if (newEdge.source == newEdge.target) {
+                            console.log('%cSELF LOOP DETECTED', 'color: red');
+                            return edges;
+                        }
                         
                         // update target node
                         existingNode.data['incoming'] += 1;
@@ -742,6 +747,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodesToBeUpdatedCache.current.push(currentRoot.current);
                         
                         edgeCache.current.push(newEdge);
+                        console.log(`added edge: ${newEdge.source}->${newEdge.target}`);
                         expandedEdgeCache.current.push(newEdge);
                         return [...edges, newEdge]
                     });
