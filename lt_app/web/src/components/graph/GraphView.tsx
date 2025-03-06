@@ -755,6 +755,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                 // GRAPHOLOGY ADDITION
                 expandedNodeCache.current.forEach((node) => {
+                    const __existingNode = nodes.filter((n) => n.id == node.id)[0];
+                    console.log(__existingNode ? `node ${__existingNode.name} already exists` : `adding node ${node.name}`);
                     graphologyInstance.current.addNode(node.id, {
                         name: node.name,
                         ...node.data
@@ -763,6 +765,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                 // GRAPHOLOGY ADDITION
                 expandedEdgeCache.current.forEach((edge) => {
+                    console.log(`[object form] adding edge ${edge.source}->${edge.target}`);
+                    console.log(`[id form] adding edge ${edge.source.id}->${edge.target.id}`);
                     graphologyInstance.current.addEdge(edge.source.id, edge.target.id, {
                         ...edge.data
                     });
