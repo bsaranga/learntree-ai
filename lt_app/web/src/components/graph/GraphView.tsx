@@ -236,7 +236,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const nodeExpansionRequestAbortController = new AbortController();
     nodeExpansionRequestAbortController.signal.addEventListener('abort', (ev) => {
         console.log(ev);
-        console.log('REQUEST ABORTED...');
+        console.log('EXPANSION REQUEST ABORTED...');
     });  
 
     const [nodes, setNodes] = useState<INode[]>([]);
@@ -271,6 +271,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const expandedNodeCache = useRef<INode[]>([]);
     const expandedEdgeCache = useRef<IEdge[]>([]);
     const nodesToBeUpdatedCache = useRef<INode[]>([]);
+
+    const hoveredNode = useRef<any>(null);
+    const selectedNode = useRef<any>(null);
+    const graphOverlayRef = useRef<any>(null);
+    const hoveringElement = useRef<HTMLDivElement>(null);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -582,7 +587,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         if (initialized && nodes.length == 0 && edges.length == 0) {
-            console.log('pre-existing cmap, load graph...');
             loadPostInit(cmapId.current);
         }
     }, [initialized, nodes, edges])
@@ -627,11 +631,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }, [initialized])
 
     console.log('graph view rendered');
-    const hoveredNode = useRef<any>(null);
-    const selectedNode = useRef<any>(null);
-    const graphOverlayRef = useRef<any>(null);
-    const hoveringElement = useRef<HTMLDivElement>(null);
-
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
@@ -682,8 +681,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     
                         if (similarNodes.length == 1) {
                             existingNode = similarNodes[0];
-                            console.log('%cSIMILAR NODES FOUND', 'color: red');
-                            console.log(similarNodes);
                         } else if (similarNodes.length > 1) {
                             console.log('%cMORE THAN 1 SIMILAR NODES FOUND', 'color: red');
                             console.log(similarNodes);
@@ -747,7 +744,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodesToBeUpdatedCache.current.push(currentRoot.current);
                         
                         edgeCache.current.push(newEdge);
-                        console.log(`added edge: ${newEdge.source}->${newEdge.target}`);
                         expandedEdgeCache.current.push(newEdge);
                         return [...edges, newEdge]
                     });
@@ -765,8 +761,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                 // GRAPHOLOGY ADDITION
                 expandedEdgeCache.current.forEach((edge) => {
-                    console.log(`[object form] adding edge ${edge.source}->${edge.target}`);
-                    console.log(`[id form] adding edge ${edge.source.id}->${edge.target.id}`);
                     graphologyInstance.current.addEdge(edge.source.id, edge.target.id, {
                         ...edge.data
                     });
