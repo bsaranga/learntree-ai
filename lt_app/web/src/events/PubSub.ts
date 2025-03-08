@@ -22,6 +22,7 @@ function subscribe(eventType: string, eventHandler: (...args: any[]) => void): I
 }
 
 export {
+    type ISubscriber,
     createCustomEvent,
     publishEvent,
     subscribe
