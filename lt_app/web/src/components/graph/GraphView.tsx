@@ -21,7 +21,7 @@ import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 
-const DEBUG = false;
+const DEBUG = true;
 const sha256 = new hashes.SHA256;
 
 async function markCmapAsInitialized(cmapId: string): Promise<Response> {
@@ -170,7 +170,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             const radius = (defaultRadius + 10*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
             // add the radius
-            node.data['radius'] = radius;
+            node.data = {...node.data, radius};
 
             bgCircle.arc(
                 node.x as number,
@@ -618,8 +618,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     console.log('graph view rendered');
 
-    // GRAPHOLOGY
-    if (nodes.length != graphologyInstance.current.nodes().length || edges.length != graphologyInstance.current.edges().length) {
+    useEffect(() => {
+        // GRAPHOLOGY
         graphologyInstance.current.clear();
 
         nodes.forEach(node => {
@@ -633,7 +633,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 graphologyInstance.current.addEdge(edge.source.id, edge.target.id, edge.data);
             }
         });
-    }
+    }, [nodes, edges])
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
@@ -796,8 +796,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         });
         
 
-        console.log(duplicates);
-        console.log(duplicateEdges);
+        if (duplicates.length > 0 || duplicateEdges.length > 0) {
+            console.log('%cDUPLICATE NODES', 'color: red');
+            console.log(duplicates);
+            console.log('%cDUPLICATE EDGES', 'color: red');
+            console.log(duplicateEdges);
+        }
     }
 
     return (
@@ -834,6 +838,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                             graphOverlayRef.current.show(options);
                             zoomToNode(node);
+                            const neighbors = graphologyInstance.current.neighbors(node.id);
+                            const neighborNodes = nodes.filter(node => neighbors.includes(node.id)).map(n => n.name);
+                            console.log(neighborNodes);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -844,7 +851,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             graphOverlayRef.current.hide();
                         }}
                         autoPauseRedraw={false}
-                        nodeLabel={n => ""}
+                        nodeLabel={n => n.name}
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
                         linkColor={l => '#D8D8D8'}
