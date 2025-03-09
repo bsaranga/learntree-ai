@@ -1,0 +1,9 @@
+.graph-tooltip {
+    background-color: rgba(39 42 45 / 0.85) !important;
+    padding: 2.5px 5px 2.5px 5px !important;
+    border-radius: 2.5px !important;
+    font-family: '__Inter_d65c78', '__Inter_Fallback_d65c78' !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    font-size: 12px !important;
+}

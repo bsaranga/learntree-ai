@@ -3,8 +3,8 @@
 import { Eye, InfoIcon, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
-import { subscribe } from "@/events/PubSub"
-import { setGraphBusyEvent } from "@/events/customEvents"
+import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
+import { globalBlurEvent, nodeSearchBeginEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 
 interface GraphOverlayProps {
@@ -19,13 +19,22 @@ export interface ShowHideOptions {
     explained: boolean
 }
 
+export interface NodeSearchItem {
+    id: string
+    name: string
+}
+
 const DEBUG = false;
 function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExplain }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
     const [zoomFactor, __setZoomFactor] = useState(2);
-    const [visible, setVisible] = useState(false);
+    const [nodeContextVisible, setNodeContextVisible] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [explained, setExplained] = useState(false);
+
+    const [lookupNode, setLookupNode] = useState('');
+    const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
+    const [nodeListVisible, setNodeListVisible] = useState(false);
 
     useImperativeHandle(ref, () => {
         return {
@@ -33,43 +42,93 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                 __setZoomFactor(factor);
             },
             show(options: ShowHideOptions) {
-                setVisible(true);
+                setNodeContextVisible(true);
                 setExpanded(options.expanded);
                 setExplained(options.explained);
             },
             hide() {
-                setVisible(false);
+                setNodeContextVisible(false);
+            },
+            setNodeList(list: NodeSearchItem[]) {
+                setNodeList(list);
             }
         }
     })
 
     useEffect(() => {
-        const subscriber = subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
-            setBusy(event.detail);
-        });
+        const allSubscribers: ISubscriber[] = [];
+        
+        allSubscribers.push(
+            subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
+                setBusy(event.detail);
+            })
+        );
+
+        allSubscribers.push(
+            subscribe(globalBlurEvent, () => {
+                console.log('caught global blur');
+                setNodeListVisible(false);
+            })
+        );
         
         return () => {
-            console.log('Graph Overlay unmounted');
-            subscriber.unsubscribe();
+            allSubscribers.forEach(subscriber => subscriber.unsubscribe());
         }
     }, []);
 
     function callNodeExpand(event: MouseEvent) {
-        setVisible(false);
+        setNodeContextVisible(false);
         handleNodeExpand(event);
     }
 
     function callNodeExplain(event: MouseEvent) {
-        setVisible(false);
+        setNodeContextVisible(false);
         handleNodeExplain(event);
         setBusy(true);
+    }
+
+    function handleNodeFocus(nodeSearchItem: NodeSearchItem) {
+        setLookupNode(nodeSearchItem.name);
+        setNodeListVisible(false);
+        publishEvent(createCustomEvent(zoomToNodeEvent, nodeSearchItem));
     }
     
     return <>
         <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
+            <div className="mt-8 mr-4 flex justify-end pointer-events-auto">
+                <div>
+                    <input
+                        onFocus={() => {
+                            publishEvent(createCustomEvent(nodeSearchBeginEvent, {}));
+                            setNodeListVisible(true);
+                        }}
+                        onChange={(e) => setLookupNode(e.target.value)}
+                        type="text"
+                        value={lookupNode}
+                        placeholder="Lookup a node" 
+                        className="px-3 py-1 w-64 text-sm rounded-sm bg-white border border-gray-300 transition-all focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                    {
+                        nodeListVisible &&
+                        <div className="w-64 max-h-50 px-2 overflow-y-scroll bg-white rounded-b-sm border border-gray-300">
+                            {
+                                nodeList
+                                    .filter(node => node.name.toLowerCase().includes(lookupNode.toLowerCase()))
+                                    .map((node, index) => {
+                                        return (
+                                            <div onClick={() => handleNodeFocus(node)} key={index} className="flex items-center gap-1 px-2 py-1 text-sm text-gray-800 hover:bg-gray-100 cursor-pointer">
+                                                <span>{node.name}</span>
+                                            </div>
+                                        )
+                                    })
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
             <AnimatePresence>
                 {
-                    visible &&
+                    nodeContextVisible &&
                     <div ref={hoveringElementRef} className='w-fit h-fit relative flex flex-col gap-1'>
                         {
                             !expanded && 

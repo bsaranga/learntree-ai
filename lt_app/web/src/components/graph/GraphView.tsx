@@ -1,5 +1,7 @@
 'use client'
 
+import './graphoverrides.css'
+
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { default as Graph } from 'graphology'
@@ -19,9 +21,9 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
-import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
+import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 
-const DEBUG = true;
+const DEBUG = false;
 const sha256 = new hashes.SHA256;
 
 async function markCmapAsInitialized(cmapId: string): Promise<Response> {
@@ -205,6 +207,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         
             // Text
             const textOpacity = 1 - 0.1*(1 / Math.pow(scale, 2));
+            labelSwitch.current = textOpacity < 0.5;
 		    ctx.fillStyle = `rgba(0,0,0,${textOpacity})`;
             ctx.textAlign = "center";
             ctx.textRendering = 'optimizeLegibility';
@@ -282,6 +285,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const selectedNode = useRef<any>(null);
     const graphOverlayRef = useRef<any>(null);
     const hoveringElement = useRef<HTMLDivElement>(null);
+    const labelSwitch = useRef<boolean>(false);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -445,6 +449,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 zoomToNode(node);
             })
         );
+
+        allSubscribers.push(
+            subscribe(nodeSearchBeginEvent, () => {
+                graphOverlayRef.current.setNodeList(nodes.map(node => ({id: node.id, name: node.name})));
+            })
+        )
 
         return () => {
             allSubscribers.forEach(subscriber => subscriber.unsubscribe());
@@ -615,8 +625,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
     }, [initialized])
-
-    console.log('graph view rendered');
 
     useEffect(() => {
         // GRAPHOLOGY
@@ -804,6 +812,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
+    console.log('graph view rendered');
+
     return (
         <div className="h-full w-full flex flex-col">
             {
@@ -849,9 +859,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             selectedNode.current = null;
                             hoveredNode.current = null;
                             graphOverlayRef.current.hide();
+                            publishEvent(createCustomEvent(globalBlurEvent, {}));
                         }}
                         autoPauseRedraw={false}
-                        nodeLabel={n => n.name}
+                        nodeLabel={n => labelSwitch.current ? n.name : ''}
                         d3VelocityDecay={0.44}
                         nodeRelSize={16}
                         linkColor={l => '#D8D8D8'}
