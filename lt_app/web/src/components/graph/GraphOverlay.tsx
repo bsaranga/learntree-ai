@@ -1,11 +1,15 @@
 'use client'
 
-import { Eye, InfoIcon, PlusIcon } from "lucide-react"
+import { Check, ChevronsUpDown, Eye, InfoIcon, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
 import { globalBlurEvent, nodeSearchBeginEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import { Button } from "../ui/button"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
+import { cn } from "@/components/lib/utils"
 
 interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
@@ -31,10 +35,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
     const [nodeContextVisible, setNodeContextVisible] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [explained, setExplained] = useState(false);
-
-    const [lookupNode, setLookupNode] = useState('');
     const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
-    const [nodeListVisible, setNodeListVisible] = useState(false);
 
     useImperativeHandle(ref, () => {
         return {
@@ -67,7 +68,6 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
         allSubscribers.push(
             subscribe(globalBlurEvent, () => {
                 console.log('caught global blur');
-                setNodeListVisible(false);
             })
         );
         
@@ -87,44 +87,54 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
         setBusy(true);
     }
 
-    function handleNodeFocus(nodeSearchItem: NodeSearchItem) {
-        setLookupNode(nodeSearchItem.name);
-        setNodeListVisible(false);
-        publishEvent(createCustomEvent(zoomToNodeEvent, nodeSearchItem));
-    }
+    const [open, setOpen] = useState(false);
+    const [value, setValue] = useState("");
     
     return <>
         <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
-            <div className="mt-8 mr-4 flex justify-end pointer-events-auto">
-                <div>
-                    <input
-                        onFocus={() => {
-                            publishEvent(createCustomEvent(nodeSearchBeginEvent, {}));
-                            setNodeListVisible(true);
-                        }}
-                        onChange={(e) => setLookupNode(e.target.value)}
-                        type="text"
-                        value={lookupNode}
-                        placeholder="Lookup a node" 
-                        className="px-3 py-1 w-64 text-sm rounded-sm bg-white border border-gray-300 transition-all focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
-                    {
-                        nodeListVisible &&
-                        <div className="w-64 max-h-50 px-2 overflow-y-scroll bg-white rounded-b-sm border border-gray-300">
-                            {
-                                nodeList
-                                    .filter(node => node.name.toLowerCase().includes(lookupNode.toLowerCase()))
-                                    .map((node, index) => {
-                                        return (
-                                            <div onClick={() => handleNodeFocus(node)} key={index} className="flex items-center gap-1 px-2 py-1 text-sm text-gray-800 hover:bg-gray-100 cursor-pointer">
-                                                <span>{node.name}</span>
-                                            </div>
-                                        )
-                                    })
-                            }
-                        </div>
-                    }
-                </div>
+            <div className="absolute right-4 top-8 pointer-events-auto">
+                <Popover open={open} onOpenChange={(open) => {
+                        setOpen(open);
+                        publishEvent(createCustomEvent(nodeSearchBeginEvent, {}));
+                    }}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={open}
+                            className="w-[200px] justify-between"
+                            >
+                            {value ? nodeList.find((node) => node.id === value)?.name : "Lookup concept"}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[200px] p-0">
+                        <Command>
+                            <CommandInput placeholder="Search..." />
+                            <CommandList>
+                                <CommandEmpty>No concept found.</CommandEmpty>
+                                <CommandGroup>
+                                {nodeList.map((node, index) => (
+                                    <CommandItem
+                                        key={index}
+                                        value={node.id}
+                                        onSelect={(currentValue) => {
+                                            setValue(currentValue === value ? "" : currentValue);
+                                            setOpen(false);
+                                            publishEvent(createCustomEvent(zoomToNodeEvent, {id: currentValue}));
+                                        }}
+                                    >
+                                    <Check
+                                        className={cn("mr-2 h-4 w-4", value === node.name ? "opacity-100" : "opacity-0")}
+                                    />
+                                    {node.name}
+                                    </CommandItem>
+                                ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
             </div>
             <AnimatePresence>
                 {
