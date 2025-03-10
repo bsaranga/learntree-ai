@@ -102,10 +102,14 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                             variant="outline"
                             role="combobox"
                             aria-expanded={open}
-                            className="w-[200px] justify-between"
-                            >
-                            {value ? nodeList.find((node) => node.id === value)?.name : "Lookup concept"}
-                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            className="w-[200px]">
+                                {
+                                    // TODO: Add ellipsis to long text and make sure the icon doesn't jump around
+                                }
+                                <div className="flex w-full justify-between">
+                                    <span className="overflow-ellipsis overflow-clip">{value ? nodeList.find((node) => node.id === value)?.name : "Lookup concept"}</span>
+                                    <ChevronsUpDown className="opacity-50" />
+                                </div>
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[200px] p-0">

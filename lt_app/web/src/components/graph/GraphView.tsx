@@ -22,6 +22,7 @@ import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/event
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
+import { bidirectional } from 'graphology-shortest-path'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -283,6 +284,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const hoveredNode = useRef<any>(null);
     const selectedNode = useRef<any>(null);
+    const shortestPathToNode = useRef<any>(null);
     const graphOverlayRef = useRef<any>(null);
     const hoveringElement = useRef<HTMLDivElement>(null);
     const labelSwitch = useRef<boolean>(false);
@@ -812,6 +814,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
+    function getShortestPathToNode(node: any) {
+        const rootNode = nodes.filter(n => n.data.is_root)[0];
+        const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
+
+        if (path) {
+            return nodes.filter(n => path.includes(n.id)).map(n => ({id: n.id, name: n.name}));
+        }
+        
+        return null;
+    }
+
     console.log('graph view rendered');
 
     return (
@@ -848,9 +861,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
                             graphOverlayRef.current.show(options);
                             zoomToNode(node);
-                            const neighbors = graphologyInstance.current.neighbors(node.id);
-                            const neighborNodes = nodes.filter(node => neighbors.includes(node.id)).map(n => n.name);
-                            console.log(neighborNodes);
+                            shortestPathToNode.current = getShortestPathToNode(node);
                         }}
                         onNodeHover={(node: any) => {
                             hoveredNode.current = node;
@@ -858,16 +869,26 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onBackgroundClick={() => {
                             selectedNode.current = null;
                             hoveredNode.current = null;
+                            shortestPathToNode.current = null;
                             graphOverlayRef.current.hide();
                             publishEvent(createCustomEvent(globalBlurEvent, {}));
                         }}
                         autoPauseRedraw={false}
                         nodeLabel={n => labelSwitch.current ? n.name : ''}
                         d3VelocityDecay={0.44}
-                        nodeRelSize={16}
-                        linkColor={l => '#D8D8D8'}
+                        nodeRelSize={15}
+                        linkColor={l => {
+                            if (shortestPathToNode.current) {
+                                if (shortestPathToNode.current.some((n: any) => n.id == l.source.id) && shortestPathToNode.current.some((n: any) => n.id == l.target.id)) {
+                                    return '#EF6F89';
+                                }
+                            }
+                            return '#D8D8D8'
+                        }}
                         linkWidth={1.56}
                         linkCurvature={linkCurvatureCalc}
+                        linkDirectionalArrowRelPos={1}
+                        linkDirectionalArrowLength={10}
                     />
                     : null
                 }
