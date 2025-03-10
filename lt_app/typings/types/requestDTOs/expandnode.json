@@ -23,6 +23,12 @@
         },
         "num_sub_concepts": {
             "type": "integer"
+        },
+        "concept_hierarchy": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
         }
     },
     "required": [

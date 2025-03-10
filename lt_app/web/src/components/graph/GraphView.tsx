@@ -24,7 +24,7 @@ import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 
-const DEBUG = false;
+const DEBUG = true;
 const sha256 = new hashes.SHA256;
 
 async function markCmapAsInitialized(cmapId: string): Promise<Response> {
@@ -169,7 +169,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             // Circle
             const bgCircle = new Path2D();
             const circle = new Path2D();
-            const averageConnectionSize = (Math.pow(node.data.outgoing, 2.0) + node.data.incoming) / 2;
+            const averageConnectionSize = (Math.pow(node.data.outgoing, 2.0) + Math.pow(node.data.incoming, 2.0)) / 2;
             const radius = (defaultRadius + 10*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
             // add the radius
@@ -659,6 +659,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             },
             selected_node: currentRoot.current.name,
             num_sub_concepts: 5,
+            concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name)
         }
 
         try {
@@ -812,6 +813,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             console.log('%cDUPLICATE EDGES', 'color: red');
             console.log(duplicateEdges);
         }
+
+        console.log(shortestPathToNode.current.map((p: any) => p.name));
     }
 
     function getShortestPathToNode(node: any) {
@@ -823,6 +826,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
         
         return null;
+    }
+
+    function getLinkColor(link: any) {
+        // color shortest-path
+        if (shortestPathToNode.current) {
+            if (shortestPathToNode.current.some((n: any) => n.id == link.source.id) && shortestPathToNode.current.some((n: any) => n.id == link.target.id)) {
+                return '#EF6F89';
+            }
+        }
+        // default color
+        return '#D8D8D8'
     }
 
     console.log('graph view rendered');
@@ -877,14 +891,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodeLabel={n => labelSwitch.current ? n.name : ''}
                         d3VelocityDecay={0.44}
                         nodeRelSize={15}
-                        linkColor={l => {
-                            if (shortestPathToNode.current) {
-                                if (shortestPathToNode.current.some((n: any) => n.id == l.source.id) && shortestPathToNode.current.some((n: any) => n.id == l.target.id)) {
-                                    return '#EF6F89';
-                                }
-                            }
-                            return '#D8D8D8'
-                        }}
+                        linkColor={getLinkColor}
                         linkWidth={1.56}
                         linkCurvature={linkCurvatureCalc}
                         linkDirectionalArrowRelPos={1}

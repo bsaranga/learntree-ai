@@ -52,8 +52,12 @@ def expand_given_node(model: str, user_id: str):
 
     llm = get_openai_gpt_model(model, user_id, temperature=0.25)
     user_template = """\
-    You're an expert of {field_of_study} in the context of {cmap_name}, and you're tasked with expanding the concept of "{node_name}" to \
-    several sub-concepts.
+    You're an expert of {field_of_study} in the context of {cmap_name}, and you're tasked with expanding the concept of "{node_name}" to several sub-concepts.
+    
+    The concept of interest (that is {node_name}) has a concept hierarchy that can be used as a guide to determine the relatedness of the sub-concepts to be generated. \
+    
+    This is the concept hierarchy:
+    {concept_hierarchy}
     
     By `expansion`, we mean that you need to list sub-concepts that are closely related to "{node_name}" \
         

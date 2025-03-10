@@ -58,13 +58,15 @@ async def expand_node(
     try:
         user_id = request.state.user["id"]
         model = headers.GenAIModel
+        conceptual_hierarchy = "->".join(payload.concept_hierarchy[:-1])
 
         async def streamer():
             async for event in expand_given_node(model, user_id).astream_events({
                 "field_of_study": payload.metadata.field,
                 "cmap_name": payload.metadata.title,
                 "node_name": payload.selected_node,
-                "num": payload.num_sub_concepts
+                "num": payload.num_sub_concepts,
+                "concept_hierarchy": conceptual_hierarchy
             }, version='v2'):
                 if event["event"] == "on_chain_stream":
                     yield json.dumps({
