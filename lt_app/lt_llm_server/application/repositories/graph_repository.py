@@ -27,7 +27,7 @@ class GraphRepository():
                     # insert all nodes
                     node_tuples = [
                         (
-                            node.id,
+                            f"{sub_graph.cmap_id}_{node.id}",
                             Jsonb(node.node_data),
                             sub_graph.cmap_id,
                             node.timestamp,
@@ -42,8 +42,8 @@ class GraphRepository():
                         (
                             edge.id,
                             Jsonb(edge.edge_data),
-                            edge.source,
-                            edge.target,
+                            f"{sub_graph.cmap_id}_{edge.source}",
+                            f"{sub_graph.cmap_id}_{edge.target}",
                             sub_graph.cmap_id,
                             edge.timestamp,
                             None
@@ -82,7 +82,7 @@ class GraphRepository():
 
                     node_list = [
                         Node(
-                            id=node[1],
+                            id=node[1].split('_')[-1], # we only need the id, not the cmap_id
                             node_data=node[2],
                             timestamp=node[4].isoformat()
                         ) for node in nodes
@@ -92,8 +92,8 @@ class GraphRepository():
                         Edge(
                             id=edge[1],
                             edge_data=edge[2],
-                            source=edge[3],
-                            target=edge[4],
+                            source=edge[3].split('_')[-1], # we only need the id, not the cmap_id
+                            target=edge[4].split('_')[-1], # we only need the id, not the cmap_id
                             timestamp=(edge[7] or edge[6]).isoformat()
                         ) for edge in edges
                     ]
@@ -114,7 +114,7 @@ class GraphRepository():
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while retreiving sub graph data") from e
 
-    async def update_nodes(self, nodes: list[Node]) -> None:
+    async def update_nodes(self, nodes: list[Node], cmap_id: str) -> None:
         """Updates nodes"""
         async with self.pool_provider.get_connection() as conn:
             try:
@@ -125,7 +125,7 @@ class GraphRepository():
                             (
                                 Jsonb(node.node_data),
                                 node.timestamp,
-                                node.id
+                                f"{cmap_id}_{node.id}"
                             )
                         )
                 await conn.commit()

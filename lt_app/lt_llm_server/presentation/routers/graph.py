@@ -81,13 +81,14 @@ async def expand_node(
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
-@graph_router.put("/graph/node", tags=["Update Nodes"])
+@graph_router.put("/graph/node/{cmap_id}", tags=["Update Nodes"])
 async def update_node(
+    cmap_id: str,
     payload: List[Node],
     graph_repo: GraphRepository = Depends(GraphRepository)):
     """Update a node in a Concept Map."""
     try:
-        await graph_repo.update_nodes(payload)
+        await graph_repo.update_nodes(payload, cmap_id)
         return JSONResponse({"message": "Node(s) updated successfully."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

@@ -418,7 +418,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 timestamp: node.data['timestamp']
             }));
     
-            const response = await (await neoFetchClient('/graph/node', {
+            const response = await (await neoFetchClient(`/graph/node/${cmapMetadata.id}`, {
                 method: 'PUT',
                 body: JSON.stringify(mappedNodes),
                 headers: {
