@@ -583,6 +583,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         if (initialized && nodes.length == 0 && edges.length == 0) {
             loadPostInit(cmapId.current);
         }
+
+        const root_node = nodes.filter(node => node.data.is_root)[0];
+        if (root_node) {
+            const to = setTimeout(() => {
+                publishEvent(createCustomEvent(zoomToNodeEvent, root_node));
+                clearTimeout(to);
+            }, 400);
+        }
     }, [initialized, nodes, edges])
 
     // Graph configuration
@@ -867,9 +875,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
-                            
+                            console.log(node.data);
                             const options: ShowHideOptions = {
-                                expanded: node.data?.expanded ?? false,
+                                expanded: (node.data?.expanded || node.data?.is_root) ?? false,
                                 explained: false
                             }
 
