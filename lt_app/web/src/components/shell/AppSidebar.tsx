@@ -21,11 +21,6 @@ const items = [
     url: "/cmaps",
     icon: Sparkles,
   },
-  {
-    title: "Knowledge Graphs",
-    url: "/kg",
-    icon: BrainCircuit,
-  },
 ]
 
 export function AppSidebar() {
