@@ -288,6 +288,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const graphOverlayRef = useRef<any>(null);
     const hoveringElement = useRef<HTMLDivElement>(null);
     const labelSwitch = useRef<boolean>(false);
+    const graphLoaded = useRef<boolean>(false);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -584,12 +585,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             loadPostInit(cmapId.current);
         }
 
-        const root_node = nodes.filter(node => node.data.is_root)[0];
-        if (root_node) {
-            const to = setTimeout(() => {
-                publishEvent(createCustomEvent(zoomToNodeEvent, root_node));
-                clearTimeout(to);
-            }, 400);
+        if (!graphLoaded.current) {
+            const root_node = nodes.filter(node => node.data.is_root)[0];
+            if (root_node) {
+                const to = setTimeout(() => {
+                    publishEvent(createCustomEvent(zoomToNodeEvent, root_node));
+                    clearTimeout(to);
+                }, 400);
+                graphLoaded.current = true;
+            }
         }
     }, [initialized, nodes, edges])
 
@@ -875,7 +879,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }}
                         onNodeClick={(node: any) => {
                             selectedNode.current = node;
-                            console.log(node.data);
                             const options: ShowHideOptions = {
                                 expanded: (node.data?.expanded || node.data?.is_root) ?? false,
                                 explained: false
