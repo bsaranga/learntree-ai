@@ -24,7 +24,7 @@ import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 
-const DEBUG = true;
+const DEBUG = false;
 const sha256 = new hashes.SHA256;
 
 async function markCmapAsInitialized(cmapId: string): Promise<Response> {

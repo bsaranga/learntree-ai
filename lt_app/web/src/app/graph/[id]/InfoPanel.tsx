@@ -129,18 +129,17 @@ export default function InfoPanel() {
         }
     }, [explanation, messages, statusMessage]);
 
-    return <div className="h-full flex flex-col justify-around px-4">
-        <div className="flex mx-2 mt-2">
-            <div className="mt-2.5">
-                {
-                    activeTopic &&
-                    <div className="text-2xl font-black">{activeTopic}</div>
-                }
-            </div>
+    return <div className="flex flex-col px-4 py-4 gap-1 debug-6 h-full">
+        <div className="debug-1">
+            {
+                activeTopic &&
+                <div className="text-2xl font-black">{activeTopic}</div>
+            }
         </div>
+        <div className="debug-2">
         {
             statusMessage &&
-            <div className="ml-4 my-2.5 w-fit flex items-center gap-2 bg-[#fff6f8] px-2 py-1 rounded-sm">
+            <div className="ml-4 w-fit flex items-center gap-2 bg-[#fff6f8] px-2 py-1 rounded-sm">
                 {statusMessage.icon}
                 <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
                 <button onClick={() => {
@@ -151,7 +150,8 @@ export default function InfoPanel() {
                 </button>
             </div>
         }
-        <div className="flex flex-col flex-1 mx-2 my-2 max-h-[790px] overflow-y-scroll">
+        </div>
+        <div className="flex flex-col flex-1 overflow-y-scroll debug-3">
             {
                 explanation &&
                 <div id="explanation-block" className="flex flex-col gap-2 text-sm">
@@ -162,7 +162,7 @@ export default function InfoPanel() {
                                 {
                                     ex.citation_id && citationMap &&
                                     <a target="_blank" href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={index} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
-                                        <img className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
+                                        <img defaultValue={'x'} className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
                                         <p className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
                                     </a>
                                 }
@@ -172,7 +172,7 @@ export default function InfoPanel() {
                 </div>
             }
         </div>
-        <div className="mx-4 mb-5 mt-2">
+        <div className="w-full debug-5">
             <PrompterFactory location="graph" />
         </div>
     </div>
