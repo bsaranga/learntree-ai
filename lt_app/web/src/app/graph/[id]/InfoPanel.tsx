@@ -6,7 +6,82 @@ import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { GlobeIcon, XIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+const dummyExplanation = [
+    {
+        "passage": "Conservation laws are fundamental principles in classical mechanics, which is a branch of physics that deals with the motion of bodies under the influence of forces. These laws assert that certain physical quantities remain constant throughout the evolution of a system, provided specific conditions are met. The primary conservation laws in classical mechanics include the conservation of energy, linear momentum, and angular momentum. These laws are not merely mathematical constructs but essential tools for solving a wide range of physical problems by simplifying the analysis and reducing the number of variables and equations needed to describe a system's behavior.",
+        "citation_id": 1
+    },
+    {
+        "passage": "In classical mechanics, conservation laws are crucial for elucidating the dynamics of systems. They are particularly useful in isolated many-body systems, where they often conserve linear momentum, angular momentum, and mass/energy. While mass and energy are coupled in the Theory of Relativity, in non-relativistic mechanics, they are treated separately. Conservation laws simplify calculations in classical dynamics by combining with first integrals for linear momentum, angular momentum, and work-energy, which are derived from Newton's laws of motion. These laws are fundamental and apply beyond the scope of Newtonian mechanics.",
+        "citation_id": 2
+    },
+    {
+        "passage": "A conservation law in physics states that a measurable quantity does not change over time within an isolated system. In classical physics, these laws govern energy, momentum, angular momentum, mass, and electric charge. The conservation of energy implies that energy cannot be created or destroyed, only transformed from one form to another. Except in nuclear reactions, the conversion of rest mass into other forms of mass-energy is negligible, allowing rest mass to be considered conserved. The laws of conservation of mass and energy can be unified into the conservation of mass-energy.",
+        "citation_id": 3
+    },
+    {
+        "passage": "Conservation laws are powerful because they are independent of the details of the trajectory or the specific forces involved. They can be applied even when the force is unknown, making them versatile tools in physics. These laws are often linked to symmetries in nature, with each conservation law corresponding to a particular symmetry. For instance, the conservation of linear momentum is associated with translational symmetry, while angular momentum conservation is linked to rotational symmetry. This connection to symmetries highlights the fundamental nature of conservation laws in physics.",
+        "citation_id": 8
+    }
+];
+const dummyTitle = "Conservation Laws";
+const dummyCitations = {
+    "citation_map": {
+        "1": {
+            "source": "Socratica",
+            "url": "https://learn.socratica.com/en/topic/physics/classical-mechanics/conservation-laws",
+            "favicon": "https://imgs.search.brave.com/sNqdr2MutMTufizu-Ujb6oVdfYJKvPG4VbImRvWef6w/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNjQ4ZjcwNWJj/NDdkOWI3YTA2Nzkw/ZmM0ZjdjNjg5NGRm/Y2ViNjVkZDI5ZWE3/MTVkMjUwOTU1MGZi/YTM5NGU5Yi9sZWFy/bi5zb2NyYXRpY2Eu/Y29tLw"
+        },
+        "2": {
+            "source": "Physics LibreTexts",
+            "url": "https://phys.libretexts.org/Bookshelves/Classical_Mechanics/Variational_Principles_in_Classical_Mechanics_(Cline)/02:_Review_of_Newtonian_Mechanics/2.05:_Conservation_Laws_in_Classical_Mechanics",
+            "favicon": "https://imgs.search.brave.com/WcSdzSIut9s60iMVsCY0ujroWf4YALM68zvokNvgGwY/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjgxOTk1NmU3/MWNmMjI0NDQwYmFk/ZTY4ZTJmYjg1NzYy/Mjg1ZDRlMzZhM2Q0/ZmVmNTc3YWQwNWZm/ZmM0ZDdmNi9waHlz/LmxpYnJldGV4dHMu/b3JnLw"
+        },
+        "3": {
+            "source": "Britannica",
+            "url": "https://www.britannica.com/science/conservation-law",
+            "favicon": "https://imgs.search.brave.com/jMDHLEzOKBVbwQ7-d4wBSobNay75CY4fiZkxDsHYBkA/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNzJmYzgxOWRk/Y2FhNWI2MzQzMjQ4/MWVhZDZhNGY3ZjY0/MDgxZTM3YWU5MzYz/NGU2MzM3Y2Y2YTYz/M2IyM2Y0NC93d3cu/YnJpdGFubmljYS5j/b20v"
+        },
+        "4": {
+            "source": "Physics LibreTexts",
+            "url": "https://phys.libretexts.org/Bookshelves/Classical_Mechanics/Essential_Graduate_Physics_-_Classical_Mechanics_(Likharev)/01:_Review_of_Fundamentals/1.04:_Conservation_Laws",
+            "favicon": "https://imgs.search.brave.com/WcSdzSIut9s60iMVsCY0ujroWf4YALM68zvokNvgGwY/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjgxOTk1NmU3/MWNmMjI0NDQwYmFk/ZTY4ZTJmYjg1NzYy/Mjg1ZDRlMzZhM2Q0/ZmVmNTc3YWQwNWZm/ZmM0ZDdmNi9waHlz/LmxpYnJldGV4dHMu/b3JnLw"
+        },
+        "5": {
+            "source": "YouTube",
+            "url": "https://www.youtube.com/watch?v=Rfmser-Xb5s",
+            "favicon": "https://imgs.search.brave.com/Wg4wjE5SHAargkzePU3eSLmWgVz84BEZk1SjSglJK_U/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvOTkyZTZiMWU3/YzU3Nzc5YjExYzUy/N2VhZTIxOWNlYjM5/ZGVjN2MyZDY4Nzdh/ZDYzMTYxNmI5N2Rk/Y2Q3N2FkNy93d3cu/eW91dHViZS5jb20v"
+        },
+        "6": {
+            "source": "Academia",
+            "url": "https://www.academia.edu/28285491/Symmetry_and_conservation_laws_in_classical_mechanics",
+            "favicon": "https://imgs.search.brave.com/7J9uPNH9ZFuUX6lmeZqLEl2mtfTqhnxMHQ8jWKVmHJQ/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNzkyYTA0Zjdi/YjJkMzgzMjI4ZTUz/OTg3ODAwZjllOGZl/ZjIyOTdlY2U0YTcz/N2ZiMWJlZmEwNzFi/ZjgwZWEwMC93d3cu/YWNhZGVtaWEuZWR1/Lw"
+        },
+        "7": {
+            "source": "Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Conservation_law",
+            "favicon": "https://imgs.search.brave.com/m6XxME4ek8DGIUcEPCqjRoDjf2e54EwL9pQzyzogLYk/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNjQwNGZhZWY0/ZTQ1YWUzYzQ3MDUw/MmMzMGY3NTQ0ZjNj/NDUwMDk5ZTI3MWRk/NWYyNTM4N2UwOTE0/NTI3ZDQzNy9lbi53/aWtpcGVkaWEub3Jn/Lw"
+        },
+        "8": {
+            "source": "Cambridge Core",
+            "url": "https://www.cambridge.org/core/books/abs/fundamentals-of-mechanics/conservation-laws/FE2AFB609C26A58A6E9B1DCC714F8712",
+            "favicon": "https://imgs.search.brave.com/_MHdEwhE0gBUdv_Xa6tvqg-4VRHW2kaUDbHvmkfOqJk/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvMjI3N2ExZWQ3/NDZmYjM1OTAyNjQ5/OGFlM2ExZjc0NDkw/NmQzYzBhYTU5YWYy/NDZlZTQ2M2ZmMWVj/MzVlZmQzYy93d3cu/Y2FtYnJpZGdlLm9y/Zy8"
+        },
+        "9": {
+            "source": "Gsu",
+            "url": "http://hyperphysics.phy-astr.gsu.edu/hbase/conser.html",
+            "favicon": "https://imgs.search.brave.com/UA5-iA-GcDvYhG-cTIK7K915sJSDbLtRjPTz1TvfeMM/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvZjNlODg2Mjgy/NjllOGZmMTcwYTdk/MWY0YjUyNjFmYzk2/ZmMyNzAxOWEyZmMw/Y2IxOGY3NWM4NDVi/ZDM0NmM3NC9oeXBl/cnBoeXNpY3MucGh5/LWFzdHIuZ3N1LmVk/dS8"
+        },
+        "10": {
+            "source": "Quora",
+            "url": "https://www.quora.com/Can-you-write-about-the-importance-of-conservation-laws-in-classical-mechanics",
+            "favicon": "https://imgs.search.brave.com/jGre8FRmkjFxQij3rGpjeFOF-u1NLnEoE4FiyrJhNLI/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjg3ZTk4MDVm/ZTE3YzUxZTc4Yjc3/YTE2MGI3MGVhNmQ2/MGE0Yjc4NzRhMmM1/ODMxYTIwNzI1ZjI0/NDkyZDI2Yy93d3cu/cXVvcmEuY29tLw"
+        }
+    }
+};
+const useMockData = false;
 
 export default function InfoPanel() {
     
@@ -28,11 +103,21 @@ export default function InfoPanel() {
         ]
     }, []);
 
-    const [activeTopic, setActiveTopic] = useState<string | null>(null);
-    const [citationMap, setCitationMap] = useState<object | null>(null);
-    const [explanation, setExplanation] = useState<any[]>([]);
+    const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
+    const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
+    const [explanation, setExplanation] = useState<any[]>(useMockData ? dummyExplanation : []);
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
+
+    const infoBoxRef = useRef<HTMLDivElement>(null);
+
+    useInsertionEffect(() => {
+        const initialMaxHeight = infoBoxRef.current?.clientHeight;
+        if (initialMaxHeight) {
+            console.log(initialMaxHeight);
+            infoBoxRef.current.style.maxHeight = initialMaxHeight + 'px';
+        }
+    }, []);
 
     // subscriptions
     useEffect(() => {
@@ -129,17 +214,17 @@ export default function InfoPanel() {
         }
     }, [explanation, messages, statusMessage]);
 
-    return <div className="flex flex-col px-4 py-4 gap-1 debug-6 h-full">
-        <div className="debug-1">
+    return <div ref={infoBoxRef} className="flex flex-col px-6 py-4 gap-1 h-full">
+        <div className="">
             {
                 activeTopic &&
                 <div className="text-2xl font-black">{activeTopic}</div>
             }
         </div>
-        <div className="debug-2">
+        <div className="h-6">
         {
             statusMessage &&
-            <div className="ml-4 w-fit flex items-center gap-2 bg-[#fff6f8] px-2 py-1 rounded-sm">
+            <div className="ml-2 w-fit flex items-center gap-2 bg-[#fff6f8] px-2 py-1 rounded-sm">
                 {statusMessage.icon}
                 <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
                 <button onClick={() => {
@@ -150,8 +235,14 @@ export default function InfoPanel() {
                 </button>
             </div>
         }
+        {
+            !statusMessage && explanation.length > 0 && citationMap &&
+            <div className="ml-2 w-fit flex px-2 py-1 bg-slate-200 rounded-sm gap-1">
+                <span className="text-xs">{ explanation.length } sources cited</span>
+            </div>
+        }
         </div>
-        <div className="flex flex-col flex-1 overflow-y-scroll debug-3">
+        <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
             {
                 explanation &&
                 <div id="explanation-block" className="flex flex-col gap-2 text-sm">
@@ -172,7 +263,10 @@ export default function InfoPanel() {
                 </div>
             }
         </div>
-        <div className="w-full debug-5">
+        <div onClick={() => {
+            console.log(explanation);
+            console.log(citationMap);
+        }} className="w-full">
             <PrompterFactory location="graph" />
         </div>
     </div>
