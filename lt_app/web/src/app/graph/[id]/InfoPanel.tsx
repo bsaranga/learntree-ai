@@ -224,7 +224,7 @@ export default function InfoPanel() {
         <div className="h-6">
         {
             statusMessage &&
-            <div className="ml-2 flex px-2 py-0.5 gap-2 items-center bg-slate-200 w-fit rounded-sm">
+            <div className="ml-2 flex px-2 py-0.5 gap-2 items-center bg-slate-100 w-fit rounded-sm">
                 {statusMessage.icon}
                 <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
                 <button onClick={() => {
@@ -237,7 +237,7 @@ export default function InfoPanel() {
         }
         {
             !statusMessage && explanation.length > 0 && citationMap &&
-            <div className="ml-2 flex px-2 py-0.5 items-center bg-slate-200 w-fit rounded-sm">
+            <div className="ml-2 flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
                 {
                     explanation.map((ex) => ex.citation_id).map((cid) => {
                         return <div key={cid} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">

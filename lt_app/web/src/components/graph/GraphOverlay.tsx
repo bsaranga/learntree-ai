@@ -68,6 +68,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
         allSubscribers.push(
             subscribe(globalBlurEvent, () => {
                 console.log('caught global blur');
+                setValue("");
             })
         );
         
