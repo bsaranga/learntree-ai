@@ -144,7 +144,7 @@ export default function InfoPanel() {
                 cancellationTokens.push(new AbortController());
                 const controller: AbortController = cancellationTokens[cancellationTokens.length - 1];
     
-                const response = await neoFetchClient('/inf/test', {
+                const response = await neoFetchClient('/inf/exp', {
                     body: JSON.stringify({
                         "field_of_study": field,
                         "topic": topic

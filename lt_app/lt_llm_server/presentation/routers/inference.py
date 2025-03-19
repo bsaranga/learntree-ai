@@ -26,13 +26,13 @@ class Explanation(BaseModel):
     field_of_study: str
     topic: str
 
-@inference_router.post("/inf/test", tags=["Inference"])
-async def test_inference(
+@inference_router.post("/inf/exp", tags=["Inference"])
+async def generate_explanation(
     payload: Explanation,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
     auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
-    """Test inference"""
+    """Generates an explanation for a given topic"""
 
     user_id = request.state.user["id"]
     model = headers.GenAIModel
@@ -43,8 +43,6 @@ async def test_inference(
     })
 
     context, citation_map = await get_web_grounding_context(search_query.content)
-
-    print(len(context))
 
     try:
         async def streamer():
