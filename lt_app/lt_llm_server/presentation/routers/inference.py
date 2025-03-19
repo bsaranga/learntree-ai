@@ -42,7 +42,7 @@ async def generate_explanation(
         "topic": payload.topic
     })
 
-    context, citation_map = await get_web_grounding_context(search_query.content)
+    context, citation_map, infobox = await get_web_grounding_context(search_query.content)
 
     try:
         async def streamer():
@@ -53,7 +53,8 @@ async def generate_explanation(
             }, version='v2'):
                 if event["event"] == "on_prompt_start":
                     yield json.dumps({
-                        "citation_map": citation_map
+                        "citation_map": citation_map,
+                        "infobox": infobox,
                     }) + "\n"
                 if event["event"] == "on_chain_stream":
                     yield json.dumps(event["data"]["chunk"]) + "\n"

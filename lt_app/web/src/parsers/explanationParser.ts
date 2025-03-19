@@ -1,4 +1,4 @@
-type explanationType = 'explanation' | 'citation_map';
+type explanationType = 'explanation' | 'citation_map' | 'infobox';
 
 async function explanationParser(
     reader: ReadableStreamDefaultReader<Uint8Array<ArrayBufferLike>>,
@@ -15,6 +15,10 @@ async function explanationParser(
             const decoded = new TextDecoder().decode(value);
             try {
                 const parsed = JSON.parse(decoded);
+
+                if (parsed.hasOwnProperty('infobox')) {
+                    reducer(parsed, 'infobox');
+                }
                 
                 if (parsed.hasOwnProperty('citation_map')) {
                     reducer(parsed, 'citation_map');

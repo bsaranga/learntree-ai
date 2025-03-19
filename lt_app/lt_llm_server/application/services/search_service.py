@@ -39,6 +39,11 @@ async def get_web_grounding_context(query):
 
     citation_map = {}
     contexts = []
+    infobox = []
+    
+    if 'infobox' in results:
+        for i, result in enumerate(results['infobox']['results'], start=1):
+            infobox.append(result)
 
     for i, result in enumerate(results['web']['results'], start=1):
 
@@ -54,4 +59,4 @@ async def get_web_grounding_context(query):
                 'citation_id': i
             })
 
-    return (contexts, citation_map)
+    return (contexts, citation_map, infobox)

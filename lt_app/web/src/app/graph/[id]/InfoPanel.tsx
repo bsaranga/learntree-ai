@@ -7,6 +7,7 @@ import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Gallery } from 'react-grid-gallery'
 
 const dummyExplanation = [
     {
@@ -105,6 +106,7 @@ export default function InfoPanel() {
 
     const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
     const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
+    const [infobox, setInfobox] = useState<any | null>(null);
     const [explanation, setExplanation] = useState<any[]>(useMockData ? dummyExplanation : []);
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
@@ -124,7 +126,12 @@ export default function InfoPanel() {
         
         function explanationReducer(payload: any, type: explanationType) {
             if (type === 'citation_map') {
-                setCitationMap(payload);
+                setCitationMap({"citation_map": payload.citation_map});
+            }
+
+            if (type === 'infobox') {
+                setInfobox(payload.infobox);
+                console.log(payload.infobox);
             }
     
             if (type === 'explanation') {
@@ -191,6 +198,7 @@ export default function InfoPanel() {
             setActiveTopic(topic);
             setExplanation([]);
             setCitationMap(null);
+            setInfobox(null);
 
             streamExplanation(topic, field, cancellationTokens.current).then((done) => {
                 if (done) {
@@ -252,8 +260,15 @@ export default function InfoPanel() {
         </div>
         <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
             {
+                infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') &&
+                <Gallery
+                    rowHeight={150}
+                    enableImageSelection={false} 
+                    images={infobox[0].images.map((i: any, k: number) => ({src: i.original, key: k, alt: i.alt, caption: i.alt}))} />
+            }
+            {
                 explanation &&
-                <div id="explanation-block" className="flex flex-col gap-2 text-sm">
+                <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2">
                     {
                         explanation.map((ex, index) => {
                             return <div key={index}>
