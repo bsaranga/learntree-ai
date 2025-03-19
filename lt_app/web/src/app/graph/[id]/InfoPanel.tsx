@@ -224,7 +224,7 @@ export default function InfoPanel() {
         <div className="h-6">
         {
             statusMessage &&
-            <div className="ml-2 w-fit flex items-center gap-2 bg-[#fff6f8] px-2 py-1 rounded-sm">
+            <div className="ml-2 flex px-2 py-0.5 gap-2 items-center bg-slate-200 w-fit rounded-sm">
                 {statusMessage.icon}
                 <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
                 <button onClick={() => {
@@ -237,8 +237,16 @@ export default function InfoPanel() {
         }
         {
             !statusMessage && explanation.length > 0 && citationMap &&
-            <div className="ml-2 w-fit flex px-2 py-1 bg-slate-200 rounded-sm gap-1">
-                <span className="text-xs">{ explanation.length } sources cited</span>
+            <div className="ml-2 flex px-2 py-0.5 items-center bg-slate-200 w-fit rounded-sm">
+                {
+                    explanation.map((ex) => ex.citation_id).map((cid) => {
+                        return <div key={cid} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img key={cid} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={(citationMap as any)['citation_map'][cid]['favicon']} alt={(citationMap as any)['citation_map'][cid]['source']} />
+                        </div>
+                    })
+                }
+                <span className="text-sm ml-2 text-slate-700">{explanation.length} sources</span>
             </div>
         }
         </div>
