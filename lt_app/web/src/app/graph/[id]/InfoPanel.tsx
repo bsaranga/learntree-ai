@@ -265,8 +265,8 @@ export default function InfoPanel() {
                 <div className="flex justify-center">
                     <ImageGrid images={infobox[0].images.map((i: any, k: number) => ({src: i.original, alt: i.alt}))} options={{
                         spacing: 5,
-                        containerWidth: 640,
-                        idealElementHeight: 200
+                        containerWidth: 600,
+                        idealElementHeight: 150
                     }} />
                 </div>
             }
