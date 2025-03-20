@@ -1,4 +1,4 @@
-import ImageGrid from "./TestPageClient";
+import ImageGrid from "../../components/ImageGrid";
 
 export default async function TestPage() {
     const images = [
@@ -29,8 +29,6 @@ export default async function TestPage() {
         }
     ]
     return <>
-    <div className="w-full h-full relative">
         <ImageGrid images={images} options={{spacing: 5, containerWidth: 700, idealElementHeight: 200}} />
-    </div>
     </>
 }

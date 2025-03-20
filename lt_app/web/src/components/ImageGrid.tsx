@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import fixedLayout from '@/helpers/imgLayout';
 
 type ImageLayoutOptions = {
@@ -9,8 +9,14 @@ type ImageLayoutOptions = {
     idealElementHeight: number;
 }
 
-export default function ImageGrid({images, options}: {images: any[], options: ImageLayoutOptions}) {
+type ImageItem = {
+    src: string;
+    alt: string;
+}
+
+export default function ImageGrid({images, options}: {images: ImageItem[], options: ImageLayoutOptions}) {
     const [allImages, setAllImages] = useState<any[]>([])
+    const imageContainer = useRef<HTMLDivElement>(null);
     
     useEffect(() => {
         const loadImage = (img: any) => {
@@ -29,11 +35,14 @@ export default function ImageGrid({images, options}: {images: any[], options: Im
         };
 
         Promise.all(images.map(loadImage)).then((loadedImages) => {
-            const layoutInfo = fixedLayout(loadedImages.map((img: any) => ({width: img.width, height: img.height})), {
+            const layoutInfo: any = fixedLayout(loadedImages.map((img: any) => ({width: img.width, height: img.height})), {
                 spacing: options.spacing,
                 containerWidth: options.containerWidth,
                 idealElementHeight: options.idealElementHeight,
             });
+
+            imageContainer.current!.style.width = layoutInfo.width + 'px';
+            imageContainer.current!.style.height = layoutInfo.height + 'px';
 
             loadedImages.map((img: any, i: number) => {
                 img.layout = (layoutInfo as any).positions[i];
@@ -43,7 +52,7 @@ export default function ImageGrid({images, options}: {images: any[], options: Im
         });
     }, [images, options]);
 
-    return <>
+    return <div ref={imageContainer} className="relative">
         {
             allImages.map((img, i) => {
                 // eslint-disable-next-line @next/next/no-img-element
@@ -56,5 +65,5 @@ export default function ImageGrid({images, options}: {images: any[], options: Im
                 }} key={i} src={img.src} alt={img.alt} />
             })
         }
-    </>
+    </div>
 }

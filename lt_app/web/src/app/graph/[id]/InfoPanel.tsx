@@ -1,5 +1,6 @@
 'use client'
 import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
+import ImageGrid from "@/components/ImageGrid";
 import GenAIModel from "@/enums/genAIModels";
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
@@ -261,10 +262,13 @@ export default function InfoPanel() {
         <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
             {
                 infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') &&
-                <Gallery
-                    rowHeight={150}
-                    enableImageSelection={false} 
-                    images={infobox[0].images.map((i: any, k: number) => ({src: i.original, key: k, alt: i.alt, caption: i.alt}))} />
+                <div className="flex justify-center">
+                    <ImageGrid images={infobox[0].images.map((i: any, k: number) => ({src: i.original, alt: i.alt}))} options={{
+                        spacing: 5,
+                        containerWidth: 640,
+                        idealElementHeight: 200
+                    }} />
+                </div>
             }
             {
                 explanation &&
