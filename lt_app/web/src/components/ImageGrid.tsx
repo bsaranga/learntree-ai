@@ -58,6 +58,7 @@ export default function ImageGrid({images, options}: {images: ImageItem[], optio
                 // eslint-disable-next-line @next/next/no-img-element
                 return <img style={{
                     position: 'absolute',
+                    backgroundColor: 'white',
                     top: img.layout.y,
                     left: img.layout.x,
                     width: img.layout.width,

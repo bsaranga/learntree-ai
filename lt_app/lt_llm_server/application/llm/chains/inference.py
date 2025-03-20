@@ -2,9 +2,8 @@
 Contains chain functions for graphs.
 """
 
-from typing import List
 from langchain_core.prompts import ChatPromptTemplate
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import Annotated, TypedDict, List
 from application.factories.ai_model_factory import get_openai_gpt_model
 
 # TypedDict
@@ -12,13 +11,13 @@ from application.factories.ai_model_factory import get_openai_gpt_model
 class ExplanationItem(TypedDict):
     """Structured explanation item from LLM"""
 
-    passage: Annotated[str, "A paraphrased passage of the full explanation"]
-    citation_id: Annotated[int, "The citation id of the paraphrased passage"]
+    passage: Annotated[str, "A passage of the full explanation"]
+    citation_id: Annotated[List[int], "The citation ids of the passage"]
 
 class Explanation(TypedDict):
     """Structured explanation from LLM"""
 
-    explanation: Annotated[List[ExplanationItem], "The explanation of the topic, that consists of multiple paraphrased passages"]
+    explanation: Annotated[List[ExplanationItem], "The explanation of the topic, that consists of multiple passages"]
 
 def explain_selected_topic(model: str, user_id: str):
     """
@@ -33,6 +32,11 @@ def explain_selected_topic(model: str, user_id: str):
     {context}
     
     Also feel free to use your own knowledge and experience to further enrich the explanation.
+    
+    Constraints:
+    1. Do not put citation_ids in the explanation.
+    2. Mix your own knowledge with the context.
+    3. Return a structured explanation as defined (always include citation_ids in the citation_ids property).
     """
 
     prompt = ChatPromptTemplate.from_messages([

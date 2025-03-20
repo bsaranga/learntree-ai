@@ -250,12 +250,14 @@ export default function InfoPanel() {
             !statusMessage && explanation.length > 0 && citationMap &&
             <div className="ml-2 flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
                 {
-                    explanation.map((ex) => ex.citation_id).map((cid) => {
-                        return <div key={`${nanoId(5)}_${cid}`} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={(citationMap as any)['citation_map'][cid]['favicon']} alt={(citationMap as any)['citation_map'][cid]['source']} />
-                        </div>
-                    })
+                    explanation.flatMap(c => c.citation_id)
+                        .filter((num, index, arr) => arr.indexOf(num) === index)
+                        .map((cid) => {
+                            return <div key={`${nanoId(5)}_${cid}`} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={(citationMap as any)['citation_map'][cid]['favicon']} alt={(citationMap as any)['citation_map'][cid]['source']} />
+                            </div>
+                        })
                 }
                 <span className="text-sm ml-2 text-slate-700">{explanation.length} sources</span>
             </div>
@@ -266,11 +268,13 @@ export default function InfoPanel() {
             {
                 infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') &&
                 <div className="flex justify-center">
-                    <ImageGrid images={infobox.flatMap(ib => ib.images).map(i => ({src: i.original, alt: i.alt}))} options={{
-                        spacing: 5,
-                        containerWidth: 700,
-                        idealElementHeight: 200
-                    }} />
+                    <div className="bg-slate-300 p-2.5 rounded-md">
+                        <ImageGrid images={infobox.flatMap(ib => ib.images).map(i => ({src: i.original ?? i.src, alt: i.alt}))} options={{
+                            spacing: 10,
+                            containerWidth: 640,
+                            idealElementHeight: 180
+                        }} />
+                    </div>
                 </div>
             }
             {
@@ -282,10 +286,12 @@ export default function InfoPanel() {
                                 {ex.passage}
                                 {
                                     ex.citation_id && citationMap &&
-                                    <a target="_blank" href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
-                                        <img key={nanoId(5)} defaultValue={'x'} className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
-                                        <p key={nanoId(5)} className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
-                                    </a>
+                                    (ex.citation_id as number[]).map((cid) => {
+                                        return <a target="_blank" href={(citationMap as any)['citation_map'][cid]['url']} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                                            <img key={nanoId(5)} defaultValue={'x'} className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][cid]['favicon']} />
+                                            <p key={nanoId(5)} className="font-semibold">{(citationMap as any)['citation_map'][cid]['source']}</p>
+                                        </a>
+                                    })
                                 }
                             </div>
                         })
