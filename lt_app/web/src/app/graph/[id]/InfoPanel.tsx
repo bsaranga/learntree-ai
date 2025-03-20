@@ -1,6 +1,7 @@
 'use client'
 import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
 import ImageGrid from "@/components/ImageGrid";
+import { nanoId } from "@/components/lib/utils";
 import GenAIModel from "@/enums/genAIModels";
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
@@ -8,7 +9,6 @@ import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Gallery } from 'react-grid-gallery'
 
 const dummyExplanation = [
     {
@@ -91,15 +91,15 @@ export default function InfoPanel() {
         return [
             null,
             {
-                icon: <GlobeIcon size={18} className="text-slate-700"/>,
+                icon: <GlobeIcon key="icon1" size={18} className="text-slate-700"/>,
                 text: 'Searching the web...'
             },
             {
-                icon: <GlobeIcon size={18} className="text-slate-700"/>,
+                icon: <GlobeIcon key="icon2" size={18} className="text-slate-700"/>,
                 text: 'Citing sources...'
             },
             {
-                icon: <GlobeIcon size={18} className="text-slate-700"/>,
+                icon: <GlobeIcon key="icon3" size={18} className="text-slate-700"/>,
                 text: 'Generating explanation...'
             }
         ]
@@ -107,7 +107,7 @@ export default function InfoPanel() {
 
     const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
     const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
-    const [infobox, setInfobox] = useState<any | null>(null);
+    const [infobox, setInfobox] = useState<any[]>([]);
     const [explanation, setExplanation] = useState<any[]>(useMockData ? dummyExplanation : []);
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
@@ -120,7 +120,7 @@ export default function InfoPanel() {
             console.log(initialMaxHeight);
             infoBoxRef.current.style.maxHeight = initialMaxHeight + 'px';
         }
-    }, []);
+    });
 
     // subscriptions
     useEffect(() => {
@@ -199,7 +199,7 @@ export default function InfoPanel() {
             setActiveTopic(topic);
             setExplanation([]);
             setCitationMap(null);
-            setInfobox(null);
+            setInfobox([]);
 
             streamExplanation(topic, field, cancellationTokens.current).then((done) => {
                 if (done) {
@@ -224,12 +224,14 @@ export default function InfoPanel() {
     }, [explanation, messages, statusMessage]);
 
     return <div ref={infoBoxRef} className="flex flex-col px-6 py-4 gap-1 h-full">
-        <div className="">
+        {/*Title*/}
+        <div>
             {
                 activeTopic &&
                 <div className="text-2xl font-black">{activeTopic}</div>
             }
         </div>
+        {/*Status Beacon*/}
         <div className="h-6">
         {
             statusMessage &&
@@ -249,9 +251,9 @@ export default function InfoPanel() {
             <div className="ml-2 flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
                 {
                     explanation.map((ex) => ex.citation_id).map((cid) => {
-                        return <div key={cid} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">
+                        return <div key={`${nanoId(5)}_${cid}`} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img key={cid} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={(citationMap as any)['citation_map'][cid]['favicon']} alt={(citationMap as any)['citation_map'][cid]['source']} />
+                            <img key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={(citationMap as any)['citation_map'][cid]['favicon']} alt={(citationMap as any)['citation_map'][cid]['source']} />
                         </div>
                     })
                 }
@@ -259,14 +261,15 @@ export default function InfoPanel() {
             </div>
         }
         </div>
+        {/*Explanations*/}
         <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
             {
                 infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') &&
                 <div className="flex justify-center">
-                    <ImageGrid images={infobox[0].images.map((i: any, k: number) => ({src: i.original, alt: i.alt}))} options={{
+                    <ImageGrid images={infobox.flatMap(ib => ib.images).map(i => ({src: i.original, alt: i.alt}))} options={{
                         spacing: 5,
-                        containerWidth: 600,
-                        idealElementHeight: 150
+                        containerWidth: 700,
+                        idealElementHeight: 200
                     }} />
                 </div>
             }
@@ -275,13 +278,13 @@ export default function InfoPanel() {
                 <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2">
                     {
                         explanation.map((ex, index) => {
-                            return <div key={index}>
+                            return <div key={`${nanoId(5)}_passage_${index}`}>
                                 {ex.passage}
                                 {
                                     ex.citation_id && citationMap &&
-                                    <a target="_blank" href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={index} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
-                                        <img defaultValue={'x'} className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
-                                        <p className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
+                                    <a target="_blank" href={(citationMap as any)['citation_map'][ex.citation_id]['url']} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                                        <img key={nanoId(5)} defaultValue={'x'} className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][ex.citation_id]['favicon']} />
+                                        <p key={nanoId(5)} className="font-semibold">{(citationMap as any)['citation_map'][ex.citation_id]['source']}</p>
                                     </a>
                                 }
                             </div>
