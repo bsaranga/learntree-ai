@@ -1,0 +1,60 @@
+'use client'
+
+import { useEffect, useState } from "react";
+import fixedLayout from '@/helpers/imgLayout';
+
+type ImageLayoutOptions = {
+    spacing: number;
+    containerWidth: number;
+    idealElementHeight: number;
+}
+
+export default function ImageGrid({images, options}: {images: any[], options: ImageLayoutOptions}) {
+    const [allImages, setAllImages] = useState<any[]>([])
+    
+    useEffect(() => {
+        const loadImage = (img: any) => {
+            return new Promise((resolve) => {
+                const image = new Image();
+                image.src = img.src;
+                image.alt = img.alt;
+                image.onload = (ev) => {
+                    resolve({
+                        src: img.src,
+                        width: (ev.target as HTMLImageElement)?.width,
+                        height: (ev.target as HTMLImageElement)?.height,
+                    });
+                };
+            });
+        };
+
+        Promise.all(images.map(loadImage)).then((loadedImages) => {
+            const layoutInfo = fixedLayout(loadedImages.map((img: any) => ({width: img.width, height: img.height})), {
+                spacing: options.spacing,
+                containerWidth: options.containerWidth,
+                idealElementHeight: options.idealElementHeight,
+            });
+
+            loadedImages.map((img: any, i: number) => {
+                img.layout = (layoutInfo as any).positions[i];
+            });
+
+            setAllImages(loadedImages);
+        });
+    }, [images, options]);
+
+    return <>
+        {
+            allImages.map((img, i) => {
+                // eslint-disable-next-line @next/next/no-img-element
+                return <img style={{
+                    position: 'absolute',
+                    top: img.layout.y,
+                    left: img.layout.x,
+                    width: img.layout.width,
+                    height: img.layout.height,
+                }} key={i} src={img.src} alt={img.alt} />
+            })
+        }
+    </>
+}

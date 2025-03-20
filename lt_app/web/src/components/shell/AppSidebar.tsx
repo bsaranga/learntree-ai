@@ -1,7 +1,7 @@
 "use client"
 
 import './appsidebar_overrides.css';
-import { Sparkles, BrainCircuit, CircleDotDashed } from "lucide-react"
+import { Sparkles, TestTube, CircleDotDashed } from "lucide-react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
 import LearnTreeLogo from "../LearnTreeLogo";
 import { memo, useEffect, useState } from "react";
@@ -20,6 +20,11 @@ const items = [
     title: "Concept Maps",
     url: "/cmaps",
     icon: Sparkles,
+  },
+  {
+    title: "Tests",
+    url: "/webtest",
+    icon: TestTube,
   },
 ]
 
