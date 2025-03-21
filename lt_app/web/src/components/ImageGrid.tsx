@@ -41,12 +41,14 @@ export default function ImageGrid({images, options}: {images: ImageItem[], optio
                 idealElementHeight: options.idealElementHeight,
             });
 
-            imageContainer.current!.style.width = layoutInfo.width + 'px';
-            imageContainer.current!.style.height = layoutInfo.height + 'px';
-
             loadedImages.map((img: any, i: number) => {
                 img.layout = (layoutInfo as any).positions[i];
             });
+
+            const occupiedSpace = loadedImages.reduce((acc: number, img: any) => acc + img.layout.width, 0) + (loadedImages.length - 1) * options.spacing;
+
+            imageContainer.current!.style.width = Math.min(occupiedSpace, layoutInfo.width) + 'px';
+            imageContainer.current!.style.height = layoutInfo.height + 'px';
 
             setAllImages(loadedImages);
         });

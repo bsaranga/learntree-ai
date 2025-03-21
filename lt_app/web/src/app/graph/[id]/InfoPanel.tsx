@@ -113,6 +113,7 @@ export default function InfoPanel() {
     const cancellationTokens = useRef<AbortController[]>([]);
 
     const infoBoxRef = useRef<HTMLDivElement>(null);
+    const imageContainerRef = useRef<HTMLDivElement>(null);
 
     useInsertionEffect(() => {
         const initialMaxHeight = infoBoxRef.current?.clientHeight;
@@ -223,6 +224,13 @@ export default function InfoPanel() {
         }
     }, [explanation, messages, statusMessage]);
 
+    // Utils
+    const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => obj[primaryKey] !== undefined ? obj[primaryKey] : obj[fallbackKey];
+
+    // Transforms
+    const filteredImages = infobox.flatMap(ib => ib.images)
+        .filter((img, index, arr) => arr.findIndex(i => getUniqueKey(i, 'original', 'src') === getUniqueKey(img, 'original', 'src')) === index);
+
     return <div ref={infoBoxRef} className="flex flex-col px-6 py-4 gap-1 h-full">
         {/*Title*/}
         <div>
@@ -259,21 +267,31 @@ export default function InfoPanel() {
                             </div>
                         })
                 }
-                <span className="text-sm ml-2 text-slate-700">{explanation.length} sources</span>
+                <span className="text-sm ml-2 text-slate-700">{explanation.flatMap(c => c.citation_id)
+                        .filter((num, index, arr) => arr.indexOf(num) === index).length} sources</span>
             </div>
         }
         </div>
         {/*Explanations*/}
         <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
             {
-                infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') &&
-                <div className="flex justify-center">
-                    <div className="bg-slate-300 p-2.5 rounded-md">
-                        <ImageGrid images={infobox.flatMap(ib => ib.images).map(i => ({src: i.original ?? i.src, alt: i.alt}))} options={{
+                infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
+                <div className="flex flex-wrap gap-2 bg-slate-200 p-2 rounded-sm">
+                    <ImageGrid images={filteredImages.map(i => ({src: getUniqueKey(i, 'original', 'src'), alt: i.alt}))} options={{
                             spacing: 10,
-                            containerWidth: 640,
-                            idealElementHeight: 180
+                            containerWidth: ((numImages: number) => {
+                                switch (numImages) {
+                                    case 1:
+                                        return 350;
+                                    default:
+                                        return 480;
+                                }
+                            })(filteredImages.length),
+                            idealElementHeight: 200
                         }} />
+                    <div className="flex flex-col flex-1">
+                        <span className="text-sm font-medium">{infobox[0].title}</span>
+                        <p className="text-xs">{infobox[0].long_desc}</p>
                     </div>
                 </div>
             }
@@ -302,6 +320,7 @@ export default function InfoPanel() {
         <div onClick={() => {
             console.log(explanation);
             console.log(citationMap);
+            console.log(infobox);
         }} className="w-full">
             <PrompterFactory location="graph" />
         </div>
