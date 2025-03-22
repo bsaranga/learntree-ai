@@ -1,0 +1,26 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "ExplainNodeDTO",
+    "description": "Represents request object for node explanation",
+    "type": "object",
+    "properties": {
+        "topic": {
+            "type": "string"
+        },
+        "field": {
+            "type": "string"
+        },
+        "concept_hierarchy": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "required": [
+        "topic",
+        "field",
+        "concept_hierarchy"
+    ],
+    "additionalProperties": false
+}
