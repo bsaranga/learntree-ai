@@ -10,6 +10,7 @@
  */
 export interface ExplainNodeDTO {
   topic: string;
+  main_topic?: string;
   field: string;
   concept_hierarchy: string[];
 }

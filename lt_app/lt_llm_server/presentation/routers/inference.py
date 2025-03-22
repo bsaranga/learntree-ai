@@ -31,6 +31,7 @@ async def generate_explanation(
     search_query = await generate_search_query(model, user_id).ainvoke({
         "field_of_study": payload.field,
         "topic": payload.topic,
+        "main_topic": payload.main_topic,
     })
     
     related_concepts_search_query = ", ".join(payload.concept_hierarchy[:-1])
@@ -39,7 +40,7 @@ async def generate_explanation(
     
     if related_concepts_search_query != "":
         await asyncio.sleep(1) # to avoid rate limiting
-        related_context, related_citation_map = await get_web_grounding_context(related_concepts_search_query)
+        related_context, related_citation_map, related_infobox = await get_web_grounding_context(related_concepts_search_query)
 
         # augment the context with related concepts
         context.extend(related_context)

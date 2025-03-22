@@ -52,13 +52,21 @@ def generate_search_query(model: str, user_id: str):
     Generates a search query
     """
 
-    llm = get_openai_gpt_model(model, user_id, temperature=0.25)
+    llm = get_openai_gpt_model(model, user_id, temperature=0)
     user_template = """\
-    Write an effective web search query for the topic of "{topic}" belonging to the field of {field_of_study}.
+    Write an effective web search query for "{topic}"
     
-    Additional constraints:
-    1. Keep it short and simple.
-    2. Return only the search query.
+    Here's supporting info:
+    Context: {main_topic}
+    Broad Field: {field_of_study}
+    
+    The search query should be `{topic}` paired with the field of study it belongs to.
+    Use the supporting info to decide the most appropriate field of study.
+    Example: given "photosynthesis", search query should be "photosynthesis biology".
+    If the topic seems ambiguous, use the Context and Broad Field to disambiguate.
+    
+    Constraints:
+    - Return only the search query.
     """
 
     prompt = ChatPromptTemplate.from_messages([

@@ -7,6 +7,9 @@
         "topic": {
             "type": "string"
         },
+        "main_topic": {
+            "type": "string"
+        },
         "field": {
             "type": "string"
         },

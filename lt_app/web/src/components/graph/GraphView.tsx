@@ -790,6 +790,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
         publishEvent(createCustomEvent(nodeExplainEvent, {
+            main_topic: cmapMetadata.name,
             topic: selectedNode.current.name,
             field: cmapMetadata.field,
             concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name)

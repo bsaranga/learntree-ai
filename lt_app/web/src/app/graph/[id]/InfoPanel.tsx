@@ -198,13 +198,13 @@ export default function InfoPanel() {
         });
 
         const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
-            const { topic, field, concept_hierarchy } = event.detail as any;
+            const { main_topic, topic, field, concept_hierarchy } = event.detail as any;
             setActiveTopic(topic);
             setExplanation([]);
             setCitationMap(null);
             setInfobox([]);
 
-            streamExplanation({ topic, field, concept_hierarchy}, cancellationTokens.current).then((done) => {
+            streamExplanation({ main_topic, topic, field, concept_hierarchy}, cancellationTokens.current).then((done) => {
                 if (done) {
                     setStatusMessage(messages[0]);
                     publishEvent(createCustomEvent(setGraphBusyEvent, false));
