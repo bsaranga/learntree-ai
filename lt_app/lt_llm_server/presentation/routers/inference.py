@@ -1,11 +1,13 @@
 #pylint: disable=line-too-long
 """This module contains REST endpoints for LLM inference calls"""
 import json
+import asyncio
 import logging
 from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict
+from application.dtos.request.explainnode import ExplainNodeDTO
 from application.llm.chains.inference import explain_selected_topic, generate_search_query
 from application.repositories.audit_log_repository import AuditLogRepository
 from application.services.search_service import get_web_grounding_context
@@ -15,20 +17,9 @@ from presentation.utils.headers import CommonHeaders
 
 inference_router = APIRouter()
 
-class Explanation(BaseModel):
-    """
-    Represents a plain AI text prompt from the user
-    """
-
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    field_of_study: str
-    topic: str
-
 @inference_router.post("/inf/exp", tags=["Inference"])
 async def generate_explanation(
-    payload: Explanation,
+    payload: ExplainNodeDTO,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
     auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
@@ -38,17 +29,28 @@ async def generate_explanation(
     model = headers.GenAIModel
 
     search_query = await generate_search_query(model, user_id).ainvoke({
-        "field_of_study": payload.field_of_study,
-        "topic": payload.topic
+        "field_of_study": payload.field,
+        "topic": payload.topic,
     })
+    
+    related_concepts_search_query = ", ".join(payload.concept_hierarchy[:-1])
 
     context, citation_map, infobox = await get_web_grounding_context(search_query.content)
+    
+    if related_concepts_search_query != "":
+        await asyncio.sleep(1) # to avoid rate limiting
+        related_context, related_citation_map = await get_web_grounding_context(related_concepts_search_query)
 
+        # augment the context with related concepts
+        context.extend(related_context)
+        citation_map.update(related_citation_map)
+    
     try:
         async def streamer():
             async for event in explain_selected_topic(model, user_id).astream_events({
-                "field_of_study": payload.field_of_study,
+                "field_of_study": payload.field,
                 "topic": payload.topic,
+                "concept_hierarchy": "->".join(payload.concept_hierarchy[:-1]),
                 "context": json.dumps(context, indent=2)
             }, version='v2'):
                 if event["event"] == "on_prompt_start":

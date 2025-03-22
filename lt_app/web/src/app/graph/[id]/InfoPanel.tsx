@@ -4,6 +4,7 @@ import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
 import ImageGrid from "@/components/ImageGrid";
 import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
+import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
@@ -145,7 +146,7 @@ export default function InfoPanel() {
             }
         }
 
-        async function streamExplanation(topic: string, field: string, cancellationTokens: any[] = []) {
+        async function streamExplanation(explainNodeDTO: ExplainNodeDTO, cancellationTokens: any[] = []) {
 
             try {
                 setStatusMessage(messages[1]);
@@ -158,10 +159,7 @@ export default function InfoPanel() {
                 const controller: AbortController = cancellationTokens[cancellationTokens.length - 1];
     
                 const response = await neoFetchClient('/inf/exp', {
-                    body: JSON.stringify({
-                        "field_of_study": field,
-                        "topic": topic
-                    }),
+                    body: JSON.stringify(explainNodeDTO),
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -200,13 +198,13 @@ export default function InfoPanel() {
         });
 
         const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
-            const { topic, field } = event.detail as any;
+            const { topic, field, concept_hierarchy } = event.detail as any;
             setActiveTopic(topic);
             setExplanation([]);
             setCitationMap(null);
             setInfobox([]);
 
-            streamExplanation(topic, field, cancellationTokens.current).then((done) => {
+            streamExplanation({ topic, field, concept_hierarchy}, cancellationTokens.current).then((done) => {
                 if (done) {
                     setStatusMessage(messages[0]);
                     publishEvent(createCustomEvent(setGraphBusyEvent, false));

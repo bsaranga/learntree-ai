@@ -28,6 +28,8 @@ def explain_selected_topic(model: str, user_id: str):
     user_template = """\
     You're an expert of {field_of_study}, and you're tasked with explaining the topic of "{topic}".
     
+    The topic is a leaf of the following concept hierarchy branch: {concept_hierarchy}.
+    
     Use appropriate context from the following JSON collection:
     {context}
     
@@ -52,10 +54,11 @@ def generate_search_query(model: str, user_id: str):
 
     llm = get_openai_gpt_model(model, user_id, temperature=0.25)
     user_template = """\
-    Write an effective web search query for the topic of "{topic}" in the field of {field_of_study}.
+    Write an effective web search query for the topic of "{topic}" belonging to the field of {field_of_study}.
     
-    * Keep it short and simple.
-    * Return only the search query.
+    Additional constraints:
+    1. Keep it short and simple.
+    2. Return only the search query.
     """
 
     prompt = ChatPromptTemplate.from_messages([
