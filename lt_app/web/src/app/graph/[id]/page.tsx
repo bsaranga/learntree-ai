@@ -22,13 +22,13 @@ export default async function Graph({params}: {params: {id: string}}) {
             <div id='reduced_container' className='w-full m-1 rounded-md relative overflow-clip'>
                 <div className="w-full h-full bg-white">
                     <ResizablePanelGroup direction="horizontal">
-                        <ResizablePanel defaultSize={55} maxSize={65} minSize={100/3}>
+                        <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3}>
                             <div className="h-full flex items-center justify-center">
                                 <GraphView cmapMetadata={conceptMapMetadata} />
                             </div>
                         </ResizablePanel>
                         <ResizableHandle className="bg-slate-200 w-[0.2rem]"/>
-                        <ResizablePanel defaultSize={45} maxSize={65} minSize={100/3}>
+                        <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3}>
                             <InfoPanel/>
                         </ResizablePanel>
                     </ResizablePanelGroup>

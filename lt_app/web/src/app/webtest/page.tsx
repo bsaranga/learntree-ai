@@ -1,3 +1,4 @@
+import ImageWFb from "@/components/ImageWFb";
 import ImageGrid from "../../components/ImageGrid";
 
 export default async function TestPage() {
@@ -28,7 +29,10 @@ export default async function TestPage() {
             "original": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Raising_a_flag_over_the_Reichstag_-_Restoration.jpg/512px-Raising_a_flag_over_the_Reichstag_-_Restoration.jpg",
         }
     ]
+    const goodImage = "https://imgs.search.brave.com/jMDHLEzOKBVbwQ7-d4wBSobNay75CY4fiZkxDsHYBkA/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNzJmYzgxOWRk/Y2FhNWI2MzQzMjQ4/MWVhZDZhNGY3ZjY0/MDgxZTM3YWU5MzYz/NGU2MzM3Y2Y2YTYz/M2IyM2Y0NC93d3cu/YnJpdGFubmljYS5j/b20v";
+    const badImage = "https://imgs.search.brave.com/img";
     return <>
         <ImageGrid images={images} options={{spacing: 5, containerWidth: 700, idealElementHeight: 200}} />
+        <ImageWFb className="w-16 h-16" alt="some image" src={badImage} />
     </>
 }

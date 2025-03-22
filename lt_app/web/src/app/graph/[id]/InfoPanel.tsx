@@ -1,6 +1,8 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
 import ImageGrid from "@/components/ImageGrid";
+import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import GenAIModel from "@/enums/genAIModels";
 import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
@@ -113,15 +115,17 @@ export default function InfoPanel() {
     const cancellationTokens = useRef<AbortController[]>([]);
 
     const infoBoxRef = useRef<HTMLDivElement>(null);
-    const imageContainerRef = useRef<HTMLDivElement>(null);
+    const [initialized, setInitialized] = useState(false);
 
-    useInsertionEffect(() => {
+    useLayoutEffect(() => {
+        if (initialized) return;
         const initialMaxHeight = infoBoxRef.current?.clientHeight;
         if (initialMaxHeight) {
             console.log(initialMaxHeight);
             infoBoxRef.current.style.maxHeight = initialMaxHeight + 'px';
+            setInitialized(true);
         }
-    });
+    }, [initialized]);
 
     // subscriptions
     useEffect(() => {
@@ -225,11 +229,18 @@ export default function InfoPanel() {
     }, [explanation, messages, statusMessage]);
 
     // Utils
-    const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => obj[primaryKey] !== undefined ? obj[primaryKey] : obj[fallbackKey];
+    const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => {
+        if (!obj) return null;
+        return obj[primaryKey] !== undefined ? obj[primaryKey] : obj[fallbackKey];
+    };
+    const readProperty = (obj: any, key: string) => obj && obj[key] !== undefined ? obj[key] : null;
 
     // Transforms
     const filteredImages = infobox.flatMap(ib => ib.images)
+        .filter((img) => img != undefined)
         .filter((img, index, arr) => arr.findIndex(i => getUniqueKey(i, 'original', 'src') === getUniqueKey(img, 'original', 'src')) === index);
+    
+    const citationDict = citationMap ? (citationMap as any)['citation_map'] : null;
 
     return <div ref={infoBoxRef} className="flex flex-col px-6 py-4 gap-1 h-full">
         {/*Title*/}
@@ -261,9 +272,8 @@ export default function InfoPanel() {
                     explanation.flatMap(c => c.citation_id)
                         .filter((num, index, arr) => arr.indexOf(num) === index)
                         .map((cid) => {
-                            return <div key={`${nanoId(5)}_${cid}`} title={(citationMap as any)['citation_map'][cid]['source']} className="-ml-1 first:ml-0 hover:z-30">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={(citationMap as any)['citation_map'][cid]['favicon']} alt={(citationMap as any)['citation_map'][cid]['source']} />
+                            return <div key={`${nanoId(5)}_${cid}`} title={readProperty(citationDict[cid], 'source')} className="-ml-1 first:ml-0 hover:z-30">
+                                <ImageWFb key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
                             </div>
                         })
                 }
@@ -276,7 +286,7 @@ export default function InfoPanel() {
         <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
             {
                 infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
-                <div className="flex flex-wrap gap-2 bg-slate-200 p-2 rounded-sm">
+                <div className="flex flex-wrap justify-center gap-2 bg-gray-100 p-2 rounded-sm">
                     <ImageGrid images={filteredImages.map(i => ({src: getUniqueKey(i, 'original', 'src'), alt: i.alt}))} options={{
                             spacing: 10,
                             containerWidth: ((numImages: number) => {
@@ -284,13 +294,16 @@ export default function InfoPanel() {
                                     case 1:
                                         return 350;
                                     default:
-                                        return 480;
+                                        return 420;
                                 }
                             })(filteredImages.length),
-                            idealElementHeight: 200
+                            idealElementHeight: 150
                         }} />
-                    <div className="flex flex-col flex-1">
-                        <span className="text-sm font-medium">{infobox[0].title}</span>
+                    <div className="flex flex-col w-[420px] h-fit gap-1 bg-white px-2 py-2.5 rounded-sm shadow-md">
+                        <div>
+                            <div className="text-sm font-medium">{infobox[0].title}</div>
+                            <div className="text-xs font-medium">{infobox[0].description}</div>
+                        </div>
                         <p className="text-xs">{infobox[0].long_desc}</p>
                     </div>
                 </div>
@@ -306,7 +319,7 @@ export default function InfoPanel() {
                                     ex.citation_id && citationMap &&
                                     (ex.citation_id as number[]).map((cid) => {
                                         return <a target="_blank" href={(citationMap as any)['citation_map'][cid]['url']} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
-                                            <img key={nanoId(5)} defaultValue={'x'} className="w-[16px] h-[16px]" src={(citationMap as any)['citation_map'][cid]['favicon']} />
+                                            <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
                                             <p key={nanoId(5)} className="font-semibold">{(citationMap as any)['citation_map'][cid]['source']}</p>
                                         </a>
                                     })
