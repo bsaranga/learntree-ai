@@ -240,7 +240,7 @@ export default function InfoPanel() {
         .filter((img) => img != undefined)
         .filter((img, index, arr) => arr.findIndex(i => getUniqueKey(i, 'original', 'src') === getUniqueKey(img, 'original', 'src')) === index);
     
-    const citationDict = citationMap ? (citationMap as any)['citation_map'] : null;
+    const citationDict = useMemo(() => citationMap ? (citationMap as any)['citation_map'] : null, [citationMap]);
 
     return <div ref={infoBoxRef} className="flex flex-col px-6 py-4 gap-1 h-full">
         {/*Title*/}
@@ -318,7 +318,7 @@ export default function InfoPanel() {
                                 {
                                     ex.citation_id && citationMap &&
                                     (ex.citation_id as number[]).map((cid) => {
-                                        return <a target="_blank" href={(citationMap as any)['citation_map'][cid]['url']} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                                        return <a target="_blank" href={readProperty(citationDict[cid], 'url')} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
                                             <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
                                             <p key={nanoId(5)} className="font-semibold">{(citationMap as any)['citation_map'][cid]['source']}</p>
                                         </a>

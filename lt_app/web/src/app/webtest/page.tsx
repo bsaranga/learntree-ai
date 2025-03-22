@@ -33,6 +33,6 @@ export default async function TestPage() {
     const badImage = "https://imgs.search.brave.com/img";
     return <>
         <ImageGrid images={images} options={{spacing: 5, containerWidth: 700, idealElementHeight: 200}} />
-        <ImageWFb className="w-16 h-16" alt="some image" src={badImage} />
+        <ImageWFb className="w-16 h-16" alt="some image" src={goodImage} />
     </>
 }
