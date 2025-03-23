@@ -11,7 +11,7 @@ import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { GlobeIcon, XIcon } from "lucide-react";
-import { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const dummyExplanation = [
     {
@@ -111,7 +111,7 @@ export default function InfoPanel() {
     const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
     const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
     const [infobox, setInfobox] = useState<any[]>([]);
-    const [explanation, setExplanation] = useState<any[]>(useMockData ? dummyExplanation : []);
+    const [conversations, setConversations] = useState<any[]>(useMockData ? dummyExplanation : []);
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
 
@@ -142,7 +142,7 @@ export default function InfoPanel() {
             }
     
             if (type === 'explanation') {
-                setExplanation(payload.explanation);
+                setConversations(payload.explanation);
             }
         }
 
@@ -200,7 +200,7 @@ export default function InfoPanel() {
         const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
             const { main_topic, topic, field, concept_hierarchy } = event.detail as any;
             setActiveTopic(topic);
-            setExplanation([]);
+            setConversations([]);
             setCitationMap(null);
             setInfobox([]);
 
@@ -220,11 +220,11 @@ export default function InfoPanel() {
     }, [messages]);
 
     useEffect(() => {
-        if (statusMessage != messages[3] && statusMessage != messages[0] && explanation.length > 0) {
+        if (statusMessage != messages[3] && statusMessage != messages[0] && conversations.length > 0) {
             console.log('setting status message')
             setStatusMessage(messages[3]);
         }
-    }, [explanation, messages, statusMessage]);
+    }, [conversations, messages, statusMessage]);
 
     // Utils
     const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => {
@@ -266,10 +266,10 @@ export default function InfoPanel() {
                 </div>
             }
             {
-                !statusMessage && explanation.length > 0 && citationMap &&
+                !statusMessage && conversations.length > 0 && citationMap &&
                 <div className="flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
                     {
-                        explanation.flatMap(c => c.citation_id)
+                        conversations.flatMap(c => c.citation_id)
                             .filter((num, index, arr) => arr.indexOf(num) === index)
                             .map((cid) => {
                                 return <div key={`${nanoId(5)}_${cid}`} title={readProperty(citationDict[cid], 'source')} className="-ml-1 first:ml-0 hover:z-30">
@@ -277,7 +277,7 @@ export default function InfoPanel() {
                                 </div>
                             })
                     }
-                    <span className="ml-2 text-sm text-slate-700">{explanation.flatMap(c => c.citation_id)
+                    <span className="ml-2 text-sm text-slate-700">{conversations.flatMap(c => c.citation_id)
                             .filter((num, index, arr) => arr.indexOf(num) === index).length} sources</span>
                 </div>
             }
@@ -310,10 +310,10 @@ export default function InfoPanel() {
                 </div>
             }
             {
-                explanation &&
+                conversations &&
                 <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2">
                     {
-                        explanation.map((ex, index) => {
+                        conversations.map((ex, index) => {
                             return <div key={`${nanoId(5)}_passage_${index}`}>
                                 {ex.passage}
                                 {
@@ -332,7 +332,7 @@ export default function InfoPanel() {
             }
         </div>
         <div onClick={() => {
-            console.log(explanation);
+            console.log(conversations);
             console.log(citationMap);
             console.log(infobox);
         }} className="w-full">

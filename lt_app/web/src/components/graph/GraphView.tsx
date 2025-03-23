@@ -502,6 +502,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             setNodes(nodes => {
                                 if (type == 'root_concept') {
                                     currentRoot.current = createNewNode(payload, 'root');
+
+                                    publishEvent(createCustomEvent(nodeExplainEvent, {
+                                        main_topic: cmapMetadata.name,
+                                        topic: payload,
+                                        field: cmapMetadata.field,
+                                        concept_hierarchy: []
+                                    }));
+
                                     nodeCache.current = [...nodes, currentRoot.current];
                                     return [...nodes, currentRoot.current];
                                 } else {
