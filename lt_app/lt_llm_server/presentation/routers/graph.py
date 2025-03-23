@@ -66,7 +66,8 @@ async def expand_node(
                 "cmap_name": payload.metadata.title,
                 "node_name": payload.selected_node,
                 "num": payload.num_sub_concepts,
-                "concept_hierarchy": conceptual_hierarchy
+                "concept_hierarchy": conceptual_hierarchy,
+                "bag_of_concepts": payload.bag_of_concepts
             }, version='v2'):
                 if event["event"] == "on_chain_stream":
                     yield json.dumps({

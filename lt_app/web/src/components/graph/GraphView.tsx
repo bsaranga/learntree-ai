@@ -671,7 +671,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             },
             selected_node: currentRoot.current.name,
             num_sub_concepts: 5,
-            concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name)
+            concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name),
+            bag_of_concepts: nodes.map(node => node.name)
         }
 
         try {

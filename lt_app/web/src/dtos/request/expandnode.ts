@@ -18,4 +18,5 @@ export interface ExpandNodeDTO {
   selected_node?: string;
   num_sub_concepts?: number;
   concept_hierarchy?: string[];
+  bag_of_concepts?: string[];
 }

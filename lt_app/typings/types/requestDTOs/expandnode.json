@@ -29,6 +29,12 @@
             "items": {
                 "type": "string"
             }
+        },
+        "bag_of_concepts": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
         }
     },
     "required": [],

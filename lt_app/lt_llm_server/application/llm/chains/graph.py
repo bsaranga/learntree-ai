@@ -54,14 +54,16 @@ def expand_given_node(model: str, user_id: str):
     user_template = """\
     You're an expert of {field_of_study} in the context of {cmap_name}, and you're tasked with expanding the concept of "{node_name}" to several sub-concepts.
     
-    The concept of interest (that is {node_name}) has a concept hierarchy that can be used as a guide to determine the relatedness of the sub-concepts to be generated. \
+    By `expansion`, we mean that you need to list sub-concepts that are directly related to "{node_name}" \
+    
+    The concept of interest (that is {node_name}) has a conceptual hierarchy that can be used as a guide to determine the direction in which the sub-concepts should be generated. \
+    
+    Consider the progression of the conceptual hierarchy to determine if a broad concept is being expanded or a specific concept is being detailed.
     
     This is the concept hierarchy:
     {concept_hierarchy}
-    
-    By `expansion`, we mean that you need to list sub-concepts that are closely related to "{node_name}" \
         
-    Feel free to list 1 to 7 sub-concepts ensuring relevance.
+    Feel free to list atleast 7 sub-concepts ensuring relevance.
     
     Return the concepts in the following custom format:
     sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...
@@ -69,10 +71,16 @@ def expand_given_node(model: str, user_id: str):
     Custom formatting guide:
     Each concept should be separated by the '⊕' symbol.
     
+    Here's a bag of concepts that we already have: {bag_of_concepts}
+    
+    Optionally if a concept that is related to {node_name} is in the bag of concepts in a lexically similar form, use the same concept name from the bag without any changes.
+    
     Constraints:
-    1. The sub-concepts should be closely related to the main concept given above.
+    1. The sub-concepts should be directly related to the main concept given above.
     2. The sub-concept should be concise and not too long.
-    4. Strictly follow the custom formatting guide. Do not include any other information in the output.
+    3. Avoid generating overly categorical concepts.
+    4. 4/7 of the sub-concepts should be new and should not exist in the bag of concepts.
+    5. Strictly follow the custom formatting guide. Do not include any other information in the output.
     """
 
     prompt = ChatPromptTemplate.from_messages([
