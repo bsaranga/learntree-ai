@@ -240,48 +240,51 @@ export default function InfoPanel() {
     
     const citationDict = useMemo(() => citationMap ? (citationMap as any)['citation_map'] : null, [citationMap]);
 
-    return <div ref={infoBoxRef} className="flex flex-col px-6 py-4 gap-1 h-full">
-        {/*Title*/}
-        <div>
-            {
-                activeTopic &&
-                <div className="text-2xl font-black">{activeTopic}</div>
-            }
-        </div>
-        {/*Status Beacon*/}
-        <div className="h-6">
-        {
-            statusMessage &&
-            <div className="ml-2 flex px-2 py-0.5 gap-2 items-center bg-slate-100 w-fit rounded-sm">
-                {statusMessage.icon}
-                <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
-                <button onClick={() => {
-                    setStatusMessage(null);
-                    cancellationTokens.current.forEach((controller) => controller.abort());
-                }} className="text-slate-700 hover:text-red-500 hover:cursor-pointer">
-                    <XIcon size={16} />
-                </button>
-            </div>
-        }
-        {
-            !statusMessage && explanation.length > 0 && citationMap &&
-            <div className="ml-2 flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
+    return <div ref={infoBoxRef} className="flex flex-col px-8 py-4 gap-1 h-full">
+        {/*Head*/}
+        <div className="px-4 mb-2">
+            {/*Title*/}
+            <div>
                 {
-                    explanation.flatMap(c => c.citation_id)
-                        .filter((num, index, arr) => arr.indexOf(num) === index)
-                        .map((cid) => {
-                            return <div key={`${nanoId(5)}_${cid}`} title={readProperty(citationDict[cid], 'source')} className="-ml-1 first:ml-0 hover:z-30">
-                                <ImageWFb key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
-                            </div>
-                        })
+                    activeTopic &&
+                    <div className="text-2xl font-medium">{activeTopic}</div>
                 }
-                <span className="text-sm ml-2 text-slate-700">{explanation.flatMap(c => c.citation_id)
-                        .filter((num, index, arr) => arr.indexOf(num) === index).length} sources</span>
             </div>
-        }
+            {/*Status Beacon*/}
+            <div className="h-6">
+            {
+                statusMessage &&
+                <div className="flex px-2 py-0.5 gap-2 items-center bg-slate-100 w-fit rounded-sm">
+                    {statusMessage.icon}
+                    <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
+                    <button onClick={() => {
+                        setStatusMessage(null);
+                        cancellationTokens.current.forEach((controller) => controller.abort());
+                    }} className="text-slate-700 hover:text-red-500 hover:cursor-pointer">
+                        <XIcon size={16} />
+                    </button>
+                </div>
+            }
+            {
+                !statusMessage && explanation.length > 0 && citationMap &&
+                <div className="flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
+                    {
+                        explanation.flatMap(c => c.citation_id)
+                            .filter((num, index, arr) => arr.indexOf(num) === index)
+                            .map((cid) => {
+                                return <div key={`${nanoId(5)}_${cid}`} title={readProperty(citationDict[cid], 'source')} className="-ml-1 first:ml-0 hover:z-30">
+                                    <ImageWFb key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
+                                </div>
+                            })
+                    }
+                    <span className="ml-2 text-sm text-slate-700">{explanation.flatMap(c => c.citation_id)
+                            .filter((num, index, arr) => arr.indexOf(num) === index).length} sources</span>
+                </div>
+            }
+            </div>
         </div>
         {/*Explanations*/}
-        <div className="flex flex-col flex-1 overflow-y-scroll px-2 mb-2">
+        <div className="flex flex-col flex-1 overflow-y-scroll mb-2 px-4">
             {
                 infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
                 <div className="flex flex-wrap justify-center gap-2 bg-gray-100 p-2 rounded-sm">
@@ -318,7 +321,7 @@ export default function InfoPanel() {
                                     (ex.citation_id as number[]).map((cid) => {
                                         return <a target="_blank" href={readProperty(citationDict[cid], 'url')} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
                                             <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
-                                            <p key={nanoId(5)} className="font-semibold">{(citationMap as any)['citation_map'][cid]['source']}</p>
+                                            <p key={nanoId(5)} className="font-semibold">{readProperty(citationDict[cid], 'source')}</p>
                                         </a>
                                     })
                                 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useLTStore } from "@/state/provider";
+import { text } from "d3";
 
 const samplePrompts = [
     {
@@ -18,6 +19,15 @@ const samplePrompts = [
     {
       text: "How do vaccines work?",
     },
+    {
+      text: "Tell me about the Renaissance period.",
+    },
+    {
+      text: "How does photosynthesis work?",
+    },
+    {
+      text: "What led to the Space Race?",
+    }
 ]
 
 export default function SamplePrompts() {
