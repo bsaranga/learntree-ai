@@ -19,7 +19,7 @@ def get_namer_chain(model: str, user_id: str):
     """
     Creates a chain for generating a concept map name and field
     """
-    llm = get_openai_gpt_model(model, user_id, temperature=0.85)
+    llm = get_openai_gpt_model(model, user_id, temperature=0.1)
 
     user_template = """\
     You're an expert at classifying things. You always return JSON output \
@@ -47,7 +47,7 @@ def get_descriptor_chain(model: str, user_id: str):
     """
     Creates a chain for generating a description of a concept map
     """
-    llm = get_openai_gpt_model(model, user_id, temperature=0.9)
+    llm = get_openai_gpt_model(model, user_id, temperature=0.1)
 
     user_template = """\
     You're an expert at describing a concept map given metadata. You always return JSON output \

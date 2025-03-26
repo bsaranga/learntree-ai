@@ -16,8 +16,6 @@ async function explanationParser(
             try {
                 const parsed = JSON.parse(decoded);
 
-                console.log(parsed);
-
                 if (parsed.hasOwnProperty('infobox')) {
                     reducer(parsed, 'infobox');
                 }
