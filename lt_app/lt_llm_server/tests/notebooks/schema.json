@@ -1,0 +1,28 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Explanation",
+    "description": "Structured explanation",
+    "type": "object",
+    "properties": {
+        "explanation": {
+            "type": "array",
+            "items": {
+                "description": "A passage of text with a list of citation IDs",
+                "type": "object",
+                "properties": {
+                    "passage": {
+                        "type": "string"
+                    },
+                    "citation_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": ["passage", "citation_ids"]
+            }
+        }
+    },
+    "required": ["explanation"]
+}

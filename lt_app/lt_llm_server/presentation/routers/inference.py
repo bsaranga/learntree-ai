@@ -14,7 +14,6 @@ from application.services.search_service import get_web_grounding_context
 from core.entities.auditlog import AuditLog
 from presentation.utils.headers import CommonHeaders
 
-
 inference_router = APIRouter()
 
 @inference_router.post("/inf/exp", tags=["Inference"])
@@ -28,7 +27,7 @@ async def generate_explanation(
     user_id = request.state.user["id"]
     model = headers.GenAIModel
 
-    search_query = await generate_search_query(model, user_id).ainvoke({
+    search_query = await generate_search_query('gpt-4o-mini', user_id).ainvoke({
         "field_of_study": payload.field,
         "topic": payload.topic,
         "main_topic": payload.main_topic,

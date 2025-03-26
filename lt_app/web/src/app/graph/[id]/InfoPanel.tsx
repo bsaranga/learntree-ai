@@ -163,7 +163,7 @@ export default function InfoPanel() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'GenAIModel': GenAIModel.GPT4o,
+                        'GenAIModel': GenAIModel.GPT4oMini,
                     },
                     signal: controller.signal
                 });

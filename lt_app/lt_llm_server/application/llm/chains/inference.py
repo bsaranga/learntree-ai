@@ -3,21 +3,14 @@ Contains chain functions for graphs.
 """
 
 from langchain_core.prompts import ChatPromptTemplate
-from typing_extensions import Annotated, TypedDict, List
 from application.factories.ai_model_factory import get_openai_gpt_model
+import json
+from pathlib import Path
 
-# TypedDict
-
-class ExplanationItem(TypedDict):
-    """Structured explanation item from LLM"""
-
-    passage: Annotated[str, "A passage of the full explanation"]
-    citation_id: Annotated[List[int], "The citation ids of the passage"]
-
-class Explanation(TypedDict):
-    """Structured explanation from LLM"""
-
-    explanation: Annotated[List[ExplanationItem], "The explanation of the topic, that consists of multiple passages"]
+# Load the explanation schema from the JSON file
+schema_path = Path(__file__).parent / "schemas" / "explanation_schema.json"
+with schema_path.open("r", encoding="utf-8") as schema_file:
+    explanation_schema = json.load(schema_file)
 
 def explain_selected_topic(model: str, user_id: str):
     """
@@ -44,8 +37,8 @@ def explain_selected_topic(model: str, user_id: str):
     prompt = ChatPromptTemplate.from_messages([
         ('user', user_template)
     ])
-
-    return prompt | llm.with_structured_output(Explanation)
+    
+    return prompt | llm.with_structured_output(schema=explanation_schema, method='json_schema')
 
 def generate_search_query(model: str, user_id: str):
     """
