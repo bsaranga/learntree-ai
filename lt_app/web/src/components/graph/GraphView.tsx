@@ -689,7 +689,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 body: JSON.stringify(expandNodePayload),
                 headers: {
                     'Content-Type': 'application/json',
-                    'GenAIModel': GenAIModel.GPT4o
+                    'GenAIModel': GenAIModel.Deepseek_V3
                 },
                 signal: nodeExpansionRequestAbortController.signal
             });
