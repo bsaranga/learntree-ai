@@ -5,6 +5,7 @@ Contains chain functions for graphs.
 from langchain_core.prompts import ChatPromptTemplate
 from application.factories.ai_model_factory import get_openai_gpt_model
 
+#TODO: improve prompting, ask a question like "how is {topic} related to {cmap_name} in the context of {field}?" and list them as concepts
 def create_level1_cmap(model: str, user_id: str):
     """Creates the 1st level of the concept map"""
 
@@ -37,6 +38,7 @@ def create_level1_cmap(model: str, user_id: str):
 
     return prompt | llm
 
+#TODO: improve prompting, ask a question like "how is {topic} related to {cmap_name} in the context of {field}?" and list them as concepts
 def expand_given_node(model: str, user_id: str):
     """
     Expands a node in the concept map
