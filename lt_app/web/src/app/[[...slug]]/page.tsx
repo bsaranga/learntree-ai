@@ -5,19 +5,8 @@ import PrompterFactory from './PrompterFactory';
 
 export const dynamicParams = false;
 
-export async function generateStaticParams() {
-  return [
-    { slug: [""] },
-    { slug: ["1"] },
-    { slug: ["2"] },
-    { slug: ["3"] },
-    { slug: ["4"] },
-  ]
-}
+export default async function Home() {
 
-export default async function Home({params}: {params: {slug: string}}) {
-  const { slug } = await params;
-  console.log(`Current Page: ${slug}`);
   return (
     <main className="flex w-full">
       <div id='reduced_container' className='w-full m-1 rounded-md relative overflow-clip'>
