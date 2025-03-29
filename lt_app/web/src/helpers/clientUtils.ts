@@ -71,6 +71,35 @@ function memoizeFn<T extends (...args: any[]) => any>(fn: T): T {
     } as T;
 }
 
+function getRawImageData(src: string, callback: (data: Uint8ClampedArray<ArrayBufferLike>, width: number, height: number) => void): void {
+    const img = new Image();
+    img.crossOrigin = "anonymous";  // Enable CORS if possible
+    img.src = src;
+
+    img.onload = function () {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx?.drawImage(img, 0, 0);
+
+        try {
+            const imageData = ctx?.getImageData(0, 0, canvas.width, canvas.height);
+            if (!imageData) {
+                throw new Error("Unable to get image data");
+            }
+            callback(imageData.data, imageData.width, imageData.height);
+        } catch (e) {
+            console.error("Failed to get image data:", e);
+        }
+    };
+
+    img.onerror = function () {
+        console.error("Error loading image:", src);
+    };
+}
+
 export {
     showSpinner,
     hideSpinner,
@@ -78,5 +107,6 @@ export {
     detachSpinnerListeners,
     neoFetchClient,
     debounce,
-    memoizeFn
+    memoizeFn,
+    getRawImageData,
 }

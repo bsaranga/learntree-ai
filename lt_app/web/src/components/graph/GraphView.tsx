@@ -704,6 +704,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 });
 
                 await nodeExpansionStreamParser(reader, (payload) => {
+                    console.log(payload);
                     const newNode = createNewNode(payload);
                     let existingNode = nodes.filter((node) => node.id == newNode.id)[0];
 

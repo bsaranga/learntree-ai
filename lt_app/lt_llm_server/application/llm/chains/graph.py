@@ -64,9 +64,10 @@ def expand_given_node(model: str, user_id: str):
     {concept_hierarchy}
         
     Feel free to list atleast 10 sub-concepts following this rubric:
-    a. Try to list sub-concepts that are very closely related to {node_name} in the context of {field_of_study}
-    b. Try to list sub-concepts that could be distant to {node_name} but related still within the context of {field_of_study}
-    c. Try to list sub-concepts that are remotely related to {node_name} and could be out of context of {field_of_study}
+    a. List sub-concepts that are very closely related to {node_name} in the context of {field_of_study}.
+    b. List sub-concepts that could be distant to {node_name} but related still within the context of {field_of_study}.
+    c. List sub-concepts that are solid concepts rather than container or categorical concepts.
+    d. If you can't list atleast 1 meaningful sub-concept related to {node_name} and {cmap_name} within the context of {field_of_study}, return the keyword "DONE" to indicate that you have exhausted the possibilities.
     
     Return the concepts in the following custom format:
     sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...
@@ -79,8 +80,8 @@ def expand_given_node(model: str, user_id: str):
     Optionally if a concept that is related to {node_name} is in the bag of concepts in a lexically similar form, use the same concept name from the bag without any changes.
     
     Constraints:
-    1. Keep concepts short. Avoid generating categorical concepts.
-    2. 6/10 of the sub-concepts should be new and should not exist in the bag of concepts, while following the rubric above.
+    1. Keep concepts short. Avoid generating categorical or empty concepts.
+    2. 7/10 of the sub-concepts should be new and should not exist in the bag of concepts, while following the rubric above.
     3. Strictly follow the custom formatting guide. Do not include any other information in the output.
     """
 

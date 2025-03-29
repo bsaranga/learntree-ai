@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import fixedLayout from '@/helpers/imgLayout';
+import { getRawImageData } from "@/helpers/clientUtils";
 
 type ImageLayoutOptions = {
     spacing: number;
@@ -20,10 +21,13 @@ export default function ImageGrid({images, options}: {images: ImageItem[], optio
     
     useEffect(() => {
         const loadImage = (img: any) => {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 const image = new Image();
                 image.src = img.src;
                 image.alt = img.alt;
+                image.onerror = (ev) => {
+                    reject(`Error loading image: ${img.src}`);
+                }
                 image.onload = (ev) => {
                     resolve({
                         src: img.src,
@@ -34,7 +38,16 @@ export default function ImageGrid({images, options}: {images: ImageItem[], optio
             });
         };
 
-        Promise.all(images.map(loadImage)).then((loadedImages) => {
+        Promise.allSettled(images.map(loadImage)).then((loadedImages: any) => {
+            loadedImages = loadedImages.filter((img: any) => img.status === 'fulfilled').map((img: any) => img.value);
+            
+            // TODO: compare raw image data to detect duplicates and remove them
+            loadedImages.forEach((img: any) => {
+                getRawImageData(img.src, (data: Uint8ClampedArray<ArrayBufferLike>, width: number, height: number) => {
+                    console.log('Image data:', data);
+                })
+            });
+
             const layoutInfo: any = fixedLayout(loadedImages.map((img: any) => ({width: img.width, height: img.height})), {
                 spacing: options.spacing,
                 containerWidth: options.containerWidth,
