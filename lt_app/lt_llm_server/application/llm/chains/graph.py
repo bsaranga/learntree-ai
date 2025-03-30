@@ -63,11 +63,13 @@ def expand_given_node(model: str, user_id: str):
     This is the concept hierarchy:
     {concept_hierarchy}
         
-    Feel free to list atleast 10 sub-concepts following this rubric:
-    a. List sub-concepts that are very closely related to {node_name} in the context of {field_of_study}.
-    b. List sub-concepts that could be distant to {node_name} but related still within the context of {field_of_study}.
-    c. List sub-concepts that are solid concepts rather than container or categorical concepts.
-    d. If you can't list atleast 1 meaningful sub-concept related to {node_name} and {cmap_name} within the context of {field_of_study}, return the keyword "DONE" to indicate that you have exhausted the possibilities.
+    Feel free to list between 1 to 10 sub-concepts following this rubric:
+    a. DO NOT INVENT sub-concepts. For example, if the concept is "Isaac Newton", you can list "Principia Mathematica", "Newton's Laws of Motion", etc as a sub-concepts, but not "Isaac Newton's Contributions to Physics", because:
+        i. It is not a real concept.
+        ii. It is a categorical concept.
+    b. List sub-concepts that are very closely related to {node_name} in the context of {cmap_name} and {field_of_study}.
+    c. List sub-concepts that could be distant to {node_name} but related still within the context of {field_of_study}.
+    d. If you can't list atleast 1 meaningful sub-concept related to {node_name} and {cmap_name} within the context of {field_of_study}, return the word "DONE".
     
     Return the concepts in the following custom format:
     sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...
