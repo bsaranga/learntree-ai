@@ -42,11 +42,11 @@ export default function ImageGrid({images, options}: {images: ImageItem[], optio
             loadedImages = loadedImages.filter((img: any) => img.status === 'fulfilled').map((img: any) => img.value);
             
             // TODO: compare raw image data to detect duplicates and remove them
-            loadedImages.forEach((img: any) => {
+            /* loadedImages.forEach((img: any) => {
                 getRawImageData(img.src, (data: Uint8ClampedArray<ArrayBufferLike>, width: number, height: number) => {
                     console.log('Image data:', data);
                 })
-            });
+            }); */
 
             const layoutInfo: any = fixedLayout(loadedImages.map((img: any) => ({width: img.width, height: img.height})), {
                 spacing: options.spacing,

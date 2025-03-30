@@ -808,37 +808,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     function __handleShowState() {
-        const duplicates = nodes.filter((node, index, self) => {
-            const seen = new Set();
-            return self.some((n, i) => {
-                if (n.id === node.id) {
-                    if (seen.has(n.id)) return true;
-                    seen.add(n.id);
-                }
-                return false;
-            });
-        });
         
-        const duplicateEdges = edges.filter((edge, index, self) => {
-            const seen = new Set();
-            return self.some((e, i) => {
-                if (e.id === edge.id) {
-                    if (seen.has(e.id)) return true;
-                    seen.add(e.id);
-                }
-                return false;
-            });
-        });
-        
-
-        if (duplicates.length > 0 || duplicateEdges.length > 0) {
-            console.log('%cDUPLICATE NODES', 'color: red');
-            console.log(duplicates);
-            console.log('%cDUPLICATE EDGES', 'color: red');
-            console.log(duplicateEdges);
-        }
-
-        console.log(shortestPathToNode.current.map((p: any) => p.name));
     }
 
     function getShortestPathToNode(node: any) {
