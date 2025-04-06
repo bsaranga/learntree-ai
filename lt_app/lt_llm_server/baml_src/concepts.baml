@@ -1,4 +1,9 @@
-function ListSubConcepts(concept: string, field: string) -> string[] {
+class Concept {
+    name string
+    @@stream.done
+}
+
+function ListSubConcepts(concept: string, field: string) -> Concept[] {
     client "openai/gpt-4o" // Set OPENAI_API_KEY to use this client.
     
     prompt #"
@@ -9,7 +14,9 @@ function ListSubConcepts(concept: string, field: string) -> string[] {
     - You will not return categorical or general concepts.
     
     {{_.role("user")}}
-    List 10 sub-concepts that are directly related to {{ concept }}, and that are part of the {{ field }} domain.
+    List between 0-10 sub-concepts that are directly related to {{ concept }}, and that are part of the {{ field }} domain.
+
+    If meaningful related concepts can't be found, return an empty list.
 
     {{ ctx.output_format }}
   "#
@@ -18,7 +25,7 @@ function ListSubConcepts(concept: string, field: string) -> string[] {
 test list_sub_concepts {
     functions [ListSubConcepts]
     args {
-        concept "carbohydrate metabolism"
-        field "biochemistry"
+        concept "1929"
+        field "physics"
     }
 }

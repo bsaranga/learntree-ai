@@ -131,7 +131,7 @@ class BamlAsyncClient:
         self,
         concept: str,field: str,
         baml_options: BamlCallOptions = {},
-    ) -> List[str]:
+    ) -> List[types.Concept]:
       options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
 
       __tb__ = options.get("tb", None)
@@ -152,7 +152,7 @@ class BamlAsyncClient:
         __cr__,
         collectors,
       )
-      return cast(List[str], raw.cast_to(types, types, partial_types, False))
+      return cast(List[types.Concept], raw.cast_to(types, types, partial_types, False))
     
 
 
@@ -203,7 +203,7 @@ class BamlStreamClient:
         self,
         concept: str,field: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[List[Optional[str]], List[str]]:
+    ) -> baml_py.BamlStream[List[partial_types.Concept], List[types.Concept]]:
       options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
       __tb__ = options.get("tb", None)
       if __tb__ is not None:
@@ -226,10 +226,10 @@ class BamlStreamClient:
         collectors,
       )
 
-      return baml_py.BamlStream[List[Optional[str]], List[str]](
+      return baml_py.BamlStream[List[partial_types.Concept], List[types.Concept]](
         raw,
-        lambda x: cast(List[Optional[str]], x.cast_to(types, types, partial_types, True)),
-        lambda x: cast(List[str], x.cast_to(types, types, partial_types, False)),
+        lambda x: cast(List[partial_types.Concept], x.cast_to(types, types, partial_types, True)),
+        lambda x: cast(List[types.Concept], x.cast_to(types, types, partial_types, False)),
         self.__ctx_manager.get(),
       )
     

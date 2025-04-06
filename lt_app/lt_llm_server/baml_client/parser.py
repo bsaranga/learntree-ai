@@ -67,7 +67,7 @@ class LlmResponseParser:
         self,
         llm_response: str,
         baml_options: BamlCallOptions = {},
-    ) -> List[str]:
+    ) -> List[types.Concept]:
       __tb__ = baml_options.get("tb", None)
       if __tb__ is not None:
         tb = __tb__._tb # type: ignore (we know how to use this private attribute)
@@ -87,7 +87,7 @@ class LlmResponseParser:
         __cr__,
       )
 
-      return cast(List[str], parsed)
+      return cast(List[types.Concept], parsed)
     
 
 
@@ -130,7 +130,7 @@ class LlmStreamParser:
         self,
         llm_response: str,
         baml_options: BamlCallOptions = {},
-    ) -> List[Optional[str]]:
+    ) -> List[partial_types.Concept]:
       __tb__ = baml_options.get("tb", None)
       if __tb__ is not None:
         tb = __tb__._tb # type: ignore (we know how to use this private attribute)
@@ -150,7 +150,7 @@ class LlmStreamParser:
         __cr__,
       )
 
-      return cast(List[Optional[str]], parsed)
+      return cast(List[partial_types.Concept], parsed)
     
 
 
