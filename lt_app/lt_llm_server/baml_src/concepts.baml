@@ -18,7 +18,7 @@ function ListSubConcepts(concept: string, field: string) -> string[] {
 test list_sub_concepts {
     functions [ListSubConcepts]
     args {
-        concept "atoms"
-        field "chemistry"
+        concept "carbohydrate metabolism"
+        field "biochemistry"
     }
 }
