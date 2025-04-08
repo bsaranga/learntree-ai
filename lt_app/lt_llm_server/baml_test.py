@@ -1,10 +1,11 @@
+from typing import List
 from baml_client import b
 from baml_py import Collector
 
 collector = Collector(name="test_collector")
 
-def stream_resp(concept, field):
-    stream = b.stream.ListSubConcepts(concept=concept, field=field, baml_options={
+def stream_resp(concept: str, field: str, hierarchy: List[str]):
+    stream = b.stream.ListSubConcepts(concept=concept, field=field, hierarchy=hierarchy, baml_options={
         "collector": collector,
     })
     
@@ -16,4 +17,4 @@ def stream_resp(concept, field):
     
     print(collector.usage)
 
-stream_resp("momentum", "physics")
+stream_resp("momentum", "physics", ["newton's laws of motion", "force", "acceleration"])

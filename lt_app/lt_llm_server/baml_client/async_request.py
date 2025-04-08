@@ -62,7 +62,7 @@ class AsyncHttpRequest:
     
     async def ListSubConcepts(
         self,
-        concept: str,field: str,
+        concept: str,field: str,hierarchy: List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.HTTPRequest:
       __tb__ = baml_options.get("tb", None)
@@ -77,6 +77,7 @@ class AsyncHttpRequest:
         {
           "concept": concept,
           "field": field,
+          "hierarchy": hierarchy,
         },
         self.__ctx_manager.get(),
         tb,
@@ -120,7 +121,7 @@ class AsyncHttpStreamRequest:
     
     async def ListSubConcepts(
         self,
-        concept: str,field: str,
+        concept: str,field: str,hierarchy: List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.HTTPRequest:
       __tb__ = baml_options.get("tb", None)
@@ -135,6 +136,7 @@ class AsyncHttpStreamRequest:
         {
           "concept": concept,
           "field": field,
+          "hierarchy": hierarchy,
         },
         self.__ctx_manager.get(),
         tb,

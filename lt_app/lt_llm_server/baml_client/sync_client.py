@@ -127,7 +127,7 @@ class BamlSyncClient:
     
     def ListSubConcepts(
         self,
-        concept: str,field: str,
+        concept: str,field: str,hierarchy: List[str],
         baml_options: BamlCallOptions = {},
     ) -> List[types.Concept]:
       options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
@@ -143,7 +143,7 @@ class BamlSyncClient:
       raw = self.__runtime.call_function_sync(
         "ListSubConcepts",
         {
-          "concept": concept,"field": field,
+          "concept": concept,"field": field,"hierarchy": hierarchy,
         },
         self.__ctx_manager.get(),
         tb,
@@ -201,7 +201,7 @@ class BamlStreamClient:
     
     def ListSubConcepts(
         self,
-        concept: str,field: str,
+        concept: str,field: str,hierarchy: List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlSyncStream[List[partial_types.Concept], List[types.Concept]]:
       options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
@@ -219,6 +219,7 @@ class BamlStreamClient:
         {
           "concept": concept,
           "field": field,
+          "hierarchy": hierarchy,
         },
         None,
         self.__ctx_manager.get(),

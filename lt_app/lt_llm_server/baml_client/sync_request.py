@@ -62,7 +62,7 @@ class HttpRequest:
     
     def ListSubConcepts(
         self,
-        concept: str,field: str,
+        concept: str,field: str,hierarchy: List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.HTTPRequest:
       __tb__ = baml_options.get("tb", None)
@@ -75,7 +75,7 @@ class HttpRequest:
       return self.__runtime.build_request_sync(
         "ListSubConcepts",
         {
-          "concept": concept,"field": field,
+          "concept": concept,"field": field,"hierarchy": hierarchy,
         },
         self.__ctx_manager.get(),
         tb,
@@ -119,7 +119,7 @@ class HttpStreamRequest:
     
     def ListSubConcepts(
         self,
-        concept: str,field: str,
+        concept: str,field: str,hierarchy: List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.HTTPRequest:
       __tb__ = baml_options.get("tb", None)
@@ -132,7 +132,7 @@ class HttpStreamRequest:
       return self.__runtime.build_request_sync(
         "ListSubConcepts",
         {
-          "concept": concept,"field": field,
+          "concept": concept,"field": field,"hierarchy": hierarchy,
         },
         self.__ctx_manager.get(),
         tb,
