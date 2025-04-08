@@ -9,14 +9,14 @@
  * Represents request object for node expansion
  */
 export interface ExpandNodeDTO {
-  metadata?: {
-    cmap_id?: string;
-    title?: string;
-    field?: string;
+  metadata: {
+    cmap_id: string;
+    title: string;
+    field: string;
     [k: string]: unknown;
   };
-  selected_node?: string;
-  num_sub_concepts?: number;
-  concept_hierarchy?: string[];
-  bag_of_concepts?: string[];
+  selected_node: string;
+  num_sub_concepts: number;
+  concept_hierarchy: string[];
+  bag_of_concepts: string[];
 }

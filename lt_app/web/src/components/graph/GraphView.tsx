@@ -23,6 +23,7 @@ import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
+import directStreamParser from '@/parsers/directParser'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -684,7 +685,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         try {
-            const response = await neoFetchClient('/graph/node/expand', {
+            const response = await neoFetchClient('/graph/v2/node/expand', {
                 method: 'POST',
                 body: JSON.stringify(expandNodePayload),
                 headers: {
@@ -703,8 +704,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     await saveGraphChunk(cmapMetadata.id);
                 });
 
-                await nodeExpansionStreamParser(reader, (payload) => {
-                    console.log(payload);
+                await directStreamParser(reader, (payload) => {
                     const newNode = createNewNode(payload);
                     let existingNode = nodes.filter((node) => node.id == newNode.id)[0];
 

@@ -16,7 +16,12 @@
                 "field": {
                     "type": "string"
                 }
-            }
+            },
+            "required": [
+                "cmap_id",
+                "title",
+                "field"
+            ]
         },
         "selected_node": {
             "type": "string"
@@ -37,6 +42,12 @@
             }
         }
     },
-    "required": [],
+    "required": [
+        "metadata",
+        "selected_node",
+        "num_sub_concepts",
+        "concept_hierarchy",
+        "bag_of_concepts"
+    ],
     "additionalProperties": false
 }

@@ -16,6 +16,12 @@ from application.repositories.audit_log_repository import AuditLogRepository
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
 
+from typing import List
+from baml_client import b
+from baml_py import Collector
+
+collector = Collector(name="graph_collector")
+
 graph_router = APIRouter()
 
 @graph_router.get("/graph/{cmap_id}", tags=["Graph Data"])
@@ -79,6 +85,37 @@ async def expand_node(
                     await auditlog_repo.save_auditlog(user_id, auditlog)
 
         return StreamingResponse(streamer())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+    
+@graph_router.post("/graph/v2/node/expand", tags=["Node Expansion"])
+async def expand_node_v2(
+    payload: ExpandNodeDTO,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """Expand a node in a Concept Map."""
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        conceptual_hierarchy = "->".join(payload.concept_hierarchy[:-1])
+        bag_of_concepts = "[" + ",".join(payload.bag_of_concepts) + "]"
+        
+        async def stream_resp(title: str, concept: str, field: str, hierarchy: str, bag: str):
+            stream = b.stream.ListSubConcepts(concept=concept, title=title, field=field, concept_hierarchy=hierarchy, bag_of_concepts=bag, baml_options={
+                "collector": collector,
+            })
+            
+            cache = []
+            for item in stream:
+                if len(item) > len(cache):
+                    yield f"{item[-1].name}\n"
+                cache = item
+            
+            auditlog = AuditLog(collector.usage.input_tokens, "/graph/node/expand", model, collector.usage.output_tokens, "")
+            await auditlog_repo.save_auditlog(user_id, auditlog)
+        
+        return StreamingResponse(stream_resp(payload.metadata.title, payload.selected_node, payload.metadata.field, conceptual_hierarchy, bag_of_concepts))
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
