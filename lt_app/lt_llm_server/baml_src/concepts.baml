@@ -4,7 +4,7 @@ class Concept {
 }
 
 function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> Concept[] {
-    client "openai/gpt-4o" // Set OPENAI_API_KEY to use this client.
+    client "openai/gpt-4o"
     
     prompt #"
     {{_.role("system")}}
