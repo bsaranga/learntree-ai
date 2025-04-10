@@ -40,9 +40,6 @@ def all_succeeded(checks: Dict[CheckName, Check]) -> bool:
 
 
 
-class Concept(BaseModel):
-    name: str
-
 class Resume(BaseModel):
     name: str
     email: str

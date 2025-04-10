@@ -24,6 +24,7 @@ import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import directStreamParser from '@/parsers/directParser'
+import flatStreamParser from '@/parsers/flatStreamParser'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -704,7 +705,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     await saveGraphChunk(cmapMetadata.id);
                 });
 
-                await directStreamParser(reader, (payload) => {
+                await flatStreamParser(reader, (payload) => {
                     const newNode = createNewNode(payload);
                     let existingNode = nodes.filter((node) => node.id == newNode.id)[0];
 

@@ -35,9 +35,6 @@ class StreamState(BaseModel, Generic[T]):
     state: Literal["Pending", "Incomplete", "Complete"]
 
 
-class Concept(BaseModel):
-    name: Optional[str] = None
-
 class Resume(BaseModel):
     name: Optional[str] = None
     email: Optional[str] = None

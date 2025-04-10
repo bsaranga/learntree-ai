@@ -106,11 +106,11 @@ async def expand_node_v2(
                 "collector": collector,
             })
             
-            cache = []
+            base_count = 0
             for item in stream:
-                if len(item) > len(cache):
-                    yield f"{item[-1].name}\n"
-                cache = item
+                if item.count('⊕') > base_count:
+                    yield item.split('⊕')[-2]+"\n"
+                    base_count = item.count('⊕')
             
             auditlog = AuditLog(collector.usage.input_tokens, "/graph/node/expand", model, collector.usage.output_tokens, "")
             await auditlog_repo.save_auditlog(user_id, auditlog)

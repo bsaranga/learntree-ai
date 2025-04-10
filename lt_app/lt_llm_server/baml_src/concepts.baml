@@ -1,9 +1,4 @@
-class Concept {
-    name string
-    @@stream.done
-}
-
-function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> Concept[] {
+function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> string {
     client "openai/gpt-4o"
     
     prompt #"
@@ -34,7 +29,11 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
     
     Optionally if a concept that is related to "{{concept}}"" is in the bag of concepts in a lexically similar form, use the same concept name from the bag without any changes.
 
-    {{ ctx.output_format }}
+    Return the concepts in the following custom format:
+    sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...
+    
+    Custom formatting guide:
+    Each concept should be separated by the '⊕' symbol.
   "#
 }
 
