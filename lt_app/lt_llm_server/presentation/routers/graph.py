@@ -3,12 +3,10 @@
 This module contains the Profile router which is responsible 
 for handling the profile related requests.
 """
-import json
 import logging
 from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from application.llm.chains.graph import expand_given_node
 from application.dtos.request.expandnode import ExpandNodeDTO
 from application.dtos.request.subgraph import Node, SubGraphDTO
 from application.repositories.graph_repository import GraphRepository
