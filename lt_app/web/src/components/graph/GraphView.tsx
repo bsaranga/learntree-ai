@@ -686,7 +686,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         try {
-            const response = await neoFetchClient('/graph/v2/node/expand', {
+            const response = await neoFetchClient('/graph/node/expand', {
                 method: 'POST',
                 body: JSON.stringify(expandNodePayload),
                 headers: {

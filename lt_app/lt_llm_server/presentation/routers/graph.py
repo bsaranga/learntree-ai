@@ -53,42 +53,8 @@ async def save_graph_chunk(
     except Exception as e:
         logging.error("An error occurred: %s", e)
         return JSONResponse({ "message": "An error occurred while saving graph data."}, status_code=500)
-
-@graph_router.post("/graph/node/expand", tags=["Node Expansion"])
-async def expand_node(
-    payload: ExpandNodeDTO,
-    headers: Annotated[CommonHeaders, Header()],
-    request: Request,
-    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
-    """Expand a node in a Concept Map."""
-    try:
-        user_id = request.state.user["id"]
-        model = headers.GenAIModel
-        conceptual_hierarchy = "->".join(payload.concept_hierarchy[:-1])
-
-        async def streamer():
-            async for event in expand_given_node(model, user_id).astream_events({
-                "field_of_study": payload.metadata.field,
-                "cmap_name": payload.metadata.title,
-                "node_name": payload.selected_node,
-                "num": payload.num_sub_concepts,
-                "concept_hierarchy": conceptual_hierarchy,
-                "bag_of_concepts": payload.bag_of_concepts
-            }, version='v2'):
-                if event["event"] == "on_chain_stream":
-                    yield json.dumps({
-                        "content": event["data"]["chunk"].content
-                    }) + "\n"
-                if event["event"] == "on_chat_model_end":
-                    usage_metadata = event["data"]["output"].usage_metadata
-                    auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
-                    await auditlog_repo.save_auditlog(user_id, auditlog)
-
-        return StreamingResponse(streamer())
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
     
-@graph_router.post("/graph/v2/node/expand", tags=["Node Expansion"])
+@graph_router.post("/graph/node/expand", tags=["Node Expansion"])
 async def expand_node_v2(
     payload: ExpandNodeDTO,
     headers: Annotated[CommonHeaders, Header()],
@@ -108,12 +74,18 @@ async def expand_node_v2(
             
             base_count = 0
             for item in stream:
-                if item.count('⊕') > base_count:
+                if item is not None and item.count('⊕') > base_count:
                     yield item.split('⊕')[-2]+"\n"
                     base_count = item.count('⊕')
             
-            auditlog = AuditLog(collector.usage.input_tokens, "/graph/node/expand", model, collector.usage.output_tokens, "")
-            await auditlog_repo.save_auditlog(user_id, auditlog)
+            if collector is not None:
+                input_tokens = collector.usage.input_tokens
+                output_tokens = collector.usage.output_tokens
+                if input_tokens is None or output_tokens is None:
+                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
+                else:
+                    auditlog = AuditLog(input_tokens, "/graph/node/expand", model, output_tokens, "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
         
         return StreamingResponse(stream_resp(payload.metadata.title, payload.selected_node, payload.metadata.field, conceptual_hierarchy, bag_of_concepts))
     except Exception as e:

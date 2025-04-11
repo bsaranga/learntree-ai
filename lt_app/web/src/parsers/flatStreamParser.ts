@@ -11,8 +11,8 @@ async function flatStreamParser(
 
         const decoded = new TextDecoder('utf-8').decode(value);
 
-        decoded.split('\n').filter(line => line.trim() !== '').forEach(word => {
-            reducer(word);
+        decoded.split('\n').filter(line => line.trim() !== '').forEach(chunk => {
+            reducer(chunk);
         });
     }
 
