@@ -37,11 +37,11 @@ class LlmResponseParser:
       self.__ctx_manager = ctx_manager
 
     
-    def ExtractResume(
+    def ExtractCentralIdea(
         self,
         llm_response: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.Resume:
+    ) -> types.CentralIdea:
       __tb__ = baml_options.get("tb", None)
       if __tb__ is not None:
         tb = __tb__._tb # type: ignore (we know how to use this private attribute)
@@ -50,7 +50,7 @@ class LlmResponseParser:
       __cr__ = baml_options.get("client_registry", None)
 
       parsed = self.__runtime.parse_llm_response(
-        "ExtractResume",
+        "ExtractCentralIdea",
         llm_response,
         types,
         types,
@@ -61,7 +61,33 @@ class LlmResponseParser:
         __cr__,
       )
 
-      return cast(types.Resume, parsed)
+      return cast(types.CentralIdea, parsed)
+    
+    def ExtractMetadata(
+        self,
+        llm_response: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.Metadata:
+      __tb__ = baml_options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = baml_options.get("client_registry", None)
+
+      parsed = self.__runtime.parse_llm_response(
+        "ExtractMetadata",
+        llm_response,
+        types,
+        types,
+        partial_types,
+        False,
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+      )
+
+      return cast(types.Metadata, parsed)
     
     def ListSubConcepts(
         self,
@@ -100,11 +126,11 @@ class LlmStreamParser:
       self.__ctx_manager = ctx_manager
 
     
-    def ExtractResume(
+    def ExtractCentralIdea(
         self,
         llm_response: str,
         baml_options: BamlCallOptions = {},
-    ) -> partial_types.Resume:
+    ) -> partial_types.CentralIdea:
       __tb__ = baml_options.get("tb", None)
       if __tb__ is not None:
         tb = __tb__._tb # type: ignore (we know how to use this private attribute)
@@ -113,7 +139,7 @@ class LlmStreamParser:
       __cr__ = baml_options.get("client_registry", None)
 
       parsed = self.__runtime.parse_llm_response(
-        "ExtractResume",
+        "ExtractCentralIdea",
         llm_response,
         types,
         types,
@@ -124,7 +150,33 @@ class LlmStreamParser:
         __cr__,
       )
 
-      return cast(partial_types.Resume, parsed)
+      return cast(partial_types.CentralIdea, parsed)
+    
+    def ExtractMetadata(
+        self,
+        llm_response: str,
+        baml_options: BamlCallOptions = {},
+    ) -> partial_types.Metadata:
+      __tb__ = baml_options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = baml_options.get("client_registry", None)
+
+      parsed = self.__runtime.parse_llm_response(
+        "ExtractMetadata",
+        llm_response,
+        types,
+        types,
+        partial_types,
+        True,
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+      )
+
+      return cast(partial_types.Metadata, parsed)
     
     def ListSubConcepts(
         self,

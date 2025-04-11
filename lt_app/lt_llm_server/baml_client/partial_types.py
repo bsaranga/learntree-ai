@@ -35,8 +35,10 @@ class StreamState(BaseModel, Generic[T]):
     state: Literal["Pending", "Incomplete", "Complete"]
 
 
-class Resume(BaseModel):
-    name: Optional[str] = None
-    email: Optional[str] = None
-    experience: List[str]
-    skills: List[str]
+class CentralIdea(BaseModel):
+    central_concept: Optional[str] = None
+    keywords: List[str]
+
+class Metadata(BaseModel):
+    topic: Optional[str] = None
+    field: Optional[str] = None

@@ -40,8 +40,10 @@ def all_succeeded(checks: Dict[CheckName, Check]) -> bool:
 
 
 
-class Resume(BaseModel):
-    name: str
-    email: str
-    experience: List[str]
-    skills: List[str]
+class CentralIdea(BaseModel):
+    central_concept: str
+    keywords: List[str]
+
+class Metadata(BaseModel):
+    topic: str
+    field: str

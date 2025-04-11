@@ -53,7 +53,7 @@ async def save_graph_chunk(
         return JSONResponse({ "message": "An error occurred while saving graph data."}, status_code=500)
     
 @graph_router.post("/graph/node/expand", tags=["Node Expansion"])
-async def expand_node_v2(
+async def expand_node(
     payload: ExpandNodeDTO,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,

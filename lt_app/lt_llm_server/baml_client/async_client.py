@@ -100,11 +100,11 @@ class BamlAsyncClient:
       return self.__llm_stream_parser
 
     
-    async def ExtractResume(
+    async def ExtractCentralIdea(
         self,
-        resume: str,
+        user_prompt: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.Resume:
+    ) -> types.CentralIdea:
       options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
 
       __tb__ = options.get("tb", None)
@@ -116,16 +116,43 @@ class BamlAsyncClient:
       collector = options.get("collector", None)
       collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
       raw = await self.__runtime.call_function(
-        "ExtractResume",
+        "ExtractCentralIdea",
         {
-          "resume": resume,
+          "user_prompt": user_prompt,
         },
         self.__ctx_manager.get(),
         tb,
         __cr__,
         collectors,
       )
-      return cast(types.Resume, raw.cast_to(types, types, partial_types, False))
+      return cast(types.CentralIdea, raw.cast_to(types, types, partial_types, False))
+    
+    async def ExtractMetadata(
+        self,
+        user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.Metadata:
+      options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
+
+      __tb__ = options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = options.get("client_registry", None)
+      collector = options.get("collector", None)
+      collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
+      raw = await self.__runtime.call_function(
+        "ExtractMetadata",
+        {
+          "user_prompt": user_prompt,
+        },
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+        collectors,
+      )
+      return cast(types.Metadata, raw.cast_to(types, types, partial_types, False))
     
     async def ListSubConcepts(
         self,
@@ -166,11 +193,11 @@ class BamlStreamClient:
       self.__baml_options = baml_options or {}
 
     
-    def ExtractResume(
+    def ExtractCentralIdea(
         self,
-        resume: str,
+        user_prompt: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[partial_types.Resume, types.Resume]:
+    ) -> baml_py.BamlStream[partial_types.CentralIdea, types.CentralIdea]:
       options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
       __tb__ = options.get("tb", None)
       if __tb__ is not None:
@@ -181,9 +208,9 @@ class BamlStreamClient:
       collector = options.get("collector", None)
       collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
       raw = self.__runtime.stream_function(
-        "ExtractResume",
+        "ExtractCentralIdea",
         {
-          "resume": resume,
+          "user_prompt": user_prompt,
         },
         None,
         self.__ctx_manager.get(),
@@ -192,10 +219,43 @@ class BamlStreamClient:
         collectors,
       )
 
-      return baml_py.BamlStream[partial_types.Resume, types.Resume](
+      return baml_py.BamlStream[partial_types.CentralIdea, types.CentralIdea](
         raw,
-        lambda x: cast(partial_types.Resume, x.cast_to(types, types, partial_types, True)),
-        lambda x: cast(types.Resume, x.cast_to(types, types, partial_types, False)),
+        lambda x: cast(partial_types.CentralIdea, x.cast_to(types, types, partial_types, True)),
+        lambda x: cast(types.CentralIdea, x.cast_to(types, types, partial_types, False)),
+        self.__ctx_manager.get(),
+      )
+    
+    def ExtractMetadata(
+        self,
+        user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[partial_types.Metadata, types.Metadata]:
+      options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
+      __tb__ = options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = options.get("client_registry", None)
+      collector = options.get("collector", None)
+      collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
+      raw = self.__runtime.stream_function(
+        "ExtractMetadata",
+        {
+          "user_prompt": user_prompt,
+        },
+        None,
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+        collectors,
+      )
+
+      return baml_py.BamlStream[partial_types.Metadata, types.Metadata](
+        raw,
+        lambda x: cast(partial_types.Metadata, x.cast_to(types, types, partial_types, True)),
+        lambda x: cast(types.Metadata, x.cast_to(types, types, partial_types, False)),
         self.__ctx_manager.get(),
       )
     
