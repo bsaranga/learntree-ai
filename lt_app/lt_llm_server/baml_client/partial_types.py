@@ -43,6 +43,6 @@ class Metadata(BaseModel):
     topic: Optional[str] = None
     field: Optional[str] = None
 
-class QAPair(BaseModel):
+class PrevalidationContext(BaseModel):
     question: Optional[str] = None
-    answer: Optional[str] = None
+    answer: Optional[types.Binary] = None

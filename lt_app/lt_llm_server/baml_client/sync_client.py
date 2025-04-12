@@ -125,33 +125,6 @@ class BamlSyncClient:
       )
       return cast(types.CentralIdea, raw.cast_to(types, types, partial_types, False))
     
-    def ExtractChainOfThought(
-        self,
-        user_prompt: str,
-        baml_options: BamlCallOptions = {},
-    ) -> List[types.QAPair]:
-      options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
-      __tb__ = options.get("tb", None)
-      if __tb__ is not None:
-        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
-      else:
-        tb = None
-      __cr__ = options.get("client_registry", None)
-      collector = options.get("collector", None)
-      collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
-
-      raw = self.__runtime.call_function_sync(
-        "ExtractChainOfThought",
-        {
-          "user_prompt": user_prompt,
-        },
-        self.__ctx_manager.get(),
-        tb,
-        __cr__,
-        collectors,
-      )
-      return cast(List[types.QAPair], raw.cast_to(types, types, partial_types, False))
-    
     def ExtractMetadata(
         self,
         user_prompt: str,
@@ -206,6 +179,33 @@ class BamlSyncClient:
       )
       return cast(str, raw.cast_to(types, types, partial_types, False))
     
+    def Prevalidate(
+        self,
+        user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> List[types.Binary]:
+      options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
+      __tb__ = options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = options.get("client_registry", None)
+      collector = options.get("collector", None)
+      collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
+
+      raw = self.__runtime.call_function_sync(
+        "Prevalidate",
+        {
+          "user_prompt": user_prompt,
+        },
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+        collectors,
+      )
+      return cast(List[types.Binary], raw.cast_to(types, types, partial_types, False))
+    
 
 
 
@@ -250,40 +250,6 @@ class BamlStreamClient:
         raw,
         lambda x: cast(partial_types.CentralIdea, x.cast_to(types, types, partial_types, True)),
         lambda x: cast(types.CentralIdea, x.cast_to(types, types, partial_types, False)),
-        self.__ctx_manager.get(),
-      )
-    
-    def ExtractChainOfThought(
-        self,
-        user_prompt: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlSyncStream[List[partial_types.QAPair], List[types.QAPair]]:
-      options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
-      __tb__ = options.get("tb", None)
-      if __tb__ is not None:
-        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
-      else:
-        tb = None
-      __cr__ = options.get("client_registry", None)
-      collector = options.get("collector", None)
-      collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
-
-      raw = self.__runtime.stream_function_sync(
-        "ExtractChainOfThought",
-        {
-          "user_prompt": user_prompt,
-        },
-        None,
-        self.__ctx_manager.get(),
-        tb,
-        __cr__,
-        collectors,
-      )
-
-      return baml_py.BamlSyncStream[List[partial_types.QAPair], List[types.QAPair]](
-        raw,
-        lambda x: cast(List[partial_types.QAPair], x.cast_to(types, types, partial_types, True)),
-        lambda x: cast(List[types.QAPair], x.cast_to(types, types, partial_types, False)),
         self.__ctx_manager.get(),
       )
     
@@ -356,6 +322,40 @@ class BamlStreamClient:
         raw,
         lambda x: cast(Optional[str], x.cast_to(types, types, partial_types, True)),
         lambda x: cast(str, x.cast_to(types, types, partial_types, False)),
+        self.__ctx_manager.get(),
+      )
+    
+    def Prevalidate(
+        self,
+        user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlSyncStream[List[Optional[types.Binary]], List[types.Binary]]:
+      options: BamlCallOptions = {**self.__baml_options, **(baml_options or {})}
+      __tb__ = options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = options.get("client_registry", None)
+      collector = options.get("collector", None)
+      collectors = collector if isinstance(collector, list) else [collector] if collector is not None else []
+
+      raw = self.__runtime.stream_function_sync(
+        "Prevalidate",
+        {
+          "user_prompt": user_prompt,
+        },
+        None,
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+        collectors,
+      )
+
+      return baml_py.BamlSyncStream[List[Optional[types.Binary]], List[types.Binary]](
+        raw,
+        lambda x: cast(List[Optional[types.Binary]], x.cast_to(types, types, partial_types, True)),
+        lambda x: cast(List[types.Binary], x.cast_to(types, types, partial_types, False)),
         self.__ctx_manager.get(),
       )
     

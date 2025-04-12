@@ -40,6 +40,11 @@ def all_succeeded(checks: Dict[CheckName, Check]) -> bool:
 
 
 
+class Binary(str, Enum):
+    
+    True = "True"
+    False = "False"
+
 class CentralIdea(BaseModel):
     central_concept: str
     keywords: List[str]
@@ -48,6 +53,6 @@ class Metadata(BaseModel):
     topic: str
     field: str
 
-class QAPair(BaseModel):
+class PrevalidationContext(BaseModel):
     question: str
-    answer: str
+    answer: "Binary"

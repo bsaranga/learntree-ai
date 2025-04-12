@@ -60,29 +60,6 @@ class HttpRequest:
         False,
       )
     
-    def ExtractChainOfThought(
-        self,
-        user_prompt: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.HTTPRequest:
-      __tb__ = baml_options.get("tb", None)
-      if __tb__ is not None:
-        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
-      else:
-        tb = None
-      __cr__ = baml_options.get("client_registry", None)
-
-      return self.__runtime.build_request_sync(
-        "ExtractChainOfThought",
-        {
-          "user_prompt": user_prompt,
-        },
-        self.__ctx_manager.get(),
-        tb,
-        __cr__,
-        False,
-      )
-    
     def ExtractMetadata(
         self,
         user_prompt: str,
@@ -122,6 +99,29 @@ class HttpRequest:
         "ListSubConcepts",
         {
           "concept": concept,"title": title,"field": field,"concept_hierarchy": concept_hierarchy,"bag_of_concepts": bag_of_concepts,
+        },
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+        False,
+      )
+    
+    def Prevalidate(
+        self,
+        user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.HTTPRequest:
+      __tb__ = baml_options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = baml_options.get("client_registry", None)
+
+      return self.__runtime.build_request_sync(
+        "Prevalidate",
+        {
+          "user_prompt": user_prompt,
         },
         self.__ctx_manager.get(),
         tb,
@@ -163,29 +163,6 @@ class HttpStreamRequest:
         True,
       )
     
-    def ExtractChainOfThought(
-        self,
-        user_prompt: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.HTTPRequest:
-      __tb__ = baml_options.get("tb", None)
-      if __tb__ is not None:
-        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
-      else:
-        tb = None
-      __cr__ = baml_options.get("client_registry", None)
-
-      return self.__runtime.build_request_sync(
-        "ExtractChainOfThought",
-        {
-          "user_prompt": user_prompt,
-        },
-        self.__ctx_manager.get(),
-        tb,
-        __cr__,
-        True,
-      )
-    
     def ExtractMetadata(
         self,
         user_prompt: str,
@@ -225,6 +202,29 @@ class HttpStreamRequest:
         "ListSubConcepts",
         {
           "concept": concept,"title": title,"field": field,"concept_hierarchy": concept_hierarchy,"bag_of_concepts": bag_of_concepts,
+        },
+        self.__ctx_manager.get(),
+        tb,
+        __cr__,
+        True,
+      )
+    
+    def Prevalidate(
+        self,
+        user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.HTTPRequest:
+      __tb__ = baml_options.get("tb", None)
+      if __tb__ is not None:
+        tb = __tb__._tb # type: ignore (we know how to use this private attribute)
+      else:
+        tb = None
+      __cr__ = baml_options.get("client_registry", None)
+
+      return self.__runtime.build_request_sync(
+        "Prevalidate",
+        {
+          "user_prompt": user_prompt,
         },
         self.__ctx_manager.get(),
         tb,
