@@ -47,3 +47,7 @@ class CentralIdea(BaseModel):
 class Metadata(BaseModel):
     topic: str
     field: str
+
+class QAPair(BaseModel):
+    question: str
+    answer: str

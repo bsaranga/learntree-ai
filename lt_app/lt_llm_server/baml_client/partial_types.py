@@ -42,3 +42,7 @@ class CentralIdea(BaseModel):
 class Metadata(BaseModel):
     topic: Optional[str] = None
     field: Optional[str] = None
+
+class QAPair(BaseModel):
+    question: Optional[str] = None
+    answer: Optional[str] = None

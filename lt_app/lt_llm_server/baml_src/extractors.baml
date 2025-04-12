@@ -42,8 +42,6 @@ function ExtractCentralIdea(user_prompt: string) -> CentralIdea {
     "#
 }
 
-
-
 // Test the function with a sample resume. Open the VSCode playground to run this.
 test test_extraction_of_metadata_given_prompt {
   functions [ExtractMetadata, ExtractCentralIdea]
