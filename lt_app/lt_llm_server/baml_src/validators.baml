@@ -1,6 +1,6 @@
 enum Binary {
-    True
-    False
+    Truthy
+    Falsy
 }
 
 class PrevalidationContext {

@@ -1,7 +1,7 @@
 // Defining a data model.
 enum Truthiness {
-    True
-    False
+    Truthy
+    Falsy
     NotSure
 }
 
