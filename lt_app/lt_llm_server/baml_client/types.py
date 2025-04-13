@@ -45,6 +45,12 @@ class Binary(str, Enum):
     True = "True"
     False = "False"
 
+class Truthiness(str, Enum):
+    
+    True = "True"
+    False = "False"
+    NotSure = "NotSure"
+
 class CentralIdea(BaseModel):
     central_concept: str
     keywords: List[str]

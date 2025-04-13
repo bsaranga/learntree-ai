@@ -17,6 +17,15 @@ client<llm> CustomGPT4oMini {
   }
 }
 
+client<llm> DeepSeekV3 {
+  provider openai-generic
+  options {
+    base_url https://api.fireworks.ai/inference/v1/chat/completions
+    model "accounts/fireworks/models/deepseek-v3"
+    api_key env.FIREWORKS_API_KEY
+  }
+}
+
 // https://docs.boundaryml.com/docs/snippets/clients/round-robin
 
 
