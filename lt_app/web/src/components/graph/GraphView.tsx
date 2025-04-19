@@ -222,10 +222,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             // add the radius
             node.data = {...node.data, radius};
 
+            const outer_radius = radius + 5/Math.sqrt(scale);
+            node.data = {...node.data, outer_radius};
+
             bgCircle.arc(
                 node.x as number,
                 node.y as number,
-                radius + 5/Math.sqrt(scale),
+                outer_radius,
                 0,
                 2 * Math.PI,
                 false
@@ -886,6 +889,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return '#EF6F89';
             }
         }
+
+        if (hoveredLink.current && hoveredLink.current.id == link.id) {
+            return '#3584A3'
+        }
+
+        if (selectedLink.current && selectedLink.current.id == link.id) {
+            return '#19249F'
+        }
+        
         // default color
         return '#D8D8D8'
     }
@@ -944,6 +956,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }}
                         onLinkClick={(link: any) => {
                             selectedLink.current = link;
+                            const sourceNode = link.source;
+                            const targetNode = link.target;
+                            zoomToMidpoint(sourceNode, targetNode);
                         }}
                         onLinkHover={(link => {
                             hoveredLink.current = link;
@@ -953,7 +968,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         d3VelocityDecay={0.44}
                         nodeRelSize={15}
                         linkColor={getLinkColor}
-                        linkWidth={1.56}
                     />
                     : null
                 }
