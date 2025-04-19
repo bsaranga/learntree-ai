@@ -21,6 +21,7 @@ interface GraphOverlayProps {
 export interface ShowHideOptions {
     expanded: boolean
     explained: boolean
+    type: "node" | "edge"
 }
 
 export interface NodeSearchItem {
@@ -32,9 +33,15 @@ const DEBUG = false;
 function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExplain }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
     const [zoomFactor, __setZoomFactor] = useState(2);
+
+    // Context menu states
     const [nodeContextVisible, setNodeContextVisible] = useState(false);
+    const [selectedType, setSelectedType] = useState<"node" | "edge">("node");
     const [expanded, setExpanded] = useState(false);
     const [explained, setExplained] = useState(false);
+    const [nodePeeked, setNodePeeked] = useState(false);
+    const [edgePeeked, setEdgePeeked] = useState(false);
+
     const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
 
     useImperativeHandle(ref, () => {
@@ -44,6 +51,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
             },
             show(options: ShowHideOptions) {
                 setNodeContextVisible(true);
+                setSelectedType(options.type);
                 setExpanded(options.expanded);
                 setExplained(options.explained);
             },

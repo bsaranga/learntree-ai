@@ -25,6 +25,7 @@ import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopic
 import { bidirectional } from 'graphology-shortest-path'
 import directStreamParser from '@/parsers/directParser'
 import flatStreamParser from '@/parsers/flatStreamParser'
+import { link } from 'fs'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -144,6 +145,50 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
+    function drawCurvedLine(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, curvature: number) {
+        // Clamp curvature between 0 and 1
+        curvature = Math.max(0, Math.min(1, curvature));
+    
+        // Midpoint between start and end
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+    
+        // Direction perpendicular to the line (normalized)
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.hypot(dx, dy);
+        const nx = -dy / length;
+        const ny = dx / length;
+    
+        // Maximum offset for full arc: half the distance between points
+        const maxOffset = length / 2;
+    
+        // Control point for Bézier curve
+        const cx = mx + curvature * maxOffset * nx;
+        const cy = my + curvature * maxOffset * ny;
+    
+        // Draw the curve
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+        ctx.stroke();
+    }
+
+    function linkCanvasCustomizer(link: any, ctx: CanvasRenderingContext2D, scale: number) {
+        const sourceNode = nodes.find(node => node.id == link.source.id);
+        const targetNode = nodes.find(node => node.id == link.target.id);
+        
+        if (sourceNode && targetNode) {
+            ctx.lineWidth = 1.56 / Math.sqrt(scale);
+            ctx.strokeStyle = getLinkColor(link);
+            ctx.fillStyle = getLinkColor(link);
+
+            const curvature = linkCurvatureCalc(link);
+            
+            drawCurvedLine(ctx, sourceNode.x, sourceNode.y, targetNode.x, targetNode.y, curvature);
+        }
+    }
+
     function nodeCanvasCustomizer(
         node: any,
         ctx: CanvasRenderingContext2D,
@@ -249,6 +294,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         graphRef.current.centerAt(x, y, 1000);
     }
 
+    function zoomToMidpoint(node1: any, node2: any) {
+        const x = (node1.x + node2.x) / 2;
+        const y = (node1.y + node2.y) / 2;
+        graphRef.current.zoom(2, 1000);
+        graphRef.current.centerAt(x, y, 1000);
+    }
+
     function setGraphBusy(busy: boolean) {
         publishEvent(createCustomEvent(setGraphBusyEvent, busy));
     }
@@ -286,6 +338,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const hoveredNode = useRef<any>(null);
     const selectedNode = useRef<any>(null);
+
+    const hoveredLink = useRef<any>(null);
+    const selectedLink = useRef<any>(null);
+
     const shortestPathToNode = useRef<any>(null);
     const graphOverlayRef = useRef<any>(null);
     const hoveringElement = useRef<HTMLDivElement>(null);
@@ -855,6 +911,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         height={ dim.height ?? document.getElementById('graph_container')?.clientHeight }
                         graphData={{ nodes: nodes, links: edges}}
                         nodeCanvasObject={nodeCanvasCustomizer}
+                        linkCanvasObject={linkCanvasCustomizer}
                         minZoom={0.15}
                         maxZoom={2.5}
                         onZoom={z => {
@@ -864,7 +921,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             selectedNode.current = node;
                             const options: ShowHideOptions = {
                                 expanded: (node.data?.expanded || node.data?.is_root) ?? false,
-                                explained: false
+                                explained: false,
+                                type: 'node',
                             }
 
                             graphOverlayRef.current.show(options);
@@ -877,19 +935,25 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onBackgroundClick={() => {
                             selectedNode.current = null;
                             hoveredNode.current = null;
+                            hoveredLink.current = null;
+                            selectedLink.current = null;
+
                             shortestPathToNode.current = null;
                             graphOverlayRef.current.hide();
                             publishEvent(createCustomEvent(globalBlurEvent, {}));
                         }}
+                        onLinkClick={(link: any) => {
+                            selectedLink.current = link;
+                        }}
+                        onLinkHover={(link => {
+                            hoveredLink.current = link;
+                        })}
                         autoPauseRedraw={false}
                         nodeLabel={n => labelSwitch.current ? n.name : ''}
                         d3VelocityDecay={0.44}
                         nodeRelSize={15}
                         linkColor={getLinkColor}
                         linkWidth={1.56}
-                        linkCurvature={linkCurvatureCalc}
-                        linkDirectionalArrowRelPos={1}
-                        linkDirectionalArrowLength={10}
                     />
                     : null
                 }
