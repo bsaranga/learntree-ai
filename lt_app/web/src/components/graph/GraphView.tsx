@@ -903,6 +903,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     console.log('graph view rendered');
 
+    function resetSelections() {
+        selectedNode.current = null;
+        hoveredNode.current = null;
+        hoveredLink.current = null;
+        selectedLink.current = null;
+        shortestPathToNode.current = null;
+        graphOverlayRef.current.hide();
+        publishEvent(createCustomEvent(globalBlurEvent, {}));
+    }
+
     return (
         <div className="h-full w-full flex flex-col">
             {
@@ -929,6 +939,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             graphOverlayRef.current.setZoomFactor(z.k);
                         }}
                         onNodeClick={(node: any) => {
+                            resetSelections();
+                            
                             selectedNode.current = node;
                             const options: ShowHideOptions = {
                                 expanded: (node.data?.expanded || node.data?.is_root) ?? false,
@@ -944,16 +956,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             hoveredNode.current = node;
                         }}
                         onBackgroundClick={() => {
-                            selectedNode.current = null;
-                            hoveredNode.current = null;
-                            hoveredLink.current = null;
-                            selectedLink.current = null;
-
-                            shortestPathToNode.current = null;
-                            graphOverlayRef.current.hide();
-                            publishEvent(createCustomEvent(globalBlurEvent, {}));
+                            resetSelections();
                         }}
                         onLinkClick={(link: any) => {
+                            resetSelections();
+
                             selectedLink.current = link;
                             const sourceNode = link.source;
                             const targetNode = link.target;
@@ -967,6 +974,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         d3VelocityDecay={0.44}
                         nodeRelSize={15}
                         linkColor={getLinkColor}
+                        linkHoverPrecision={20}
                     />
                     : null
                 }
