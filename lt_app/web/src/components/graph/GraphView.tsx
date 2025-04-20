@@ -297,11 +297,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         graphRef.current.centerAt(x, y, 1000);
     }
 
-    function zoomToMidpoint(node1: any, node2: any) {
-        const x = (node1.x + node2.x) / 2;
-        const y = (node1.y + node2.y) / 2;
-        graphRef.current.zoom(2, 1000);
-        graphRef.current.centerAt(x, y, 1000);
+    function zoomToFit(node1: any, node2: any) {
+        graphRef.current.zoomToFit(1000, 50, (node: any) => {
+            return node.id == node1.id || node.id == node2.id;
+        })
     }
 
     function setGraphBusy(busy: boolean) {
@@ -958,7 +957,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             selectedLink.current = link;
                             const sourceNode = link.source;
                             const targetNode = link.target;
-                            zoomToMidpoint(sourceNode, targetNode);
+                            zoomToFit(sourceNode, targetNode);
                         }}
                         onLinkHover={(link => {
                             hoveredLink.current = link;
