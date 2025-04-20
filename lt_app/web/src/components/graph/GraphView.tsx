@@ -12,20 +12,17 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { MouseEvent, use, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
-import nodeExpansionStreamParser from '@/parsers/nodeExpansionParser'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
 import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
-import directStreamParser from '@/parsers/directParser'
 import flatStreamParser from '@/parsers/flatStreamParser'
-import { link } from 'fs'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -58,6 +55,7 @@ type NodeTypes = 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
+    // Graph utility functions
     function getNodeColorByType(type: NodeTypes) {
         switch (type) {
             case 'root':
@@ -136,13 +134,28 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const mGetFontStyleByType = memoizeFn(getFontStyleByType);
     
     function renderNodeHoverActions() {
-        if (graphRef.current && selectedNode.current) {
-            const screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
-            if (hoveringElement.current) {
+        if (graphRef.current && (selectedNode.current || selectedLink.current)) {
+            
+            let screenCoords = null;
+
+            if (activeSelectionType.current == 'node') {
+                screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
+            } else if (activeSelectionType.current == 'edge') {
+                const linkMidPoint = getMidPointBetweenNodes(selectedLink.current.source, selectedLink.current.target);
+                screenCoords = graphRef.current.graph2ScreenCoords(linkMidPoint.x, linkMidPoint.y);
+            }
+
+            if (hoveringElement.current && screenCoords) {
                 const clientRect = hoveringElement.current.getBoundingClientRect();
                 hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
             }
         }
+    }
+
+    function getMidPointBetweenNodes(node1: any, node2: any) {
+        const midX = (node1.x + node2.x) / 2;
+        const midY = (node1.y + node2.y) / 2;
+        return { x: midX, y: midY };
     }
 
     function drawCurvedLine(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, curvature: number) {
@@ -287,8 +300,46 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return 0
     }
 
-    function setActiveTopic(topic: string) {
-        publishEvent(createCustomEvent(setActiveTopicEvent, topic));
+    function getShortestPathToNode(node: any) {
+        const rootNode = nodes.filter(n => n.data.is_root)[0];
+        const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
+
+        if (path) {
+            return nodes.filter(n => path.includes(n.id)).map(n => ({id: n.id, name: n.name}));
+        }
+        
+        return null;
+    }
+
+    function getLinkColor(link: any) {
+        // color shortest-path
+        if (shortestPathToNode.current) {
+            if (shortestPathToNode.current.some((n: any) => n.id == link.source.id) && shortestPathToNode.current.some((n: any) => n.id == link.target.id)) {
+                return '#EF6F89';
+            }
+        }
+
+        if (hoveredLink.current && hoveredLink.current.id == link.id) {
+            return '#3584A3'
+        }
+
+        if (selectedLink.current && selectedLink.current.id == link.id) {
+            return '#19249F'
+        }
+        
+        // default color
+        return '#D8D8D8'
+    }
+
+    function resetSelections() {
+        selectedNode.current = null;
+        hoveredNode.current = null;
+        hoveredLink.current = null;
+        selectedLink.current = null;
+        shortestPathToNode.current = null;
+        activeSelectionType.current = null;
+        graphOverlayRef.current.hide();
+        publishEvent(createCustomEvent(globalBlurEvent, {}));
     }
 
     function zoomToNode(node: any) {
@@ -314,12 +365,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         console.log('EXPANSION REQUEST ABORTED...');
     });  
 
-    // STATE
+    // State
     const [nodes, setNodes] = useState<INode[]>([]);
     const [edges, setEdges] = useState<IEdge[]>([]);
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
 
+    // Refs
     const graphologyInstance = useRef<Graph>(new Graph({
         allowSelfLoops: false,
         multi: false,
@@ -339,10 +391,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const nodesToBeUpdatedCache = useRef<INode[]>([]);
 
     const hoveredNode = useRef<any>(null);
-    const selectedNode = useRef<any>(null);
-
     const hoveredLink = useRef<any>(null);
+    const selectedNode = useRef<any>(null);
     const selectedLink = useRef<any>(null);
+    const activeSelectionType = useRef<"node"|"edge"|null>(null);
 
     const shortestPathToNode = useRef<any>(null);
     const graphOverlayRef = useRef<any>(null);
@@ -416,6 +468,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
+    // API Calls related to graph
     async function saveGraphChunk(cmap_id: string) {
         // map before saving, we don't want to save full fledged nodes
         // in source and target
@@ -489,6 +542,137 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
             nodesToBeUpdatedCache.current = [];
         }
+    }
+
+    async function handleNodeExpand(event: MouseEvent): Promise<void> {
+        event.preventDefault();
+        setGraphBusy(true);
+        // we need to keep track of the current root node
+        currentRoot.current = selectedNode.current;
+
+        const expandNodePayload: ExpandNodeDTO = {
+            metadata: {
+                cmap_id: cmapMetadata.id,
+                title: cmapMetadata.name,
+                field: cmapMetadata.field
+            },
+            selected_node: currentRoot.current.name,
+            num_sub_concepts: 5,
+            concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name),
+            bag_of_concepts: nodes.map(node => node.name)
+        }
+
+        try {
+            const response = await neoFetchClient('/graph/node/expand', {
+                method: 'POST',
+                body: JSON.stringify(expandNodePayload),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'GenAIModel': GenAIModel.GPT4o
+                },
+                signal: nodeExpansionRequestAbortController.signal
+            });
+
+            const reader = response.body?.getReader();
+
+            if (reader) {
+
+                reader.closed.then(async () => {
+                    await updateNodes();
+                    await saveGraphChunk(cmapMetadata.id);
+                });
+
+                await flatStreamParser(reader, (payload) => {
+                    const newNode = createNewNode(payload);
+                    let existingNode = nodes.filter((node) => node.id == newNode.id)[0];
+
+                    if (!existingNode) {
+                        const similarNodes = nodes.filter((node) => {
+                            if (levenshteinSimilarity(node.name, payload) > 0.83) {
+                                return node;
+                            }
+                        });
+    
+                        if (similarNodes.length == 1) {
+                            existingNode = similarNodes[0];
+                        } else if (similarNodes.length > 1) {
+                            console.log('%cMORE THAN 1 SIMILAR NODES FOUND', 'color: red');
+                            console.log(similarNodes);
+                        }
+                    }
+
+                    setNodes(nodes => {
+                        if (!existingNode) {
+                            const mappedNodes = nodes.map((node) => {
+                                if (node.id == currentRoot.current.id) {
+                                    // in-memory changes
+                                    node.data.outgoing += 1;
+                                    node.data.timestamp = new Date().toISOString();
+                                    node.data['expanded'] = true;
+
+                                    // persist changes
+                                    currentRoot.current = node;
+                                    nodesToBeUpdatedCache.current.push(currentRoot.current);
+                                }
+                                return node;
+                            });
+                            nodeCache.current.push(newNode);
+                            return [...mappedNodes, newNode];
+                        }
+                        return nodes;
+                    });
+    
+                    setEdges(edges => {
+                        if (!existingNode) {
+                            const newEdge: IEdge = createNewEdge(currentRoot.current, newNode);
+                            edgeCache.current.push(newEdge);
+                            return [...edges, newEdge];
+                        }
+                        
+                        const reverseEdgeId = sha256.hex(`${existingNode.name.replace(" ", "").toLowerCase()}->${currentRoot.current.name.replace(" ", "").toLowerCase()}`);
+                        
+                        // check existing edge
+                        if (edges.some(edge => edge.id === reverseEdgeId)) {
+                            console.log(`edge between ${existingNode.name} and ${currentRoot.current.name} already exists`);
+                            return edges;
+                        }
+                        
+                        // add new edge between existing nodes
+                        const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
+
+                        if (newEdge.source == newEdge.target) {
+                            console.log('%cSELF LOOP DETECTED', 'color: red');
+                            return edges;
+                        }
+                        
+                        // update target node
+                        existingNode.data['incoming'] += 1;
+                        existingNode.data.timestamp = new Date().toISOString();
+                        nodesToBeUpdatedCache.current.push(existingNode);
+                        
+                        // update source node
+                        currentRoot.current.data['outgoing'] += 1;
+                        currentRoot.current.data.timestamp = new Date().toISOString();
+                        nodesToBeUpdatedCache.current.push(currentRoot.current);
+                        
+                        edgeCache.current.push(newEdge);
+                        return [...edges, newEdge]
+                    });
+                });
+            } else {
+                throw new Error("No stream reader");
+            }
+            setGraphBusy(false);
+        } catch (error) {
+            console.error(error);
+            setGraphBusy(false);
+            nodeExpansionRequestAbortController.abort('An error occurred while expanding node');
+        }
+
+        const to = setTimeout(() => {
+            publishEvent(createCustomEvent(zoomToNodeEvent, currentRoot.current));
+            clearTimeout(to);
+        }, 400);
     }
 
     // Event Subscribers
@@ -725,136 +909,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         });
     }, [nodes, edges])
 
-    async function handleNodeExpand(event: MouseEvent): Promise<void> {
-        event.preventDefault();
-        setGraphBusy(true);
-        // we need to keep track of the current root node
-        currentRoot.current = selectedNode.current;
-
-        const expandNodePayload: ExpandNodeDTO = {
-            metadata: {
-                cmap_id: cmapMetadata.id,
-                title: cmapMetadata.name,
-                field: cmapMetadata.field
-            },
-            selected_node: currentRoot.current.name,
-            num_sub_concepts: 5,
-            concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name),
-            bag_of_concepts: nodes.map(node => node.name)
-        }
-
-        try {
-            const response = await neoFetchClient('/graph/node/expand', {
-                method: 'POST',
-                body: JSON.stringify(expandNodePayload),
-                headers: {
-                    'Content-Type': 'application/json',
-                    'GenAIModel': GenAIModel.GPT4o
-                },
-                signal: nodeExpansionRequestAbortController.signal
-            });
-
-            const reader = response.body?.getReader();
-
-            if (reader) {
-
-                reader.closed.then(async () => {
-                    await updateNodes();
-                    await saveGraphChunk(cmapMetadata.id);
-                });
-
-                await flatStreamParser(reader, (payload) => {
-                    const newNode = createNewNode(payload);
-                    let existingNode = nodes.filter((node) => node.id == newNode.id)[0];
-
-                    if (!existingNode) {
-                        const similarNodes = nodes.filter((node) => {
-                            if (levenshteinSimilarity(node.name, payload) > 0.83) {
-                                return node;
-                            }
-                        });
-    
-                        if (similarNodes.length == 1) {
-                            existingNode = similarNodes[0];
-                        } else if (similarNodes.length > 1) {
-                            console.log('%cMORE THAN 1 SIMILAR NODES FOUND', 'color: red');
-                            console.log(similarNodes);
-                        }
-                    }
-
-                    setNodes(nodes => {
-                        if (!existingNode) {
-                            const mappedNodes = nodes.map((node) => {
-                                if (node.id == currentRoot.current.id) {
-                                    // in-memory changes
-                                    node.data.outgoing += 1;
-                                    node.data.timestamp = new Date().toISOString();
-                                    node.data['expanded'] = true;
-
-                                    // persist changes
-                                    currentRoot.current = node;
-                                    nodesToBeUpdatedCache.current.push(currentRoot.current);
-                                }
-                                return node;
-                            });
-                            nodeCache.current.push(newNode);
-                            return [...mappedNodes, newNode];
-                        }
-                        return nodes;
-                    });
-    
-                    setEdges(edges => {
-                        if (!existingNode) {
-                            const newEdge: IEdge = createNewEdge(currentRoot.current, newNode);
-                            edgeCache.current.push(newEdge);
-                            return [...edges, newEdge];
-                        }
-                        
-                        const reverseEdgeId = sha256.hex(`${existingNode.name.replace(" ", "").toLowerCase()}->${currentRoot.current.name.replace(" ", "").toLowerCase()}`);
-                        
-                        // check existing edge
-                        if (edges.some(edge => edge.id === reverseEdgeId)) {
-                            console.log(`edge between ${existingNode.name} and ${currentRoot.current.name} already exists`);
-                            return edges;
-                        }
-                        
-                        // add new edge between existing nodes
-                        const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
-
-                        if (newEdge.source == newEdge.target) {
-                            console.log('%cSELF LOOP DETECTED', 'color: red');
-                            return edges;
-                        }
-                        
-                        // update target node
-                        existingNode.data['incoming'] += 1;
-                        existingNode.data.timestamp = new Date().toISOString();
-                        nodesToBeUpdatedCache.current.push(existingNode);
-                        
-                        // update source node
-                        currentRoot.current.data['outgoing'] += 1;
-                        currentRoot.current.data.timestamp = new Date().toISOString();
-                        nodesToBeUpdatedCache.current.push(currentRoot.current);
-                        
-                        edgeCache.current.push(newEdge);
-                        return [...edges, newEdge]
-                    });
-                });
-            } else {
-                throw new Error("No stream reader");
-            }
-            setGraphBusy(false);
-        } catch (error) {
-            console.error(error);
-            setGraphBusy(false);
-            nodeExpansionRequestAbortController.abort('An error occurred while expanding node');
-        }
-
-        const to = setTimeout(() => {
-            publishEvent(createCustomEvent(zoomToNodeEvent, currentRoot.current));
-            clearTimeout(to);
-        }, 400);
-    }
+    // Event publishing functions
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
@@ -866,52 +921,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }));
     }
 
+    function setActiveTopic(topic: string) {
+        publishEvent(createCustomEvent(setActiveTopicEvent, topic));
+    }
+
+    // Debugging functions
+
     function __handleShowState() {
         
     }
 
-    function getShortestPathToNode(node: any) {
-        const rootNode = nodes.filter(n => n.data.is_root)[0];
-        const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
-
-        if (path) {
-            return nodes.filter(n => path.includes(n.id)).map(n => ({id: n.id, name: n.name}));
-        }
-        
-        return null;
-    }
-
-    function getLinkColor(link: any) {
-        // color shortest-path
-        if (shortestPathToNode.current) {
-            if (shortestPathToNode.current.some((n: any) => n.id == link.source.id) && shortestPathToNode.current.some((n: any) => n.id == link.target.id)) {
-                return '#EF6F89';
-            }
-        }
-
-        if (hoveredLink.current && hoveredLink.current.id == link.id) {
-            return '#3584A3'
-        }
-
-        if (selectedLink.current && selectedLink.current.id == link.id) {
-            return '#19249F'
-        }
-        
-        // default color
-        return '#D8D8D8'
-    }
-
     console.log('graph view rendered');
-
-    function resetSelections() {
-        selectedNode.current = null;
-        hoveredNode.current = null;
-        hoveredLink.current = null;
-        selectedLink.current = null;
-        shortestPathToNode.current = null;
-        graphOverlayRef.current.hide();
-        publishEvent(createCustomEvent(globalBlurEvent, {}));
-    }
 
     return (
         <div className="h-full w-full flex flex-col">
@@ -940,7 +960,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }}
                         onNodeClick={(node: any) => {
                             resetSelections();
-                            
+
+                            activeSelectionType.current = 'node';
                             selectedNode.current = node;
                             const options: ShowHideOptions = {
                                 expanded: (node.data?.expanded || node.data?.is_root) ?? false,
@@ -960,17 +981,25 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }}
                         onLinkClick={(link: any) => {
                             resetSelections();
-
+                            activeSelectionType.current = 'edge';
                             selectedLink.current = link;
                             const sourceNode = link.source;
                             const targetNode = link.target;
                             zoomToFit(sourceNode, targetNode);
+
+                            const options: ShowHideOptions = {
+                                expanded: false,
+                                explained: false,
+                                type: 'edge',
+                            }
+                            graphOverlayRef.current.show(options);
                         }}
                         onLinkHover={(link => {
                             hoveredLink.current = link;
                         })}
                         autoPauseRedraw={false}
                         nodeLabel={n => labelSwitch.current ? n.name : ''}
+                        linkLabel={l => `${l.source.name} -> ${l.target.name}`}
                         d3VelocityDecay={0.44}
                         nodeRelSize={15}
                         linkColor={getLinkColor}
