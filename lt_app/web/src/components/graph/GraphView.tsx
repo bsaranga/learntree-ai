@@ -229,6 +229,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             // Circle
             const bgCircle = new Path2D();
             const circle = new Path2D();
+            const peekedBgCircle = new Path2D();
+
             const averageConnectionSize = (Math.pow(node.data.outgoing, 2.0) + Math.pow(node.data.incoming, 2.0)) / 2;
             const radius = (defaultRadius + 10*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
 
@@ -236,12 +238,23 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             node.data = {...node.data, radius};
 
             const outer_radius = radius + 5/Math.sqrt(scale);
+            const peeked_radius = radius + 4/Math.sqrt(scale);
+
             node.data = {...node.data, outer_radius};
 
             bgCircle.arc(
                 node.x as number,
                 node.y as number,
-                outer_radius,
+                node.data.peeked ? outer_radius + 1.5 : outer_radius,
+                0,
+                2 * Math.PI,
+                false
+            )
+
+            peekedBgCircle.arc(
+                node.x as number,
+                node.y as number,
+                peeked_radius,
                 0,
                 2 * Math.PI,
                 false
@@ -250,6 +263,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             if (selectedNode.current?.id == node.id) {
                 ctx.fillStyle = chroma(mGetNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
                 ctx.fill(bgCircle);
+            }
+
+            if (node.data.peeked) {
+                ctx.fillStyle = chroma.mix(mGetNodeColorByType(nodeType), 'rgb(154 212 191)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
+                ctx.fill(peekedBgCircle);
             }
 
             circle.arc(
@@ -326,6 +344,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         if (selectedLink.current && selectedLink.current.id == link.id) {
             return '#19249F'
         }
+
+        if (Object.hasOwn(link.data, 'peeked') && link.data.peeked) {
+            return '#959595'
+        }
         
         // default color
         return '#D8D8D8'
@@ -389,6 +411,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const nodeCache = useRef<INode[]>([]);
     const edgeCache = useRef<IEdge[]>([]);
     const nodesToBeUpdatedCache = useRef<INode[]>([]);
+    const edgesToBeUpdatedCache = useRef<IEdge[]>([]);
 
     const hoveredNode = useRef<any>(null);
     const hoveredLink = useRef<any>(null);
@@ -541,6 +564,31 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             })).json();
 
             nodesToBeUpdatedCache.current = [];
+        }
+    }
+
+    async function updateEdges() {
+        if (edgesToBeUpdatedCache.current) {
+            const mappedEdges: any[] = edgesToBeUpdatedCache.current.map((edge: IEdge) => ({
+                id: edge.id,
+                source: edge.source.id,
+                target: edge.target.id,
+                edge_data: JSON.stringify({
+                    ...edge.data
+                }),
+                timestamp: edge.data['timestamp']
+            }));
+
+            const response = await (await neoFetchClient(`/graph/edge/${cmapMetadata.id}`, {
+                method: 'PUT',
+                body: JSON.stringify(mappedEdges),
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })).json();
+
+            console.log(response);
+            edgesToBeUpdatedCache.current = [];
         }
     }
 
@@ -925,6 +973,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         publishEvent(createCustomEvent(setActiveTopicEvent, topic));
     }
 
+    function handleEdgePeek(event: MouseEvent) {
+        event.preventDefault();
+        selectedLink.current.data['peeked'] = true;
+        edgesToBeUpdatedCache.current.push(selectedLink.current);
+        updateEdges().then(res => {
+            publishEvent(createCustomEvent(setGraphBusyEvent, false));
+        });
+    }
+
+    function handleNodePeek(event: MouseEvent) {
+        event.preventDefault();
+        selectedNode.current.data['peeked'] = true;
+        nodesToBeUpdatedCache.current.push(selectedNode.current);
+        updateNodes().then(res => {
+            publishEvent(createCustomEvent(setGraphBusyEvent, false));
+        });
+    }
+
     // Debugging functions
 
     function __handleShowState() {
@@ -942,7 +1008,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 </div>
             }
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            <GraphOverlay ref={graphOverlayRef} dim={dim} handleNodeExpand={handleNodeExpand} handleNodeExplain={handleNodeExplain} hoveringElementRef={hoveringElement} />
+            <GraphOverlay ref={graphOverlayRef} dim={dim} handleNodeExpand={handleNodeExpand} handleNodeExplain={handleNodeExplain} handleNodePeek={handleNodePeek} handleEdgePeek={handleEdgePeek} hoveringElementRef={hoveringElement} />
             <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?
@@ -967,6 +1033,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 expanded: (node.data?.expanded || node.data?.is_root) ?? false,
                                 explained: false,
                                 type: 'node',
+                                nodePeeked: Object.hasOwn(node.data, 'peeked') && node.data.peeked,
                             }
 
                             graphOverlayRef.current.show(options);
@@ -991,6 +1058,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                 expanded: false,
                                 explained: false,
                                 type: 'edge',
+                                edgePeeked: Object.hasOwn(link.data, 'peeked') && link.data.peeked,
                             }
                             graphOverlayRef.current.show(options);
                         }}

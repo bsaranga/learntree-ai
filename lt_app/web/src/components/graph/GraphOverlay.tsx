@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, ChevronsUpDown, Eye, InfoIcon, PlusIcon } from "lucide-react"
+import { Check, ChevronsUpDown, CircleHelp, Eye, InfoIcon, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
@@ -15,13 +15,17 @@ interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
     hoveringElementRef: React.RefObject<HTMLDivElement>
     handleNodeExpand: (event: MouseEvent) => void,
-    handleNodeExplain: (event: MouseEvent) => void
+    handleNodeExplain: (event: MouseEvent) => void,
+    handleNodePeek: (event: MouseEvent) => void,
+    handleEdgePeek: (event: MouseEvent) => void,
 }
 
 export interface ShowHideOptions {
     expanded: boolean
     explained: boolean
     type: "node" | "edge"
+    edgePeeked?: boolean
+    nodePeeked?: boolean
 }
 
 export interface NodeSearchItem {
@@ -30,7 +34,7 @@ export interface NodeSearchItem {
 }
 
 const DEBUG = false;
-function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExplain }: GraphOverlayProps, ref: any) {
+function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
     const [zoomFactor, __setZoomFactor] = useState(2);
 
@@ -54,6 +58,8 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                 setSelectedType(options.type);
                 setExpanded(options.expanded);
                 setExplained(options.explained);
+                setEdgePeeked(options.edgePeeked || false);
+                setNodePeeked(options.nodePeeked || false);
             },
             hide() {
                 setNodeContextVisible(false);
@@ -88,11 +94,24 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
     function callNodeExpand(event: MouseEvent) {
         setNodeContextVisible(false);
         handleNodeExpand(event);
+        setBusy(true);
     }
 
     function callNodeExplain(event: MouseEvent) {
         setNodeContextVisible(false);
         handleNodeExplain(event);
+        setBusy(true);
+    }
+
+    function callNodePeek(event: MouseEvent) {
+        setNodeContextVisible(false);
+        handleNodePeek(event);
+        setBusy(true);
+    }
+
+    function callEdgePeek(event: MouseEvent) {
+        setNodeContextVisible(false);
+        handleEdgePeek(event);
         setBusy(true);
     }
 
@@ -151,7 +170,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
             </div>
             <AnimatePresence>
                 {
-                    nodeContextVisible &&
+                    nodeContextVisible && selectedType == 'node' &&
                     <div ref={hoveringElementRef} className='w-fit h-fit relative flex flex-col gap-1'>
                         {
                             !expanded && 
@@ -167,7 +186,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                         {
                             !explained &&
                             <motion.div 
-                                transition={{delay: !expanded ? 0.05 : 0}} 
+                                transition={{delay: !expanded ? 0.05 : 0}}
                                 initial={{opacity: 0}} 
                                 animate={{opacity: 1, translateX: "56px"}} 
                                 exit={{opacity: 0, translateX: "-30px"}}
@@ -175,6 +194,34 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                                 title="Explain" className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
                                     <Eye className='text-white' size={18} />
                                     <span>Explain</span>
+                            </motion.div>
+                        }
+                        {
+                            !nodePeeked &&
+                            <motion.div 
+                                transition={{delay: !explained ? 0.10 : 0}}
+                                initial={{opacity: 0}} 
+                                animate={{opacity: 1, translateX: "56px" }} 
+                                exit={{opacity: 0, translateX: "-30px"}} 
+                                onClick={callNodePeek} title='Peek' className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
+                                    <CircleHelp className='text-white' size={18} />
+                                    <span>Peek</span>
+                            </motion.div>
+                        }
+                    </div>
+                }
+                {
+                    nodeContextVisible && selectedType == 'edge' &&
+                    <div ref={hoveringElementRef} className='w-fit h-fit relative flex flex-col gap-1'>
+                        {
+                            !edgePeeked &&
+                            <motion.div 
+                                initial={{opacity: 0}} 
+                                animate={{opacity: 1, translateX: "56px" }} 
+                                exit={{opacity: 0, translateX: "-30px"}} 
+                                onClick={callEdgePeek} title='Peek' className='flex items-center gap-1 px-2 pointer-events-auto p-[2px] w-fit h-fit cursor-pointer rounded-full text-sm text-white bg-slate-800 hover:bg-slate-700'>
+                                    <CircleHelp className='text-white' size={18} />
+                                    <span>Peek</span>
                             </motion.div>
                         }
                     </div>

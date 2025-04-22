@@ -8,7 +8,7 @@ from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from application.dtos.request.expandnode import ExpandNodeDTO
-from application.dtos.request.subgraph import Node, SubGraphDTO
+from application.dtos.request.subgraph import Edge, Node, SubGraphDTO
 from application.repositories.graph_repository import GraphRepository
 from application.repositories.audit_log_repository import AuditLogRepository
 from presentation.utils.headers import CommonHeaders
@@ -98,5 +98,17 @@ async def update_node(
     try:
         await graph_repo.update_nodes(payload, cmap_id)
         return JSONResponse({"message": "Node(s) updated successfully."})
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.put("/graph/edge/{cmap_id}", tags=["Update Edges"])
+async def update_edge(
+    cmap_id: str,
+    payload: List[Edge],
+    graph_repo: GraphRepository = Depends(GraphRepository)):
+    """Update an edge in a Concept Map."""
+    try:
+        await graph_repo.update_edges(payload, cmap_id)
+        return JSONResponse({"message": "Edge(s) updated successfully."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

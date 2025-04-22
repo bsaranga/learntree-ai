@@ -133,3 +133,24 @@ class GraphRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while updating nodes") from e
+            
+    async def update_edges(self, edges: list[Edge], cmap_id: str) -> None:
+        """Updates edges"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    for edge in edges:
+                        await cur.execute(
+                            """update edges set edge_data = %s, updated_at = %s where edge_id = %s and fk_cmap_id = %s""",
+                            (
+                                Jsonb(edge.edge_data),
+                                edge.timestamp,
+                                edge.id,
+                                cmap_id
+                            )
+                        )
+                await conn.commit()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while updating edges") from e
