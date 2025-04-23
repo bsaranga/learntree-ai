@@ -24,7 +24,6 @@ import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, nodeSearchBeginEvent,
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
-import directStreamParser from '@/parsers/directParser'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -147,9 +146,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 screenCoords = graphRef.current.graph2ScreenCoords(linkMidPoint.x, linkMidPoint.y);
             }
 
-            if (hoveringElement.current && screenCoords) {
-                const clientRect = hoveringElement.current.getBoundingClientRect();
-                hoveringElement.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+            if (contextMenu.current && screenCoords) {
+                const clientRect = contextMenu.current.getBoundingClientRect();
+                contextMenu.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+            }
+        }
+
+        if (graphRef.current && selectedNode.current) {
+            const selectedNodeCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
+            
+            if (peekerRef.current) {
+                const clientRect = peekerRef.current.getBoundingClientRect();
+                peekerRef.current.style.translate = `${Number(selectedNodeCoords.x) - (clientRect.width/2)}px ${Number(selectedNodeCoords.y) + 20}px`;
             }
         }
     }
@@ -423,7 +431,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const shortestPathToNode = useRef<any>(null);
     const graphOverlayRef = useRef<any>(null);
-    const hoveringElement = useRef<HTMLDivElement>(null);
+    const contextMenu = useRef<HTMLDivElement>(null);
+    const peekerRef = useRef<HTMLDivElement>(null);
     const labelSwitch = useRef<boolean>(false);
     const graphLoaded = useRef<boolean>(false);
 
@@ -1035,7 +1044,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 </div>
             }
             <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            <GraphOverlay ref={graphOverlayRef} dim={dim} handleNodeExpand={handleNodeExpand} handleNodeExplain={handleNodeExplain} handleNodePeek={handleNodePeek} handleEdgePeek={handleEdgePeek} hoveringElementRef={hoveringElement} />
+            <GraphOverlay 
+                dim={dim}
+                ref={graphOverlayRef} 
+                handleNodeExpand={handleNodeExpand} 
+                handleNodeExplain={handleNodeExplain} 
+                handleNodePeek={handleNodePeek} 
+                handleEdgePeek={handleEdgePeek} 
+                contextMenuRef={contextMenu}
+                peekerRef={peekerRef}
+            />
             <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?

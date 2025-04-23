@@ -17,11 +17,18 @@ import { NodePeekDTO } from "@/dtos/request/nodepeek"
 
 interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
-    hoveringElementRef: React.RefObject<HTMLDivElement>
+    contextMenuRef: React.RefObject<HTMLDivElement>,
+    peekerRef: React.RefObject<HTMLDivElement>,
     handleNodeExpand: (event: MouseEvent) => void,
     handleNodeExplain: (event: MouseEvent) => void,
     handleNodePeek: (event: MouseEvent) => void,
     handleEdgePeek: (event: MouseEvent) => void,
+}
+
+interface PeekerState {
+    show: boolean
+    position?: { x: number, y: number }
+    data?: any
 }
 
 export interface ShowHideOptions {
@@ -38,7 +45,7 @@ export interface NodeSearchItem {
 }
 
 const DEBUG = false;
-function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
+function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
     const [busy, setBusy] = useState(false);
     const [zoomFactor, __setZoomFactor] = useState(2);
 
@@ -52,7 +59,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
 
     const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
     const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
-    const [nodePeakFloaterPosition, setNodePeakFloaterPosition] = useState<{ x: number, y: number } | null>(null);
+    const [peekerState, setPeekerState] = useState<PeekerState>({show: false});
 
     useImperativeHandle(ref, () => {
         return {
@@ -116,6 +123,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
             subscribe(globalBlurEvent, () => {
                 console.log('caught global blur');
                 setValue("");
+                setPeekerState(state => ({...state, show: false}));
             })
         );
 
@@ -123,7 +131,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
             subscribe(nodePeekEvent, (event) => {
                 const { nodePeekPayload, selectedNode, screenCoords } = event.detail;
                 console.log('caught node peek', nodePeekPayload, selectedNode, screenCoords);
-                setNodePeakFloaterPosition({ x: screenCoords.x, y: screenCoords.y });
+                setPeekerState({show: true, position: { x: screenCoords.x, y: screenCoords.y }, data: nodePeekPayload});
                 
                 nodePeek(nodePeekPayload)
                     .then(() => {
@@ -220,7 +228,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
             <AnimatePresence>
                 {
                     nodeContextVisible && selectedType == 'node' &&
-                    <div ref={hoveringElementRef} className='w-fit h-fit relative flex flex-col gap-1'>
+                    <div ref={contextMenuRef} className='w-fit h-fit relative flex flex-col gap-1'>
                         {
                             !expanded && 
                             <motion.div 
@@ -261,7 +269,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                 }
                 {
                     nodeContextVisible && selectedType == 'edge' &&
-                    <div ref={hoveringElementRef} className='w-fit h-fit relative flex flex-col gap-1'>
+                    <div ref={contextMenuRef} className='w-fit h-fit relative flex flex-col gap-1'>
                         {
                             !edgePeeked &&
                             <motion.div 
@@ -283,9 +291,18 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                     <span className="text-slate-800">Busy</span>
                 </div>
             }
-            <div className="absolute text-xs w-[500px] bg-white z-20">
-                {nodePeekSnippet}
-            </div>
+            {
+                peekerState.show &&
+                <div ref={peekerRef} className="absolute w-[500px] bg-white px-4 py-4 rounded-md shadow-lg border border-slate-200 z-10">
+                    {
+                        nodePeekSnippet != "" ?
+                        <>
+                            <p className="text-sm font-semibold text-slate-800">{peekerState.data.topic}</p>
+                            <p className="mt-1 text-xs text-slate-800">{nodePeekSnippet}</p>
+                        </> : <div className="flex justify-center"><Spinner color="#FF6E6E" size={16} /></div>
+                    } 
+                </div>
+            }
         </div>
     </>
 }
