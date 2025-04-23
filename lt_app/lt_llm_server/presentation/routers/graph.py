@@ -4,13 +4,15 @@ This module contains the Profile router which is responsible
 for handling the profile related requests.
 """
 import logging
-from typing import Annotated, List
+from typing import Annotated, AsyncGenerator, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from application.dtos.request.expandnode import ExpandNodeDTO
+from application.dtos.request.nodepeek import NodePeekDTO
 from application.dtos.request.subgraph import Edge, Node, SubGraphDTO
 from application.repositories.graph_repository import GraphRepository
 from application.repositories.audit_log_repository import AuditLogRepository
+from baml_client.types import NodePeekRequestPayload
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
 
@@ -86,6 +88,39 @@ async def expand_node(
                     await auditlog_repo.save_auditlog(user_id, auditlog)
         
         return StreamingResponse(stream_resp(payload.metadata.title, payload.selected_node, payload.metadata.field, conceptual_hierarchy, bag_of_concepts))
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.post("/graph/node/peek", tags=["Node Peek"])
+async def peek_node(payload: NodePeekDTO,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    
+    user_id = request.state.user["id"]
+    model = headers.GenAIModel
+    try:
+        async def stream_resp(payload: NodePeekDTO) -> AsyncGenerator[str, None]:
+            stream = b.stream.NodePeek(NodePeekRequestPayload(topic=payload.topic, field=payload.field, path=payload.path), baml_options={
+                "collector": collector,
+            })
+            
+            cache = ""
+            for chunk in stream:
+                if chunk is not None and chunk != cache:
+                    yield f"{chunk}\n"
+                    cache = chunk
+            
+            if collector is not None:
+                input_tokens = collector.usage.input_tokens
+                output_tokens = collector.usage.output_tokens
+                if input_tokens is None or output_tokens is None:
+                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
+                else:
+                    auditlog = AuditLog(input_tokens, "/graph/node/peek", model, output_tokens, "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+        
+        return StreamingResponse(stream_resp(payload))
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 

@@ -4,12 +4,16 @@ import { Check, ChevronsUpDown, CircleHelp, Eye, InfoIcon, PlusIcon } from "luci
 import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
-import { globalBlurEvent, nodeSearchBeginEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
+import { globalBlurEvent, nodePeekEvent, nodeSearchBeginEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Button } from "../ui/button"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
 import { cn } from "@/components/lib/utils"
+import { neoFetchClient } from "@/helpers/clientUtils"
+import GenAIModel from "@/enums/genAIModels"
+import directStreamParser from "@/parsers/directParser"
+import { NodePeekDTO } from "@/dtos/request/nodepeek"
 
 interface GraphOverlayProps {
     dim: { width: any | null, height: any | null }
@@ -47,6 +51,8 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
     const [edgePeeked, setEdgePeeked] = useState(false);
 
     const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
+    const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
+    const [nodePeakFloaterPosition, setNodePeakFloaterPosition] = useState<{ x: number, y: number } | null>(null);
 
     useImperativeHandle(ref, () => {
         return {
@@ -70,6 +76,32 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
         }
     })
 
+    async function nodePeek(payload: NodePeekDTO) {
+        const response = await neoFetchClient('/graph/node/peek', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: {
+                'Content-Type': 'application/json',
+                'GenAIModel': GenAIModel.GPT4o
+            },
+        });
+
+        const reader = response.body?.getReader();
+
+        if (reader) {
+            reader.closed.then(async () => {
+                // publish back the updated node
+                console.log("READER CLOSED!");
+            });
+
+            await directStreamParser(reader, (payload) => {
+                setNodePeekSnippet(payload);
+            });
+        } else {
+            throw new Error("No stream reader");
+        }
+    }
+
     // Event subscriptions
     useEffect(() => {
         const allSubscribers: ISubscriber[] = [];
@@ -84,6 +116,21 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
             subscribe(globalBlurEvent, () => {
                 console.log('caught global blur');
                 setValue("");
+            })
+        );
+
+        allSubscribers.push(
+            subscribe(nodePeekEvent, (event) => {
+                const { nodePeekPayload, selectedNode, screenCoords } = event.detail;
+                console.log('caught node peek', nodePeekPayload, selectedNode, screenCoords);
+                setNodePeakFloaterPosition({ x: screenCoords.x, y: screenCoords.y });
+                
+                nodePeek(nodePeekPayload)
+                    .then(() => {
+                        console.log('node peek done');
+                    }).catch((error) => {
+                        console.error('Error during node peek:', error);
+                    })
             })
         );
         
@@ -106,6 +153,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
 
     function callNodePeek(event: MouseEvent) {
         setNodeContextVisible(false);
+        setNodePeekSnippet("");
         handleNodePeek(event);
         setBusy(true);
     }
@@ -235,6 +283,9 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
                     <span className="text-slate-800">Busy</span>
                 </div>
             }
+            <div className="absolute text-xs w-[500px] bg-white z-20">
+                {nodePeekSnippet}
+            </div>
         </div>
     </>
 }

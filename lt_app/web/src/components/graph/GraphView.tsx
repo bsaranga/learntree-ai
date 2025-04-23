@@ -20,9 +20,11 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
-import { globalBlurEvent, nodeExplainEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
+import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
+import { NodePeekDTO } from '@/dtos/request/nodepeek'
+import directStreamParser from '@/parsers/directParser'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -985,8 +987,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             node_1_path: getShortestPathToNode(sourceNode)?.map((n: any) => n.name),
             node_2_path: getShortestPathToNode(targetNode)?.map((n: any) => n.name),
         }
-
-        console.log(payload);
         
         /* selectedLink.current.data['peeked'] = true;
         edgesToBeUpdatedCache.current.push(selectedLink.current);
@@ -999,12 +999,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodePeek(event: MouseEvent) {
         event.preventDefault();
-        const payload = {
-            topic: selectedNode.current.name,
-            field: cmapMetadata.field,
-            path: getShortestPathToNode(selectedNode.current)?.map((n: any) => n.name),
-        };
-        console.log(payload);
+
+        publishEvent(createCustomEvent<{nodePeekPayload: NodePeekDTO, selectedNode: any, screenCoords: any}>(nodePeekEvent, {
+            nodePeekPayload: {
+                topic: selectedNode.current.name,
+                field: cmapMetadata.field,
+                path: getShortestPathToNode(selectedNode.current)?.map((n: any) => n.name) ?? [],
+            },
+            selectedNode: selectedNode.current,
+            screenCoords: graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y)
+        }));
+
         /* selectedNode.current.data['peeked'] = true;
         nodesToBeUpdatedCache.current.push(selectedNode.current);
         updateNodes().then(res => {
