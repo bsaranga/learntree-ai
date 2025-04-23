@@ -1,7 +1,3 @@
-class Peek {
-    snippet string
-}
-
 class NodePeekRequestPayload {
     field string
     topic string
@@ -16,7 +12,7 @@ class EdgePeekRequestPayload {
     node_2_path string[]
 }
 
-function NodePeek(node_peek: NodePeekRequestPayload) -> Peek {
+function NodePeek(node_peek: NodePeekRequestPayload) -> string {
   client "openai/gpt-4o"
   prompt #"
     {{_.role("system")}}
@@ -33,7 +29,7 @@ function NodePeek(node_peek: NodePeekRequestPayload) -> Peek {
   "#
 }
 
-function EdgePeek(edge_peek: EdgePeekRequestPayload) -> Peek {
+function EdgePeek(edge_peek: EdgePeekRequestPayload) -> string {
     client "openai/gpt-4o"
     prompt #"
         {{_.role("system")}}
