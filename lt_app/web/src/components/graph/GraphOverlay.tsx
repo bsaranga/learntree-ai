@@ -70,6 +70,7 @@ function GraphOverlay({ dim, hoveringElementRef, handleNodeExpand, handleNodeExp
         }
     })
 
+    // Event subscriptions
     useEffect(() => {
         const allSubscribers: ISubscriber[] = [];
         

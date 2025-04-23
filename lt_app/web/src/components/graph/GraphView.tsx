@@ -975,20 +975,42 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleEdgePeek(event: MouseEvent) {
         event.preventDefault();
-        selectedLink.current.data['peeked'] = true;
+        const sourceNode = selectedLink.current.source;
+        const targetNode = selectedLink.current.target;
+        const payload = {
+            topic: `${sourceNode.name} -> ${targetNode.name}`,
+            field: cmapMetadata.field,
+            node_1: sourceNode.name,
+            node_2: targetNode.name,
+            node_1_path: getShortestPathToNode(sourceNode)?.map((n: any) => n.name),
+            node_2_path: getShortestPathToNode(targetNode)?.map((n: any) => n.name),
+        }
+
+        console.log(payload);
+        
+        /* selectedLink.current.data['peeked'] = true;
         edgesToBeUpdatedCache.current.push(selectedLink.current);
         updateEdges().then(res => {
             publishEvent(createCustomEvent(setGraphBusyEvent, false));
-        });
+        }); */
+
+        publishEvent(createCustomEvent(setGraphBusyEvent, false));
     }
 
     function handleNodePeek(event: MouseEvent) {
         event.preventDefault();
-        selectedNode.current.data['peeked'] = true;
+        const payload = {
+            topic: selectedNode.current.name,
+            field: cmapMetadata.field,
+            path: getShortestPathToNode(selectedNode.current)?.map((n: any) => n.name),
+        };
+        console.log(payload);
+        /* selectedNode.current.data['peeked'] = true;
         nodesToBeUpdatedCache.current.push(selectedNode.current);
         updateNodes().then(res => {
             publishEvent(createCustomEvent(setGraphBusyEvent, false));
-        });
+        }); */
+        publishEvent(createCustomEvent(setGraphBusyEvent, false));
     }
 
     // Debugging functions
