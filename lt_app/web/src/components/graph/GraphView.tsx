@@ -736,6 +736,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Event Subscribers
     useEffect(() => {
+        console.log("SUBSCRIBING TO EVENTS");
         const allSubscribers: ISubscriber[] = [];
         
         allSubscribers.push(
@@ -763,6 +764,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         )
 
         return () => {
+            console.log("CLEANING UP SUBSCRIBERS");
             allSubscribers.forEach(subscriber => subscriber.unsubscribe());
         }
     }, [nodes])
@@ -1009,14 +1011,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function handleNodePeek(event: MouseEvent) {
         event.preventDefault();
 
-        publishEvent(createCustomEvent<{nodePeekPayload: NodePeekDTO, selectedNode: any, screenCoords: any}>(nodePeekEvent, {
+        publishEvent(createCustomEvent<{nodePeekPayload: NodePeekDTO, selectedNode: any}>(nodePeekEvent, {
             nodePeekPayload: {
                 topic: selectedNode.current.name,
                 field: cmapMetadata.field,
                 path: getShortestPathToNode(selectedNode.current)?.map((n: any) => n.name) ?? [],
             },
-            selectedNode: selectedNode.current,
-            screenCoords: graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y)
+            selectedNode: selectedNode.current
         }));
 
         /* selectedNode.current.data['peeked'] = true;

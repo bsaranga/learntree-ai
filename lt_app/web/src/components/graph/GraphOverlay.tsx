@@ -27,7 +27,8 @@ interface GraphOverlayProps {
 
 interface PeekerState {
     show: boolean
-    position?: { x: number, y: number }
+    complete: boolean
+    selectedNode?: any
     data?: any
 }
 
@@ -59,7 +60,7 @@ function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handle
 
     const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
     const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
-    const [peekerState, setPeekerState] = useState<PeekerState>({show: false});
+    const [peekerState, setPeekerState] = useState<PeekerState>({show: false, complete: false});
 
     useImperativeHandle(ref, () => {
         return {
@@ -129,13 +130,12 @@ function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handle
 
         allSubscribers.push(
             subscribe(nodePeekEvent, (event) => {
-                const { nodePeekPayload, selectedNode, screenCoords } = event.detail;
-                console.log('caught node peek', nodePeekPayload, selectedNode, screenCoords);
-                setPeekerState({show: true, position: { x: screenCoords.x, y: screenCoords.y }, data: nodePeekPayload});
+                const { nodePeekPayload, selectedNode } = event.detail;
+                setPeekerState((state) => ({ ...state, show: true, data: nodePeekPayload, selectedNode: selectedNode }));
                 
                 nodePeek(nodePeekPayload)
                     .then(() => {
-                        console.log('node peek done');
+                        setPeekerState((state) => ({ ...state, complete: true }));
                     }).catch((error) => {
                         console.error('Error during node peek:', error);
                     })
@@ -146,6 +146,21 @@ function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handle
             allSubscribers.forEach(subscriber => subscriber.unsubscribe());
         }
     }, []);
+
+    useEffect(() => {
+        if (peekerState.complete) {
+            setPeekerState((state) => ({ ...state, show: true, complete: false }));
+            const { selectedNode } = peekerState;
+            if (selectedNode) {
+                if (Object.hasOwn(selectedNode, "data")) {
+                    selectedNode.data["peeked"] = true;
+                    selectedNode.data["peekedSnippet"] = nodePeekSnippet;
+                    // TODO: Publish the updated node to the graph
+                }
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [peekerState.complete])
 
     function callNodeExpand(event: MouseEvent) {
         setNodeContextVisible(false);
@@ -293,7 +308,7 @@ function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handle
             }
             {
                 peekerState.show &&
-                <div ref={peekerRef} className="absolute w-[500px] bg-white px-4 py-4 rounded-md shadow-lg border border-slate-200 z-10">
+                <div ref={peekerRef} className="absolute w-[500px] bg-white px-4 py-4 rounded-md shadow-lg border border-slate-200 z-50">
                     {
                         nodePeekSnippet != "" ?
                         <>
