@@ -736,6 +736,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Event Subscribers
     useEffect(() => {
+        // TODO: this is not ideal, the subscribers are refreshed on every node update during 'expand'
         console.log("SUBSCRIBING TO EVENTS");
         const allSubscribers: ISubscriber[] = [];
         
