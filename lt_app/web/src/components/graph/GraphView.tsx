@@ -12,9 +12,9 @@ import { ForceGraph2D } from "react-force-graph"
 import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
-import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
-import { debounce, memoizeFn, neoFetchClient } from "@/helpers/clientUtils"
+import { debounce, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
@@ -24,6 +24,7 @@ import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, nodeSearchBeginEvent,
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
+import { GraphContext } from './GraphContext'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -74,8 +75,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
-    const mGetNodeColorByType = memoizeFn(getNodeColorByType);
-
     function getNodeType(nodeData: any, id:string): NodeTypes {
         
         if (Object.hasOwn(nodeData, "is_root") && nodeData.is_root) {
@@ -100,8 +99,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return undefined
     }
 
-    const mGetNodeType = memoizeFn(getNodeType);
-
     function getNodeColorByAction(action: string, color: string) {
         switch (action) {
             case 'hover':
@@ -112,8 +109,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return color
         }
     }
-    
-    const mGetNodeColorByAction = memoizeFn(getNodeColorByAction);
 
     function getFontStyleByType(type: NodeTypes) {
         switch (type) {
@@ -131,8 +126,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 return '10px Arial'
         }
     }
-
-    const mGetFontStyleByType = memoizeFn(getFontStyleByType);
     
     function renderNodeHoverActions() {
         if (graphRef.current && (selectedNode.current || selectedLink.current)) {
@@ -226,7 +219,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             ctx.imageSmoothingQuality = "high";
 
             const defaultRadius = 3;
-            const nodeType = mGetNodeType(node.data, node.id);
+            const nodeType = getNodeType(node.data, node.id);
             
             let currentNodeAction = 'none';
 
@@ -271,12 +264,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             )
 
             if (selectedNode.current?.id == node.id) {
-                ctx.fillStyle = chroma(mGetNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
+                ctx.fillStyle = chroma(getNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
                 ctx.fill(bgCircle);
             }
 
             if (node.data.peeked) {
-                ctx.fillStyle = chroma.mix(mGetNodeColorByType(nodeType), 'rgb(154 212 191)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
+                ctx.fillStyle = chroma.mix(getNodeColorByType(nodeType), 'rgb(154 212 191)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
                 ctx.fill(peekedBgCircle);
             }
 
@@ -293,8 +286,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 textY = 10;
             }
 
-            ctx.font = mGetFontStyleByType(nodeType);
-            ctx.fillStyle = mGetNodeColorByAction(currentNodeAction, mGetNodeColorByType(nodeType));
+            ctx.font = getFontStyleByType(nodeType);
+            ctx.fillStyle = getNodeColorByAction(currentNodeAction, getNodeColorByType(nodeType));
             ctx.fill(circle);
         
             // Text
@@ -395,7 +388,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     nodeExpansionRequestAbortController.signal.addEventListener('abort', (ev) => {
         console.log(ev);
         console.log('EXPANSION REQUEST ABORTED...');
-    });  
+    });
 
     // State
     const [nodes, setNodes] = useState<INode[]>([]);
@@ -1045,17 +1038,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     <button onClick={__handleShowState} className='bg-black hover:bg-slate-800 text-white p-1 text-xs'>Show State</button>
                 </div>
             }
-            <GraphTitle name={cmapMetadata.name} field={cmapMetadata.field} />
-            <GraphOverlay 
-                dim={dim}
-                ref={graphOverlayRef} 
-                handleNodeExpand={handleNodeExpand} 
-                handleNodeExplain={handleNodeExplain} 
-                handleNodePeek={handleNodePeek} 
-                handleEdgePeek={handleEdgePeek} 
-                contextMenuRef={contextMenu}
-                peekerRef={peekerRef}
-            />
+            <GraphContext.Provider value={{
+                nodes: nodes,
+                edges: edges,
+                graphDimensions: dim,
+                cmap_name: cmapMetadata.name,
+                cmap_field: cmapMetadata.field,
+            }}>
+                <GraphTitle />
+                <GraphOverlay
+                    ref={graphOverlayRef} 
+                    handleNodeExpand={handleNodeExpand}
+                    handleNodeExplain={handleNodeExplain}
+                    handleNodePeek={handleNodePeek}
+                    handleEdgePeek={handleEdgePeek}
+                    contextMenuRef={contextMenu}
+                    peekerRef={peekerRef}
+                />
+            </GraphContext.Provider>
             <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
                 {
                     (nodes.length > 0 && edges.length > 0) ?

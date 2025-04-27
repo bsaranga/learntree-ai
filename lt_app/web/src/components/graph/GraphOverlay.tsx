@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, ChevronsUpDown, CircleHelp, Eye, InfoIcon, PlusIcon } from "lucide-react"
-import { forwardRef, MouseEvent, useEffect, useImperativeHandle, useState } from "react"
+import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
 import { globalBlurEvent, nodePeekEvent, nodeSearchBeginEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
@@ -14,9 +14,9 @@ import { neoFetchClient } from "@/helpers/clientUtils"
 import GenAIModel from "@/enums/genAIModels"
 import directStreamParser from "@/parsers/directParser"
 import { NodePeekDTO } from "@/dtos/request/nodepeek"
+import { GraphContext } from "./GraphContext"
 
 interface GraphOverlayProps {
-    dim: { width: any | null, height: any | null }
     contextMenuRef: React.RefObject<HTMLDivElement>,
     peekerRef: React.RefObject<HTMLDivElement>,
     handleNodeExpand: (event: MouseEvent) => void,
@@ -46,7 +46,8 @@ export interface NodeSearchItem {
 }
 
 const DEBUG = false;
-function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
+function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
+    const { graphDimensions } = useContext(GraphContext);
     const [busy, setBusy] = useState(false);
     const [zoomFactor, __setZoomFactor] = useState(2);
 
@@ -191,7 +192,7 @@ function GraphOverlay({ dim, contextMenuRef, peekerRef, handleNodeExpand, handle
     const [value, setValue] = useState("");
     
     return <>
-        <div id='overlay' style={{width: dim.width!, height: dim.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
+        <div id='overlay' style={{width: graphDimensions.width!, height: graphDimensions.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
             <div className="absolute right-4 top-8 pointer-events-auto">
                 <Popover open={open} onOpenChange={(open) => {
                         setOpen(open);
