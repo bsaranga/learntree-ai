@@ -20,7 +20,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
-import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, nodeSearchBeginEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
+import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
@@ -751,12 +751,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             })
         );
 
-        allSubscribers.push(
-            subscribe(nodeSearchBeginEvent, () => {
-                graphOverlayRef.current.setNodeList(nodes.map(node => ({id: node.id, name: node.name})));
-            })
-        )
-
         return () => {
             console.log("CLEANING UP SUBSCRIBERS");
             allSubscribers.forEach(subscriber => subscriber.unsubscribe());
@@ -1044,6 +1038,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 graphDimensions: dim,
                 cmap_name: cmapMetadata.name,
                 cmap_field: cmapMetadata.field,
+                zoomToNode: zoomToNode,
             }}>
                 <GraphTitle />
                 <GraphOverlay
@@ -1068,9 +1063,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         linkCanvasObject={linkCanvasCustomizer}
                         minZoom={0.15}
                         maxZoom={2.5}
-                        onZoom={z => {
-                            graphOverlayRef.current.setZoomFactor(z.k);
-                        }}
                         onNodeClick={(node: any) => {
                             resetSelections();
 

@@ -4,7 +4,7 @@ import { Check, ChevronsUpDown, CircleHelp, Eye, InfoIcon, PlusIcon } from "luci
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
-import { globalBlurEvent, nodePeekEvent, nodeSearchBeginEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
+import { globalBlurEvent, nodePeekEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Button } from "../ui/button"
@@ -47,9 +47,8 @@ export interface NodeSearchItem {
 
 const DEBUG = false;
 function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
-    const { graphDimensions } = useContext(GraphContext);
+    const { nodes, graphDimensions, zoomToNode } = useContext(GraphContext);
     const [busy, setBusy] = useState(false);
-    const [zoomFactor, __setZoomFactor] = useState(2);
 
     // Context menu states
     const [nodeContextVisible, setNodeContextVisible] = useState(false);
@@ -59,15 +58,12 @@ function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeE
     const [nodePeeked, setNodePeeked] = useState(false);
     const [edgePeeked, setEdgePeeked] = useState(false);
 
-    const [nodeList, setNodeList] = useState<NodeSearchItem[]>([]);
+    const [nodeList] = useState<NodeSearchItem[]>(nodes.map((node) => ({id: node.id, name: node.name})));
     const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
     const [peekerState, setPeekerState] = useState<PeekerState>({show: false, complete: false});
 
     useImperativeHandle(ref, () => {
         return {
-            setZoomFactor(factor: number) {
-                __setZoomFactor(factor);
-            },
             show(options: ShowHideOptions) {
                 setNodeContextVisible(true);
                 setSelectedType(options.type);
@@ -79,9 +75,6 @@ function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeE
             hide() {
                 setNodeContextVisible(false);
             },
-            setNodeList(list: NodeSearchItem[]) {
-                setNodeList(list);
-            }
         }
     })
 
@@ -196,7 +189,6 @@ function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeE
             <div className="absolute right-4 top-8 pointer-events-auto">
                 <Popover open={open} onOpenChange={(open) => {
                         setOpen(open);
-                        publishEvent(createCustomEvent(nodeSearchBeginEvent, {}));
                     }}>
                     <PopoverTrigger asChild>
                         <Button
@@ -226,7 +218,12 @@ function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeE
                                         onSelect={(currentValue) => {
                                             setValue(currentValue === value ? "" : currentValue);
                                             setOpen(false);
-                                            publishEvent(createCustomEvent(zoomToNodeEvent, {id: currentValue}));
+                                            const node = nodes.filter(node => node.id == currentValue)[0];
+                                            if (zoomToNode) {
+                                                zoomToNode(node);
+                                            } else {
+                                                console.error("zoomToNode function is not defined");
+                                            }
                                         }}
                                     >
                                     <Check

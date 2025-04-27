@@ -10,6 +10,7 @@ interface IGraphContext {
         width: number | null,
         height: number | null
     },
+    zoomToNode: ((node: any) => void) | null,
 }
 
 export const GraphContext = createContext<IGraphContext>({
@@ -21,4 +22,5 @@ export const GraphContext = createContext<IGraphContext>({
         width: null,
         height: null
     },
+    zoomToNode: null,
 });
