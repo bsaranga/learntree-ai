@@ -11,6 +11,7 @@ interface IGraphContext {
         height: number | null
     },
     zoomToNode: (node: any) => void,
+    zoomToFit: (node1: any, node2: any) => void,
     handleNodeExpand: (event: MouseEvent) => Promise<void>,
     handleNodeExplain: (event: MouseEvent) => void,
     handleNodePeek: (event: MouseEvent) => void,
@@ -27,6 +28,7 @@ export const GraphContext = createContext<IGraphContext>({
         height: null
     },
     zoomToNode: () => {},
+    zoomToFit: () => {},
     handleNodeExpand: async () => {},
     handleNodeExplain: () => {},
     handleNodePeek: () => {},

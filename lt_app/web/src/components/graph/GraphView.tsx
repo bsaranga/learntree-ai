@@ -409,25 +409,22 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     
     // the root changes during each node expansion
     const currentRoot = useRef<any>({});
-
-    const nodeIds = useRef<string[]>([]);
     const nodeCache = useRef<INode[]>([]);
     const edgeCache = useRef<IEdge[]>([]);
     const nodesToBeUpdatedCache = useRef<INode[]>([]);
     const edgesToBeUpdatedCache = useRef<IEdge[]>([]);
-
     const hoveredNode = useRef<any>(null);
     const hoveredLink = useRef<any>(null);
     const selectedNode = useRef<any>(null);
     const selectedLink = useRef<any>(null);
     const activeSelectionType = useRef<"node"|"edge"|null>(null);
-
     const shortestPathToNode = useRef<any>(null);
+    const labelSwitch = useRef<boolean>(false);
+    const graphLoaded = useRef<boolean>(false);
+
     const graphOverlayRef = useRef<any>(null);
     const contextMenu = useRef<HTMLDivElement>(null);
     const peekerRef = useRef<HTMLDivElement>(null);
-    const labelSwitch = useRef<boolean>(false);
-    const graphLoaded = useRef<boolean>(false);
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
@@ -871,7 +868,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
             setNodes(newNodes);
             setEdges(newEdges);
-            nodeIds.current = [...response.graph_data.nodes.map((node: Node) => node.id)];
         }
 
         if (initialized && nodes.length == 0 && edges.length == 0) {
@@ -1031,6 +1027,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 cmap_name: cmapMetadata.name,
                 cmap_field: cmapMetadata.field,
                 zoomToNode: zoomToNode,
+                zoomToFit: zoomToFit,
                 handleNodeExpand: handleNodeExpand,
                 handleNodeExplain: handleNodeExplain,
                 handleNodePeek: handleNodePeek,
