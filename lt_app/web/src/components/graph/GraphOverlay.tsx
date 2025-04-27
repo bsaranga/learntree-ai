@@ -3,7 +3,7 @@
 import { Check, ChevronsUpDown, CircleHelp, Eye, InfoIcon, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
-import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
+import { ISubscriber, subscribe } from "@/events/PubSub"
 import { globalBlurEvent, nodePeekEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
@@ -59,6 +59,8 @@ function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeE
     const [edgePeeked, setEdgePeeked] = useState(false);
 
     const [nodeList] = useState<NodeSearchItem[]>(nodes.map((node) => ({id: node.id, name: node.name})));
+    const [filterList, setFilterList] = useState<NodeSearchItem[]>(nodeList);
+
     const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
     const [peekerState, setPeekerState] = useState<PeekerState>({show: false, complete: false});
 
@@ -207,11 +209,21 @@ function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeE
                     </PopoverTrigger>
                     <PopoverContent className="w-[200px] p-0">
                         <Command>
-                            <CommandInput placeholder="Search..." />
+                            <CommandInput placeholder="Search..." onValueChange={(query) => {
+                                if (query === "") {
+                                    setFilterList(nodeList);
+                                } else {
+                                    setFilterList(
+                                        nodeList.filter((node) => {
+                                            return node.name.toLowerCase().includes(query.toLowerCase());
+                                        })
+                                    );
+                                }
+                            }} />
                             <CommandList>
                                 <CommandEmpty>No concept found.</CommandEmpty>
                                 <CommandGroup>
-                                {nodeList.map((node, index) => (
+                                {filterList.map((node, index) => (
                                     <CommandItem
                                         key={index}
                                         value={node.id}
