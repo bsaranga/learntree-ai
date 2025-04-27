@@ -408,6 +408,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const graphContainerRef = useRef<HTMLDivElement>(null);
     
     // the root changes during each node expansion
+    const selectedNode = useRef<any>(null);
+    const selectedLink = useRef<any>(null);
     const currentRoot = useRef<any>({});
     const nodeCache = useRef<INode[]>([]);
     const edgeCache = useRef<IEdge[]>([]);
@@ -415,8 +417,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const edgesToBeUpdatedCache = useRef<IEdge[]>([]);
     const hoveredNode = useRef<any>(null);
     const hoveredLink = useRef<any>(null);
-    const selectedNode = useRef<any>(null);
-    const selectedLink = useRef<any>(null);
     const activeSelectionType = useRef<"node"|"edge"|null>(null);
     const shortestPathToNode = useRef<any>(null);
     const labelSwitch = useRef<boolean>(false);
