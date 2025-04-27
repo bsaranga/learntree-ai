@@ -20,7 +20,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay, { ShowHideOptions } from './GraphOverlay'
-import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, setActiveTopicEvent, setGraphBusyEvent, zoomToNodeEvent } from '@/events/customEvents'
+import { globalBlurEvent, nodeExplainEvent, nodePeekEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
@@ -722,7 +722,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         const to = setTimeout(() => {
-            publishEvent(createCustomEvent(zoomToNodeEvent, currentRoot.current));
+            zoomToNode(currentRoot.current);
             clearTimeout(to);
         }, 400);
     }
@@ -740,14 +740,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 } else {
                     graphContainerRef.current?.classList.remove('pointer-events-none');
                 }
-            })
-        );
-
-        allSubscribers.push(
-            subscribe(zoomToNodeEvent, (event: CustomEvent<any>) => {
-                const id = (event.detail as INode).id;
-                const node = nodes.filter(node => node.id == id)[0];
-                zoomToNode(node);
             })
         );
 
@@ -890,7 +882,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             const root_node = nodes.filter(node => node.data.is_root)[0];
             if (root_node) {
                 const to = setTimeout(() => {
-                    publishEvent(createCustomEvent(zoomToNodeEvent, root_node));
+                    zoomToNode(root_node);
                     clearTimeout(to);
                 }, 400);
                 graphLoaded.current = true;
