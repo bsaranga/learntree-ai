@@ -1031,14 +1031,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 cmap_name: cmapMetadata.name,
                 cmap_field: cmapMetadata.field,
                 zoomToNode: zoomToNode,
+                handleNodeExpand: handleNodeExpand,
+                handleNodeExplain: handleNodeExplain,
+                handleNodePeek: handleNodePeek,
+                handleEdgePeek: handleEdgePeek,
             }}>
                 <GraphTitle />
                 <GraphOverlay
-                    ref={graphOverlayRef} 
-                    handleNodeExpand={handleNodeExpand}
-                    handleNodeExplain={handleNodeExplain}
-                    handleNodePeek={handleNodePeek}
-                    handleEdgePeek={handleEdgePeek}
+                    ref={graphOverlayRef}
                     contextMenuRef={contextMenu}
                     peekerRef={peekerRef}
                 />

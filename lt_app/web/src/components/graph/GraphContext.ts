@@ -1,5 +1,5 @@
 import { IEdge, INode } from "@/interfaces/graph";
-import { createContext } from "react";
+import { createContext, MouseEvent } from "react";
 
 interface IGraphContext {
     cmap_name: string,
@@ -10,7 +10,11 @@ interface IGraphContext {
         width: number | null,
         height: number | null
     },
-    zoomToNode: ((node: any) => void) | null,
+    zoomToNode: (node: any) => void,
+    handleNodeExpand: (event: MouseEvent) => Promise<void>,
+    handleNodeExplain: (event: MouseEvent) => void,
+    handleNodePeek: (event: MouseEvent) => void,
+    handleEdgePeek: (event: MouseEvent) => void,
 }
 
 export const GraphContext = createContext<IGraphContext>({
@@ -22,5 +26,9 @@ export const GraphContext = createContext<IGraphContext>({
         width: null,
         height: null
     },
-    zoomToNode: null,
+    zoomToNode: () => {},
+    handleNodeExpand: async () => {},
+    handleNodeExplain: () => {},
+    handleNodePeek: () => {},
+    handleEdgePeek: () => {},
 });

@@ -18,11 +18,7 @@ import { GraphContext } from "./GraphContext"
 
 interface GraphOverlayProps {
     contextMenuRef: React.RefObject<HTMLDivElement>,
-    peekerRef: React.RefObject<HTMLDivElement>,
-    handleNodeExpand: (event: MouseEvent) => void,
-    handleNodeExplain: (event: MouseEvent) => void,
-    handleNodePeek: (event: MouseEvent) => void,
-    handleEdgePeek: (event: MouseEvent) => void,
+    peekerRef: React.RefObject<HTMLDivElement>
 }
 
 interface PeekerState {
@@ -46,8 +42,18 @@ export interface NodeSearchItem {
 }
 
 const DEBUG = false;
-function GraphOverlay({ contextMenuRef, peekerRef, handleNodeExpand, handleNodeExplain, handleNodePeek, handleEdgePeek }: GraphOverlayProps, ref: any) {
-    const { nodes, graphDimensions, zoomToNode } = useContext(GraphContext);
+function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any) {
+    
+    const { 
+        nodes, 
+        graphDimensions, 
+        zoomToNode, 
+        handleNodeExpand, 
+        handleNodeExplain, 
+        handleNodePeek, 
+        handleEdgePeek 
+    } = useContext(GraphContext);
+
     const [busy, setBusy] = useState(false);
 
     // Context menu states
