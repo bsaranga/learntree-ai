@@ -23,7 +23,6 @@ interface GraphOverlayProps {
 
 interface PeekerState {
     show: boolean
-    complete: boolean
     selectedNode?: any
     data?: any
 }
@@ -68,7 +67,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
     const [filterList, setFilterList] = useState<NodeSearchItem[]>(nodeList);
 
     const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
-    const [peekerState, setPeekerState] = useState<PeekerState>({show: false, complete: false});
+    const [peekerState, setPeekerState] = useState<PeekerState>({show: false});
 
     useImperativeHandle(ref, () => {
         return {
@@ -136,21 +135,6 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
         }
     }, []);
 
-    useEffect(() => {
-        if (peekerState.complete) {
-            setPeekerState((state) => ({ ...state, show: true, complete: false }));
-            const { selectedNode } = peekerState;
-            if (selectedNode) {
-                if (Object.hasOwn(selectedNode, "data")) {
-                    selectedNode.data["peeked"] = true;
-                    selectedNode.data["peekedSnippet"] = nodePeekSnippet;
-                    // TODO: Publish the updated node to the graph
-                }
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [peekerState.complete])
-
     function callNodeExpand(event: MouseEvent) {
         setNodeContextVisible(false);
         handleNodeExpand(event);
@@ -170,7 +154,12 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
         setPeekerState((state) => ({ ...state, show: true, data: nodePeekPayload, selectedNode: selectedNode }));  
         nodePeek(nodePeekPayload)
             .then(() => {
-                setPeekerState((state) => ({ ...state, complete: true }));
+                // DONE
+                if (Object.hasOwn(selectedNode, "data")) {
+                    selectedNode.data["peeked"] = true;
+                    selectedNode.data["peekedSnippet"] = nodePeekSnippet;
+                    console.log(selectedNode.data);
+                }
             }).catch((error) => {
                 console.error('Error during node peek:', error);
             });
