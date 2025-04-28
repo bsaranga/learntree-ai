@@ -16,6 +16,7 @@ interface IGraphContext {
     handleNodeExplain: (event: MouseEvent) => void,
     handleNodePeek: (event: MouseEvent) => void,
     handleEdgePeek: (event: MouseEvent) => void,
+    getShortestPathToNode: (node: any) => void,
 }
 
 export const GraphContext = createContext<IGraphContext>({
@@ -33,4 +34,5 @@ export const GraphContext = createContext<IGraphContext>({
     handleNodeExplain: () => {},
     handleNodePeek: () => {},
     handleEdgePeek: () => {},
+    getShortestPathToNode: () => {}
 });
