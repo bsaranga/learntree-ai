@@ -25,6 +25,7 @@ import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { GraphContext } from './GraphContext'
+import { getEphemeralGraphState, setSelectedLink, setSelectedNode } from '@/state/graphState'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -128,14 +129,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
     
     function renderNodeHoverActions() {
-        if (graphRef.current && (selectedNode.current || selectedLink.current)) {
+
+        const { selectedNode, selectedLink } = getEphemeralGraphState();
+        
+        if (graphRef.current && (selectedNode || selectedLink)) {
             
             let screenCoords = null;
 
             if (activeSelectionType.current == 'node') {
-                screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
+                screenCoords = graphRef.current.graph2ScreenCoords(selectedNode.x, selectedNode.y);
+                
             } else if (activeSelectionType.current == 'edge') {
-                const linkMidPoint = getMidPointBetweenNodes(selectedLink.current.source, selectedLink.current.target);
+                const linkMidPoint = getMidPointBetweenNodes(selectedLink.source, selectedLink.target);
                 screenCoords = graphRef.current.graph2ScreenCoords(linkMidPoint.x, linkMidPoint.y);
             }
 
@@ -145,8 +150,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
 
-        if (graphRef.current && selectedNode.current) {
-            const selectedNodeCoords = graphRef.current.graph2ScreenCoords(selectedNode.current.x, selectedNode.current.y);
+        if (graphRef.current && selectedNode) {
+            const selectedNodeCoords = graphRef.current.graph2ScreenCoords(selectedNode.x, selectedNode.y);
             
             if (peekerRef.current) {
                 const clientRect = peekerRef.current.getBoundingClientRect();
@@ -214,6 +219,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         renderNodeHoverActions();
 
         if (Object.hasOwn(node, 'data')) {
+            
+            const { selectedNode } = getEphemeralGraphState();
+
             let textY = 0;
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = "high";
@@ -225,7 +233,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
             if (hoveredNode.current?.id == node.id) {
                 currentNodeAction = 'hover';
-            } else if (selectedNode.current?.id == node.id) {
+            } else if (selectedNode?.id == node.id) {
                 currentNodeAction = 'select';
             }
         
@@ -263,7 +271,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 false
             )
 
-            if (selectedNode.current?.id == node.id) {
+            if (selectedNode?.id == node.id) {
                 ctx.fillStyle = chroma(getNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
                 ctx.fill(bgCircle);
             }
@@ -334,6 +342,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function getLinkColor(link: any) {
         // color shortest-path
+        const { selectedLink } = getEphemeralGraphState();
+
         if (shortestPathToNode.current) {
             if (shortestPathToNode.current.some((n: any) => n.id == link.source.id) && shortestPathToNode.current.some((n: any) => n.id == link.target.id)) {
                 return '#EF6F89';
@@ -344,7 +354,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             return '#3584A3'
         }
 
-        if (selectedLink.current && selectedLink.current.id == link.id) {
+        if (selectedLink && selectedLink.id == link.id) {
             return '#19249F'
         }
 
@@ -357,10 +367,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     function resetSelections() {
-        selectedNode.current = null;
+        setSelectedNode(null);
+        setSelectedLink(null);
         hoveredNode.current = null;
         hoveredLink.current = null;
-        selectedLink.current = null;
         shortestPathToNode.current = null;
         activeSelectionType.current = null;
         graphOverlayRef.current.hide();
@@ -406,10 +416,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const cmapId = useRef<string>(cmapMetadata.id);
     const graphRef = useRef<any>(null);
     const graphContainerRef = useRef<HTMLDivElement>(null);
-    
+
     // the root changes during each node expansion
-    const selectedNode = useRef<any>(null);
-    const selectedLink = useRef<any>(null);
     const currentRoot = useRef<any>({});
     const nodeCache = useRef<INode[]>([]);
     const edgeCache = useRef<IEdge[]>([]);
@@ -438,7 +446,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Graph Creation Utils
     function createNewNode(name: string, type: 'root' | 'related' = 'related'):INode {
-
+        const { selectedNode } = getEphemeralGraphState();
         const node_id = sha256.hex(name.replace(" ", "").toLowerCase());
 
         if (type == 'root') {
@@ -454,8 +462,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
 
-        if (selectedNode.current) {
-            const [insX, insY] = randomPointOnCircle(selectedNode.current.x, selectedNode.current.y, 5);
+        if (selectedNode) {
+            const [insX, insY] = randomPointOnCircle(selectedNode.x, selectedNode.y, 5);
             return {
                 id: node_id,
                 name: name,
@@ -595,9 +603,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
+        const { selectedNode } = getEphemeralGraphState();
         setGraphBusy(true);
         // we need to keep track of the current root node
-        currentRoot.current = selectedNode.current;
+        currentRoot.current = selectedNode;
 
         const expandNodePayload: ExpandNodeDTO = {
             metadata: {
@@ -950,9 +959,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
+        const { selectedNode } = getEphemeralGraphState();
         publishEvent(createCustomEvent(nodeExplainEvent, {
             main_topic: cmapMetadata.name,
-            topic: selectedNode.current.name,
+            topic: selectedNode.name,
             field: cmapMetadata.field,
             concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name)
         }));
@@ -964,8 +974,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleEdgePeek(event: MouseEvent) {
         event.preventDefault();
-        const sourceNode = selectedLink.current.source;
-        const targetNode = selectedLink.current.target;
+        const { selectedLink } = getEphemeralGraphState();
+        const sourceNode = selectedLink.source;
+        const targetNode = selectedLink.target;
         const payload = {
             topic: `${sourceNode.name} -> ${targetNode.name}`,
             field: cmapMetadata.field,
@@ -986,14 +997,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodePeek(event: MouseEvent) {
         event.preventDefault();
-
+        const { selectedNode } = getEphemeralGraphState();
         publishEvent(createCustomEvent<{nodePeekPayload: NodePeekDTO, selectedNode: any}>(nodePeekEvent, {
             nodePeekPayload: {
-                topic: selectedNode.current.name,
+                topic: selectedNode.name,
                 field: cmapMetadata.field,
-                path: getShortestPathToNode(selectedNode.current)?.map((n: any) => n.name) ?? [],
+                path: getShortestPathToNode(selectedNode)?.map((n: any) => n.name) ?? [],
             },
-            selectedNode: selectedNode.current
+            selectedNode: selectedNode
         }));
 
         /* selectedNode.current.data['peeked'] = true;
@@ -1056,7 +1067,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             resetSelections();
 
                             activeSelectionType.current = 'node';
-                            selectedNode.current = node;
+                            setSelectedNode(node);
                             const options: ShowHideOptions = {
                                 expanded: (node.data?.expanded || node.data?.is_root) ?? false,
                                 explained: false,
@@ -1077,7 +1088,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         onLinkClick={(link: any) => {
                             resetSelections();
                             activeSelectionType.current = 'edge';
-                            selectedLink.current = link;
+                            setSelectedLink(link);
                             const sourceNode = link.source;
                             const targetNode = link.target;
                             zoomToFit(sourceNode, targetNode);

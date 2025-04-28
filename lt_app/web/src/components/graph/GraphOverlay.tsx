@@ -1,10 +1,10 @@
 'use client'
 
-import { Check, ChevronsUpDown, CircleHelp, Eye, InfoIcon, PlusIcon } from "lucide-react"
+import { Check, ChevronsUpDown, CircleHelp, Eye, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { ISubscriber, subscribe } from "@/events/PubSub"
-import { globalBlurEvent, nodePeekEvent, setGraphBusyEvent, zoomToNodeEvent } from "@/events/customEvents"
+import { globalBlurEvent, nodePeekEvent, setGraphBusyEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Button } from "../ui/button"
