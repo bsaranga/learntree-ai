@@ -3,6 +3,7 @@ import { IEdge, INode } from "@/interfaces/graph";
 const graphStateKey = 'lt_emphemeral_graph_state';
 
 interface GraphState {
+    cmapId: string;
     currentRoot: any;
     nodeCache: INode[];
     edgeCache: IEdge[];
@@ -21,6 +22,7 @@ interface GraphState {
 function initializeEphemeralGraphState() {
     if (!Object.hasOwn(window, graphStateKey)) {
         (window as any)[graphStateKey] = {
+            cmapId: "",
             currentRoot: {},
             nodeCache: [],
             edgeCache: [],
@@ -49,6 +51,12 @@ function removeEphemeralGraphState() {
 
 function getEphemeralGraphState(): GraphState {
     return (window as any)[graphStateKey];
+}
+
+function setCmapId(cmapId: string) {
+    const graphState = getEphemeralGraphState();
+    graphState.cmapId = cmapId;
+    return cmapId;
 }
 
 function setCurrentRoot(currentRoot: any) {
@@ -143,6 +151,7 @@ export {
     initializeEphemeralGraphState,
     removeEphemeralGraphState,
     getEphemeralGraphState,
+    setCmapId,
     setCurrentRoot,
     setNodeCache,
     addToNodeCache,
