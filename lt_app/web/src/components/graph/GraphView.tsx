@@ -144,9 +144,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 screenCoords = forceGraphRef.current.graph2ScreenCoords(linkMidPoint.x, linkMidPoint.y);
             }
 
-            if (contextMenu.current && screenCoords) {
-                const clientRect = contextMenu.current.getBoundingClientRect();
-                contextMenu.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
+            if (contextMenuRef.current && screenCoords) {
+                const clientRect = contextMenuRef.current.getBoundingClientRect();
+                contextMenuRef.current.style.translate = `${Number(screenCoords.x) - (clientRect.width/2)}px ${Number(screenCoords.y) - (clientRect.height/2)}px`;
             }
         }
 
@@ -417,7 +417,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const forceGraphRef = useRef<any>(null);
     const graphContainerRef = useRef<HTMLDivElement>(null);
     const graphOverlayRef = useRef<any>(null);
-    const contextMenu = useRef<HTMLDivElement>(null);
+    const contextMenuRef = useRef<HTMLDivElement>(null);
     const peekerRef = useRef<HTMLDivElement>(null);
 
     const payload: CmapCreate = useMemo(() => {
@@ -1029,7 +1029,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 <GraphTitle />
                 <GraphOverlay
                     ref={graphOverlayRef}
-                    contextMenuRef={contextMenu}
+                    contextMenuRef={contextMenuRef}
                     peekerRef={peekerRef}
                 />
             </GraphContext.Provider>
