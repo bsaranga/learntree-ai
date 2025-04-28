@@ -25,7 +25,7 @@ import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { GraphContext } from './GraphContext'
-import { getEphemeralGraphState, setSelectedLink, setSelectedNode } from '@/state/graphState'
+import { getEphemeralGraphState, setCurrentRoot, setSelectedLink, setSelectedNode } from '@/state/graphState'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -418,7 +418,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const graphContainerRef = useRef<HTMLDivElement>(null);
 
     // the root changes during each node expansion
-    const currentRoot = useRef<any>({});
     const nodeCache = useRef<INode[]>([]);
     const edgeCache = useRef<IEdge[]>([]);
     const nodesToBeUpdatedCache = useRef<INode[]>([]);
@@ -606,7 +605,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         const { selectedNode } = getEphemeralGraphState();
         setGraphBusy(true);
         // we need to keep track of the current root node
-        currentRoot.current = selectedNode;
+        const currentRoot = setCurrentRoot(selectedNode);
 
         const expandNodePayload: ExpandNodeDTO = {
             metadata: {
@@ -614,7 +613,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 title: cmapMetadata.name,
                 field: cmapMetadata.field
             },
-            selected_node: currentRoot.current.name,
+            selected_node: currentRoot.name,
             num_sub_concepts: 5,
             concept_hierarchy: shortestPathToNode.current.map((p: any) => p.name),
             bag_of_concepts: nodes.map(node => node.name)
@@ -662,15 +661,14 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     setNodes(nodes => {
                         if (!existingNode) {
                             const mappedNodes = nodes.map((node) => {
-                                if (node.id == currentRoot.current.id) {
+                                if (node.id == currentRoot.id) {
                                     // in-memory changes
                                     node.data.outgoing += 1;
                                     node.data.timestamp = new Date().toISOString();
                                     node.data['expanded'] = true;
 
                                     // persist changes
-                                    currentRoot.current = node;
-                                    nodesToBeUpdatedCache.current.push(currentRoot.current);
+                                    nodesToBeUpdatedCache.current.push(setCurrentRoot(node));
                                 }
                                 return node;
                             });
@@ -681,22 +679,23 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     });
     
                     setEdges(edges => {
+                        const { currentRoot } = getEphemeralGraphState();
                         if (!existingNode) {
-                            const newEdge: IEdge = createNewEdge(currentRoot.current, newNode);
+                            const newEdge: IEdge = createNewEdge(currentRoot, newNode);
                             edgeCache.current.push(newEdge);
                             return [...edges, newEdge];
                         }
                         
-                        const reverseEdgeId = sha256.hex(`${existingNode.name.replace(" ", "").toLowerCase()}->${currentRoot.current.name.replace(" ", "").toLowerCase()}`);
+                        const reverseEdgeId = sha256.hex(`${existingNode.name.replace(" ", "").toLowerCase()}->${currentRoot.name.replace(" ", "").toLowerCase()}`);
                         
                         // check existing edge
                         if (edges.some(edge => edge.id === reverseEdgeId)) {
-                            console.log(`edge between ${existingNode.name} and ${currentRoot.current.name} already exists`);
+                            console.log(`edge between ${existingNode.name} and ${currentRoot.name} already exists`);
                             return edges;
                         }
                         
                         // add new edge between existing nodes
-                        const newEdge: IEdge = createNewEdge(currentRoot.current, existingNode);
+                        const newEdge: IEdge = createNewEdge(currentRoot, existingNode);
 
                         if (newEdge.source == newEdge.target) {
                             console.log('%cSELF LOOP DETECTED', 'color: red');
@@ -709,9 +708,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         nodesToBeUpdatedCache.current.push(existingNode);
                         
                         // update source node
-                        currentRoot.current.data['outgoing'] += 1;
-                        currentRoot.current.data.timestamp = new Date().toISOString();
-                        nodesToBeUpdatedCache.current.push(currentRoot.current);
+                        currentRoot.data['outgoing'] += 1;
+                        currentRoot.data.timestamp = new Date().toISOString();
+                        nodesToBeUpdatedCache.current.push(setCurrentRoot(currentRoot));
                         
                         edgeCache.current.push(newEdge);
                         return [...edges, newEdge]
@@ -728,7 +727,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         const to = setTimeout(() => {
-            zoomToNode(currentRoot.current);
+            zoomToNode(currentRoot);
             clearTimeout(to);
         }, 400);
     }
@@ -792,7 +791,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         
                             setNodes(nodes => {
                                 if (type == 'root_concept') {
-                                    currentRoot.current = createNewNode(payload, 'root');
+                                    setCurrentRoot(createNewNode(payload, 'root'));
 
                                     publishEvent(createCustomEvent(nodeExplainEvent, {
                                         main_topic: cmapMetadata.name,
@@ -801,11 +800,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         concept_hierarchy: []
                                     }));
 
-                                    nodeCache.current = [...nodes, currentRoot.current];
-                                    return [...nodes, currentRoot.current];
+                                    const { currentRoot } = getEphemeralGraphState();
+                                    nodeCache.current = [...nodes, currentRoot];
+                                    return [...nodes, currentRoot];
                                 } else {
                                     const mappedNodes = nodes.map((node) => {
-                                        if (node.id == currentRoot.current.id) {
+                                        const { currentRoot } = getEphemeralGraphState();
+                                        if (node.id == currentRoot.id) {
                                             node.data.outgoing += 1;
                                         }
                                         return node;
@@ -818,9 +819,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         
                             setEdges(edges => {
                                 if (type == 'related_concepts') {
+                                    const { currentRoot } = getEphemeralGraphState();
                                     const newEdge: IEdge = {
-                                        id: sha256.hex(`${currentRoot.current.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
-                                        source: currentRoot.current.id as string,
+                                        id: sha256.hex(`${currentRoot.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
+                                        source: currentRoot.id as string,
                                         target: currentNode.id as string,
                                         data: {
                                             timestamp: new Date().toISOString()

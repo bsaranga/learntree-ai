@@ -54,6 +54,7 @@ function getEphemeralGraphState(): GraphState {
 function setCurrentRoot(currentRoot: any) {
     const graphState = getEphemeralGraphState();
     graphState.currentRoot = currentRoot;
+    return currentRoot;
 }
 
 function setNodeCache(nodeCache: INode[]) {
@@ -109,11 +110,13 @@ function setHoveredLink(hoveredLink: any) {
 function setSelectedNode(selectedNode: any) {
     const graphState = getEphemeralGraphState();
     graphState.selectedNode = selectedNode;
+    return selectedNode;
 }
 
 function setSelectedLink(selectedLink: any) {
     const graphState = getEphemeralGraphState();
     graphState.selectedLink = selectedLink;
+    return selectedLink;
 }
 
 function setActiveSelectionType(activeSelectionType: "node" | "edge" | null) {
