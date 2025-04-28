@@ -3,6 +3,5 @@ const setGraphBusyEvent = 'setGraphBusy';
 const nodeExplainEvent = 'nodeExplain';
 const zoomToNodeEvent = 'zoomToNode'
 const globalBlurEvent = 'globalBlur';
-const nodePeekEvent = 'nodePeek';
 
-export { setActiveTopicEvent, setGraphBusyEvent, nodeExplainEvent, zoomToNodeEvent, globalBlurEvent, nodePeekEvent };
+export { setActiveTopicEvent, setGraphBusyEvent, nodeExplainEvent, zoomToNodeEvent, globalBlurEvent };

@@ -18,13 +18,13 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { nodeExplainEvent, nodePeekEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
+import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
-import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { GraphContext } from './GraphContext'
 import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveSelectionType, setCmapId, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
+import { NodePeekDTO } from '@/dtos/request/nodepeek'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -671,19 +671,18 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         publishEvent(createCustomEvent(setGraphBusyEvent, false));
     }
 
-    function handleNodePeek(event: MouseEvent) {
+    function handleNodePeek(event: MouseEvent): {nodePeekPayload: NodePeekDTO, selectedNode: INode} {
         event.preventDefault();
+        publishEvent(createCustomEvent(setGraphBusyEvent, true));
         const { selectedNode } = getEphemeralGraphState();
-        publishEvent(createCustomEvent<{nodePeekPayload: NodePeekDTO, selectedNode: any}>(nodePeekEvent, {
+        return {
             nodePeekPayload: {
                 topic: selectedNode.name,
                 field: cmapMetadata.field,
                 path: getShortestPathToNode(selectedNode)?.map((n: any) => n.name) ?? [],
             },
             selectedNode: selectedNode
-        }));
-
-        publishEvent(createCustomEvent(setGraphBusyEvent, false));
+        }
     }
 
     // Debugging functions

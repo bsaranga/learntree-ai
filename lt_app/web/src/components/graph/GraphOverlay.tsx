@@ -3,8 +3,8 @@
 import { Check, ChevronsUpDown, CircleHelp, Eye, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
-import { ISubscriber, subscribe } from "@/events/PubSub"
-import { globalBlurEvent, nodePeekEvent, setGraphBusyEvent } from "@/events/customEvents"
+import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
+import { globalBlurEvent, setGraphBusyEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Button } from "../ui/button"
@@ -102,6 +102,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             reader.closed.then(async () => {
                 // publish back the updated node
                 console.log("READER CLOSED!");
+                publishEvent(createCustomEvent(setGraphBusyEvent, false));
             });
 
             await directStreamParser(reader, (payload) => {
@@ -127,20 +128,6 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 console.log('caught global blur');
                 setValue("");
                 setPeekerState(state => ({...state, show: false}));
-            })
-        );
-
-        allSubscribers.push(
-            subscribe(nodePeekEvent, (event) => {
-                const { nodePeekPayload, selectedNode } = event.detail;
-                setPeekerState((state) => ({ ...state, show: true, data: nodePeekPayload, selectedNode: selectedNode }));
-                
-                nodePeek(nodePeekPayload)
-                    .then(() => {
-                        setPeekerState((state) => ({ ...state, complete: true }));
-                    }).catch((error) => {
-                        console.error('Error during node peek:', error);
-                    })
             })
         );
         
@@ -179,8 +166,14 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
     function callNodePeek(event: MouseEvent) {
         setNodeContextVisible(false);
         setNodePeekSnippet("");
-        handleNodePeek(event);
-        setBusy(true);
+        const { nodePeekPayload, selectedNode } = handleNodePeek(event);
+        setPeekerState((state) => ({ ...state, show: true, data: nodePeekPayload, selectedNode: selectedNode }));  
+        nodePeek(nodePeekPayload)
+            .then(() => {
+                setPeekerState((state) => ({ ...state, complete: true }));
+            }).catch((error) => {
+                console.error('Error during node peek:', error);
+            });
     }
 
     function callEdgePeek(event: MouseEvent) {

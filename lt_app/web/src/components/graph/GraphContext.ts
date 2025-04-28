@@ -1,3 +1,4 @@
+import { NodePeekDTO } from "@/dtos/request/nodepeek";
 import { IEdge, INode } from "@/interfaces/graph";
 import { createContext, MouseEvent } from "react";
 
@@ -14,8 +15,8 @@ interface IGraphContext {
     zoomToFit: (node1: any, node2: any) => void,
     handleNodeExpand: (event: MouseEvent) => Promise<void>,
     handleNodeExplain: (event: MouseEvent) => void,
-    handleNodePeek: (event: MouseEvent) => void,
-    handleEdgePeek: (event: MouseEvent) => void,
+    handleNodePeek: (event: MouseEvent) => { nodePeekPayload: NodePeekDTO, selectedNode: INode },
+    handleEdgePeek: (event: MouseEvent) => any,
     getShortestPathToNode: (node: any) => void,
 }
 
@@ -32,7 +33,7 @@ export const GraphContext = createContext<IGraphContext>({
     zoomToFit: () => {},
     handleNodeExpand: async () => {},
     handleNodeExplain: () => {},
-    handleNodePeek: () => {},
+    handleNodePeek: () => ({nodePeekPayload: {} as NodePeekDTO, selectedNode: {} as INode}),
     handleEdgePeek: () => {},
     getShortestPathToNode: () => {}
 });
