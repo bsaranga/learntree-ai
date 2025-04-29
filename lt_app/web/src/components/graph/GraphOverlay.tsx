@@ -145,6 +145,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
 
     function callNodeExpand(event: MouseEvent) {
         setNodeContextVisible(false);
+        setPeekerState((state => ({...state, show: false, data: {}, selectedNode: null})));
         handleNodeExpand(event);
         setBusy(true);
     }
@@ -249,7 +250,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             <AnimatePresence>
                 {
                     nodeContextVisible && selectedType == 'node' &&
-                    <div ref={contextMenuRef} className='w-fit h-fit relative flex flex-col gap-1'>
+                    <div ref={contextMenuRef} className='w-fit h-fit absolute flex flex-col gap-1'>
                         {
                             !expanded && 
                             <motion.div 
@@ -290,7 +291,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 }
                 {
                     nodeContextVisible && selectedType == 'edge' &&
-                    <div ref={contextMenuRef} className='w-fit h-fit relative flex flex-col gap-1'>
+                    <div ref={contextMenuRef} className='w-fit h-fit absolute flex flex-col gap-1'>
                         {
                             !edgePeeked &&
                             <motion.div 

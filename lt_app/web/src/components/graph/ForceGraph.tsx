@@ -119,7 +119,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             
             if (peekerRef.current) {
                 const clientRect = peekerRef.current.getBoundingClientRect();
-                peekerRef.current.style.translate = `${Number(selectedNodeCoords.x) - (clientRect.width/2)}px ${Number(selectedNodeCoords.y) + 20}px`;
+                peekerRef.current.style.translate = `${Number(selectedNodeCoords.x) - (clientRect.width/2)}px ${Number(selectedNodeCoords.y) + 40}px`;
             }
         }
     }
@@ -345,8 +345,8 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                     maxZoom={2.5}
                     onNodeClick={(node: any) => {
                         resetSelections();
-                        setActiveSelectionType('node');
                         setSelectedNode(node);
+                        setActiveSelectionType('node');
                         const options: ShowHideOptions = {
                             expanded: (node.data?.expanded || node.data?.is_root) ?? false,
                             explained: false,
