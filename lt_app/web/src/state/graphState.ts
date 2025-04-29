@@ -17,7 +17,7 @@ interface GraphState {
     shortestPathToNode: any;
     labelSwitch: boolean;
     graphLoaded: boolean;
-    nodePeekSnippet: string;
+    peekSnippet: string;
 }
 
 function initializeEphemeralGraphState() {
@@ -37,7 +37,7 @@ function initializeEphemeralGraphState() {
             shortestPathToNode: null,
             labelSwitch: false,
             graphLoaded: false,
-            nodePeekSnippet: ""
+            peekSnippet: ""
         } as GraphState;
 
         console.log('Graph state container initialized');
@@ -149,9 +149,9 @@ function setGraphLoaded(graphLoaded: boolean) {
     graphState.graphLoaded = graphLoaded;
 }
 
-function __setNodePeekSnippet(nodePeekSnippet: string) {
+function __setPeekSnippet(nodePeekSnippet: string) {
     const graphState = getEphemeralGraphState();
-    graphState.nodePeekSnippet = nodePeekSnippet;
+    graphState.peekSnippet = nodePeekSnippet;
     return nodePeekSnippet;
 }
 
@@ -177,5 +177,5 @@ export {
     setShortestPathToNode,
     setLabelSwitch,
     setGraphLoaded,
-    __setNodePeekSnippet
+    __setPeekSnippet
 }

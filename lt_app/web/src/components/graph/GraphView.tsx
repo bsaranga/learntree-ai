@@ -25,6 +25,7 @@ import { GraphContext } from './GraphContext'
 import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveSelectionType, setCmapId, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
+import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -55,7 +56,7 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
-    function getShortestPathToNode(node: any) {
+    function getShortestPathToNode(node: any): {id: string, name: string}[] | null {
         const rootNode = nodes.filter(n => n.data.is_root)[0];
         const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
 
@@ -654,21 +655,26 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         publishEvent(createCustomEvent(setActiveTopicEvent, topic));
     }
 
-    function handleEdgePeek(event: MouseEvent) {
+    function handleEdgePeek(event: MouseEvent): {edgePeekPayload: EdgePeekDTO, edgePeekTitle: string, selectedLink: IEdge} {
         event.preventDefault();
+        publishEvent(createCustomEvent(setGraphBusyEvent, true));
         const { selectedLink } = getEphemeralGraphState();
         const sourceNode = selectedLink.source;
         const targetNode = selectedLink.target;
-        const payload = {
-            topic: `${sourceNode.name} -> ${targetNode.name}`,
+        const edgePeekPayload: EdgePeekDTO = {
             field: cmapMetadata.field,
             node_1: sourceNode.name,
             node_2: targetNode.name,
-            node_1_path: getShortestPathToNode(sourceNode)?.map((n: any) => n.name),
-            node_2_path: getShortestPathToNode(targetNode)?.map((n: any) => n.name),
+            node_1_path: getShortestPathToNode(sourceNode)?.map((n: any) => n.name) as string[],
+            node_2_path: getShortestPathToNode(targetNode)?.map((n: any) => n.name) as string[],
         }
 
-        publishEvent(createCustomEvent(setGraphBusyEvent, false));
+        const edgePeekTitle = `${sourceNode.name} -> ${targetNode.name}`;
+        return {
+            edgePeekPayload: edgePeekPayload,
+            edgePeekTitle: edgePeekTitle,
+            selectedLink: selectedLink
+        }
     }
 
     function handleNodePeek(event: MouseEvent): {nodePeekPayload: NodePeekDTO, selectedNode: INode} {
@@ -713,7 +719,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 handleNodePeek: handleNodePeek,
                 handleEdgePeek: handleEdgePeek,
                 getShortestPathToNode: getShortestPathToNode,
-                updateNodes: updateNodes
+                updateNodes: updateNodes,
+                updateEdges: updateEdges,
             }}>
                 <GraphTitle />
                 <GraphOverlay

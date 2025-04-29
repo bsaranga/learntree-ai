@@ -7,12 +7,13 @@ import logging
 from typing import Annotated, AsyncGenerator, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from application.dtos.request.edgepeek import EdgePeekDTO
 from application.dtos.request.expandnode import ExpandNodeDTO
 from application.dtos.request.nodepeek import NodePeekDTO
 from application.dtos.request.subgraph import Edge, Node, SubGraphDTO
 from application.repositories.graph_repository import GraphRepository
 from application.repositories.audit_log_repository import AuditLogRepository
-from baml_client.types import NodePeekRequestPayload
+from baml_client.types import EdgePeekRequestPayload, NodePeekRequestPayload
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
 
@@ -27,7 +28,7 @@ graph_router = APIRouter()
 @graph_router.get("/graph/{cmap_id}", tags=["Graph Data"])
 async def get_graph_data_by_id(
     cmap_id: str,
-    graph_repo: GraphRepository = Depends(GraphRepository)) -> SubGraphDTO:
+    graph_repo: GraphRepository = Depends(GraphRepository)):
     """
     Gets graph data by cmap ID.
     """
@@ -104,6 +105,49 @@ async def peek_node(payload: NodePeekDTO,
             stream = b.stream.NodePeek(NodePeekRequestPayload(topic=payload.topic, field=payload.field, path=payload.path), baml_options={
                 "collector": collector,
             })
+            
+            cache = ""
+            for chunk in stream:
+                if chunk is not None and chunk != cache:
+                    yield f"{chunk}\n"
+                    cache = chunk
+            
+            if collector is not None:
+                input_tokens = collector.usage.input_tokens
+                output_tokens = collector.usage.output_tokens
+                if input_tokens is None or output_tokens is None:
+                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
+                else:
+                    auditlog = AuditLog(input_tokens, "/graph/node/peek", model, output_tokens, "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+        
+        return StreamingResponse(stream_resp(payload))
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.post("/graph/edge/peek", tags=["Edge Peek"])
+async def peek_edge(
+    payload: EdgePeekDTO,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    
+    user_id = request.state.user["id"]
+    model = headers.GenAIModel
+    
+    try:
+        async def stream_resp(payload: EdgePeekDTO) -> AsyncGenerator[str, None]:
+            stream = b.stream.EdgePeek(
+                EdgePeekRequestPayload(
+                    field=payload.field, 
+                    node_1=payload.node_1, 
+                    node_1_path=payload.node_1_path, 
+                    node_2=payload.node_2, 
+                    node_2_path=payload.node_2_path),
+                baml_options={
+                    "collector": collector,
+                }
+            )
             
             cache = ""
             for chunk in stream:

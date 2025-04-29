@@ -15,7 +15,9 @@ import GenAIModel from "@/enums/genAIModels"
 import directStreamParser from "@/parsers/directParser"
 import { NodePeekDTO } from "@/dtos/request/nodepeek"
 import { GraphContext } from "./GraphContext"
-import { __setNodePeekSnippet, addToNodesToBeUpdatedCache, getEphemeralGraphState, setNodesToBeUpdatedCache } from "@/state/graphState"
+import { __setPeekSnippet, addToNodesToBeUpdatedCache, getEphemeralGraphState, setNodesToBeUpdatedCache } from "@/state/graphState"
+import { EdgePeekDTO } from "@/dtos/request/edgepeek"
+import { error } from "console"
 
 interface GraphOverlayProps {
     contextMenuRef: React.RefObject<HTMLDivElement>,
@@ -25,6 +27,7 @@ interface GraphOverlayProps {
 interface PeekerState {
     show: boolean
     selectedNode?: any
+    selectedLink?: any
     data?: any
 }
 
@@ -70,7 +73,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
     const [nodeList] = useState<NodeSearchItem[]>(nodes.map((node) => ({id: node.id, name: node.name})));
     const [filterList, setFilterList] = useState<NodeSearchItem[]>(nodeList);
 
-    const [nodePeekSnippet, setNodePeekSnippet] = useState<string>("");
+    const [peekSnippet, setPeekSnippet] = useState<string>("");
     const [peekerState, setPeekerState] = useState<PeekerState>({show: false});
 
     useImperativeHandle(ref, () => {
@@ -83,7 +86,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 setEdgePeeked(options.edgePeeked || false);
                 setNodePeeked(options.nodePeeked || false);
                 if (options.nodePeeked) {
-                    setNodePeekSnippet(options.peekerSnippet || "");
+                    setPeekSnippet(options.peekerSnippet || "");
                     setPeekerState((state) => ({ ...state, show: true, data: { topic: options.peekerLabel } }));
                 }
             },
@@ -113,7 +116,34 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             });
 
             await directStreamParser(reader, (payload) => {
-                setNodePeekSnippet(__setNodePeekSnippet(payload));
+                setPeekSnippet(__setPeekSnippet(payload));
+            });
+        } else {
+            throw new Error("No stream reader");
+        }
+    }
+
+    async function edgePeek(payload: EdgePeekDTO) {
+        const response = await neoFetchClient('/graph/edge/peek', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: {
+                'Content-Type': 'application/json',
+                'GenAIModel': GenAIModel.GPT4o
+            },
+        });
+
+        const reader = response.body?.getReader();
+
+        if (reader) {
+            reader.closed.then(async () => {
+                // publish back the updated node
+                console.log("READER CLOSED!");
+                publishEvent(createCustomEvent(setGraphBusyEvent, false));
+            });
+
+            await directStreamParser(reader, (payload) => {
+                setPeekSnippet(__setPeekSnippet(payload));
             });
         } else {
             throw new Error("No stream reader");
@@ -158,14 +188,14 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
 
     function callNodePeek(event: MouseEvent) {
         setNodeContextVisible(false);
-        setNodePeekSnippet(__setNodePeekSnippet(""));
+        setPeekSnippet(__setPeekSnippet(""));
         const { nodePeekPayload, selectedNode } = handleNodePeek(event);
         setPeekerState((state) => ({ ...state, show: true, data: nodePeekPayload, selectedNode: selectedNode }));  
         nodePeek(nodePeekPayload)
             .then(() => {
                 if (Object.hasOwn(selectedNode, "data")) {
                     selectedNode.data["peeked"] = true;
-                    selectedNode.data["peekedSnippet"] = getEphemeralGraphState().nodePeekSnippet;
+                    selectedNode.data["peekedSnippet"] = getEphemeralGraphState().peekSnippet;
                     addToNodesToBeUpdatedCache(selectedNode);
                     updateNodes();
                 }
@@ -176,8 +206,15 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
 
     function callEdgePeek(event: MouseEvent) {
         setNodeContextVisible(false);
-        handleEdgePeek(event);
-        setBusy(true);
+        setPeekSnippet(__setPeekSnippet(""));
+        const { edgePeekTitle, edgePeekPayload, selectedLink } = handleEdgePeek(event);
+        setPeekerState((state) => ({ ...state, show: true, data: {...edgePeekPayload, topic: edgePeekTitle}, selectedLink: selectedLink }));
+        edgePeek(edgePeekPayload)
+            .then(() => {
+                // update edges
+            }).catch((error) => {
+                console.error('Error during edge peek:', error);
+            });
     }
 
     const [open, setOpen] = useState(false);
@@ -317,10 +354,10 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 peekerState.show &&
                 <div ref={peekerRef} className="absolute w-[500px] bg-white px-4 py-4 rounded-md shadow-lg border border-slate-200 z-50">
                     {
-                        nodePeekSnippet != "" ?
+                        peekSnippet != "" ?
                         <>
                             <p className="text-sm font-semibold text-slate-800">{peekerState.data.topic}</p>
-                            <p className="mt-1 text-xs text-slate-800">{nodePeekSnippet}</p>
+                            <p className="mt-1 text-xs text-slate-800">{peekSnippet}</p>
                         </> : <div className="flex justify-center"><Spinner color="#FF6E6E" size={16} /></div>
                     } 
                 </div>
