@@ -713,6 +713,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 handleNodePeek: handleNodePeek,
                 handleEdgePeek: handleEdgePeek,
                 getShortestPathToNode: getShortestPathToNode,
+                updateNodes: updateNodes
             }}>
                 <GraphTitle />
                 <GraphOverlay

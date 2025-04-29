@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, ChevronsUpDown, CircleHelp, Eye, PlusIcon } from "lucide-react"
-import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
+import { forwardRef, MouseEvent, useCallback, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
 import { globalBlurEvent, setGraphBusyEvent } from "@/events/customEvents"
@@ -15,6 +15,7 @@ import GenAIModel from "@/enums/genAIModels"
 import directStreamParser from "@/parsers/directParser"
 import { NodePeekDTO } from "@/dtos/request/nodepeek"
 import { GraphContext } from "./GraphContext"
+import { __setNodePeekSnippet, addToNodesToBeUpdatedCache, getEphemeralGraphState, setNodesToBeUpdatedCache } from "@/state/graphState"
 
 interface GraphOverlayProps {
     contextMenuRef: React.RefObject<HTMLDivElement>,
@@ -33,6 +34,8 @@ export interface ShowHideOptions {
     type: "node" | "edge"
     edgePeeked?: boolean
     nodePeeked?: boolean
+    peekerLabel?: string
+    peekerSnippet?: string
 }
 
 export interface NodeSearchItem {
@@ -50,7 +53,8 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
         handleNodeExpand, 
         handleNodeExplain, 
         handleNodePeek, 
-        handleEdgePeek 
+        handleEdgePeek,
+        updateNodes
     } = useContext(GraphContext);
 
     const [busy, setBusy] = useState(false);
@@ -78,6 +82,10 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 setExplained(options.explained);
                 setEdgePeeked(options.edgePeeked || false);
                 setNodePeeked(options.nodePeeked || false);
+                if (options.nodePeeked) {
+                    setNodePeekSnippet(options.peekerSnippet || "");
+                    setPeekerState((state) => ({ ...state, show: true, data: { topic: options.peekerLabel } }));
+                }
             },
             hide() {
                 setNodeContextVisible(false);
@@ -105,7 +113,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             });
 
             await directStreamParser(reader, (payload) => {
-                setNodePeekSnippet(payload);
+                setNodePeekSnippet(__setNodePeekSnippet(payload));
             });
         } else {
             throw new Error("No stream reader");
@@ -126,7 +134,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             subscribe(globalBlurEvent, () => {
                 console.log('caught global blur');
                 setValue("");
-                setPeekerState(state => ({...state, show: false}));
+                setPeekerState(state => ({...state, show: false, data: {}, selectedNode: null}));
             })
         );
         
@@ -149,16 +157,16 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
 
     function callNodePeek(event: MouseEvent) {
         setNodeContextVisible(false);
-        setNodePeekSnippet("");
+        setNodePeekSnippet(__setNodePeekSnippet(""));
         const { nodePeekPayload, selectedNode } = handleNodePeek(event);
         setPeekerState((state) => ({ ...state, show: true, data: nodePeekPayload, selectedNode: selectedNode }));  
         nodePeek(nodePeekPayload)
             .then(() => {
-                // DONE
                 if (Object.hasOwn(selectedNode, "data")) {
                     selectedNode.data["peeked"] = true;
-                    selectedNode.data["peekedSnippet"] = nodePeekSnippet;
-                    console.log(selectedNode.data);
+                    selectedNode.data["peekedSnippet"] = getEphemeralGraphState().nodePeekSnippet;
+                    addToNodesToBeUpdatedCache(selectedNode);
+                    updateNodes();
                 }
             }).catch((error) => {
                 console.error('Error during node peek:', error);

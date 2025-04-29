@@ -18,6 +18,7 @@ interface IGraphContext {
     handleNodePeek: (event: MouseEvent) => { nodePeekPayload: NodePeekDTO, selectedNode: INode },
     handleEdgePeek: (event: MouseEvent) => any,
     getShortestPathToNode: (node: any) => void,
+    updateNodes: () => Promise<void>,
 }
 
 export const GraphContext = createContext<IGraphContext>({
@@ -35,5 +36,6 @@ export const GraphContext = createContext<IGraphContext>({
     handleNodeExplain: () => {},
     handleNodePeek: () => ({nodePeekPayload: {} as NodePeekDTO, selectedNode: {} as INode}),
     handleEdgePeek: () => {},
-    getShortestPathToNode: () => {}
+    getShortestPathToNode: () => {},
+    updateNodes: async () => {}
 });

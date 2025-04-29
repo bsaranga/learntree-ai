@@ -352,6 +352,8 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                             explained: false,
                             type: 'node',
                             nodePeeked: Object.hasOwn(node.data, 'peeked') && node.data.peeked,
+                            peekerLabel: node.name,
+                            peekerSnippet: Object.hasOwn(node.data, 'peekedSnippet') && node.data.peekedSnippet,
                         }
 
                         graphOverlayRef.current.show(options);
