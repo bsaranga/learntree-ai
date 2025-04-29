@@ -95,10 +95,9 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     function renderNodeHoverActions() {
 
         const { selectedNode, selectedLink, activeSelectionType } = getEphemeralGraphState();
-        
+        let screenCoords: {x: number, y: number} | null = null;
+
         if (forceGraphRef.current && (selectedNode || selectedLink)) {
-            
-            let screenCoords = null;
 
             if (activeSelectionType == 'node') {
                 screenCoords = forceGraphRef.current.graph2ScreenCoords(selectedNode.x, selectedNode.y);
@@ -120,6 +119,13 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             if (peekerRef.current) {
                 const clientRect = peekerRef.current.getBoundingClientRect();
                 peekerRef.current.style.translate = `${Number(selectedNodeCoords.x) - (clientRect.width/2)}px ${Number(selectedNodeCoords.y) + 40}px`;
+            }
+        }
+
+        if (forceGraphRef.current && selectedLink) {
+            if (peekerRef.current) {
+                const clientRect = peekerRef.current.getBoundingClientRect();
+                peekerRef.current.style.translate = `${Number(screenCoords?.x) - (clientRect.width/2)}px ${Number(screenCoords?.y)}px`;
             }
         }
     }
@@ -379,6 +385,8 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                             explained: false,
                             type: 'edge',
                             edgePeeked: Object.hasOwn(link.data, 'peeked') && link.data.peeked,
+                            peekerLabel: `${link.source.name} -> ${link.target.name}`,
+                            peekerSnippet: Object.hasOwn(link.data, 'peekedSnippet') && link.data.peekedSnippet,
                         }
                         graphOverlayRef.current.show(options);
                     }}

@@ -15,7 +15,7 @@ import GenAIModel from "@/enums/genAIModels"
 import directStreamParser from "@/parsers/directParser"
 import { NodePeekDTO } from "@/dtos/request/nodepeek"
 import { GraphContext } from "./GraphContext"
-import { __setPeekSnippet, addToNodesToBeUpdatedCache, getEphemeralGraphState, setNodesToBeUpdatedCache } from "@/state/graphState"
+import { __setPeekSnippet, addToEdgesToBeUpdatedCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setNodesToBeUpdatedCache } from "@/state/graphState"
 import { EdgePeekDTO } from "@/dtos/request/edgepeek"
 import { error } from "console"
 
@@ -57,7 +57,8 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
         handleNodeExplain, 
         handleNodePeek, 
         handleEdgePeek,
-        updateNodes
+        updateNodes,
+        updateEdges
     } = useContext(GraphContext);
 
     const [busy, setBusy] = useState(false);
@@ -85,7 +86,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 setExplained(options.explained);
                 setEdgePeeked(options.edgePeeked || false);
                 setNodePeeked(options.nodePeeked || false);
-                if (options.nodePeeked) {
+                if (options.nodePeeked || options.edgePeeked) {
                     setPeekSnippet(options.peekerSnippet || "");
                     setPeekerState((state) => ({ ...state, show: true, data: { topic: options.peekerLabel } }));
                 }
@@ -211,7 +212,12 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
         setPeekerState((state) => ({ ...state, show: true, data: {...edgePeekPayload, topic: edgePeekTitle}, selectedLink: selectedLink }));
         edgePeek(edgePeekPayload)
             .then(() => {
-                // update edges
+                if (Object.hasOwn(selectedLink, "data")) {
+                    selectedLink.data["peeked"] = true;
+                    selectedLink.data["peekedSnippet"] = getEphemeralGraphState().peekSnippet;
+                    addToEdgesToBeUpdatedCache(selectedLink);
+                    updateEdges();
+                }
             }).catch((error) => {
                 console.error('Error during edge peek:', error);
             });
