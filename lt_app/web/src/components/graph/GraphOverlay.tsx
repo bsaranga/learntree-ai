@@ -17,7 +17,6 @@ import { NodePeekDTO } from "@/dtos/request/nodepeek"
 import { GraphContext } from "./GraphContext"
 import { __setPeekSnippet, addToEdgesToBeUpdatedCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setNodesToBeUpdatedCache } from "@/state/graphState"
 import { EdgePeekDTO } from "@/dtos/request/edgepeek"
-import { error } from "console"
 
 interface GraphOverlayProps {
     contextMenuRef: React.RefObject<HTMLDivElement>,
