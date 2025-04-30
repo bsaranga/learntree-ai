@@ -15,6 +15,7 @@ export type DocumentDTO = {
    * The unique identifier for the document
    */
   document_id: string;
+  node_id: string;
   document_type: "user_chat" | "direct_response" | "explanation";
   citations?: {
     source: string;
