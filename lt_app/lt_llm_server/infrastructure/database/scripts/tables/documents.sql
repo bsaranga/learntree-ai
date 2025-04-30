@@ -1,9 +1,8 @@
 CREATE TABLE IF NOT EXISTS documents (
     id INT GENERATED ALWAYS AS IDENTITY,
     document_id VARCHAR(128) NOT NULL UNIQUE,
-    citations JSONB NOT NULL,
-    info_box JSONB NOT NULL,
-    explanation JSONB NOT NULL,
+    document_data JSONB NOT NULL,
+    doc_type document_type NOT NULL,
     fk_cmap_id VARCHAR(25) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
