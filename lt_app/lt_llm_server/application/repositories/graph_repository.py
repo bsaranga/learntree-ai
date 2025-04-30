@@ -163,7 +163,7 @@ class GraphRepository():
                 async with conn.cursor() as cur:
                     if document.document_type == "explanation":
                         await cur.execute(
-                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, created_at) values (%s, %s, %s, %s, %s)""",
+                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, fk_node_id, created_at) values (%s, %s, %s, %s, %s, %s)""",
                             (
                                 document.document_id,
                                 Jsonb({
@@ -173,12 +173,13 @@ class GraphRepository():
                                 }),
                                 document.document_type,
                                 cmap_id,
+                                document.node_id,
                                 document.timestamp
                             )
                         )
                     elif document.document_type == "user_chat" or document.document_type == "direct_response":
                         await cur.execute(
-                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, created_at) values (%s, %s, %s, %s, %s)""",
+                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, fk_node_id, created_at) values (%s, %s, %s, %s, %s, %s)""",
                             (
                                 document.document_id,
                                 Jsonb({
@@ -186,6 +187,7 @@ class GraphRepository():
                                 }),
                                 document.document_type,
                                 cmap_id,
+                                document.node_id,
                                 document.timestamp
                             )
                         )

@@ -194,10 +194,11 @@ async def update_edge(
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @graph_router.post("/graph/{cmap_id}/document", tags=["Document"])
-async def create_document(cmap_id: str, payload: DocumentDTO, graph_repo: GraphRepository = Depends(GraphRepository)):
+async def create_document(cmap_id: str, payload: List[DocumentDTO], graph_repo: GraphRepository = Depends(GraphRepository)):
     """Create a document for a Concept Map."""
     try:
-        await graph_repo.create_document(cmap_id, payload)
+        for document in payload:
+            await graph_repo.create_document(cmap_id, document)
         return JSONResponse({"message": "Document created successfully."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

@@ -10,7 +10,8 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/even
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
-import { cacheDocFragment, evictDocCache, getEphemeralChatState } from "@/state/chatState";
+import { cacheDocFragment, clearDocuments, evictDocCache, getEphemeralChatState } from "@/state/chatState";
+import { getEphemeralGraphState } from "@/state/graphState";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -119,6 +120,19 @@ export default function InfoPanel() {
     const infoBoxRef = useRef<HTMLDivElement>(null);
     const [initialized, setInitialized] = useState(false);
 
+    async function saveDocuments() {
+        const documents = getEphemeralChatState().documents;
+        const response = await neoFetchClient(`/graph/${getEphemeralGraphState().cmapId}/document`, {
+            body: JSON.stringify(documents),
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        const fin = await response.json();
+        console.log(fin);
+    }
+
     useLayoutEffect(() => {
         if (initialized) return;
         const initialMaxHeight = infoBoxRef.current?.clientHeight;
@@ -134,7 +148,6 @@ export default function InfoPanel() {
         function explanationReducer(payload: any, type: explanationType) {
             if (type === 'citation_map') {
                 setCitationMap({"citation_map": payload.citation_map});
-                cacheDocFragment('doc_type', "explanation");
                 cacheDocFragment('citation_map', payload.citation_map);
             }
 
@@ -175,6 +188,8 @@ export default function InfoPanel() {
     
                 if (reader) {
                     setStatusMessage(messages[2]);
+                    cacheDocFragment('doc_type', "explanation");
+                    cacheDocFragment('node_id', getEphemeralGraphState().selectedNode.id);
                     const { done } = await explanationParser(reader, explanationReducer);
                     if (done) {
                         reader.releaseLock();
@@ -210,7 +225,15 @@ export default function InfoPanel() {
             streamExplanation({ main_topic, topic, field, concept_hierarchy}, cancellationTokens.current).then((done) => {
                 if (done) {
                     evictDocCache();
-                    console.log(getEphemeralChatState().documents);
+                    
+                    // persist documents
+                    saveDocuments().then(() => {
+                        clearDocuments();
+                        console.log('Documents saved');
+                    }).catch((error) => {
+                        console.error('Error saving documents:', error);
+                    });
+
                     setStatusMessage(messages[0]);
                     publishEvent(createCustomEvent(setGraphBusyEvent, false));
                 }

@@ -46,6 +46,7 @@ function evictDocCache() {
     if (chatState.cachedDocFragment?.doc_type == 'explanation') {
         const document: DocumentDTO = {
             document_id: nanoId(),
+            node_id: chatState.cachedDocFragment.node_id,
             document_type: chatState.cachedDocFragment.doc_type,
             citations: chatState.cachedDocFragment.citation_map,
             info_box: chatState.cachedDocFragment.infobox,
@@ -57,6 +58,7 @@ function evictDocCache() {
     } else if (chatState.cachedDocFragment?.doc_type == 'user_chat' || chatState.cachedDocFragment?.doc_type == 'direct_response') {
         const document: DocumentDTO = {
             document_id: nanoId(),
+            node_id: chatState.cachedDocFragment.node_id,
             document_type: chatState.cachedDocFragment.doc_type,
             data: chatState.cachedDocFragment.data,
             timestamp: new Date().toISOString(),
