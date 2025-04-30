@@ -4,6 +4,18 @@
     "description": "Represents a document DTO",
     "type": "object",
     "properties": {
+        "document_id": {
+            "type": "string",
+            "description": "The unique identifier for the document"
+        },
+        "document_type": {
+            "type": "string",
+            "enum": [
+                "user_chat",
+                "direct_response",
+                "explanation"
+            ]
+        },
         "citations": {
             "type": "array",
             "items": {
@@ -49,10 +61,49 @@
                 "required": ["citation_id", "passage"],
                 "additionalProperties": false
             }
+        },
+        "data": {
+            "type": "string"
         }
     },
-    "required": [
-        "citations", "explanation"
+    "required": ["document_id", "document_type"],
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "document_type": {
+                        "const": "explanation"
+                    }
+                }
+            },
+            "then": {
+                "required": ["citations", "explanation"]
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "document_type": {
+                        "const": "user_chat"
+                    }
+                }
+            },
+            "then": {
+                "required": ["data"]
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "document_type": {
+                        "const": "direct_response"
+                    }
+                }
+            },
+            "then": {
+                "required": ["data"]
+            }
+        }
     ],
     "additionalProperties": false
 }

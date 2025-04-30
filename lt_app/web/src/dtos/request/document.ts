@@ -8,8 +8,15 @@
 /**
  * Represents a document DTO
  */
-export interface DocumentDTO {
-  citations: {
+export type DocumentDTO = {
+  [k: string]: unknown;
+} & {
+  /**
+   * The unique identifier for the document
+   */
+  document_id: string;
+  document_type: "user_chat" | "direct_response" | "explanation";
+  citations?: {
     source: string;
     favicon?: string;
     url: string;
@@ -17,8 +24,9 @@ export interface DocumentDTO {
   info_box?: {
     [k: string]: unknown;
   }[];
-  explanation: {
+  explanation?: {
     citation_id: number[];
     passage: string;
   }[];
-}
+  data?: string;
+};
