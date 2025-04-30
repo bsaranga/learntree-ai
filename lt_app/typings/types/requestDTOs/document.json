@@ -64,6 +64,11 @@
         },
         "data": {
             "type": "string"
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the document was created or last modified"
         }
     },
     "required": ["document_id", "document_type"],

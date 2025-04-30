@@ -29,4 +29,8 @@ export type DocumentDTO = {
     passage: string;
   }[];
   data?: string;
+  /**
+   * The timestamp when the document was created or last modified
+   */
+  timestamp?: string;
 };

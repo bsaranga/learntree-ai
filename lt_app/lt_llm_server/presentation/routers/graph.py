@@ -7,6 +7,7 @@ import logging
 from typing import Annotated, AsyncGenerator, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from application.dtos.request.document import DocumentDTO
 from application.dtos.request.edgepeek import EdgePeekDTO
 from application.dtos.request.expandnode import ExpandNodeDTO
 from application.dtos.request.nodepeek import NodePeekDTO
@@ -189,5 +190,14 @@ async def update_edge(
     try:
         await graph_repo.update_edges(payload, cmap_id)
         return JSONResponse({"message": "Edge(s) updated successfully."})
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.post("/graph/{cmap_id}/document", tags=["Document"])
+async def create_document(cmap_id: str, payload: DocumentDTO, graph_repo: GraphRepository = Depends(GraphRepository)):
+    """Create a document for a Concept Map."""
+    try:
+        await graph_repo.create_document(cmap_id, payload)
+        return JSONResponse({"message": "Document created successfully."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)

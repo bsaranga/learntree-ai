@@ -5,6 +5,7 @@ This module contains the implementation of the concept map metadata repository.
 import logging
 from psycopg import Error
 from psycopg.types.json import Jsonb
+from application.dtos.request.document import DocumentDTO
 from application.dtos.request.subgraph import Edge, GraphData, Node, SubGraphDTO
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
 
@@ -154,3 +155,42 @@ class GraphRepository():
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while updating edges") from e
+
+    async def create_document(self, cmap_id: str, document: DocumentDTO) -> None:
+        """Creates a document"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    if document.document_type == "explanation":
+                        await cur.execute(
+                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, created_at) values (%s, %s, %s, %s, %s)""",
+                            (
+                                document.document_id,
+                                Jsonb({
+                                    "citations": document.citations,
+                                    "info_box": document.info_box,
+                                    "explanation": document.explanation,
+                                }),
+                                document.document_type,
+                                cmap_id,
+                                document.timestamp
+                            )
+                        )
+                    elif document.document_type == "user_chat" or document.document_type == "direct_response":
+                        await cur.execute(
+                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, created_at) values (%s, %s, %s, %s, %s)""",
+                            (
+                                document.document_id,
+                                Jsonb({
+                                    "data": document.data
+                                }),
+                                document.document_type,
+                                cmap_id,
+                                document.timestamp
+                            )
+                        )
+                await conn.commit()
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while creating document") from e
