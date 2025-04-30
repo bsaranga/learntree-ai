@@ -54,10 +54,9 @@ async def generate_explanation(
                 "context": json.dumps(context, indent=2)
             }, version='v2'):
                 if event["event"] == "on_prompt_start":
-                    yield json.dumps({
-                        "citation_map": citation_map,
-                        "infobox": infobox,
-                    }) + "\n"
+                    yield json.dumps({"citation_map": citation_map}) + "\n"
+                    await asyncio.sleep(0.1)
+                    yield json.dumps({"infobox": infobox}) + "\n"
                 if event["event"] == "on_chain_stream":
                     yield json.dumps(event["data"]["chunk"]) + "\n"
                 if event["event"] == "on_chat_model_end":

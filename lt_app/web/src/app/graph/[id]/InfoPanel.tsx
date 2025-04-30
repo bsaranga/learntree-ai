@@ -134,6 +134,7 @@ export default function InfoPanel() {
         function explanationReducer(payload: any, type: explanationType) {
             if (type === 'citation_map') {
                 setCitationMap({"citation_map": payload.citation_map});
+                console.log(payload.citation_map);
             }
 
             if (type === 'infobox') {
@@ -143,6 +144,7 @@ export default function InfoPanel() {
     
             if (type === 'explanation') {
                 setConversations(payload.explanation);
+                console.log(payload.explanation);
             }
         }
 

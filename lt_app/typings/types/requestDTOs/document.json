@@ -1,0 +1,58 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "DocumentDTO",
+    "description": "Represents a document DTO",
+    "type": "object",
+    "properties": {
+        "citations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "source": {
+                        "type": "string"
+                    },
+                    "favicon": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                },
+                "required": ["source", "url"],
+                "additionalProperties": false
+            }
+        },
+        "info_box": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+            }
+        },
+        "explanation": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "citation_id": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "passage": {
+                        "type": "string"
+                    }
+                },
+                "required": ["citation_id", "passage"],
+                "additionalProperties": false
+            }
+        }
+    },
+    "required": [
+        "citations", "explanation"
+    ],
+    "additionalProperties": false
+}
