@@ -10,6 +10,7 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/even
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
+import { cacheDocFragment, evictDocCache, getEphemeralChatState } from "@/state/chatState";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -122,7 +123,6 @@ export default function InfoPanel() {
         if (initialized) return;
         const initialMaxHeight = infoBoxRef.current?.clientHeight;
         if (initialMaxHeight) {
-            console.log(initialMaxHeight);
             infoBoxRef.current.style.maxHeight = initialMaxHeight + 'px';
             setInitialized(true);
         }
@@ -134,17 +134,18 @@ export default function InfoPanel() {
         function explanationReducer(payload: any, type: explanationType) {
             if (type === 'citation_map') {
                 setCitationMap({"citation_map": payload.citation_map});
-                console.log(payload.citation_map);
+                cacheDocFragment('doc_type', "explanation");
+                cacheDocFragment('citation_map', payload.citation_map);
             }
 
             if (type === 'infobox') {
                 setInfobox(payload.infobox);
-                console.log(payload.infobox);
+                cacheDocFragment('infobox', payload.infobox);
             }
     
             if (type === 'explanation') {
                 setConversations(payload.explanation);
-                console.log(payload.explanation);
+                cacheDocFragment('explanation', payload.explanation);
             }
         }
 
@@ -208,6 +209,8 @@ export default function InfoPanel() {
 
             streamExplanation({ main_topic, topic, field, concept_hierarchy}, cancellationTokens.current).then((done) => {
                 if (done) {
+                    evictDocCache();
+                    console.log(getEphemeralChatState().documents);
                     setStatusMessage(messages[0]);
                     publishEvent(createCustomEvent(setGraphBusyEvent, false));
                 }
