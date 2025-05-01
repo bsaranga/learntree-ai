@@ -6,7 +6,7 @@ import { getEphemeralGraphState, setActiveSelectionType, setHoveredLink, setHove
 import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import { createCustomEvent, publishEvent } from '@/events/PubSub';
-import { globalBlurEvent } from '@/events/customEvents';
+import { fetchDocumentsEvent, globalBlurEvent, setActiveTopicEvent } from '@/events/customEvents';
 
 interface GraphProps {
     graphContainerRef: React.RefObject<HTMLDivElement>,
@@ -361,10 +361,13 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                             peekerLabel: node.name,
                             peekerSnippet: Object.hasOwn(node.data, 'peekedSnippet') && node.data.peekedSnippet,
                         }
-
                         graphOverlayRef.current.show(options);
                         zoomToNode(node);
                         setShortestPathToNode(getShortestPathToNode(node));
+                        if (node.data?.explained) {
+                            publishEvent(createCustomEvent(setActiveTopicEvent, node.name));
+                            publishEvent(createCustomEvent(fetchDocumentsEvent, null));
+                        }
                     }}
                     onNodeHover={(node: any) => {
                         setHoveredNode(node);

@@ -6,7 +6,7 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEvent } from "@/events/customEvents";
+import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEvent } from "@/events/customEvents";
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
@@ -133,6 +133,25 @@ export default function InfoPanel() {
         console.log(fin);
     }
 
+    async function readDocuments() {
+        const { cmapId, selectedNode } = getEphemeralGraphState();
+        const pathVariable = `${cmapId}_${selectedNode.id}`;
+        const response = await neoFetchClient(`/graph/${pathVariable}/document`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        const payload = await response.json();
+        const firstDocument = payload[0];
+        console.log(firstDocument);
+        if (firstDocument.document_type === 'explanation') {
+            setCitationMap({"citation_map": firstDocument.data.citations});
+            setInfobox(firstDocument.data.info_box);
+            setConversations(firstDocument.data.explanation);
+        }
+    }
+
     useLayoutEffect(() => {
         if (initialized) return;
         const initialMaxHeight = infoBoxRef.current?.clientHeight;
@@ -246,11 +265,23 @@ export default function InfoPanel() {
                 }
             });
         });
+
+        const fetchSub = subscribe(fetchDocumentsEvent, () => {
+            const { selectedNode } = getEphemeralGraphState();
+            if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
+                readDocuments().then(() => {
+                    console.log('Documents fetched');
+                }).catch((error) => {
+                    console.error('Error fetching documents:', error);
+                });
+            }
+        });
         
         return () => {
             console.log('InfoPanel unmounted');
             activeTopicSub.unsubscribe();
             explainSub.unsubscribe();
+            fetchSub.unsubscribe();
         }
     }, [messages]);
 

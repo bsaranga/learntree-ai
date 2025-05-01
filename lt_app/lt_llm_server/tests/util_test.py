@@ -71,8 +71,19 @@ class SerializationTests(unittest.TestCase):
         self.assertEqual(len(documents), 1)
         self.assertIsInstance(documents[0], DocumentDTO)
         
-    def test_citation_jsonb_serialization(self):
-        """JSON string to pydantic dict conversion"""
-        documents = [DocumentDTO(**doc) for doc in json.loads(json_string)]
-        first_doc = documents[0].model_dump()
-        print("done")
+class DateTimeConversionTests(unittest.TestCase):
+    """
+    Test all utilities here
+    """
+
+    def test_iso_datetime_string_to_python_date_time_conversion(self):
+        """Convert ISO time string to Python datetime object"""
+        time_str: str = "2021-09-01T14:30:00Z"
+        date_time_obj = datetime.strptime(time_str, "%Y-%m-%dT%H:%M:%SZ")
+        self.assertEqual(date_time_obj, datetime(2021, 9, 1, 14, 30))
+    
+    def test_python_date_time_to_iso_string_conversion(self):
+        """Convert Python datetime object to ISO time string"""
+        date_time_obj = datetime(2021, 9, 1, 14, 30)
+        iso_string = date_time_obj.strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.assertEqual(iso_string, "2021-09-01T14:30:00Z")

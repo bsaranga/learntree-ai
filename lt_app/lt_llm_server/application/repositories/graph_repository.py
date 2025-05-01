@@ -8,6 +8,7 @@ from psycopg.types.json import Jsonb
 from application.dtos.request.document import DocumentDTO
 from application.dtos.request.subgraph import Edge, GraphData, Node, SubGraphDTO
 from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvider
+from datetime import datetime
 
 class GraphRepository():
     """
@@ -161,41 +162,48 @@ class GraphRepository():
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
-                    if document.document_type.value == "explanation":
-                        
-                        document_dict = document.model_dump()
-                        
-                        await cur.execute(
-                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, fk_node_id, created_at) values (%s, %s, %s, %s, %s, %s)""",
-                            (
-                                document.document_id,
-                                Jsonb({
-                                    "citations": document_dict["citations"],
-                                    "info_box": document_dict["info_box"],
-                                    "explanation": document_dict["explanation"],
-                                }),
-                                document.document_type,
-                                cmap_id,
-                                document.node_id,
-                                document.timestamp
-                            )
+                    await cur.execute(
+                        """insert into documents (document_id, document_data, doc_type, fk_cmap_id, fk_node_id, time_stamp) values (%s, %s, %s, %s, %s, %s)""",
+                        (
+                            document.document_id,
+                            Jsonb(document.data),
+                            document.document_type,
+                            cmap_id,
+                            document.node_id,
+                            document.timestamp
                         )
-                    elif document.document_type == "user_chat" or document.document_type == "direct_response":
-                        await cur.execute(
-                            """insert into documents (document_id, document_data, doc_type, fk_cmap_id, fk_node_id, created_at) values (%s, %s, %s, %s, %s, %s)""",
-                            (
-                                document.document_id,
-                                Jsonb({
-                                    "data": document.data
-                                }),
-                                document.document_type,
-                                cmap_id,
-                                document.node_id,
-                                document.timestamp
-                            )
-                        )
+                    )
                 await conn.commit()
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
                 raise RuntimeError("An error occurred while creating document") from e
+            
+    async def get_documents(self, node_id: str) -> list[DocumentDTO]:
+        """Retreives documents"""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """select * from documents \
+                        where fk_node_id = %s \
+                        order by time_stamp""",
+                        (node_id,)
+                    )
+                    documents = await cur.fetchall()
+
+                    document_list = [
+                        DocumentDTO(
+                            document_id=document[1],
+                            data=document[2],
+                            document_type=document[3],
+                            node_id=document[4],
+                            timestamp=document[6]
+                        ) for document in documents
+                    ]
+
+                    return document_list
+            except Error as e:
+                await conn.rollback()
+                logging.error("An error occurred: %s", e)
+                raise RuntimeError("An error occurred while retreiving documents") from e

@@ -4,6 +4,8 @@ const graphStateKey = 'lt_emphemeral_graph_state';
 
 interface GraphState {
     cmapId: string;
+    cmapName: string;
+    cmapField: string;
     currentRoot: any;
     nodeCache: INode[];
     edgeCache: IEdge[];
@@ -24,6 +26,8 @@ function initializeEphemeralGraphState() {
     if (!Object.hasOwn(window, graphStateKey)) {
         (window as any)[graphStateKey] = {
             cmapId: "",
+            cmapName: "",
+            cmapField: "",
             currentRoot: {},
             nodeCache: [],
             edgeCache: [],
@@ -55,10 +59,12 @@ function getEphemeralGraphState(): GraphState {
     return (window as any)[graphStateKey];
 }
 
-function setCmapId(cmapId: string) {
+function setCmapMetadata(cmapId: string, cmapName: string, cmapField: string) {
     const graphState = getEphemeralGraphState();
     graphState.cmapId = cmapId;
-    return cmapId;
+    graphState.cmapName = cmapName;
+    graphState.cmapField = cmapField;
+    return { cmapId, cmapName, cmapField };
 }
 
 function setCurrentRoot(currentRoot: any) {
@@ -159,7 +165,7 @@ export {
     initializeEphemeralGraphState,
     removeEphemeralGraphState,
     getEphemeralGraphState,
-    setCmapId,
+    setCmapMetadata,
     setCurrentRoot,
     setNodeCache,
     addToNodeCache,

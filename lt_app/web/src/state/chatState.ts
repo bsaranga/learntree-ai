@@ -48,9 +48,11 @@ function evictDocCache() {
             document_id: nanoId(),
             node_id: chatState.cachedDocFragment.node_id,
             document_type: chatState.cachedDocFragment.doc_type,
-            citations: chatState.cachedDocFragment.citation_map,
-            info_box: chatState.cachedDocFragment.infobox,
-            explanation: chatState.cachedDocFragment.explanation,
+            data: {
+                citations: chatState.cachedDocFragment.citation_map,
+                info_box: chatState.cachedDocFragment.infobox,
+                explanation: chatState.cachedDocFragment.explanation,
+            },
             timestamp: new Date().toISOString(),
         }
         addDocument(document);

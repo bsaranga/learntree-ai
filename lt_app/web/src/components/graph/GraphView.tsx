@@ -22,7 +22,7 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEv
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
-import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveSelectionType, setCmapId, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
+import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveSelectionType, setCmapMetadata, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
@@ -103,7 +103,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         type: 'mixed'
     }));
 
-    setCmapId(cmapMetadata.id);
+    setCmapMetadata(cmapMetadata.id, cmapMetadata.name, cmapMetadata.field);
     const forceGraphRef = useRef<any>(null);
     const graphContainerRef = useRef<HTMLDivElement>(null);
     const graphOverlayRef = useRef<any>(null);
@@ -477,6 +477,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             }
                             
                             const currentNode: INode = createNewNode(payload);
+                            setSelectedNode(currentNode);
         
                             setNodes(nodes => {
                                 if (type == 'root_concept') {

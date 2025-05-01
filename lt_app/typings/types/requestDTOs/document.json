@@ -19,57 +19,8 @@
                 "explanation"
             ]
         },
-        "citations": {
-            "type": "object",
-            "patternProperties": {
-                "^[0-9]+$": {
-                    "type": "object",
-                    "properties": {
-                        "source": {
-                            "type": "string"
-                        },
-                        "url": {
-                            "type": "string"
-                        },
-                        "favicon": {
-                            "type": "string"
-                        }
-                    },
-                    "required": ["source", "url"],
-                    "additionalProperties": false
-                }
-            },
-            "additionalProperties": false
-        },
-        "info_box": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": true
-            }
-        },
-        "explanation": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "citation_id": {
-                        "type": "array",
-                        "items": {
-                            "type": "integer"
-                        }
-                    },
-                    "passage": {
-                        "type": "string"
-                    }
-                },
-                "required": ["citation_id", "passage"],
-                "additionalProperties": false
-            }
-        },
         "data": {
-            "type": "string"
+            "type": "object"
         },
         "timestamp": {
             "type": "string",

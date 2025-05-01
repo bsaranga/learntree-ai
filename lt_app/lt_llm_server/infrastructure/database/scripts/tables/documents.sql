@@ -5,8 +5,7 @@ CREATE TABLE IF NOT EXISTS documents (
     doc_type document_type NOT NULL,
     fk_cmap_id VARCHAR(25) NOT NULL,
     fk_node_id VARCHAR(128) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    time_stamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id, document_id),
     FOREIGN KEY (fk_cmap_id) REFERENCES concept_map_metadata(concept_map_id) ON DELETE CASCADE,
     FOREIGN KEY (fk_node_id) REFERENCES nodes(node_id) ON DELETE CASCADE

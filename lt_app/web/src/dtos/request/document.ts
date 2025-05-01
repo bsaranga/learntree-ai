@@ -17,25 +17,9 @@ export type DocumentDTO = {
   document_id: string;
   node_id: string;
   document_type: "user_chat" | "direct_response" | "explanation";
-  citations?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^[0-9]+$".
-     */
-    [k: string]: {
-      source: string;
-      url: string;
-      favicon?: string;
-    };
-  };
-  info_box?: {
+  data?: {
     [k: string]: unknown;
-  }[];
-  explanation?: {
-    citation_id: number[];
-    passage: string;
-  }[];
-  data?: string;
+  };
   /**
    * The timestamp when the document was created or last modified
    */

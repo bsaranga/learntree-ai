@@ -4,5 +4,14 @@ const nodeExplainEvent = 'nodeExplain';
 const zoomToNodeEvent = 'zoomToNode'
 const globalBlurEvent = 'globalBlur';
 const updateNodesEvent = 'updateNodes';
+const fetchDocumentsEvent = 'fetchDocuments';
 
-export { setActiveTopicEvent, setGraphBusyEvent, nodeExplainEvent, zoomToNodeEvent, globalBlurEvent, updateNodesEvent };
+export { 
+    setActiveTopicEvent,
+    setGraphBusyEvent,
+    nodeExplainEvent,
+    zoomToNodeEvent,
+    globalBlurEvent,
+    updateNodesEvent,
+    fetchDocumentsEvent
+};
