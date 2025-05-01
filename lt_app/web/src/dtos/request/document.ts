@@ -22,7 +22,7 @@ export type DocumentDTO = {
      * This interface was referenced by `undefined`'s JSON-Schema definition
      * via the `patternProperty` "^[0-9]+$".
      */
-    [k: number]: {
+    [k: string]: {
       source: string;
       url: string;
       favicon?: string;

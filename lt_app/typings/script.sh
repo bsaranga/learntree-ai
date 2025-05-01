@@ -9,6 +9,9 @@ RESPONSE_DTO_OUTDIR_TS="/home/bsaranga/repos/learntree-ai/lt_app/web/src/dtos/re
 REQUEST_DTO_OUTDIR_PY="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/application/dtos/request"
 RESPONSE_DTO_OUTDIR_PY="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/application/dtos/response"
 
+# Define a blacklist (skiplist) of filenames to skip
+BLACKLIST=("")
+
 # Create the output directory if it doesn't exist
 # Create the output directories if they don't exist
 for dir in "$REQUEST_DTO_OUTDIR_TS" "$REQUEST_DTO_OUTDIR_PY" "$RESPONSE_DTO_OUTDIR_TS" "$RESPONSE_DTO_OUTDIR_PY"; do
@@ -50,7 +53,10 @@ for file in "$REQUEST_DTO_DIR"/*.json; do
     # Extract the filename without the extension
     filename=$(basename -- "$file")
     filename="${filename%.*}"
-    
+    if [[ " ${BLACKLIST[@]} " =~ " ${filename} " ]]; then
+        echo "Skipping blacklisted file: $filename"
+        continue
+    fi
     # Run the datamodel-codegen command
     datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --output "$REQUEST_DTO_OUTDIR_PY/$filename.py"
 done
@@ -61,7 +67,10 @@ for file in "$RESPONSE_DTO_DIR"/*.json; do
     # Extract the filename without the extension
     filename=$(basename -- "$file")
     filename="${filename%.*}"
-    
+    if [[ " ${BLACKLIST[@]} " =~ " ${filename} " ]]; then
+        echo "Skipping blacklisted file: $filename"
+        continue
+    fi
     # Run the datamodel-codegen command
     datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --output "$RESPONSE_DTO_OUTDIR_PY/$filename.py"
 done
@@ -72,7 +81,10 @@ for file in "$REQUEST_DTO_DIR"/*.json; do
     # Extract the filename without the extension
     filename=$(basename -- "$file")
     filename="${filename%.*}"
-    
+    if [[ " ${BLACKLIST[@]} " =~ " ${filename} " ]]; then
+        echo "Skipping blacklisted file: $filename"
+        continue
+    fi
     # Run the datamodel-codegen command
     npx json2ts --input "$file" --output "$REQUEST_DTO_OUTDIR_TS/$filename.ts"
 done
@@ -83,7 +95,10 @@ for file in "$RESPONSE_DTO_DIR"/*.json; do
     # Extract the filename without the extension
     filename=$(basename -- "$file")
     filename="${filename%.*}"
-    
+    if [[ " ${BLACKLIST[@]} " =~ " ${filename} " ]]; then
+        echo "Skipping blacklisted file: $filename"
+        continue
+    fi
     # Run the datamodel-codegen command
     npx json2ts --input "$file" --output "$RESPONSE_DTO_OUTDIR_TS/$filename.ts"
 done
