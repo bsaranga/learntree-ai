@@ -18,10 +18,16 @@ export type DocumentDTO = {
   node_id: string;
   document_type: "user_chat" | "direct_response" | "explanation";
   citations?: {
-    source: string;
-    favicon?: string;
-    url: string;
-  }[];
+    /**
+     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * via the `patternProperty` "^[0-9]+$".
+     */
+    [k: number]: {
+      source: string;
+      url: string;
+      favicon?: string;
+    };
+  };
   info_box?: {
     [k: string]: unknown;
   }[];

@@ -20,23 +20,26 @@
             ]
         },
         "citations": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "source": {
-                        "type": "string"
+            "type": "object",
+            "patternProperties": {
+                "^[0-9]+$": {
+                    "type": "object",
+                    "properties": {
+                        "source": {
+                            "type": "string"
+                        },
+                        "url": {
+                            "type": "string"
+                        },
+                        "favicon": {
+                            "type": "string"
+                        }
                     },
-                    "favicon": {
-                        "type": "string"
-                    },
-                    "url": {
-                        "type": "string"
-                    }
-                },
-                "required": ["source", "url"],
-                "additionalProperties": false
-            }
+                    "required": ["source", "url"],
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
         },
         "info_box": {
             "type": "array",
