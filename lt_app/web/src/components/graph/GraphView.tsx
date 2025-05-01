@@ -18,7 +18,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
+import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -424,6 +424,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     graphContainerRef.current?.classList.add('pointer-events-none');
                 } else {
                     graphContainerRef.current?.classList.remove('pointer-events-none');
+                }
+            })
+        );
+
+        allSubscribers.push(
+            subscribe(updateNodesEvent, (event: CustomEvent<void>) => {
+                const { nodesToBeUpdatedCache } = getEphemeralGraphState();
+                if (nodesToBeUpdatedCache) {
+                    updateNodes();
                 }
             })
         );

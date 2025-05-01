@@ -161,15 +161,18 @@ class GraphRepository():
         async with self.pool_provider.get_connection() as conn:
             try:
                 async with conn.cursor() as cur:
-                    if document.document_type == "explanation":
+                    if document.document_type.value == "explanation":
+                        
+                        document_dict = document.model_dump()
+                        
                         await cur.execute(
                             """insert into documents (document_id, document_data, doc_type, fk_cmap_id, fk_node_id, created_at) values (%s, %s, %s, %s, %s, %s)""",
                             (
                                 document.document_id,
                                 Jsonb({
-                                    "citations": document.citations,
-                                    "info_box": document.info_box,
-                                    "explanation": document.explanation,
+                                    "citations": document_dict["citations"],
+                                    "info_box": document_dict["info_box"],
+                                    "explanation": document_dict["explanation"],
                                 }),
                                 document.document_type,
                                 cmap_id,

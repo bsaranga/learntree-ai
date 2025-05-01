@@ -355,7 +355,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                         setActiveSelectionType('node');
                         const options: ShowHideOptions = {
                             expanded: (node.data?.expanded || node.data?.is_root) ?? false,
-                            explained: false,
+                            explained: node.data?.explained || false,
                             type: 'node',
                             nodePeeked: Object.hasOwn(node.data, 'peeked') && node.data.peeked,
                             peekerLabel: node.name,

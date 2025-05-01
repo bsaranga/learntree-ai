@@ -8,7 +8,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, constr
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentType(Enum):
@@ -45,7 +45,7 @@ class DocumentDTO(BaseModel):
     document_id: str = Field(..., description='The unique identifier for the document')
     node_id: str
     document_type: DocumentType
-    citations: Optional[Dict[constr(pattern=r'^[0-9]+$'), Citations]] = None
+    citations: Optional[Dict[str, Citations]] = None
     info_box: Optional[List[Dict[str, Any]]] = None
     explanation: Optional[List[ExplanationItem]] = None
     data: Optional[str] = None

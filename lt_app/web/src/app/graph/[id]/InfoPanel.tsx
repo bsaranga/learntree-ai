@@ -6,12 +6,12 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
+import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEvent } from "@/events/customEvents";
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getEphemeralChatState } from "@/state/chatState";
-import { getEphemeralGraphState } from "@/state/graphState";
+import { addToNodesToBeUpdatedCache, getEphemeralGraphState } from "@/state/graphState";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -189,7 +189,8 @@ export default function InfoPanel() {
                 if (reader) {
                     setStatusMessage(messages[2]);
                     cacheDocFragment('doc_type', "explanation");
-                    cacheDocFragment('node_id', getEphemeralGraphState().selectedNode.id);
+                    const nodeId = `${getEphemeralGraphState().cmapId}_${getEphemeralGraphState().selectedNode.id}`;
+                    cacheDocFragment('node_id', nodeId);
                     const { done } = await explanationParser(reader, explanationReducer);
                     if (done) {
                         reader.releaseLock();
@@ -229,6 +230,12 @@ export default function InfoPanel() {
                     // persist documents
                     saveDocuments().then(() => {
                         clearDocuments();
+                        const { selectedNode } = getEphemeralGraphState();
+                        if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
+                            selectedNode['data']['explained'] = true;
+                        }
+                        addToNodesToBeUpdatedCache(selectedNode);
+                        publishEvent(createCustomEvent(updateNodesEvent, null));
                         console.log('Documents saved');
                     }).catch((error) => {
                         console.error('Error saving documents:', error);
