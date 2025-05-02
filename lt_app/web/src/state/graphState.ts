@@ -1,6 +1,6 @@
 import { IEdge, INode } from "@/interfaces/graph";
 
-const graphStateKey = 'lt_emphemeral_graph_state';
+let globalGraphState: GraphState | null = null;
 
 interface GraphState {
     cmapId: string;
@@ -13,9 +13,11 @@ interface GraphState {
     edgesToBeUpdatedCache: IEdge[];
     hoveredNode: any;
     hoveredLink: any;
-    selectedNode: any;
-    selectedLink: any;
+    activeNode: INode | null; // this is different from selectedNode, it will be kept in state until deliberately discarded
+    activeLink: IEdge | null;
     activeSelectionType: "node" | "edge" | null;
+    selectedNode: INode | null; // this is volatile, it will be discarded when the user clicks on another node/edge or background
+    selectedLink: IEdge | null;
     shortestPathToNode: any;
     labelSwitch: boolean;
     graphLoaded: boolean;
@@ -23,40 +25,35 @@ interface GraphState {
 }
 
 function initializeEphemeralGraphState() {
-    if (!Object.hasOwn(window, graphStateKey)) {
-        (window as any)[graphStateKey] = {
-            cmapId: "",
-            cmapName: "",
-            cmapField: "",
-            currentRoot: {},
-            nodeCache: [],
-            edgeCache: [],
-            nodesToBeUpdatedCache: [],
-            edgesToBeUpdatedCache: [],
-            hoveredNode: null,
-            hoveredLink: null,
-            selectedNode: null,
-            selectedLink: null,
-            activeSelectionType: null,
-            shortestPathToNode: null,
-            labelSwitch: false,
-            graphLoaded: false,
-            peekSnippet: ""
-        } as GraphState;
-
-        console.log('Graph state container initialized');
+    globalGraphState = {
+        cmapId: "",
+        cmapName: "",
+        cmapField: "",
+        currentRoot: {},
+        nodeCache: [],
+        edgeCache: [],
+        nodesToBeUpdatedCache: [],
+        edgesToBeUpdatedCache: [],
+        hoveredNode: null,
+        hoveredLink: null,
+        activeNode: null,
+        activeLink: null,
+        activeSelectionType: null,
+        selectedNode: null,
+        selectedLink: null,
+        shortestPathToNode: null,
+        labelSwitch: false,
+        graphLoaded: false,
+        peekSnippet: ""
     }
 }
 
 function removeEphemeralGraphState() {
-    if (Object.hasOwn(window, graphStateKey)) {
-        delete (window as any)[graphStateKey];
-        console.log('Graph state container removed');
-    }
+    globalGraphState = null;
 }
 
 function getEphemeralGraphState(): GraphState {
-    return (window as any)[graphStateKey];
+    return globalGraphState ?? {} as GraphState;
 }
 
 function setCmapMetadata(cmapId: string, cmapName: string, cmapField: string) {
@@ -161,6 +158,30 @@ function __setPeekSnippet(nodePeekSnippet: string) {
     return nodePeekSnippet;
 }
 
+function setActiveNode(activeNode: INode | null) {
+    const graphState = getEphemeralGraphState();
+    if (graphState.activeNode == null) {
+        graphState.activeNode = activeNode;
+    } else throw new Error("Illegal: activeNode is already set, make sure to reset it before setting a new one");
+}
+
+function resetActiveNode() {
+    const graphState = getEphemeralGraphState();
+    graphState.activeNode = null;
+}
+
+function setActiveLink(activeLink: IEdge | null) {
+    const graphState = getEphemeralGraphState();
+    if (graphState.activeLink == null) {
+        graphState.activeLink = activeLink;
+    } else throw new Error("Illegal: activeLink is already set, make sure to reset it before setting a new one");
+}
+
+function resetActiveLink() {
+    const graphState = getEphemeralGraphState();
+    graphState.activeLink = null;
+}
+
 export {
     initializeEphemeralGraphState,
     removeEphemeralGraphState,
@@ -183,5 +204,9 @@ export {
     setShortestPathToNode,
     setLabelSwitch,
     setGraphLoaded,
-    __setPeekSnippet
+    __setPeekSnippet,
+    setActiveNode,
+    setActiveLink,
+    resetActiveNode,
+    resetActiveLink
 }

@@ -11,7 +11,7 @@ import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getEphemeralChatState } from "@/state/chatState";
-import { addToNodesToBeUpdatedCache, getEphemeralGraphState } from "@/state/graphState";
+import { addToNodesToBeUpdatedCache, getEphemeralGraphState, resetActiveNode, setActiveNode } from "@/state/graphState";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -135,21 +135,23 @@ export default function InfoPanel() {
 
     async function readDocuments() {
         const { cmapId, selectedNode } = getEphemeralGraphState();
-        const pathVariable = `${cmapId}_${selectedNode.id}`;
-        const response = await neoFetchClient(`/graph/${pathVariable}/document`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        const payload = await response.json();
-        const firstDocument = payload[0];
-        console.log(firstDocument);
-        if (firstDocument.document_type === 'explanation') {
-            setCitationMap({"citation_map": firstDocument.data.citations});
-            setInfobox(firstDocument.data.info_box);
-            setConversations(firstDocument.data.explanation);
-        }
+        if (selectedNode != null) {
+            const pathVariable = `${cmapId}_${selectedNode.id}`;
+            const response = await neoFetchClient(`/graph/${pathVariable}/document`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const payload = await response.json();
+            const firstDocument = payload[0];
+            console.log(firstDocument);
+            if (firstDocument.document_type === 'explanation') {
+                setCitationMap({"citation_map": firstDocument.data.citations});
+                setInfobox(firstDocument.data.info_box);
+                setConversations(firstDocument.data.explanation);
+            }
+        } else throw new Error('No selected node');
     }
 
     useLayoutEffect(() => {
@@ -208,7 +210,8 @@ export default function InfoPanel() {
                 if (reader) {
                     setStatusMessage(messages[2]);
                     cacheDocFragment('doc_type', "explanation");
-                    const nodeId = `${getEphemeralGraphState().cmapId}_${getEphemeralGraphState().selectedNode.id}`;
+                    const { cmapId, activeNode } = getEphemeralGraphState();
+                    const nodeId = `${cmapId}_${activeNode?.id}`;
                     cacheDocFragment('node_id', nodeId);
                     const { done } = await explanationParser(reader, explanationReducer);
                     if (done) {
@@ -249,12 +252,15 @@ export default function InfoPanel() {
                     // persist documents
                     saveDocuments().then(() => {
                         clearDocuments();
-                        const { selectedNode } = getEphemeralGraphState();
-                        if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
-                            selectedNode['data']['explained'] = true;
+                        
+                        const { activeNode } = getEphemeralGraphState();
+                        if (activeNode && Object.hasOwn(activeNode, 'data')) {
+                            activeNode['data']['explained'] = true;
+                            addToNodesToBeUpdatedCache(activeNode);
                         }
-                        addToNodesToBeUpdatedCache(selectedNode);
+
                         publishEvent(createCustomEvent(updateNodesEvent, null));
+                        resetActiveNode();
                         console.log('Documents saved');
                     }).catch((error) => {
                         console.error('Error saving documents:', error);

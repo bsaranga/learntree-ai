@@ -22,7 +22,7 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEv
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
-import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveSelectionType, setCmapMetadata, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
+import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveNode, setActiveSelectionType, setCmapMetadata, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
@@ -121,7 +121,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }, [cmapMetadata]);
 
     // Graph Creation Utils
-    function createNewNode(name: string, type: 'root' | 'related' = 'related'):INode {
+    function createNewNode(name: string, type: 'root' | 'related' = 'related'): INode {
         const { selectedNode } = getEphemeralGraphState();
         const node_id = sha256.hex(name.replace(" ", "").toLowerCase());
 
@@ -138,6 +138,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         }
 
+        // if there's a selected node, we need to place the new node in the vicinity of the selected node
         if (selectedNode) {
             const [insX, insY] = randomPointOnCircle(selectedNode.x, selectedNode.y, 5);
             return {
@@ -652,13 +653,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
-        const { selectedNode, shortestPathToNode } = getEphemeralGraphState();
-        publishEvent(createCustomEvent(nodeExplainEvent, {
-            main_topic: cmapMetadata.name,
-            topic: selectedNode.name,
-            field: cmapMetadata.field,
-            concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
-        }));
+        setActiveNode(getEphemeralGraphState().selectedNode);
+        const { activeNode, shortestPathToNode } =  getEphemeralGraphState();
+
+        if (activeNode != null) {
+            publishEvent(createCustomEvent(nodeExplainEvent, {
+                main_topic: cmapMetadata.name,
+                topic: activeNode.name,
+                field: cmapMetadata.field,
+                concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
+            }));
+        } else throw new Error('No active node found');
     }
 
     function setActiveTopic(topic: string) {
@@ -669,8 +674,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         event.preventDefault();
         publishEvent(createCustomEvent(setGraphBusyEvent, true));
         const { selectedLink } = getEphemeralGraphState();
-        const sourceNode = selectedLink.source;
-        const targetNode = selectedLink.target;
+        const sourceNode = selectedLink?.source;
+        const targetNode = selectedLink?.target;
         const edgePeekPayload: EdgePeekDTO = {
             field: cmapMetadata.field,
             node_1: sourceNode.name,
@@ -683,7 +688,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return {
             edgePeekPayload: edgePeekPayload,
             edgePeekTitle: edgePeekTitle,
-            selectedLink: selectedLink
+            selectedLink: selectedLink!
         }
     }
 
@@ -691,14 +696,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         event.preventDefault();
         publishEvent(createCustomEvent(setGraphBusyEvent, true));
         const { selectedNode } = getEphemeralGraphState();
-        return {
-            nodePeekPayload: {
-                topic: selectedNode.name,
-                field: cmapMetadata.field,
-                path: getShortestPathToNode(selectedNode)?.map((n: any) => n.name) ?? [],
-            },
-            selectedNode: selectedNode
-        }
+        if (selectedNode != null) {
+            return {
+                nodePeekPayload: {
+                    topic: selectedNode.name,
+                    field: cmapMetadata.field,
+                    path: getShortestPathToNode(selectedNode)?.map((n: any) => n.name) ?? [],
+                },
+                selectedNode: selectedNode
+            }
+        } else throw new Error('Selected Node was null');
     }
 
     // Debugging functions

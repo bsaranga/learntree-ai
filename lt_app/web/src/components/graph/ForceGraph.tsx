@@ -100,10 +100,10 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         if (forceGraphRef.current && (selectedNode || selectedLink)) {
 
             if (activeSelectionType == 'node') {
-                screenCoords = forceGraphRef.current.graph2ScreenCoords(selectedNode.x, selectedNode.y);
+                screenCoords = forceGraphRef.current.graph2ScreenCoords(selectedNode?.x, selectedNode?.y);
                 
             } else if (activeSelectionType == 'edge') {
-                const linkMidPoint = getMidPointBetweenNodes(selectedLink.source, selectedLink.target);
+                const linkMidPoint = getMidPointBetweenNodes(selectedLink?.source, selectedLink?.target);
                 screenCoords = forceGraphRef.current.graph2ScreenCoords(linkMidPoint.x, linkMidPoint.y);
             }
 
