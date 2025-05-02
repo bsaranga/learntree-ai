@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import InfoPanel from "./InfoPanel";
+import GraphChat from "./GraphChat";
 import GraphClient from "./GraphClient";
 import Spinner from "@/components/elements/Spinner";
 import HomeBackground from "@/app/[[...slug]]/HomeBackground";
@@ -29,7 +29,7 @@ export default async function Graph({params}: {params: {id: string}}) {
                         </ResizablePanel>
                         <ResizableHandle className="bg-slate-200 w-[0.2rem]"/>
                         <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3}>
-                            <InfoPanel/>
+                            <GraphChat/>
                         </ResizablePanel>
                     </ResizablePanelGroup>
                 </div>

@@ -90,7 +90,7 @@ const dummyCitations = {
 };
 const useMockData = false;
 
-export default function InfoPanel() {
+export default function GraphChat() {
     
     const messages = useMemo(() => {
         return [
