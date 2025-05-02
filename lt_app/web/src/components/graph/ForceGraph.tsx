@@ -257,6 +257,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             const bgCircle = new Path2D();
             const circle = new Path2D();
             const peekedBgCircle = new Path2D();
+            const explainedBgCircle = new Path2D();
 
             const averageConnectionSize = (Math.pow(node.data.outgoing, 2.0) + Math.pow(node.data.incoming, 2.0)) / 2;
             const radius = (defaultRadius + 10*Math.log10(averageConnectionSize + 1)) / Math.sqrt(scale);
@@ -264,15 +265,16 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             // add the radius
             node.data = {...node.data, radius};
 
-            const outer_radius = radius + 5/Math.sqrt(scale);
-            const peeked_radius = radius + 4/Math.sqrt(scale);
+            const outer_radius = radius + 6/Math.sqrt(scale);
+            const peeked_radius = radius + 2.5/Math.sqrt(scale);
+            const explained_radius = radius + 5/Math.sqrt(scale);
 
             node.data = {...node.data, outer_radius};
 
             bgCircle.arc(
                 node.x as number,
                 node.y as number,
-                node.data.peeked ? outer_radius + 1.5 : outer_radius,
+                (node.data.peeked || node.data.explained) ? outer_radius + 1.5 : outer_radius,
                 0,
                 2 * Math.PI,
                 false
@@ -287,13 +289,27 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                 false
             )
 
+            explainedBgCircle.arc(
+                node.x as number,
+                node.y as number,
+                explained_radius,
+                0,
+                2 * Math.PI,
+                false
+            )
+
             if (selectedNode?.id == node.id) {
-                ctx.fillStyle = chroma(getNodeColorByType(nodeType)).brighten(0.9).saturate(-0.2).hex();
+                ctx.fillStyle = chroma(getNodeColorByType(nodeType)).darken(0.2).saturate(0.4).hex();
                 ctx.fill(bgCircle);
             }
 
+            if (node.data.explained) {
+                ctx.fillStyle = chroma.mix(getNodeColorByType(nodeType), 'rgb(55 178 255)', 0.5, 'rgb').brighten(0.7).desaturate(0.1).hex();
+                ctx.fill(explainedBgCircle);
+            }
+
             if (node.data.peeked) {
-                ctx.fillStyle = chroma.mix(getNodeColorByType(nodeType), 'rgb(154 212 191)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
+                ctx.fillStyle = chroma.mix(getNodeColorByType(nodeType), 'rgb(214 214 114)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
                 ctx.fill(peekedBgCircle);
             }
 
