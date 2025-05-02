@@ -6,7 +6,6 @@ CREATE TABLE IF NOT EXISTS concept_map_metadata (
     description TEXT NOT NULL,
     fk_user_id VARCHAR(25) NOT NULL REFERENCES public."user"(user_id),
     prompt TEXT NOT NULL,
-    initialized BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL DEFAULT NULL
 );

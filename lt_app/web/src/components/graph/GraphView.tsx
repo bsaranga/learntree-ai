@@ -569,7 +569,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         if (initialized) {
             console.log('Post initialization...');
-
             // Graph configuration
             if (forceGraphRef.current != null) {
                 forceGraphRef.current.d3Force('charge').strength(-100);
