@@ -2,7 +2,7 @@ import chroma from 'chroma-js';
 import { MutableRefObject, useContext } from "react";
 import { GraphContext } from "./GraphContext";
 import { ForceGraph2D } from "react-force-graph";
-import { getEphemeralGraphState, setActiveSelectionType, setHoveredLink, setHoveredNode, setLabelSwitch, setSelectedLink, setSelectedNode, setShortestPathToNode } from "@/state/graphState";
+import { getGraphState, updateGraphState } from "@/state/graphState";
 import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import { createCustomEvent, publishEvent } from '@/events/PubSub';
@@ -94,7 +94,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     
     function renderNodeHoverActions() {
 
-        const { selectedNode, selectedLink, activeSelectionType } = getEphemeralGraphState();
+        const { selectedNode, selectedLink, activeSelectionType } = getGraphState();
         let screenCoords: {x: number, y: number} | null = null;
 
         if (forceGraphRef.current && (selectedNode || selectedLink)) {
@@ -187,7 +187,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
 
     function getLinkColor(link: any) {
         // color shortest-path
-        const { selectedLink, hoveredLink, shortestPathToNode } = getEphemeralGraphState();
+        const { selectedLink, hoveredLink, shortestPathToNode } = getGraphState();
 
         if (shortestPathToNode) {
             if (shortestPathToNode.some((n: any) => n.id == link.source.id) && shortestPathToNode.some((n: any) => n.id == link.target.id)) {
@@ -236,7 +236,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
 
         if (Object.hasOwn(node, 'data')) {
             
-            const { selectedNode, hoveredNode } = getEphemeralGraphState();
+            const { selectedNode, hoveredNode } = getGraphState();
 
             let textY = 0;
             ctx.imageSmoothingEnabled = true;
@@ -316,7 +316,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         
             // Text
             const textOpacity = 1 - 0.1*(1 / Math.pow(scale, 2));
-            setLabelSwitch(textOpacity < 0.5);
+            updateGraphState('labelSwitch', textOpacity < 0.5);
 		    ctx.fillStyle = `rgba(0,0,0,${textOpacity})`;
             ctx.textAlign = "center";
             ctx.textRendering = 'optimizeLegibility';
@@ -326,12 +326,12 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     }
 
     function resetSelections() {
-        setSelectedNode(null);
-        setSelectedLink(null);
-        setHoveredNode(null);
-        setHoveredLink(null);
-        setActiveSelectionType(null);
-        setShortestPathToNode(null);
+        updateGraphState('selectedNode', null);
+        updateGraphState('selectedLink', null);
+        updateGraphState('hoveredNode', null);
+        updateGraphState('hoveredLink', null);
+        updateGraphState('activeSelectionType', null);
+        updateGraphState('shortestPathToNode', null);
         graphOverlayRef.current.hide();
         publishEvent(createCustomEvent(globalBlurEvent, {}));
     }
@@ -351,8 +351,9 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                     maxZoom={2.5}
                     onNodeClick={(node: any) => {
                         resetSelections();
-                        setSelectedNode(node);
-                        setActiveSelectionType('node');
+                        updateGraphState('selectedNode', node);
+                        updateGraphState('activeSelectionType', 'node');
+                        
                         const options: ShowHideOptions = {
                             expanded: (node.data?.expanded || node.data?.is_root) ?? false,
                             explained: node.data?.explained || false,
@@ -361,24 +362,26 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                             peekerLabel: node.name,
                             peekerSnippet: Object.hasOwn(node.data, 'peekedSnippet') && node.data.peekedSnippet,
                         }
+
                         graphOverlayRef.current.show(options);
                         zoomToNode(node);
-                        setShortestPathToNode(getShortestPathToNode(node));
+                        updateGraphState('shortestPathToNode', getShortestPathToNode(node));
+
                         if (node.data?.explained) {
                             publishEvent(createCustomEvent(setActiveTopicEvent, node.name));
                             publishEvent(createCustomEvent(fetchDocumentsEvent, null));
                         }
                     }}
                     onNodeHover={(node: any) => {
-                        setHoveredNode(node);
+                        updateGraphState('hoveredNode', node);
                     }}
                     onBackgroundClick={() => {
                         resetSelections();
                     }}
                     onLinkClick={(link: any) => {
                         resetSelections();
-                        setActiveSelectionType('edge');
-                        setSelectedLink(link);
+                        updateGraphState('activeSelectionType', 'edge');
+                        updateGraphState('selectedLink', link);
                         const sourceNode = link.source;
                         const targetNode = link.target;
                         zoomToFit(sourceNode, targetNode);
@@ -394,10 +397,10 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                         graphOverlayRef.current.show(options);
                     }}
                     onLinkHover={(link => {
-                        setHoveredLink(link);
+                        updateGraphState('hoveredLink', link);
                     })}
                     autoPauseRedraw={false}
-                    nodeLabel={n => getEphemeralGraphState().labelSwitch ? n.name : ''}
+                    nodeLabel={n => getGraphState().labelSwitch ? n.name : ''}
                     linkLabel={l => `${l.source.name} -> ${l.target.name}`}
                     d3VelocityDecay={0.44}
                     nodeRelSize={15}

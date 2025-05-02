@@ -24,7 +24,7 @@ interface GraphState {
     peekSnippet: string;
 }
 
-function initializeEphemeralGraphState() {
+function initializeGraphState() {
     globalGraphState = {
         cmapId: "",
         cmapName: "",
@@ -48,163 +48,82 @@ function initializeEphemeralGraphState() {
     }
 }
 
-function removeEphemeralGraphState() {
+function removeGraphState() {
     globalGraphState = null;
 }
 
-function getEphemeralGraphState(): GraphState {
+function getGraphState(): GraphState {
     return globalGraphState ?? {} as GraphState;
 }
 
 function setCmapMetadata(cmapId: string, cmapName: string, cmapField: string) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.cmapId = cmapId;
     graphState.cmapName = cmapName;
     graphState.cmapField = cmapField;
     return { cmapId, cmapName, cmapField };
 }
 
-function setCurrentRoot(currentRoot: any) {
-    const graphState = getEphemeralGraphState();
-    graphState.currentRoot = currentRoot;
-    return currentRoot;
-}
-
-function setNodeCache(nodeCache: INode[]) {
-    const graphState = getEphemeralGraphState();
-    graphState.nodeCache = nodeCache;
-}
-
 function addToNodeCache(node: INode) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.nodeCache.push(node);
 }
 
-function setEdgeCache(edgeCache: IEdge[]) {
-    const graphState = getEphemeralGraphState();
-    graphState.edgeCache = edgeCache;
-}
-
 function addToEdgeCache(edge: IEdge) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.edgeCache.push(edge);
 }
 
-function setNodesToBeUpdatedCache(nodesToBeUpdatedCache: INode[]) {
-    const graphState = getEphemeralGraphState();
-    graphState.nodesToBeUpdatedCache = nodesToBeUpdatedCache;
-}
-
 function addToNodesToBeUpdatedCache(node: INode) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.nodesToBeUpdatedCache.push(node);
 }
 
-function setEdgesToBeUpdatedCache(edgesToBeUpdatedCache: IEdge[]) {
-    const graphState = getEphemeralGraphState();
-    graphState.edgesToBeUpdatedCache = edgesToBeUpdatedCache;
-}
-
 function addToEdgesToBeUpdatedCache(edge: IEdge) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.edgesToBeUpdatedCache.push(edge);
 }
 
-function setHoveredNode(hoveredNode: any) {
-    const graphState = getEphemeralGraphState();
-    graphState.hoveredNode = hoveredNode;
-}
-
-function setHoveredLink(hoveredLink: any) {
-    const graphState = getEphemeralGraphState();
-    graphState.hoveredLink = hoveredLink;
-}
-
-function setSelectedNode(selectedNode: any) {
-    const graphState = getEphemeralGraphState();
-    graphState.selectedNode = selectedNode;
-    return selectedNode;
-}
-
-function setSelectedLink(selectedLink: any) {
-    const graphState = getEphemeralGraphState();
-    graphState.selectedLink = selectedLink;
-    return selectedLink;
-}
-
-function setActiveSelectionType(activeSelectionType: "node" | "edge" | null) {
-    const graphState = getEphemeralGraphState();
-    graphState.activeSelectionType = activeSelectionType;
-}
-
-function setShortestPathToNode(shortestPathToNode: any) {
-    const graphState = getEphemeralGraphState();
-    graphState.shortestPathToNode = shortestPathToNode;
-}
-
-function setLabelSwitch(labelSwitch: boolean) {
-    const graphState = getEphemeralGraphState();
-    graphState.labelSwitch = labelSwitch;
-}
-
-function setGraphLoaded(graphLoaded: boolean) {
-    const graphState = getEphemeralGraphState();
-    graphState.graphLoaded = graphLoaded;
-}
-
-function __setPeekSnippet(nodePeekSnippet: string) {
-    const graphState = getEphemeralGraphState();
-    graphState.peekSnippet = nodePeekSnippet;
-    return nodePeekSnippet;
-}
-
 function setActiveNode(activeNode: INode | null) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     if (graphState.activeNode == null) {
         graphState.activeNode = activeNode;
     } else throw new Error("Illegal: activeNode is already set, make sure to reset it before setting a new one");
 }
 
 function resetActiveNode() {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.activeNode = null;
 }
 
 function setActiveLink(activeLink: IEdge | null) {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     if (graphState.activeLink == null) {
         graphState.activeLink = activeLink;
     } else throw new Error("Illegal: activeLink is already set, make sure to reset it before setting a new one");
 }
 
 function resetActiveLink() {
-    const graphState = getEphemeralGraphState();
+    const graphState = getGraphState();
     graphState.activeLink = null;
 }
 
+function updateGraphState<T extends keyof GraphState>(key: T, value: GraphState[T]) {
+    const graphState = getGraphState();
+    graphState[key] = value;
+    return value;
+}
+
 export {
-    initializeEphemeralGraphState,
-    removeEphemeralGraphState,
-    getEphemeralGraphState,
+    initializeGraphState,
+    removeGraphState,
+    getGraphState,
+    updateGraphState,
     setCmapMetadata,
-    setCurrentRoot,
-    setNodeCache,
     addToNodeCache,
-    setEdgeCache,
     addToEdgeCache,
-    setNodesToBeUpdatedCache,
     addToNodesToBeUpdatedCache,
-    setEdgesToBeUpdatedCache,
     addToEdgesToBeUpdatedCache,
-    setHoveredNode,
-    setHoveredLink,
-    setSelectedNode,
-    setSelectedLink,
-    setActiveSelectionType,
-    setShortestPathToNode,
-    setLabelSwitch,
-    setGraphLoaded,
-    __setPeekSnippet,
     setActiveNode,
     setActiveLink,
     resetActiveNode,

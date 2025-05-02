@@ -3,7 +3,7 @@
 import { useLayoutEffect, useState } from "react"
 import SpinnerInfo from "./SpinnerInfo";
 import { attachSpinnerListener, detachSpinnerListeners } from "@/helpers/clientUtils";
-import { initializeEphemeralGraphState, removeEphemeralGraphState } from "@/state/graphState";
+import { initializeGraphState, removeGraphState } from "@/state/graphState";
 import { initializeEphemeralChatState, removeEphemeralChatState } from "@/state/chatState";
 
 export default function ClientWrapper() {
@@ -13,7 +13,7 @@ export default function ClientWrapper() {
     useLayoutEffect(() => {
         
         // Initialize ephemeral states
-        initializeEphemeralGraphState();
+        initializeGraphState();
         initializeEphemeralChatState();
 
         attachSpinnerListener(event => {
@@ -29,7 +29,7 @@ export default function ClientWrapper() {
         // cleanup
         return () => {
             detachSpinnerListeners();
-            removeEphemeralGraphState();
+            removeGraphState();
             removeEphemeralChatState();
         };
     }, []);

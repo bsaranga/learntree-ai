@@ -22,7 +22,7 @@ import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEv
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
-import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getEphemeralGraphState, setActiveNode, setActiveSelectionType, setCmapMetadata, setCurrentRoot, setEdgeCache, setEdgesToBeUpdatedCache, setGraphLoaded, setHoveredLink, setHoveredNode, setLabelSwitch, setNodeCache, setNodesToBeUpdatedCache, setSelectedLink, setSelectedNode, setShortestPathToNode } from '@/state/graphState'
+import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getGraphState, setActiveNode, setCmapMetadata, updateGraphState } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
@@ -122,7 +122,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Graph Creation Utils
     function createNewNode(name: string, type: 'root' | 'related' = 'related'): INode {
-        const { selectedNode } = getEphemeralGraphState();
+        const { selectedNode } = getGraphState();
         const node_id = sha256.hex(name.replace(" ", "").toLowerCase());
 
         if (type == 'root') {
@@ -181,7 +181,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     async function saveGraphChunk(cmap_id: string) {
         // map before saving, we don't want to save full fledged nodes
         // in source and target
-        const { nodeCache, edgeCache } = getEphemeralGraphState();
+        const { nodeCache, edgeCache } = getGraphState();
         const subGraphDTO: SubGraphDTO = {
             cmap_id: cmap_id,
             graph_data: {
@@ -220,12 +220,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         })).json();
 
         // clear
-        setNodeCache([]);
-        setEdgeCache([]);
+        updateGraphState('nodeCache', []);
+        updateGraphState('edgeCache', []);
     };
 
     async function updateNodes() {
-        const { nodesToBeUpdatedCache } = getEphemeralGraphState();
+        const { nodesToBeUpdatedCache } = getGraphState();
         if (nodesToBeUpdatedCache) {
             const mappedNodes: Node[] = nodesToBeUpdatedCache.map((node: INode) => ({
                 id: node.id,
@@ -250,12 +250,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 }
             })).json();
 
-            setNodesToBeUpdatedCache([])
+            updateGraphState('nodesToBeUpdatedCache', []);
         }
     }
 
     async function updateEdges() {
-        const { edgesToBeUpdatedCache } = getEphemeralGraphState();
+        const { edgesToBeUpdatedCache } = getGraphState();
         if (edgesToBeUpdatedCache) {
             const mappedEdges: any[] = edgesToBeUpdatedCache.map((edge: IEdge) => ({
                 id: edge.id,
@@ -276,16 +276,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             })).json();
 
             console.log(response);
-            setEdgesToBeUpdatedCache([]);
+            updateGraphState('edgesToBeUpdatedCache', []);
         }
     }
 
     async function handleNodeExpand(event: MouseEvent): Promise<void> {
         event.preventDefault();
         setGraphBusy(true);
-        const { selectedNode, shortestPathToNode } = getEphemeralGraphState();
+        const { selectedNode, shortestPathToNode } = getGraphState();
         // we need to keep track of the current root node
-        const currentRoot = setCurrentRoot(selectedNode);
+        const currentRoot = updateGraphState('currentRoot', selectedNode);
 
         const expandNodePayload: ExpandNodeDTO = {
             metadata: {
@@ -348,7 +348,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                     node.data['expanded'] = true;
 
                                     // persist changes
-                                    addToNodesToBeUpdatedCache(setCurrentRoot(node));
+                                    addToNodesToBeUpdatedCache(updateGraphState('currentRoot', node));
                                 }
                                 return node;
                             });
@@ -360,7 +360,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     });
     
                     setEdges(edges => {
-                        const { currentRoot } = getEphemeralGraphState();
+                        const { currentRoot } = getGraphState();
                         if (!existingNode) {
                             const newEdge: IEdge = createNewEdge(currentRoot, newNode);
                             addToEdgeCache(newEdge);
@@ -391,7 +391,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         // update source node
                         currentRoot.data['outgoing'] += 1;
                         currentRoot.data.timestamp = new Date().toISOString();
-                        addToNodesToBeUpdatedCache(setCurrentRoot(currentRoot));
+                        addToNodesToBeUpdatedCache(updateGraphState('currentRoot', currentRoot));
                         
                         addToEdgeCache(newEdge);
                         return [...edges, newEdge]
@@ -431,7 +431,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         allSubscribers.push(
             subscribe(updateNodesEvent, (event: CustomEvent<void>) => {
-                const { nodesToBeUpdatedCache } = getEphemeralGraphState();
+                const { nodesToBeUpdatedCache } = getGraphState();
                 if (nodesToBeUpdatedCache) {
                     updateNodes();
                 }
@@ -478,11 +478,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             }
                             
                             const currentNode: INode = createNewNode(payload);
-                            setSelectedNode(currentNode);
+                            updateGraphState('selectedNode', currentNode);
         
                             setNodes(nodes => {
                                 if (type == 'root_concept') {
-                                    setCurrentRoot(createNewNode(payload, 'root'));
+                                    updateGraphState('currentRoot', createNewNode(payload, 'root'));
 
                                     publishEvent(createCustomEvent(nodeExplainEvent, {
                                         main_topic: cmapMetadata.name,
@@ -491,26 +491,26 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                         concept_hierarchy: []
                                     }));
 
-                                    const { currentRoot } = getEphemeralGraphState();
-                                    setNodeCache([...nodes, currentRoot]);
+                                    const { currentRoot } = getGraphState();
+                                    updateGraphState('nodeCache', [...nodes, currentRoot]);
                                     return [...nodes, currentRoot];
                                 } else {
                                     const mappedNodes = nodes.map((node) => {
-                                        const { currentRoot } = getEphemeralGraphState();
+                                        const { currentRoot } = getGraphState();
                                         if (node.id == currentRoot.id) {
                                             node.data.outgoing += 1;
                                         }
                                         return node;
                                     });
 
-                                    setNodeCache([...mappedNodes, currentNode]);
+                                    updateGraphState('nodeCache', [...mappedNodes, currentNode]);
                                     return [...mappedNodes, currentNode];
                                 }
                             });
         
                             setEdges(edges => {
                                 if (type == 'related_concepts') {
-                                    const { currentRoot } = getEphemeralGraphState();
+                                    const { currentRoot } = getGraphState();
                                     const newEdge: IEdge = {
                                         id: sha256.hex(`${currentRoot.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
                                         source: currentRoot.id as string,
@@ -519,10 +519,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                                             timestamp: new Date().toISOString()
                                         }
                                     };
-                                    setEdgeCache([...edges, newEdge]);
+                                    updateGraphState('edgeCache', [...edges, newEdge]);
                                     return [...edges, newEdge];
                                 } else {
-                                    setEdgeCache([...edges]);
+                                    updateGraphState('edgeCache', [...edges]);
                                     return [...edges]
                                 };
                             });
@@ -573,10 +573,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
 
         if (initialized && nodes.length == 0 && edges.length == 0) {
-            loadPostInit(getEphemeralGraphState().cmapId);
+            loadPostInit(getGraphState().cmapId);
         }
 
-        const { graphLoaded } = getEphemeralGraphState();
+        const { graphLoaded } = getGraphState();
         if (!graphLoaded) {
             const root_node = nodes.filter(node => node.data.is_root)[0];
             if (root_node) {
@@ -584,7 +584,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     zoomToNode(root_node);
                     clearTimeout(to);
                 }, 400);
-                setGraphLoaded(true);
+                updateGraphState('graphLoaded', true);
             }
         }
     }, [initialized, nodes, edges])
@@ -653,8 +653,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
-        setActiveNode(getEphemeralGraphState().selectedNode);
-        const { activeNode, shortestPathToNode } =  getEphemeralGraphState();
+        setActiveNode(getGraphState().selectedNode);
+        const { activeNode, shortestPathToNode } =  getGraphState();
 
         if (activeNode != null) {
             publishEvent(createCustomEvent(nodeExplainEvent, {
@@ -673,7 +673,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function handleEdgePeek(event: MouseEvent): {edgePeekPayload: EdgePeekDTO, edgePeekTitle: string, selectedLink: IEdge} {
         event.preventDefault();
         publishEvent(createCustomEvent(setGraphBusyEvent, true));
-        const { selectedLink } = getEphemeralGraphState();
+        const { selectedLink } = getGraphState();
         const sourceNode = selectedLink?.source;
         const targetNode = selectedLink?.target;
         const edgePeekPayload: EdgePeekDTO = {
@@ -695,7 +695,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     function handleNodePeek(event: MouseEvent): {nodePeekPayload: NodePeekDTO, selectedNode: INode} {
         event.preventDefault();
         publishEvent(createCustomEvent(setGraphBusyEvent, true));
-        const { selectedNode } = getEphemeralGraphState();
+        const { selectedNode } = getGraphState();
         if (selectedNode != null) {
             return {
                 nodePeekPayload: {

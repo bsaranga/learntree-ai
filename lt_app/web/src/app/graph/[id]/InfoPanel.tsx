@@ -11,7 +11,7 @@ import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getEphemeralChatState } from "@/state/chatState";
-import { addToNodesToBeUpdatedCache, getEphemeralGraphState, resetActiveNode, setActiveNode } from "@/state/graphState";
+import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, setActiveNode } from "@/state/graphState";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -122,7 +122,7 @@ export default function InfoPanel() {
 
     async function saveDocuments() {
         const documents = getEphemeralChatState().documents;
-        const response = await neoFetchClient(`/graph/${getEphemeralGraphState().cmapId}/document`, {
+        const response = await neoFetchClient(`/graph/${getGraphState().cmapId}/document`, {
             body: JSON.stringify(documents),
             method: 'POST',
             headers: {
@@ -134,7 +134,7 @@ export default function InfoPanel() {
     }
 
     async function readDocuments() {
-        const { cmapId, selectedNode } = getEphemeralGraphState();
+        const { cmapId, selectedNode } = getGraphState();
         if (selectedNode != null) {
             const pathVariable = `${cmapId}_${selectedNode.id}`;
             const response = await neoFetchClient(`/graph/${pathVariable}/document`, {
@@ -210,7 +210,7 @@ export default function InfoPanel() {
                 if (reader) {
                     setStatusMessage(messages[2]);
                     cacheDocFragment('doc_type', "explanation");
-                    const { cmapId, activeNode } = getEphemeralGraphState();
+                    const { cmapId, activeNode } = getGraphState();
                     const nodeId = `${cmapId}_${activeNode?.id}`;
                     cacheDocFragment('node_id', nodeId);
                     const { done } = await explanationParser(reader, explanationReducer);
@@ -253,7 +253,7 @@ export default function InfoPanel() {
                     saveDocuments().then(() => {
                         clearDocuments();
                         
-                        const { activeNode } = getEphemeralGraphState();
+                        const { activeNode } = getGraphState();
                         if (activeNode && Object.hasOwn(activeNode, 'data')) {
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
@@ -273,7 +273,7 @@ export default function InfoPanel() {
         });
 
         const fetchSub = subscribe(fetchDocumentsEvent, () => {
-            const { selectedNode } = getEphemeralGraphState();
+            const { selectedNode } = getGraphState();
             if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
                 readDocuments().then(() => {
                     console.log('Documents fetched');
