@@ -10,8 +10,8 @@ import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBus
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
-import { cacheDocFragment, clearDocuments, evictDocCache, getEphemeralChatState } from "@/state/chatState";
-import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, setActiveNode } from "@/state/graphState";
+import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
+import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode } from "@/state/graphState";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -121,7 +121,7 @@ export default function InfoPanel() {
     const [initialized, setInitialized] = useState(false);
 
     async function saveDocuments() {
-        const documents = getEphemeralChatState().documents;
+        const documents = getChatState().documents;
         const response = await neoFetchClient(`/graph/${getGraphState().cmapId}/document`, {
             body: JSON.stringify(documents),
             method: 'POST',

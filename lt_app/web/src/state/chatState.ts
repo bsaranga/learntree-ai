@@ -1,7 +1,7 @@
 import { nanoId } from "@/components/lib/utils";
 import { DocumentDTO } from "@/dtos/request/document";
 
-const chatStateKey = 'lt_emphemeral_chat_state';
+let globalChatState: ChatState | null = null;
 
 interface ChatState {
     cachedDocFragment: {
@@ -11,30 +11,23 @@ interface ChatState {
     documents: DocumentDTO[];
 }
 
-function initializeEphemeralChatState() {
-    if (!Object.hasOwn(window, chatStateKey)) {
-        (window as any)[chatStateKey] = {
-            cachedDocFragment: null,
-            documents: [],
-        } as ChatState;
-
-        console.log('Graph state container initialized');
+function initializeChatState() {
+    globalChatState = {
+        cachedDocFragment: null,
+        documents: [],
     }
 }
 
-function removeEphemeralChatState() {
-    if (Object.hasOwn(window, chatStateKey)) {
-        delete (window as any)[chatStateKey];
-        console.log('Graph state container removed');
-    }
+function removeChatState() {
+    globalChatState = null;
 }
 
-function getEphemeralChatState(): ChatState {
-    return (window as any)[chatStateKey];
+function getChatState(): ChatState {
+    return globalChatState ?? {} as ChatState;
 }
 
 function cacheDocFragment(key: string, fragment: any) {
-    const chatState = getEphemeralChatState();
+    const chatState = getChatState();
     chatState.cachedDocFragment = {
         ...chatState.cachedDocFragment,
         [key]: fragment,
@@ -42,7 +35,7 @@ function cacheDocFragment(key: string, fragment: any) {
 }
 
 function evictDocCache() {
-    const chatState = getEphemeralChatState();
+    const chatState = getChatState();
     if (chatState.cachedDocFragment?.doc_type == 'explanation') {
         const document: DocumentDTO = {
             document_id: nanoId(),
@@ -71,21 +64,21 @@ function evictDocCache() {
 }
 
 function addDocument(document: DocumentDTO) {
-    const chatState = getEphemeralChatState();
+    const chatState = getChatState();
     chatState.documents.push(document);
     return chatState.documents;
 }
 
 function clearDocuments() {
-    const chatState = getEphemeralChatState();
+    const chatState = getChatState();
     chatState.documents = [];
     return chatState.documents;
 }
 
 export {
-    initializeEphemeralChatState,
-    removeEphemeralChatState,
-    getEphemeralChatState,
+    initializeChatState,
+    removeChatState,
+    getChatState,
     cacheDocFragment,
     evictDocCache,
     addDocument,
