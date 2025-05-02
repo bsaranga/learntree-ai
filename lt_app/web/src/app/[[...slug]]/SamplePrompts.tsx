@@ -1,7 +1,6 @@
 'use client'
 
 import { useLTStore } from "@/state/provider";
-import { text } from "d3";
 
 const samplePrompts = [
     {
