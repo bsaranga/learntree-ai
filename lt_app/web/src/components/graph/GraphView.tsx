@@ -31,24 +31,6 @@ import { useLTStore } from '@/state/provider'
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
 
-async function markCmapAsInitialized(cmapId: string): Promise<Response> {
-    return await neoFetchClient(`/cmapmetadata/markasinit/${cmapId}`, {
-        method: 'PATCH',
-        headers: {
-            'Content-Type': 'application/json'
-        }
-    });
-}
-
-async function isCmapInitialized(cmapId: string): Promise<Response> {
-    return await neoFetchClient(`/cmapmetadata/isinit/${cmapId}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json'
-        }
-    });
-}
-
 const cmapInitAbortController = new AbortController();
 cmapInitAbortController.signal.addEventListener('abort', (ev) => {
     console.log(ev);
@@ -58,34 +40,6 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
     const { navMode } = useLTStore(state => state);
-    console.log('NAV MODE: ', navMode);
-
-    function getShortestPathToNode(node: any): {id: string, name: string}[] | null {
-        const rootNode = nodes.filter(n => n.data.is_root)[0];
-        const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
-
-        if (path) {
-            return nodes.filter(n => path.includes(n.id)).map(n => ({id: n.id, name: n.name}));
-        }
-        
-        return null;
-    }
-
-    function zoomToNode(node: any) {
-        const {x, y} = node;
-        forceGraphRef.current.zoom(2, 1000);
-        forceGraphRef.current.centerAt(x, y, 1000);
-    }
-
-    function zoomToFit(node1: any, node2: any) {
-        forceGraphRef.current.zoomToFit(1000, 50, (node: any) => {
-            return node.id == node1.id || node.id == node2.id;
-        })
-    }
-
-    function setGraphBusy(busy: boolean) {
-        publishEvent(createCustomEvent(setGraphBusyEvent, busy));
-    }
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();
@@ -122,6 +76,116 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             field: metadata.field,
             init_num: 7
         } as CmapCreate;  
+    }, [cmapMetadata]);
+
+    // Initialization and Loading
+    const initializeConceptMap = useCallback(async () => {
+        const initResponse = await neoFetchClient('/cmap/init', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: {
+                'Content-Type': 'application/json',
+                'GenAIModel': GenAIModel.GPT4o
+            },
+            signal: cmapInitAbortController.signal
+        });
+
+        const reader = initResponse.body?.getReader();
+        if (reader) {
+            reader.closed.then(async () => {
+                await saveGraphChunk(cmapMetadata.id);
+            });
+
+            await cmapInitializationStreamParser(reader, (payload, type) => {
+                
+                if (payload) {
+                    if (type == 'root_concept') {
+                        setActiveTopic(payload);
+                    }
+                    
+                    const currentNode: INode = createNewNode(payload);
+                    updateGraphState('selectedNode', currentNode);
+
+                    setNodes(nodes => {
+                        if (type == 'root_concept') {
+                            updateGraphState('currentRoot', createNewNode(payload, 'root'));
+
+                            publishEvent(createCustomEvent(nodeExplainEvent, {
+                                main_topic: cmapMetadata.name,
+                                topic: payload,
+                                field: cmapMetadata.field,
+                                concept_hierarchy: []
+                            }));
+
+                            const { currentRoot } = getGraphState();
+                            updateGraphState('nodeCache', [...nodes, currentRoot]);
+                            return [...nodes, currentRoot];
+                        } else {
+                            const mappedNodes = nodes.map((node) => {
+                                const { currentRoot } = getGraphState();
+                                if (node.id == currentRoot.id) {
+                                    node.data.outgoing += 1;
+                                }
+                                return node;
+                            });
+
+                            updateGraphState('nodeCache', [...mappedNodes, currentNode]);
+                            return [...mappedNodes, currentNode];
+                        }
+                    });
+
+                    setEdges(edges => {
+                        if (type == 'related_concepts') {
+                            const { currentRoot } = getGraphState();
+                            const newEdge: IEdge = {
+                                id: sha256.hex(`${currentRoot.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
+                                source: currentRoot.id as string,
+                                target: currentNode.id as string,
+                                data: {
+                                    timestamp: new Date().toISOString()
+                                }
+                            };
+                            updateGraphState('edgeCache', [...edges, newEdge]);
+                            return [...edges, newEdge];
+                        } else {
+                            updateGraphState('edgeCache', [...edges]);
+                            return [...edges]
+                        };
+                    });
+                }
+            });
+        } else {
+            cmapInitAbortController.abort('An error occurred while initializing cmap');
+            throw new Error('Null response reader');
+        }
+    }, [cmapMetadata, payload]);
+
+    const loadConceptMap = useCallback(async () => {
+        const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
+            const rootTopic = JSON.parse(response.graph_data.nodes[0].node_data)['name'];
+            setActiveTopic(rootTopic);
+            
+        const newNodes: INode[] = response.graph_data.nodes.map((node: Node) => ({
+            id: node.id,
+            name: JSON.parse(node.node_data)['name'],
+            data: JSON.parse(node.node_data),
+            fx: JSON.parse(node.node_data)['fx'],
+            fy: JSON.parse(node.node_data)['fy'],
+            vx: JSON.parse(node.node_data)['vx'],
+            vy: JSON.parse(node.node_data)['vy'],
+            x: JSON.parse(node.node_data)['x'],
+            y: JSON.parse(node.node_data)['y']
+        }));
+
+        const newEdges: IEdge[] = response.graph_data.edges.map((edge: any) => ({
+            id: edge.id,
+            source: edge.source,
+            target: edge.target,
+            data: JSON.parse(edge.edge_data)
+        }));
+
+        setNodes(newNodes);
+        setEdges(newEdges);
     }, [cmapMetadata]);
 
     // Graph Creation Utils
@@ -181,7 +245,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
-    // API Calls related to graph
     async function saveGraphChunk(cmap_id: string) {
         // map before saving, we don't want to save full fledged nodes
         // in source and target
@@ -417,114 +480,62 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }, 400);
     }
 
-    const initializeConceptMap = useCallback(async () => {
-        const initResponse = await neoFetchClient('/cmap/init', {
-            method: 'POST',
-            body: JSON.stringify(payload),
-            headers: {
-                'Content-Type': 'application/json',
-                'GenAIModel': GenAIModel.GPT4o
-            },
-            signal: cmapInitAbortController.signal
-        });
+    function handleNodeExplain(event: MouseEvent) {
+        event.preventDefault();
+        setActiveNode(getGraphState().selectedNode);
+        const { activeNode, shortestPathToNode } =  getGraphState();
 
-        const reader = initResponse.body?.getReader();
-        if (reader) {
-            reader.closed.then(async () => {
-                await saveGraphChunk(cmapMetadata.id);
-            });
+        if (activeNode != null) {
+            publishEvent(createCustomEvent(nodeExplainEvent, {
+                main_topic: cmapMetadata.name,
+                topic: activeNode.name,
+                field: cmapMetadata.field,
+                concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
+            }));
+        } else throw new Error('No active node found');
+    }
 
-            await cmapInitializationStreamParser(reader, (payload, type) => {
-                
-                if (payload) {
-                    if (type == 'root_concept') {
-                        setActiveTopic(payload);
-                    }
-                    
-                    const currentNode: INode = createNewNode(payload);
-                    updateGraphState('selectedNode', currentNode);
+    function setActiveTopic(topic: string) {
+        publishEvent(createCustomEvent(setActiveTopicEvent, topic));
+    }
 
-                    setNodes(nodes => {
-                        if (type == 'root_concept') {
-                            updateGraphState('currentRoot', createNewNode(payload, 'root'));
-
-                            publishEvent(createCustomEvent(nodeExplainEvent, {
-                                main_topic: cmapMetadata.name,
-                                topic: payload,
-                                field: cmapMetadata.field,
-                                concept_hierarchy: []
-                            }));
-
-                            const { currentRoot } = getGraphState();
-                            updateGraphState('nodeCache', [...nodes, currentRoot]);
-                            return [...nodes, currentRoot];
-                        } else {
-                            const mappedNodes = nodes.map((node) => {
-                                const { currentRoot } = getGraphState();
-                                if (node.id == currentRoot.id) {
-                                    node.data.outgoing += 1;
-                                }
-                                return node;
-                            });
-
-                            updateGraphState('nodeCache', [...mappedNodes, currentNode]);
-                            return [...mappedNodes, currentNode];
-                        }
-                    });
-
-                    setEdges(edges => {
-                        if (type == 'related_concepts') {
-                            const { currentRoot } = getGraphState();
-                            const newEdge: IEdge = {
-                                id: sha256.hex(`${currentRoot.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
-                                source: currentRoot.id as string,
-                                target: currentNode.id as string,
-                                data: {
-                                    timestamp: new Date().toISOString()
-                                }
-                            };
-                            updateGraphState('edgeCache', [...edges, newEdge]);
-                            return [...edges, newEdge];
-                        } else {
-                            updateGraphState('edgeCache', [...edges]);
-                            return [...edges]
-                        };
-                    });
-                }
-            });
-        } else {
-            cmapInitAbortController.abort('An error occurred while initializing cmap');
-            throw new Error('Null response reader');
+    function handleEdgePeek(event: MouseEvent): {edgePeekPayload: EdgePeekDTO, edgePeekTitle: string, selectedLink: IEdge} {
+        event.preventDefault();
+        publishEvent(createCustomEvent(setGraphBusyEvent, true));
+        const { selectedLink } = getGraphState();
+        const sourceNode = selectedLink?.source;
+        const targetNode = selectedLink?.target;
+        const edgePeekPayload: EdgePeekDTO = {
+            field: cmapMetadata.field,
+            node_1: sourceNode.name,
+            node_2: targetNode.name,
+            node_1_path: getShortestPathToNode(sourceNode)?.map((n: any) => n.name) as string[],
+            node_2_path: getShortestPathToNode(targetNode)?.map((n: any) => n.name) as string[],
         }
-    }, [cmapMetadata, payload]);
 
-    const loadConceptMap = useCallback(async () => {
-        const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
-            const rootTopic = JSON.parse(response.graph_data.nodes[0].node_data)['name'];
-            setActiveTopic(rootTopic);
-            
-        const newNodes: INode[] = response.graph_data.nodes.map((node: Node) => ({
-            id: node.id,
-            name: JSON.parse(node.node_data)['name'],
-            data: JSON.parse(node.node_data),
-            fx: JSON.parse(node.node_data)['fx'],
-            fy: JSON.parse(node.node_data)['fy'],
-            vx: JSON.parse(node.node_data)['vx'],
-            vy: JSON.parse(node.node_data)['vy'],
-            x: JSON.parse(node.node_data)['x'],
-            y: JSON.parse(node.node_data)['y']
-        }));
+        const edgePeekTitle = `${sourceNode.name} -> ${targetNode.name}`;
+        return {
+            edgePeekPayload: edgePeekPayload,
+            edgePeekTitle: edgePeekTitle,
+            selectedLink: selectedLink!
+        }
+    }
 
-        const newEdges: IEdge[] = response.graph_data.edges.map((edge: any) => ({
-            id: edge.id,
-            source: edge.source,
-            target: edge.target,
-            data: JSON.parse(edge.edge_data)
-        }));
-
-        setNodes(newNodes);
-        setEdges(newEdges);
-    }, [cmapMetadata])
+    function handleNodePeek(event: MouseEvent): {nodePeekPayload: NodePeekDTO, selectedNode: INode} {
+        event.preventDefault();
+        publishEvent(createCustomEvent(setGraphBusyEvent, true));
+        const { selectedNode } = getGraphState();
+        if (selectedNode != null) {
+            return {
+                nodePeekPayload: {
+                    topic: selectedNode.name,
+                    field: cmapMetadata.field,
+                    path: getShortestPathToNode(selectedNode)?.map((n: any) => n.name) ?? [],
+                },
+                selectedNode: selectedNode
+            }
+        } else throw new Error('Selected Node was null');
+    }
 
     // Data loader
     useEffect(() => {
@@ -536,6 +547,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     }, [navMode, initializeConceptMap, loadConceptMap]);
 
+    // Post initialization
     useEffect(() => {
         if (!initialized && nodes.length > 0) {
             const root_node = nodes.filter(node => node.data.is_root)[0];
@@ -621,8 +633,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }, [initialized, updateNodes]);
 
+    // GRAPHOLOGY
     useEffect(() => {
-        // GRAPHOLOGY
         graphologyInstance.current.clear();
 
         nodes.forEach(node => {
@@ -638,64 +650,35 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         });
     }, [nodes, edges]);
 
-    function handleNodeExplain(event: MouseEvent) {
-        event.preventDefault();
-        setActiveNode(getGraphState().selectedNode);
-        const { activeNode, shortestPathToNode } =  getGraphState();
+    // Utilities
+    function getShortestPathToNode(node: any): {id: string, name: string}[] | null {
+        const rootNode = nodes.filter(n => n.data.is_root)[0];
+        const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
 
-        if (activeNode != null) {
-            publishEvent(createCustomEvent(nodeExplainEvent, {
-                main_topic: cmapMetadata.name,
-                topic: activeNode.name,
-                field: cmapMetadata.field,
-                concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
-            }));
-        } else throw new Error('No active node found');
-    }
-
-    function setActiveTopic(topic: string) {
-        publishEvent(createCustomEvent(setActiveTopicEvent, topic));
-    }
-
-    function handleEdgePeek(event: MouseEvent): {edgePeekPayload: EdgePeekDTO, edgePeekTitle: string, selectedLink: IEdge} {
-        event.preventDefault();
-        publishEvent(createCustomEvent(setGraphBusyEvent, true));
-        const { selectedLink } = getGraphState();
-        const sourceNode = selectedLink?.source;
-        const targetNode = selectedLink?.target;
-        const edgePeekPayload: EdgePeekDTO = {
-            field: cmapMetadata.field,
-            node_1: sourceNode.name,
-            node_2: targetNode.name,
-            node_1_path: getShortestPathToNode(sourceNode)?.map((n: any) => n.name) as string[],
-            node_2_path: getShortestPathToNode(targetNode)?.map((n: any) => n.name) as string[],
+        if (path) {
+            return nodes.filter(n => path.includes(n.id)).map(n => ({id: n.id, name: n.name}));
         }
-
-        const edgePeekTitle = `${sourceNode.name} -> ${targetNode.name}`;
-        return {
-            edgePeekPayload: edgePeekPayload,
-            edgePeekTitle: edgePeekTitle,
-            selectedLink: selectedLink!
-        }
+        
+        return null;
     }
 
-    function handleNodePeek(event: MouseEvent): {nodePeekPayload: NodePeekDTO, selectedNode: INode} {
-        event.preventDefault();
-        publishEvent(createCustomEvent(setGraphBusyEvent, true));
-        const { selectedNode } = getGraphState();
-        if (selectedNode != null) {
-            return {
-                nodePeekPayload: {
-                    topic: selectedNode.name,
-                    field: cmapMetadata.field,
-                    path: getShortestPathToNode(selectedNode)?.map((n: any) => n.name) ?? [],
-                },
-                selectedNode: selectedNode
-            }
-        } else throw new Error('Selected Node was null');
+    function zoomToNode(node: any) {
+        const {x, y} = node;
+        forceGraphRef.current.zoom(2, 1000);
+        forceGraphRef.current.centerAt(x, y, 1000);
     }
 
-    // Debugging functions
+    function zoomToFit(node1: any, node2: any) {
+        forceGraphRef.current.zoomToFit(1000, 50, (node: any) => {
+            return node.id == node1.id || node.id == node2.id;
+        })
+    }
+
+    function setGraphBusy(busy: boolean) {
+        publishEvent(createCustomEvent(setGraphBusyEvent, busy));
+    }
+
+    // Debugging
     function __handleShowState() {
         
     }

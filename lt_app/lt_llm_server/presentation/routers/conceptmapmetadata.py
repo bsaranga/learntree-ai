@@ -22,8 +22,6 @@ from application.repositories.concept_map_metadata_repository import ConceptMapM
 from core.entities.auditlog import AuditLog
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.redis.redis_manager import RedisManager
-
-
 from presentation.utils.headers import CommonHeaders
 
 conceptmapmetadata_router = APIRouter()
@@ -157,27 +155,6 @@ async def get_conceptmap_metadata_by_id(
         else:
             return JSONResponse(content={"error": "Concept Map Metadata not found"}, status_code=404)
 
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
-@conceptmapmetadata_router.patch("/cmapmetadata/markasinit/{cmap_id}", tags=["Concept Map Mark As Initialized"])
-async def mark_as_initialized(cmap_id: str,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
-    """Mark a Concept Map as initialized."""
-    try:
-        await cmap_repo.set_concept_map_initialized(cmap_id)
-        return JSONResponse(content={"initialized": True }, status_code=200)
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
-@conceptmapmetadata_router.get("/cmapmetadata/isinit/{cmap_id}", tags=["Is Initialized?"])
-async def is_initialized(
-    cmap_id: str,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)):
-    """Check if a Concept Map is initialized."""
-    try:
-        cmap_initialized = await cmap_repo.is_concept_map_initialized(cmap_id)
-        return JSONResponse(content={"initialized": cmap_initialized }, status_code=200)
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 

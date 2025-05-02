@@ -25,8 +25,7 @@ class ConceptMapMetadataRowFactory:
             description=data['description'],
             cmap_id=data['concept_map_id'],
             created_at=data['created_at'],
-            updated_at=data['updated_at'],
-            initialized=data['initialized']
+            updated_at=data['updated_at']
         )
 
 class ConceptMapMetadataRepository():
@@ -48,12 +47,12 @@ class ConceptMapMetadataRepository():
                         """\
                         insert into \"concept_map_metadata\" \
                         (\"concept_map_id\", \"name\", \"field\", \"description\", \"fk_user_id\", \
-                        \"prompt\", \"initialized\", \"created_at\", \"updated_at\") \
-                        values (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                        \"prompt\", \"created_at\", \"updated_at\") \
+                        values (%s, %s, %s, %s, %s, %s, %s, %s)""",
                         (
                             conceptmapmetadata.entity_id, conceptmapmetadata.name,
                             conceptmapmetadata.field, conceptmapmetadata.description, user_id,
-                            conceptmapmetadata.prompt, False, conceptmapmetadata.created_at, conceptmapmetadata.updated_at
+                            conceptmapmetadata.prompt, conceptmapmetadata.created_at, conceptmapmetadata.updated_at
                         )
                     )
             except Error as e:
@@ -92,29 +91,6 @@ class ConceptMapMetadataRepository():
                 async with conn.cursor(row_factory=ConceptMapMetadataRowFactory) as cur:
                     cmapquery = await cur.execute("select * from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
                     return await cmapquery.fetchone()
-            except Error as e:
-                await conn.rollback()
-                logging.error("An error occurred: %s", e)
-                raise RuntimeError("An error occurred while retreiving concept map metadata") from e
-
-    async def set_concept_map_initialized(self, cmap_id: str):
-        """Sets the concept map as initialized"""
-        async with self.pool_provider.get_connection() as conn:
-            try:
-                async with conn.cursor() as cur:
-                    await cur.execute("update \"concept_map_metadata\" set \"initialized\" = true WHERE \"concept_map_id\" = %s", (cmap_id,))
-            except Error as e:
-                await conn.rollback()
-                logging.error("An error occurred: %s", e)
-                raise RuntimeError("An error occurred while setting concept map metadata as initialized") from e
-
-    async def is_concept_map_initialized(self, cmap_id: str) -> bool:
-        """Returns whether the concept map is initialized"""
-        async with self.pool_provider.get_connection() as conn:
-            try:
-                async with conn.cursor() as cur:
-                    cmapquery = await cur.execute("select \"initialized\" from \"concept_map_metadata\" WHERE \"concept_map_id\" = %s", (cmap_id,))
-                    return (await cmapquery.fetchone())[0]
             except Error as e:
                 await conn.rollback()
                 logging.error("An error occurred: %s", e)
