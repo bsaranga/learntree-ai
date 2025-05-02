@@ -21,7 +21,7 @@ export function HomePrompter() {
 	const router = useRouter();
 	const [textAreaVal, setTextAreaVal] = useState("");
 	const [waiting, setWaiting] = useState(false);
-	const { startingPrompt, setStartingPrompt } = useLTStore(state => state);
+	const { startingPrompt, setStartingPrompt, setNavMode } = useLTStore(state => state);
 
 	useLayoutEffect(() => {
 		const textarea = textareaRef.current;
@@ -107,6 +107,7 @@ export function HomePrompter() {
 			setWaiting(false);
 		} else {
 			toast.info("Initializing");
+			setNavMode('create');
 			router.push(`graph/${response.cmap_id}`);
 		}
 	}

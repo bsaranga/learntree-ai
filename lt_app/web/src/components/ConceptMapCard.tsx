@@ -1,6 +1,8 @@
 'use client'
 
 import { neoFetchClient } from "@/helpers/clientUtils";
+import { useLTStore } from "@/state/provider";
+import { stat } from "fs";
 import { XIcon as CloseIcon } from "lucide-react";
 import { useRouter } from "next/navigation"
 import { MouseEvent } from "react";
@@ -20,10 +22,12 @@ export default function ConceptMapCard({
     }) {
       
       const router = useRouter();
+      const { setNavMode } = useLTStore(state => state);
       
       function handleClick(cmapId: string, event: MouseEvent) {
         event.preventDefault();
         event.stopPropagation();
+        setNavMode('read');
         router.push(`/graph/${cmapId}`);
       }
 
