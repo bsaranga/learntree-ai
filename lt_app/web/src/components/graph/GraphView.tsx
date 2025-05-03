@@ -53,6 +53,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [edges, setEdges] = useState<IEdge[]>([]);
     const [initialized, setInitialized] = useState(false);
     const [dim, setDim] = useState({ width: null, height: null });
+    const [graphChangeSignal, setGraphChangeSignal] = useState<number>(0);
+    const triggerGraphChange = useCallback(() => (setGraphChangeSignal(state => state + 1)), [])
 
     // Refs
     const graphologyInstance = useRef<Graph>(new Graph({
@@ -65,7 +67,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const graphOverlayRef = useRef<any>(null);
     const contextMenuRef = useRef<HTMLDivElement>(null);
     const peekerRef = useRef<HTMLDivElement>(null);
-    const resizeObserverRef = useRef<ResizeObserver>();
+    const subscribers = useRef<ISubscriber[]>([]);
     setCmapMetadata(cmapMetadata.id, cmapMetadata.name, cmapMetadata.field);
 
     const payload: CmapCreate = useMemo(() => {
@@ -93,23 +95,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         const reader = initResponse.body?.getReader();
         if (reader) {
             reader.closed.then(async () => {
-                setInitialized(true);
+                triggerGraphChange();
                 await saveGraphChunk(cmapMetadata.id);
             });
 
             await cmapInitializationStreamParser(reader, (payload, type) => {
                 
                 if (payload) {
-                    if (type == 'root_concept') {
-                        setActiveTopic(payload);
-                    }
                     
                     const currentNode: INode = createNewNode(payload);
-                    updateGraphState('selectedNode', currentNode);
 
                     setNodes(nodes => {
                         if (type == 'root_concept') {
-                            updateGraphState('currentRoot', createNewNode(payload, 'root'));
+                            
+                            setActiveTopic(payload);
+                            const rootNode = createNewNode(payload, 'root');
+                            updateGraphState('selectedNode', rootNode);
+                            updateGraphState('currentRoot', rootNode);
+                            updateGraphState('activeNode', rootNode);
 
                             publishEvent(createCustomEvent(nodeExplainEvent, {
                                 main_topic: cmapMetadata.name,
@@ -159,7 +162,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             cmapInitAbortController.abort('An error occurred while initializing cmap');
             throw new Error('Null response reader');
         }
-    }, [cmapMetadata, payload]);
+    }, [cmapMetadata, payload, triggerGraphChange]);
 
     const loadConceptMap = useCallback(async () => {
         const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
@@ -187,8 +190,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         setNodes(newNodes);
         setEdges(newEdges);
-        setInitialized(true);
-    }, [cmapMetadata]);
+        triggerGraphChange();
+    }, [cmapMetadata, triggerGraphChange]);
 
     // Graph Creation Utils
     function createNewNode(name: string, type: 'root' | 'related' = 'related'): INode {
@@ -384,6 +387,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             if (reader) {
 
                 reader.closed.then(async () => {
+                    triggerGraphChange();
                     await updateNodes();
                     await saveGraphChunk(cmapMetadata.id);
                 });
@@ -560,10 +564,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }, [nodes]);
 
     useEffect(() => {
-        
-        const allSubscribers: ISubscriber[] = [];
 
-        if (initialized) {
+        if (!initialized) {
             // Graph configuration
             if (forceGraphRef.current != null) {
                 forceGraphRef.current.d3Force('charge').strength(-100);
@@ -576,55 +578,45 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
                 });
                 zoomToRootNode();
-            }
-
-            // Resize Observer
-            const stateSetter = debounce((contentRect: any) => {
-                setDim({width: contentRect.width, height: contentRect.height});
-            }, 250);
-    
-            resizeObserverRef.current = new ResizeObserver((entries) => {
-                const observedEntry = entries.filter(entry => entry.target.id == 'graph_container')[0];
-                stateSetter(observedEntry.contentRect.toJSON());
-            });
-    
-            if (graphContainerRef.current) {
-                resizeObserverRef.current.observe(graphContainerRef.current as Element);
+                setInitialized(true);
             }
 
             // Subscriptions
-            allSubscribers.push(
-                subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
-                    if (event.detail) {
-                        graphContainerRef.current?.classList.add('pointer-events-none');
-                    } else {
-                        graphContainerRef.current?.classList.remove('pointer-events-none');
-                    }
-                })
-            );
-
-            allSubscribers.push(
-                subscribe(updateNodesEvent, (event: CustomEvent<void>) => {
-                    const { nodesToBeUpdatedCache } = getGraphState();
-                    if (nodesToBeUpdatedCache) {
-                        updateNodes();
-                    }
-                })
-            );
+            if (subscribers.current && subscribers.current.length == 0) {
+                subscribers.current.push(
+                    subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
+                        if (event.detail) {
+                            graphContainerRef.current?.classList.add('pointer-events-none');
+                        } else {
+                            graphContainerRef.current?.classList.remove('pointer-events-none');
+                        }
+                    })
+                );
+    
+                subscribers.current.push(
+                    subscribe(updateNodesEvent, (event: CustomEvent<void>) => {
+                        const { nodesToBeUpdatedCache } = getGraphState();
+                        if (nodesToBeUpdatedCache) {
+                            updateNodes();
+                        }
+                    })
+                );
+            }
         }
         
+        const { element, resizeObserver } = setResizeObserver();
+
         // maintain copies to perform cleanup
-        const graphContainerRefCopy = graphContainerRef.current;
-        const resizeObserverRefCopy = resizeObserverRef.current;
+        const allSubscribers = subscribers.current;
         
         // cleanup
         return () => {
             allSubscribers.forEach(subscriber => subscriber.unsubscribe());
 
-            if (graphContainerRefCopy) {
-                resizeObserverRefCopy?.unobserve(graphContainerRefCopy as Element);
+            if (element) {
+                resizeObserver?.unobserve(element);
             }
-            resizeObserverRefCopy?.disconnect();
+            resizeObserver?.disconnect();
         }
     }, [initialized, updateNodes, zoomToRootNode]);
 
@@ -643,9 +635,31 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 graphologyInstance.current.addEdge(edge.source.id, edge.target.id, edge.data);
             }
         });
-    }, [nodes, edges]);
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [graphChangeSignal]);
 
     // Utilities
+    function setResizeObserver(): {element: HTMLElement | null, resizeObserver: ResizeObserver | null} {
+        const graphContainerElement: HTMLElement | null = document.getElementById('graph_container');
+        let resizeObserver: ResizeObserver | null = null;
+
+        const stateSetter = debounce((contentRect: any) => {
+            setDim({width: contentRect.width, height: contentRect.height});
+        }, 100);
+
+        resizeObserver = new ResizeObserver((entries) => {
+            const observedEntry = entries.filter(entry => entry.target.id == graphContainerElement?.id)[0];
+            stateSetter(observedEntry.contentRect.toJSON());
+        });
+        
+        if (graphContainerElement) {
+            resizeObserver.observe(graphContainerElement);
+        }
+
+        return {element: graphContainerElement, resizeObserver: resizeObserver};
+    }
+
     function getShortestPathToNode(node: any): {id: string, name: string}[] | null {
         const rootNode = nodes.filter(n => n.data.is_root)[0];
         const path = bidirectional(graphologyInstance.current, rootNode.id, node.id);
