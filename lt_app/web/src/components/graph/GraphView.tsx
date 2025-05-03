@@ -93,6 +93,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         const reader = initResponse.body?.getReader();
         if (reader) {
             reader.closed.then(async () => {
+                setInitialized(true);
                 await saveGraphChunk(cmapMetadata.id);
             });
 
@@ -186,6 +187,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         setNodes(newNodes);
         setEdges(newEdges);
+        setInitialized(true);
     }, [cmapMetadata]);
 
     // Graph Creation Utils
@@ -547,28 +549,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     }, [navMode, initializeConceptMap, loadConceptMap]);
 
-    // Post initialization
-    useEffect(() => {
-        if (!initialized && nodes.length > 0) {
-            const root_node = nodes.filter(node => node.data.is_root)[0];
-            if (root_node) {
-                console.log(root_node)
-                const to = setTimeout(() => {
-                    zoomToNode(root_node);
-                    clearTimeout(to);
-                }, 400);
-                updateGraphState('graphLoaded', true);
-                setInitialized(true);
-            }
+    const zoomToRootNode = useCallback(() => {
+        const root_node = nodes.filter(node => node.data.is_root)[0];
+        if (root_node) {
+            const to = setTimeout(() => {
+                zoomToNode(root_node);
+                clearTimeout(to);
+            }, 400);
         }
-    }, [nodes, initialized]);
+    }, [nodes]);
 
     useEffect(() => {
         
         const allSubscribers: ISubscriber[] = [];
 
         if (initialized) {
-            console.log('Post initialization...');
             // Graph configuration
             if (forceGraphRef.current != null) {
                 forceGraphRef.current.d3Force('charge').strength(-100);
@@ -580,6 +575,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     const target_source_avg = (l.source.name.length + l.target.name.length) / 2;
                     return len + scaling_factor * Math.pow(target_source_avg < min_text_len ? min_text_len : target_source_avg, power);
                 });
+                zoomToRootNode();
             }
 
             // Resize Observer
@@ -630,7 +626,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
             resizeObserverRefCopy?.disconnect();
         }
-    }, [initialized, updateNodes]);
+    }, [initialized, updateNodes, zoomToRootNode]);
 
     // GRAPHOLOGY
     useEffect(() => {

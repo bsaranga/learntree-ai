@@ -20,7 +20,6 @@ interface GraphState {
     selectedLink: IEdge | null;
     shortestPathToNode: any;
     labelSwitch: boolean;
-    graphLoaded: boolean;
     peekSnippet: string;
 }
 
@@ -43,7 +42,6 @@ function initializeGraphState() {
         selectedLink: null,
         shortestPathToNode: null,
         labelSwitch: false,
-        graphLoaded: false,
         peekSnippet: ""
     }
 }
