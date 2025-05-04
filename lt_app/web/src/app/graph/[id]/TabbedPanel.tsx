@@ -2,8 +2,8 @@
 
 export default function TabbedPanel() {
     return (
-        <div id='outer' className="h-[900px] debug-2">
-            <div id='inner' className="overflow-y-scroll h-full">
+        <div id='outer' className="h-screen overflow-hidden">
+            <div id='inner' className="overflow-y-scroll h-full px-6">
             {
                 `For more than 200 years, beginning in the 1640s, the Japanese policy of seclusion ("sakoku") forbade contacts with the outside world and prohibited the construction of ocean-going ships on pain of death.[11] Contacts were maintained, however, with the Dutch through the port of Nagasaki, the Chinese also through Nagasaki and the Ryukyus and Korea through intermediaries with Tsushima. The study of Western sciences, called "rangaku" through the Dutch enclave of Dejima in Nagasaki led to the transfer of knowledge related to the Western technological and scientific revolution which allowed Japan to remain aware of naval sciences, such as cartography, optics and mechanical sciences. Seclusion, however, led to the loss of any naval and maritime traditions the nation possessed.[5]
                 Apart from Dutch trade ships, no other Western vessels were allowed to enter Japanese ports. A notable exception was during the Napoleonic wars when neutral ships flew the Dutch flag. Frictions with the foreign ships, however, started from the beginning of the 19th century. The Nagasaki Harbour Incident involving HMS Phaeton in 1808, and other subsequent incidents in the following decades, led the shogunate to enact an Edict to Repel Foreign Vessels. Western ships, which were increasing their presence around Japan due to whaling and the trade with China, began to challenge the seclusion policy.[citation needed]

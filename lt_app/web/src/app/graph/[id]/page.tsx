@@ -20,7 +20,7 @@ export default async function Graph({params}: {params: {id: string}}) {
     });
     return <>
         <main className="flex w-full">
-            <div id='reduced_container' className='w-full m-1 rounded-md relative overflow-clip'>
+            <div id='reduced_container' className='w-full m-1 rounded-md relative'>
                 <div className="w-full h-full bg-white">
                     <ResizablePanelGroup direction="horizontal">
                         <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3}>
