@@ -19,7 +19,7 @@ const TabStates = {
 
 export default function TabbedPanel() {
     return (
-        <Tabs defaultValue={TabStates.chat} className="w-full h-screen overflow-hidden">
+        <Tabs defaultValue={TabStates.explanation} className="w-full h-screen overflow-hidden">
             <div className="w-full flex justify-center py-2">
                 <TabsList>
                     <TabsTrigger value={TabStates.chat}>Chat</TabsTrigger>
@@ -111,13 +111,13 @@ export default function TabbedPanel() {
                                     />
                                 </a>
                             ))}
-                            <span className="ml-4 text-sm text-gray-600">
+                            <span className="ml-[0.75rem] text-sm text-gray-600">
                                 {`4 sources`}
                             </span>
                         </div>
                     </div>
                 </div>
-                <div className="px-6 text-sm">
+                <div className="px-6 pb-6 text-sm">
                     {longDummyText}
                 </div>
             </TabsContent>
