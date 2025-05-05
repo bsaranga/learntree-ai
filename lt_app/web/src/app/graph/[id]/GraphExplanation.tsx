@@ -148,9 +148,10 @@ export default function GraphExplanation() {
                     'Content-Type': 'application/json',
                 },
             });
+            
             const payload = await response.json();
             const firstDocument = payload[0];
-            console.log(firstDocument);
+
             if (firstDocument.document_type === 'explanation') {
                 setCitationMap({"citation_map": firstDocument.data.citations});
                 setInfobox(firstDocument.data.info_box);

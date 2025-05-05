@@ -18,7 +18,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
+import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -167,10 +167,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const loadConceptMap = useCallback(async () => {
         const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
-            const rootTopic = JSON.parse(response.graph_data.nodes[0].node_data)['name'];
-            setActiveTopic(rootTopic);
-
-        console.log(response);
             
         const newNodes: INode[] = response.graph_data.nodes.map((node: Node) => ({
             id: node.id,
@@ -190,6 +186,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             target: edge.target,
             data: JSON.parse(edge.edge_data)
         }));
+
+        const rootNode = newNodes[0];
+        setActiveTopic(rootNode.name);
+        updateGraphState('selectedNode', rootNode);
+        if (rootNode.data['explained']) {
+            publishEvent(createCustomEvent(fetchDocumentsEvent, null));
+        }
 
         setNodes(newNodes);
         setEdges(newEdges);
