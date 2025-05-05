@@ -6,7 +6,8 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEvent } from "@/events/customEvents";
+import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
+import { getFunction } from "@/events/functionStore";
 import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
@@ -254,12 +255,18 @@ export default function GraphChat() {
                         clearDocuments();
                         
                         const { activeNode } = getGraphState();
+                        console.log('activeNode', activeNode);
                         if (activeNode && Object.hasOwn(activeNode, 'data')) {
+                            console.log('modding node...');
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
                         }
 
-                        publishEvent(createCustomEvent(updateNodesEvent, null));
+                        const updateFn = getFunction('updateNodes');
+                        if (updateFn) {
+                            updateFn();
+                        }
+
                         resetActiveNode();
                         console.log('Documents saved');
                     }).catch((error) => {
@@ -312,9 +319,9 @@ export default function GraphChat() {
     
     const citationDict = useMemo(() => citationMap ? (citationMap as any)['citation_map'] : null, [citationMap]);
 
-    return <div ref={infoBoxRef} className="flex flex-col px-8 py-4 gap-1 h-full">
+    return <div className="px-8 h-full">
         {/*Head*/}
-        <div className="px-4 mb-2">
+        <div className="px-4 mb-2 sticky top-0 bg-white z-10">
             {/*Title*/}
             <div>
                 {
@@ -356,7 +363,7 @@ export default function GraphChat() {
             </div>
         </div>
         {/*Explanations*/}
-        <div className="flex flex-col flex-1 overflow-y-scroll mb-2 px-4">
+        <div className="flex flex-col flex-1 mb-2 px-4">
             {
                 infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
                 <div className="flex flex-wrap justify-center gap-2 bg-gray-100 p-2 rounded-sm">
@@ -403,12 +410,47 @@ export default function GraphChat() {
                 </div>
             }
         </div>
-        <div onClick={() => {
-            console.log(conversations);
-            console.log(citationMap);
-            console.log(infobox);
-        }} className="w-full">
-            <PrompterFactory location="graph" />
+    </div>
+}
+
+const longDummyText = `Conservation laws are fundamental principles in classical mechanics, which is a branch of physics that deals with the motion of bodies under the influence of forces. These laws assert that certain physical quantities remain constant throughout the evolution of a system, provided specific conditions are met. The primary conservation laws in classical mechanics include the conservation of energy, linear momentum, and angular momentum. These laws are not merely mathematical constructs but essential tools for solving a wide range of physical problems by simplifying the analysis and reducing the number of variables and equations needed to describe a system's behavior.`
+function Explanations() {
+    return <>
+    <div className="sticky top-0 bg-white z-10">
+        <div className="flex flex-col px-6 pb-4">
+            <div className="text-lg font-bold">This is an explanation...</div>
+            <div className="flex mt-2 items-center">
+                {[
+                    "https://www.google.com",
+                    "https://www.github.com",
+                    "https://www.microsoft.com",
+                    "https://www.stackoverflow.com",
+                ].map((url, index) => (
+                    <a
+                        key={url}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center border border-gray-300"
+                        style={{
+                            marginLeft: index === 0 ? 0 : '-8px', // Overlap the icons slightly
+                        }}
+                    >
+                        <img
+                            src={`https://www.google.com/s2/favicons?sz=64&domain_url=${url}`}
+                            alt="favicon"
+                            className="w-full h-full bg-white"
+                        />
+                    </a>
+                ))}
+                <span className="ml-[0.75rem] text-sm text-gray-600">
+                    {`4 sources`}
+                </span>
+            </div>
         </div>
     </div>
+    <div className="px-6 pb-6 text-sm">
+        {longDummyText}
+    </div>
+    </>
 }

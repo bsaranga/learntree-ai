@@ -18,7 +18,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent, updateNodesEvent } from '@/events/customEvents'
+import { nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -27,6 +27,7 @@ import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 import { useLTStore } from '@/state/provider'
+import { registerFunction } from '@/events/functionStore'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -168,6 +169,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
             const rootTopic = JSON.parse(response.graph_data.nodes[0].node_data)['name'];
             setActiveTopic(rootTopic);
+
+        console.log(response);
             
         const newNodes: INode[] = response.graph_data.nodes.map((node: Node) => ({
             id: node.id,
@@ -297,6 +300,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     };
 
     const updateNodes = useCallback(async () => {
+        console.log('...updating nodes...');
         const { nodesToBeUpdatedCache } = getGraphState();
         if (nodesToBeUpdatedCache) {
             const mappedNodes: Node[] = nodesToBeUpdatedCache.map((node: INode) => ({
@@ -325,6 +329,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             updateGraphState('nodesToBeUpdatedCache', []);
         }
     }, [cmapMetadata]);
+
+    registerFunction('updateNodes', updateNodes);
 
     async function updateEdges() {
         const { edgesToBeUpdatedCache } = getGraphState();
@@ -589,15 +595,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             graphContainerRef.current?.classList.add('pointer-events-none');
                         } else {
                             graphContainerRef.current?.classList.remove('pointer-events-none');
-                        }
-                    })
-                );
-    
-                subscribers.current.push(
-                    subscribe(updateNodesEvent, (event: CustomEvent<void>) => {
-                        const { nodesToBeUpdatedCache } = getGraphState();
-                        if (nodesToBeUpdatedCache) {
-                            updateNodes();
                         }
                     })
                 );
