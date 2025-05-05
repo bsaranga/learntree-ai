@@ -14,7 +14,7 @@ import { explanationParser, explanationType } from "@/parsers/explanationParser"
 import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
 import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode } from "@/state/graphState";
 import { GlobeIcon, XIcon } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const dummyExplanation = [
     {
@@ -91,7 +91,14 @@ const dummyCitations = {
 };
 const useMockData = false;
 
-export default function GraphChat() {
+// Utils
+const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => {
+    if (!obj) return null;
+    return obj[primaryKey] !== undefined ? obj[primaryKey] : obj[fallbackKey];
+};
+const readProperty = (obj: any, key: string) => obj && obj[key] !== undefined ? obj[key] : null;
+
+export default function GraphExplanation() {
     
     const messages = useMemo(() => {
         return [
@@ -114,12 +121,9 @@ export default function GraphChat() {
     const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
     const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
     const [infobox, setInfobox] = useState<any[]>([]);
-    const [conversations, setConversations] = useState<any[]>(useMockData ? dummyExplanation : []);
+    const [explanations, setExplanations] = useState<any[]>(useMockData ? dummyExplanation : []);
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
-
-    const infoBoxRef = useRef<HTMLDivElement>(null);
-    const [initialized, setInitialized] = useState(false);
 
     async function saveDocuments() {
         const documents = getChatState().documents;
@@ -150,19 +154,10 @@ export default function GraphChat() {
             if (firstDocument.document_type === 'explanation') {
                 setCitationMap({"citation_map": firstDocument.data.citations});
                 setInfobox(firstDocument.data.info_box);
-                setConversations(firstDocument.data.explanation);
+                setExplanations(firstDocument.data.explanation);
             }
         } else throw new Error('No selected node');
     }
-
-    useLayoutEffect(() => {
-        if (initialized) return;
-        const initialMaxHeight = infoBoxRef.current?.clientHeight;
-        if (initialMaxHeight) {
-            infoBoxRef.current.style.maxHeight = initialMaxHeight + 'px';
-            setInitialized(true);
-        }
-    }, [initialized]);
 
     // subscriptions
     useEffect(() => {
@@ -179,7 +174,7 @@ export default function GraphChat() {
             }
     
             if (type === 'explanation') {
-                setConversations(payload.explanation);
+                setExplanations(payload.explanation);
                 cacheDocFragment('explanation', payload.explanation);
             }
         }
@@ -242,7 +237,7 @@ export default function GraphChat() {
         const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
             const { main_topic, topic, field, concept_hierarchy } = event.detail as any;
             setActiveTopic(topic);
-            setConversations([]);
+            setExplanations([]);
             setCitationMap(null);
             setInfobox([]);
 
@@ -255,20 +250,16 @@ export default function GraphChat() {
                         clearDocuments();
                         
                         const { activeNode } = getGraphState();
-                        console.log('activeNode', activeNode);
-                        if (activeNode && Object.hasOwn(activeNode, 'data')) {
+                        const updateFn = getFunction('updateNodes');
+
+                        if (activeNode && Object.hasOwn(activeNode, 'data') && updateFn) {
                             console.log('modding node...');
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
-                        }
-
-                        const updateFn = getFunction('updateNodes');
-                        if (updateFn) {
                             updateFn();
                         }
 
                         resetActiveNode();
-                        console.log('Documents saved');
                     }).catch((error) => {
                         console.error('Error saving documents:', error);
                     });
@@ -291,7 +282,6 @@ export default function GraphChat() {
         });
         
         return () => {
-            console.log('InfoPanel unmounted');
             activeTopicSub.unsubscribe();
             explainSub.unsubscribe();
             fetchSub.unsubscribe();
@@ -299,18 +289,11 @@ export default function GraphChat() {
     }, [messages]);
 
     useEffect(() => {
-        if (statusMessage != messages[3] && statusMessage != messages[0] && conversations.length > 0) {
+        if (statusMessage != messages[3] && statusMessage != messages[0] && explanations.length > 0) {
             console.log('setting status message')
             setStatusMessage(messages[3]);
         }
-    }, [conversations, messages, statusMessage]);
-
-    // Utils
-    const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => {
-        if (!obj) return null;
-        return obj[primaryKey] !== undefined ? obj[primaryKey] : obj[fallbackKey];
-    };
-    const readProperty = (obj: any, key: string) => obj && obj[key] !== undefined ? obj[key] : null;
+    }, [explanations, messages, statusMessage]);
 
     // Transforms
     const filteredImages = infobox.flatMap(ib => ib.images)
@@ -321,7 +304,7 @@ export default function GraphChat() {
 
     return <div className="px-8 h-full">
         {/*Head*/}
-        <div className="px-4 mb-2 sticky top-0 bg-white z-10">
+        <div className="px-4 mb-2 sticky top-0 bg-white z-10 pb-2">
             {/*Title*/}
             <div>
                 {
@@ -333,9 +316,9 @@ export default function GraphChat() {
             <div className="h-6">
             {
                 statusMessage &&
-                <div className="flex px-2 py-0.5 gap-2 items-center bg-slate-100 w-fit rounded-sm">
+                <div className="flex py-1 gap-2 items-center w-fit">
                     {statusMessage.icon}
-                    <div className="text-sm animate-pulse text-slate-700">{statusMessage.text}</div>
+                    <div className="animate-gradient bg-size-up bg-[linear-gradient(to_right,#444547,#e0e7ff,#444547)] bg-clip-text text-transparent text-sm">{statusMessage.text}</div>
                     <button onClick={() => {
                         setStatusMessage(null);
                         cancellationTokens.current.forEach((controller) => controller.abort());
@@ -345,18 +328,18 @@ export default function GraphChat() {
                 </div>
             }
             {
-                !statusMessage && conversations.length > 0 && citationMap &&
-                <div className="flex px-2 py-0.5 items-center bg-slate-100 w-fit rounded-sm">
+                !statusMessage && explanations.length > 0 && citationMap &&
+                <div className="flex py-0.5 items-center w-fit">
                     {
-                        conversations.flatMap(c => c.citation_id)
+                        explanations.flatMap(c => c.citation_id)
                             .filter((num, index, arr) => arr.indexOf(num) === index)
                             .map((cid) => {
                                 return <div key={`${nanoId(5)}_${cid}`} title={readProperty(citationDict[cid], 'source')} className="-ml-1 first:ml-0 hover:z-30">
-                                    <ImageWFb key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] ring-1 ring-slate-400 bg-white rounded-full" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
+                                    <ImageWFb key={`${nanoId(5)}_${cid}`} className="w-[16px] h-[16px] bg-white rounded-full" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
                                 </div>
                             })
                     }
-                    <span className="ml-2 text-sm text-slate-700">{conversations.flatMap(c => c.citation_id)
+                    <span className="ml-2 text-sm text-slate-700">{explanations.flatMap(c => c.citation_id)
                             .filter((num, index, arr) => arr.indexOf(num) === index).length} sources</span>
                 </div>
             }
@@ -364,57 +347,70 @@ export default function GraphChat() {
         </div>
         {/*Explanations*/}
         <div className="flex flex-col flex-1 mb-2 px-4">
-            {
-                infobox && infobox.length > 0 && Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
-                <div className="flex flex-wrap justify-center gap-2 bg-gray-100 p-2 rounded-sm">
-                    <ImageGrid images={filteredImages.map(i => ({src: getUniqueKey(i, 'original', 'src'), alt: i.alt}))} options={{
-                            spacing: 10,
-                            containerWidth: ((numImages: number) => {
-                                switch (numImages) {
-                                    case 1:
-                                        return 350;
-                                    default:
-                                        return 420;
-                                }
-                            })(filteredImages.length),
-                            idealElementHeight: 150
-                        }} />
-                    <div className="flex flex-col w-[420px] h-fit gap-1 bg-white px-2 py-2.5 rounded-sm shadow-md">
-                        <div>
-                            <div className="text-sm font-medium">{infobox[0].title}</div>
-                            <div className="text-xs font-medium">{infobox[0].description}</div>
-                        </div>
-                        <p className="text-xs">{infobox[0].long_desc}</p>
-                    </div>
-                </div>
-            }
-            {
-                conversations &&
-                <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2">
-                    {
-                        conversations.map((ex, index) => {
-                            return <div key={`${nanoId(5)}_passage_${index}`}>
-                                {ex.passage}
-                                {
-                                    ex.citation_id && citationMap &&
-                                    (ex.citation_id as number[]).map((cid) => {
-                                        return <a target="_blank" href={readProperty(citationDict[cid], 'url')} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
-                                            <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
-                                            <p key={nanoId(5)} className="font-semibold">{readProperty(citationDict[cid], 'source')}</p>
-                                        </a>
-                                    })
-                                }
-                            </div>
-                        })
-                    }
-                </div>
-            }
+            <Summary infobox={infobox} filteredImages={filteredImages} />
+            {infobox.length > 0 && <div className="h-4"></div>}
+            <Explanations explanations={explanations} citationMap={citationMap} citationDict={citationDict} />
         </div>
     </div>
 }
 
+function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any[]}) {
+    return infobox && infobox.length > 0 &&
+    <div className="rounded-md shadow-md px-1 py-3">
+        <div className="flex justify-end py-1">
+            <div className="text-xs mr-2 font-medium text-slate-600">Web Summary</div>
+        </div>
+        {
+            Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
+            <div className="flex flex-wrap justify-center">
+                <ImageGrid images={filteredImages.map(i => ({src: getUniqueKey(i, 'original', 'src'), alt: i.alt}))} options={{
+                    spacing: 10,
+                    containerWidth: ((numImages: number) => {
+                        switch (numImages) {
+                            case 1:
+                                return 350;
+                            default:
+                                return 420;
+                        }
+                    })(filteredImages.length),
+                    idealElementHeight: 150
+                }} />
+            </div>
+        }
+        <div className="flex flex-col h-fit gap-1 bg-white px-2">
+            <div>
+                <div className="text-sm font-medium">{infobox[0].title}</div>
+                <div className="text-xs font-medium">{infobox[0].description}</div>
+            </div>
+            <p className="text-xs">{infobox[0].long_desc}</p>
+        </div>
+    </div>
+}
+
+function Explanations({explanations, citationMap, citationDict}: {explanations: any[], citationMap: any, citationDict: any}) {
+    return explanations &&
+    <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2 mb-8">
+        {
+            explanations.map((ex, index) => {
+                return <div key={`${nanoId(5)}_passage_${index}`}>
+                    {ex.passage}
+                    {
+                        ex.citation_id && citationMap &&
+                        (ex.citation_id as number[]).map((cid) => {
+                            return <a target="_blank" href={readProperty(citationDict[cid], 'url')} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                                <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
+                                <p key={nanoId(5)} className="font-semibold">{readProperty(citationDict[cid], 'source')}</p>
+                            </a>
+                        })
+                    }
+                </div>
+            })
+        }
+    </div>
+}
+
 const longDummyText = `Conservation laws are fundamental principles in classical mechanics, which is a branch of physics that deals with the motion of bodies under the influence of forces. These laws assert that certain physical quantities remain constant throughout the evolution of a system, provided specific conditions are met. The primary conservation laws in classical mechanics include the conservation of energy, linear momentum, and angular momentum. These laws are not merely mathematical constructs but essential tools for solving a wide range of physical problems by simplifying the analysis and reducing the number of variables and equations needed to describe a system's behavior.`
-function Explanations() {
+function __Explanations() {
     return <>
     <div className="sticky top-0 bg-white z-10">
         <div className="flex flex-col px-6 pb-4">

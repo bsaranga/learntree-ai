@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import GraphChat from "./GraphChat";
+import GraphExplanation from "./GraphExplanation";
 import GraphClient from "./GraphClient";
 import Spinner from "@/components/elements/Spinner";
 import HomeBackground from "@/app/[[...slug]]/HomeBackground";
