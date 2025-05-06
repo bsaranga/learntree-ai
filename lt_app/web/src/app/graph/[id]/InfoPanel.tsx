@@ -3,7 +3,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import GraphExplanation from "./GraphExplanation"
 import GraphChat from "./GraphChat"
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useLayoutEffect } from "react"
+import { getGraphState, updateGraphState } from "@/state/graphState"
+import { getFunction } from "@/events/functionStore"
 
 const TabStates = {
     "chat": "chat",
@@ -20,8 +22,14 @@ export default function InfoPanel() {
         });
     }, []);
 
+    function handleTabChange(value: string) {
+        if (value === 'explanation') {
+            
+        }
+    }
+
     return (
-        <Tabs defaultValue={TabStates.chat} onValueChange={(v) => console.log(v)} className="w-full h-screen overflow-hidden">
+        <Tabs defaultValue={TabStates.chat} onValueChange={handleTabChange} className="w-full h-screen overflow-hidden">
             <div className="w-full flex justify-center py-2">
                 <TabsList>
                     <TabsTrigger value={TabStates.chat}>Chat</TabsTrigger>

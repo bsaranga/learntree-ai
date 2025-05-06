@@ -2,7 +2,7 @@ const functionStore = new Map<string, Function>();
 
 type SupportedFunctions = 'updateNodes'
 
-function registerFunction(name: string, func: Function): void {
+function registerFunction(name: SupportedFunctions, func: Function): void {
     if (!functionStore.has(name)) {
         functionStore.set(name, func);
     }

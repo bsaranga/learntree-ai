@@ -12,7 +12,7 @@ import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
-import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode } from "@/state/graphState";
+import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, updateGraphState } from "@/state/graphState";
 import { useLTStore } from "@/state/provider";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -263,6 +263,7 @@ export default function GraphExplanation() {
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
                             updateFn();
+                            updateGraphState('lastExplainedNode', activeNode);
                         }
 
                         resetActiveNode();

@@ -21,6 +21,7 @@ interface GraphState {
     shortestPathToNode: any;
     labelSwitch: boolean;
     peekSnippet: string;
+    lastExplainedNode: INode | null;
 }
 
 function initializeGraphState() {
@@ -42,7 +43,8 @@ function initializeGraphState() {
         selectedLink: null,
         shortestPathToNode: null,
         labelSwitch: false,
-        peekSnippet: ""
+        peekSnippet: "",
+        lastExplainedNode: null
     }
 }
 
