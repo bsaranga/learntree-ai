@@ -212,8 +212,8 @@ export default function GraphExplanation() {
                 if (reader) {
                     setStatusMessage(messages[2]);
                     cacheDocFragment('doc_type', "explanation");
-                    const { cmapId, activeNode } = getGraphState();
-                    const nodeId = `${cmapId}_${activeNode?.id}`;
+                    const { activeNode } = getGraphState();
+                    const nodeId = `${cmapMetadata?.id}_${activeNode?.id}`;
                     cacheDocFragment('node_id', nodeId);
                     const { done } = await explanationParser(reader, explanationReducer);
                     if (done) {
