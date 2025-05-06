@@ -40,7 +40,7 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
-    const { navMode, setCmapMetadata } = useLTStore(state => state);
+    const { navMode, setCmapMetadata, setStartingPrompt } = useLTStore(state => state);
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();
@@ -72,7 +72,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     useEffect(() => {
         setCmapMetadata({id: cmapMetadata.id, name: cmapMetadata.name, field: cmapMetadata.field});
-    }, [cmapMetadata, setCmapMetadata]);
+        setStartingPrompt(cmapMetadata.prompt);
+    }, [cmapMetadata, setCmapMetadata, setStartingPrompt]);
     
 
     const payload: CmapCreate = useMemo(() => {

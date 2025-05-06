@@ -4,7 +4,7 @@ import { devtools } from 'zustand/middleware';
 type State = {
     cmapMetadata: {id: string, name: string, field: string} | null;
     navMode: 'create' | 'read';
-    startingPrompt?: string;
+    startingPrompt: string;
 }
 
 type Actions = {
