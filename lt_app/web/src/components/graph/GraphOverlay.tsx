@@ -352,7 +352,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 busy &&
                 <div className="absolute bottom-0 right-0 px-2.5 py-1 mb-2 mr-2 text-sm font-semibold flex items-center gap-x-1">
                     <Spinner color="#FF6E6E" size={16} />
-                    <span className="text-slate-800">Busy</span>
+                    <span className="animate-gradient bg-size-up bg-[linear-gradient(to_right,#444547,#e0e7ff,#444547)] bg-clip-text text-transparent">Busy</span>
                 </div>
             }
             {

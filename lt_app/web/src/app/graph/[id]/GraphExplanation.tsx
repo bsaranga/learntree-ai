@@ -292,7 +292,7 @@ export default function GraphExplanation() {
             explainSub.unsubscribe();
             fetchSub.unsubscribe();
         }
-    }, [messages, readDocuments]);
+    }, [cmapMetadata, messages, readDocuments, saveDocuments]);
 
     useEffect(() => {
         if (statusMessage != messages[3] && statusMessage != messages[0] && explanations.length > 0) {
@@ -368,7 +368,7 @@ function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any
         </div>
         {
             Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
-            <div className="flex flex-wrap justify-center">
+            <div className="flex flex-wrap justify-center mb-2.5">
                 <ImageGrid images={filteredImages.map(i => ({src: getUniqueKey(i, 'original', 'src'), alt: i.alt}))} options={{
                     spacing: 10,
                     containerWidth: ((numImages: number) => {
@@ -413,46 +413,4 @@ function Explanations({explanations, citationMap, citationDict}: {explanations: 
             })
         }
     </div>
-}
-
-const longDummyText = `Conservation laws are fundamental principles in classical mechanics, which is a branch of physics that deals with the motion of bodies under the influence of forces. These laws assert that certain physical quantities remain constant throughout the evolution of a system, provided specific conditions are met. The primary conservation laws in classical mechanics include the conservation of energy, linear momentum, and angular momentum. These laws are not merely mathematical constructs but essential tools for solving a wide range of physical problems by simplifying the analysis and reducing the number of variables and equations needed to describe a system's behavior.`
-function __Explanations() {
-    return <>
-    <div className="sticky top-0 bg-white z-10">
-        <div className="flex flex-col px-6 pb-4">
-            <div className="text-lg font-bold">This is an explanation...</div>
-            <div className="flex mt-2 items-center">
-                {[
-                    "https://www.google.com",
-                    "https://www.github.com",
-                    "https://www.microsoft.com",
-                    "https://www.stackoverflow.com",
-                ].map((url, index) => (
-                    <a
-                        key={url}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center border border-gray-300"
-                        style={{
-                            marginLeft: index === 0 ? 0 : '-8px', // Overlap the icons slightly
-                        }}
-                    >
-                        <img
-                            src={`https://www.google.com/s2/favicons?sz=64&domain_url=${url}`}
-                            alt="favicon"
-                            className="w-full h-full bg-white"
-                        />
-                    </a>
-                ))}
-                <span className="ml-[0.75rem] text-sm text-gray-600">
-                    {`4 sources`}
-                </span>
-            </div>
-        </div>
-    </div>
-    <div className="px-6 pb-6 text-sm">
-        {longDummyText}
-    </div>
-    </>
 }
