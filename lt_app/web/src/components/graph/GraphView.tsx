@@ -22,7 +22,7 @@ import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBus
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
-import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getGraphState, setActiveNode, setCmapMetadata, updateGraphState } from '@/state/graphState'
+import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getGraphState, setActiveNode, updateGraphState } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
@@ -40,7 +40,7 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
-    const { navMode } = useLTStore(state => state);
+    const { navMode, setCmapMetadata } = useLTStore(state => state);
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();
@@ -69,7 +69,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const contextMenuRef = useRef<HTMLDivElement>(null);
     const peekerRef = useRef<HTMLDivElement>(null);
     const subscribers = useRef<ISubscriber[]>([]);
-    setCmapMetadata(cmapMetadata.id, cmapMetadata.name, cmapMetadata.field);
+
+    useEffect(() => {
+        setCmapMetadata({id: cmapMetadata.id, name: cmapMetadata.name, field: cmapMetadata.field});
+    }, [cmapMetadata, setCmapMetadata]);
+    
 
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;

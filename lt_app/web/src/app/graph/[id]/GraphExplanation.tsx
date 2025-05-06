@@ -13,8 +13,9 @@ import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
 import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode } from "@/state/graphState";
+import { useLTStore } from "@/state/provider";
 import { GlobeIcon, XIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const dummyExplanation = [
     {
@@ -118,6 +119,8 @@ export default function GraphExplanation() {
         ]
     }, []);
 
+    const { cmapMetadata } = useLTStore(state => state);
+
     const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
     const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
     const [infobox, setInfobox] = useState<any[]>([]);
@@ -125,9 +128,10 @@ export default function GraphExplanation() {
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
 
-    async function saveDocuments() {
+    const saveDocuments = useCallback(async () => {
         const documents = getChatState().documents;
-        const response = await neoFetchClient(`/graph/${getGraphState().cmapId}/document`, {
+        console.log('saving documents', documents);
+        const response = await neoFetchClient(`/graph/${cmapMetadata?.id}/document`, {
             body: JSON.stringify(documents),
             method: 'POST',
             headers: {
@@ -136,12 +140,13 @@ export default function GraphExplanation() {
         });
         const fin = await response.json();
         console.log(fin);
-    }
+    }, [cmapMetadata]);
 
-    async function readDocuments() {
-        const { cmapId, selectedNode } = getGraphState();
-        if (selectedNode != null) {
-            const pathVariable = `${cmapId}_${selectedNode.id}`;
+    const readDocuments = useCallback(async () => {
+        const { selectedNode } = getGraphState();
+
+        if (selectedNode != null && cmapMetadata?.id) {
+            const pathVariable = `${cmapMetadata?.id}_${selectedNode.id}`;
             const response = await neoFetchClient(`/graph/${pathVariable}/document`, {
                 method: 'GET',
                 headers: {
@@ -157,8 +162,8 @@ export default function GraphExplanation() {
                 setInfobox(firstDocument.data.info_box);
                 setExplanations(firstDocument.data.explanation);
             }
-        } else throw new Error('No selected node');
-    }
+        } else throw new Error('No selected node or Cmap Id not passed in properly...');
+    }, [cmapMetadata]);
 
     // subscriptions
     useEffect(() => {
@@ -287,7 +292,7 @@ export default function GraphExplanation() {
             explainSub.unsubscribe();
             fetchSub.unsubscribe();
         }
-    }, [messages]);
+    }, [messages, readDocuments]);
 
     useEffect(() => {
         if (statusMessage != messages[3] && statusMessage != messages[0] && explanations.length > 0) {
