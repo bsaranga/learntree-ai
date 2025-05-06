@@ -17,7 +17,7 @@ export function GraphPrompter() {
 			textareaRef.current && textareaRef.current?.scrollHeight > 180
 				? "scroll"
 				: "hidden",
-		maxHeight: "180px",
+		maxHeight: "100px",
 	};
 
 	useLayoutEffect(() => {
@@ -62,7 +62,7 @@ export function GraphPrompter() {
 	}
 
 	return (
-		<div className="flex flex-col">
+		<div className="flex flex-col w-full">
 			<textarea
 				ref={textareaRef}
 				disabled={waiting}
