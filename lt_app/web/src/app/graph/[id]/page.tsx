@@ -1,11 +1,10 @@
 import dynamic from "next/dynamic";
-import GraphExplanation from "./GraphExplanation";
 import GraphClient from "./GraphClient";
 import Spinner from "@/components/elements/Spinner";
 import HomeBackground from "@/app/[[...slug]]/HomeBackground";
 import { getConceptMapMetadata } from "@/actions/dataActions";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import TabbedPanel from "./TabbedPanel";
+import InfoPanel from "./InfoPanel";
 
 export default async function Graph({params}: {params: {id: string}}) {
     const conceptMapMetadata = await getConceptMapMetadata(params.id);
@@ -30,8 +29,7 @@ export default async function Graph({params}: {params: {id: string}}) {
                         </ResizablePanel>
                         <ResizableHandle className="bg-slate-200 w-[0.2rem]"/>
                         <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3}>
-                            <TabbedPanel>
-                            </TabbedPanel>
+                            <InfoPanel/>
                         </ResizablePanel>
                     </ResizablePanelGroup>
                 </div>

@@ -10,7 +10,7 @@ const TabStates = {
     "explanation": "explanation",
 }
 
-export default function TabbedPanel() {
+export default function InfoPanel() {
 
     useLayoutEffect(() => {
         const chatContainer = document.getElementById("chat_container");
@@ -21,7 +21,7 @@ export default function TabbedPanel() {
     }, []);
 
     return (
-        <Tabs defaultValue={TabStates.chat} className="w-full h-screen overflow-hidden">
+        <Tabs defaultValue={TabStates.chat} onValueChange={(v) => console.log(v)} className="w-full h-screen overflow-hidden">
             <div className="w-full flex justify-center py-2">
                 <TabsList>
                     <TabsTrigger value={TabStates.chat}>Chat</TabsTrigger>
