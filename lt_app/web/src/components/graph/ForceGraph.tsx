@@ -380,8 +380,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                         }
 
                         graphOverlayRef.current.show(options);
-                        //zoomToNode(node);
-                        // FIX THE PROMPT STATE ISSUE, WHERE UNNECESSARY CMAP IS CREATED WHEN NAVIGATED TO HOME
+                        zoomToNode(node);
                         updateGraphState('shortestPathToNode', getShortestPathToNode(node));
 
                         if (node.data?.explained) {
