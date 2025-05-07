@@ -1,8 +1,14 @@
-const functionStore = new Map<string, Function>();
+type updateNodes = () => void;
+type setTextAreaVal = (text: string) => void;
 
-type SupportedFunctions = 'updateNodes'
+type FunctionMap = {
+  updateNodes: updateNodes;
+  setTextAreaVal: setTextAreaVal;
+};
 
-function registerFunction(name: SupportedFunctions, func: Function): void {
+const functionStore = new Map<keyof FunctionMap, FunctionMap[keyof FunctionMap]>();
+
+function registerFunction<T extends keyof FunctionMap>(name: T, func: FunctionMap[T]): void {
     if (!functionStore.has(name)) {
         functionStore.set(name, func);
     }
@@ -12,8 +18,8 @@ function unregisterAllFunctions(): void {
     functionStore.clear();
 }
 
-function getFunction(name: SupportedFunctions): Function | undefined {
-    return functionStore.get(name);
+function getFunction<T extends keyof FunctionMap>(name: T): FunctionMap[T] | undefined {
+    return functionStore.get(name) as FunctionMap[T] | undefined;
 }
 
 export {

@@ -2,6 +2,7 @@ import '../customscroll.css'
 import HomeBackground from './HomeBackground';
 import SamplePrompts from './SamplePrompts';
 import PrompterFactory from './PrompterFactory';
+import MainPrompter from './MainPrompter';
 
 export const dynamicParams = false;
 
@@ -13,8 +14,7 @@ export default async function Home() {
         <div className='flex justify-center items-center h-full'>
           <div className='flex flex-col w-[40rem]'>
             <h1 className='text-3xl text-slate-600 text-center mb-6'>What&apos;s your deep dive today?</h1>
-            <PrompterFactory location='home' />
-            <SamplePrompts/>
+              <MainPrompter />
           </div>
         </div>
         <div className='absolute w-full h-full top-0 bg-white -z-[1]'>

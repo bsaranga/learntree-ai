@@ -1,27 +1,26 @@
 'use client'
 
-import { toast } from "sonner";
 import { motion } from "motion/react";
-import { useRouter } from "next/navigation";
-import GenAIModel from "@/enums/genAIModels";
-import Spinner from "@/components/elements/Spinner";
-import { neoFetchClient } from "@/helpers/clientUtils";
-import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
-import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Prompt } from "@/dtos/request/prompt";
-import { CmapInit } from "@/dtos/response/cmapinit";
 import { useLTStore } from "@/state/provider";
+import Spinner from "@/components/elements/Spinner";
+import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
+import { CSSProperties, Dispatch, SetStateAction, useLayoutEffect, useRef } from "react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export type PrompterLocation = 'home' | 'graph';
 
-export function HomePrompter() {
+type HomePrompterProps = {
+	textAreaVal: string;
+	waiting: boolean;
+	setTextAreaVal: Dispatch<SetStateAction<string>>;
+	setWaiting: Dispatch<SetStateAction<boolean>>;
+	cmapValidateAndInitialize: (prompt: string) => Promise<void>;
+}
+
+export function HomePrompter({textAreaVal, waiting, setTextAreaVal, setWaiting, cmapValidateAndInitialize}: HomePrompterProps) {
     const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-	const router = useRouter();
-	const [textAreaVal, setTextAreaVal] = useState("");
-	const [waiting, setWaiting] = useState(false);
-	const { startingPrompt, setStartingPrompt, setNavMode } = useLTStore(state => state);
+	const { startingPrompt, setStartingPrompt } = useLTStore(state => state);
 
 	useLayoutEffect(() => {
 		const textarea = textareaRef.current;
@@ -54,15 +53,6 @@ export function HomePrompter() {
         };
 	}, [startingPrompt]);
 
-	useEffect(() => {
-		console.log('rendered...');
-		return () => {
-			setStartingPrompt("");
-			setTextAreaVal("");
-			setWaiting(false);
-		};
-	}, []);
-
 	const cssProps: CSSProperties = {
 		resize: "none",
 		overflowX: "hidden",
@@ -73,50 +63,15 @@ export function HomePrompter() {
 		maxHeight: "180px",
 	};
 
-	useEffect(() => {
-		if (startingPrompt) {
-			setWaiting(true);
-			setTextAreaVal(startingPrompt);
-			console.log(startingPrompt);
-			console.log("calling api in useStore subscribe");
-			cmapValidateAndInitialize(startingPrompt);
-		}
-	}, [startingPrompt]);
-
-	async function cmapValidateAndInitialize(prompt: string) {
-		
-		const promptDto: Prompt = {
-			prompt: prompt
-		}
-
-		toast.info("Validating");
-
-		const validatedDto = await neoFetchClient('/cmap/initialize', {
-			method: 'POST',
-			body: JSON.stringify(promptDto),
-			headers: {
-				'Content-Type': 'application/json',
-				'GenAIModel': GenAIModel.GPT4o,
-			},
-		});
-
-		const response: CmapInit = await validatedDto.json();
-
-		if (!response.valid) {
-			toast.error(response.reason);
-			setWaiting(false);
-		} else {
-			toast.info("Initializing");
-			setNavMode('create');
-			router.push(`graph/${response.cmap_id}`);
-		}
+	function startCmapCreation() {
+		setWaiting(true);
+		setStartingPrompt(textAreaVal);
+		cmapValidateAndInitialize(textAreaVal);
 	}
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
-		setWaiting(true);
-		console.log("calling api in handleSubmit");
-		cmapValidateAndInitialize(textAreaVal);
+		startCmapCreation();
 	}
 
 	function handleOnChange(event: React.ChangeEvent<HTMLTextAreaElement>) {

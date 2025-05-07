@@ -1,0 +1,64 @@
+'use client'
+
+import { toast } from "sonner";
+import { useState } from "react";
+import SamplePrompts from "./SamplePrompts"
+import { HomePrompter } from "@/components/prompters/HomePrompter"
+import { Prompt } from "@/dtos/request/prompt";
+import { neoFetchClient } from "@/helpers/clientUtils";
+import GenAIModel from "@/enums/genAIModels";
+import { CmapInit } from "@/dtos/response/cmapinit";
+import { useRouter } from "next/navigation";
+import { useLTStore } from "@/state/provider";
+
+export default function MainPrompter() {
+    
+    const router = useRouter();
+    const [waiting, setWaiting] = useState(false);
+    const [textAreaVal, setTextAreaVal] = useState("");
+    const { setNavMode } = useLTStore(state => state);
+
+    async function cmapValidateAndInitialize(prompt: string) {
+		
+		const promptDto: Prompt = {
+			prompt: prompt
+		}
+
+		toast.info("Validating");
+
+		const validatedDto = await neoFetchClient('/cmap/initialize', {
+			method: 'POST',
+			body: JSON.stringify(promptDto),
+			headers: {
+				'Content-Type': 'application/json',
+				'GenAIModel': GenAIModel.GPT4o,
+			},
+		});
+
+		const response: CmapInit = await validatedDto.json();
+
+		if (!response.valid) {
+			toast.error(response.reason);
+			setWaiting(false);
+		} else {
+			toast.info("Initializing");
+			setNavMode('create');
+			router.push(`graph/${response.cmap_id}`);
+		}
+	}
+
+    return <>
+        <HomePrompter 
+            textAreaVal={textAreaVal}
+            waiting={waiting}
+            setTextAreaVal={setTextAreaVal}
+            setWaiting={setWaiting}
+            cmapValidateAndInitialize={cmapValidateAndInitialize}
+        />
+        <SamplePrompts
+            waiting={waiting}
+            cmapValidateAndInitialize={cmapValidateAndInitialize}
+            setTextAreaVal={setTextAreaVal}
+        />
+    </>
+}
