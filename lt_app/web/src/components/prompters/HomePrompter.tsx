@@ -13,11 +13,10 @@ type HomePrompterProps = {
 	textAreaVal: string;
 	waiting: boolean;
 	setTextAreaVal: Dispatch<SetStateAction<string>>;
-	setWaiting: Dispatch<SetStateAction<boolean>>;
 	cmapValidateAndInitialize: (prompt: string) => Promise<void>;
 }
 
-export function HomePrompter({textAreaVal, waiting, setTextAreaVal, setWaiting, cmapValidateAndInitialize}: HomePrompterProps) {
+export function HomePrompter({textAreaVal, waiting, setTextAreaVal, cmapValidateAndInitialize}: HomePrompterProps) {
     const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const { startingPrompt, setStartingPrompt } = useLTStore(state => state);
@@ -64,7 +63,6 @@ export function HomePrompter({textAreaVal, waiting, setTextAreaVal, setWaiting, 
 	};
 
 	function startCmapCreation() {
-		setWaiting(true);
 		setStartingPrompt(textAreaVal);
 		cmapValidateAndInitialize(textAreaVal);
 	}
@@ -130,7 +128,7 @@ export function HomePrompter({textAreaVal, waiting, setTextAreaVal, setWaiting, 
 					<div>
 						{
 							!waiting ?
-							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={textAreaVal == ""} onClick={handleSubmit}>
+							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={textAreaVal == "" || waiting} onClick={handleSubmit}>
 								<CircleArrowRight />
 							</button> :
 							<Spinner />

@@ -52,11 +52,11 @@ export default function MainPrompter() {
             textAreaVal={textAreaVal}
             waiting={waiting}
             setTextAreaVal={setTextAreaVal}
-            setWaiting={setWaiting}
             cmapValidateAndInitialize={cmapValidateAndInitialize}
         />
         <SamplePrompts
             waiting={waiting}
+			setWaiting={setWaiting}
             cmapValidateAndInitialize={cmapValidateAndInitialize}
             setTextAreaVal={setTextAreaVal}
         />
