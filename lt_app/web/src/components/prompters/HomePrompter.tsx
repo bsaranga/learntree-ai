@@ -6,17 +6,19 @@ import Spinner from "@/components/elements/Spinner";
 import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
 import { CSSProperties, Dispatch, SetStateAction, useLayoutEffect, useRef } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { set } from "react-hook-form";
 
 export type PrompterLocation = 'home' | 'graph';
 
 type HomePrompterProps = {
 	textAreaVal: string;
 	waiting: boolean;
+	setWaiting: Dispatch<SetStateAction<boolean>>;
 	setTextAreaVal: Dispatch<SetStateAction<string>>;
 	cmapValidateAndInitialize: (prompt: string) => Promise<void>;
 }
 
-export function HomePrompter({textAreaVal, waiting, setTextAreaVal, cmapValidateAndInitialize}: HomePrompterProps) {
+export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, cmapValidateAndInitialize}: HomePrompterProps) {
     const auxPartRef = useRef<HTMLDivElement | null>(null);
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const { startingPrompt, setStartingPrompt } = useLTStore(state => state);
@@ -69,6 +71,7 @@ export function HomePrompter({textAreaVal, waiting, setTextAreaVal, cmapValidate
 
 	function handleSubmit(event: React.MouseEvent<HTMLButtonElement>) {
 		event.preventDefault();
+		setWaiting(true);
 		startCmapCreation();
 	}
 

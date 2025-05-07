@@ -51,6 +51,7 @@ export default function MainPrompter() {
         <HomePrompter 
             textAreaVal={textAreaVal}
             waiting={waiting}
+			setWaiting={setWaiting}
             setTextAreaVal={setTextAreaVal}
             cmapValidateAndInitialize={cmapValidateAndInitialize}
         />
