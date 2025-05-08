@@ -298,6 +298,8 @@ export default function GraphExplanation() {
         }
     }, [explanations, messages, statusMessage]);
 
+    console.log(infobox)
+
     // Transforms
     const filteredImages = infobox.flatMap(ib => ib.images)
         .filter((img) => img != undefined)
@@ -357,6 +359,8 @@ export default function GraphExplanation() {
     </div>
 }
 
+// TODO: improve this component to show different types of infoboxes,
+// including discussions, answers from the web, etc.
 function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any[]}) {
     return infobox && infobox.length > 0 &&
     <div className="rounded-md shadow-md px-1 py-3">
