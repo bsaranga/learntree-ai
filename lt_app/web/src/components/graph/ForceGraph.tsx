@@ -5,8 +5,6 @@ import { ForceGraph2D } from "react-force-graph";
 import { getGraphState, updateGraphState } from "@/state/graphState";
 import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
-import { createCustomEvent, publishEvent } from '@/events/PubSub';
-import { setActiveTopicEvent } from '@/events/customEvents';
 import pubSub from '@/events/ModuleScopedPubSub';
 
 interface GraphProps {
@@ -387,7 +385,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                         if (node.data?.explained) {
                             pubSub.publish('changeTab', 'explanation');
                             const to = setTimeout(() => {
-                                publishEvent(createCustomEvent(setActiveTopicEvent, node.name));
+                                pubSub.publish('setActiveTopic', node.name);
                                 pubSub.publish('fetchDocuments');
                                 clearTimeout(to);
                             }, 10);

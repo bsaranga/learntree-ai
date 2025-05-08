@@ -18,7 +18,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { nodeExplainEvent, setActiveTopicEvent } from '@/events/customEvents'
+import { nodeExplainEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -525,7 +525,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     function setActiveTopic(topic: string) {
-        publishEvent(createCustomEvent(setActiveTopicEvent, topic));
+        pubSub.publish('setActiveTopic', topic);
     }
 
     function handleEdgePeek(event: MouseEvent): {edgePeekPayload: EdgePeekDTO, edgePeekTitle: string, selectedLink: IEdge} {

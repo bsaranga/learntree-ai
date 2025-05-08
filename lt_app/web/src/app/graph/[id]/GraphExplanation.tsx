@@ -5,7 +5,7 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { nodeExplainEvent, setActiveTopicEvent } from "@/events/customEvents";
+import { nodeExplainEvent } from "@/events/customEvents";
 import { getFunction } from "@/events/functionStore";
 import { subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
@@ -236,9 +236,9 @@ export default function GraphExplanation() {
             }
         }
 
-        const activeTopicSub = subscribe(setActiveTopicEvent, (event: CustomEvent<string>) => {
-            setActiveTopic(event.detail);
-        });
+        const unsubscribeActiveTopic = PubSub.subscribe('setActiveTopic', (topic) => {
+            setActiveTopic(topic);
+        })
 
         const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
             const { main_topic, topic, field, concept_hierarchy } = event.detail as any;
@@ -289,7 +289,7 @@ export default function GraphExplanation() {
         })
         
         return () => {
-            activeTopicSub.unsubscribe();
+            unsubscribeActiveTopic();
             explainSub.unsubscribe();
             fetchUnsubscribe();
         }

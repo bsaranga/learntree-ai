@@ -1,10 +1,8 @@
 import { TabState } from "@/app/graph/[id]/InfoPanel";
 
-const setActiveTopicEvent = 'setActiveTopic';
 const nodeExplainEvent = 'nodeExplain';
 
-export { 
-    setActiveTopicEvent,
+export {
     nodeExplainEvent
 };
 
