@@ -5,9 +5,9 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from "@/events/customEvents";
+import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent } from "@/events/customEvents";
 import { getFunction } from "@/events/functionStore";
-import { createCustomEvent, publishEvent, subscribe } from "@/events/PubSub";
+import { subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
@@ -15,6 +15,7 @@ import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, updateGraph
 import { useLTStore } from "@/state/provider";
 import { GlobeIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import PubSub from "@/events/ModuleScopedPubSub";
 
 const dummyExplanation = [
     {
@@ -271,7 +272,7 @@ export default function GraphExplanation() {
                     });
 
                     setStatusMessage(messages[0]);
-                    publishEvent(createCustomEvent(setGraphBusyEvent, false));
+                    PubSub.publish('setGraphBusy', false);
                 }
             });
         });

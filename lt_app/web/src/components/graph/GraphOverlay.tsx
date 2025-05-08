@@ -3,8 +3,6 @@
 import { Check, ChevronsUpDown, CircleHelp, Eye, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
-import { createCustomEvent, ISubscriber, publishEvent, subscribe } from "@/events/PubSub"
-import { globalBlurEvent, setGraphBusyEvent } from "@/events/customEvents"
 import { AnimatePresence, motion } from "motion/react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Button } from "../ui/button"
@@ -17,6 +15,7 @@ import { NodePeekDTO } from "@/dtos/request/nodepeek"
 import { GraphContext } from "./GraphContext"
 import { addToEdgesToBeUpdatedCache, addToNodesToBeUpdatedCache, getGraphState, updateGraphState } from "@/state/graphState"
 import { EdgePeekDTO } from "@/dtos/request/edgepeek"
+import PubSub from "@/events/ModuleScopedPubSub"
 
 interface GraphOverlayProps {
     contextMenuRef: React.RefObject<HTMLDivElement>,
@@ -112,7 +111,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             reader.closed.then(async () => {
                 // publish back the updated node
                 console.log("READER CLOSED!");
-                publishEvent(createCustomEvent(setGraphBusyEvent, false));
+                PubSub.publish('setGraphBusy', false);
             });
 
             await directStreamParser(reader, (payload) => {
@@ -139,7 +138,7 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             reader.closed.then(async () => {
                 // publish back the updated node
                 console.log("READER CLOSED!");
-                publishEvent(createCustomEvent(setGraphBusyEvent, false));
+                PubSub.publish('setGraphBusy', false);
             });
 
             await directStreamParser(reader, (payload) => {
@@ -152,24 +151,20 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
 
     // Event subscriptions
     useEffect(() => {
-        const allSubscribers: ISubscriber[] = [];
-        
-        allSubscribers.push(
-            subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
-                setBusy(event.detail);
-            })
-        );
 
-        allSubscribers.push(
-            subscribe(globalBlurEvent, () => {
-                console.log('caught global blur');
-                setValue("");
-                setPeekerState(state => ({...state, show: false, data: {}, selectedNode: null}));
-            })
-        );
+        const graphBusyUnsubscribe = PubSub.subscribe('setGraphBusy', (busy) => {
+            setBusy(busy);
+        });
+
+        const globalBlurUnsubscribe = PubSub.subscribe('globalBlur', () => {
+            console.log('caught global blur');
+            setValue("");
+            setPeekerState(state => ({...state, show: false, data: {}, selectedNode: null}));
+        });
         
         return () => {
-            allSubscribers.forEach(subscriber => subscriber.unsubscribe());
+            graphBusyUnsubscribe();
+            globalBlurUnsubscribe();
         }
     }, []);
 

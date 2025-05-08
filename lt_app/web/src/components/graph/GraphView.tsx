@@ -15,10 +15,10 @@ import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
-import { createCustomEvent, ISubscriber, publishEvent, subscribe } from '@/events/PubSub'
+import { createCustomEvent, ISubscriber, publishEvent } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent, setGraphBusyEvent } from '@/events/customEvents'
+import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -530,7 +530,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleEdgePeek(event: MouseEvent): {edgePeekPayload: EdgePeekDTO, edgePeekTitle: string, selectedLink: IEdge} {
         event.preventDefault();
-        publishEvent(createCustomEvent(setGraphBusyEvent, true));
+        pubSub.publish('setGraphBusy', true);
         const { selectedLink } = getGraphState();
         const sourceNode = selectedLink?.source;
         const targetNode = selectedLink?.target;
@@ -552,7 +552,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodePeek(event: MouseEvent): {nodePeekPayload: NodePeekDTO, selectedNode: INode} {
         event.preventDefault();
-        publishEvent(createCustomEvent(setGraphBusyEvent, true));
+        pubSub.publish('setGraphBusy', true);
         const { selectedNode } = getGraphState();
         if (selectedNode != null) {
             return {
@@ -588,6 +588,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     useEffect(() => {
 
+        let unsubscribeGraphBusy: () => void;
         if (!initialized) {
             // Graph configuration
             if (forceGraphRef.current != null) {
@@ -605,17 +606,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
 
             // Subscriptions
-            if (subscribers.current && subscribers.current.length == 0) {
-                subscribers.current.push(
-                    subscribe(setGraphBusyEvent, (event: CustomEvent<boolean>) => {
-                        if (event.detail) {
-                            graphContainerRef.current?.classList.add('pointer-events-none');
-                        } else {
-                            graphContainerRef.current?.classList.remove('pointer-events-none');
-                        }
-                    })
-                );
-            }
+            unsubscribeGraphBusy = pubSub.subscribe('setGraphBusy', (busy) => {
+                if (busy) {
+                    graphContainerRef.current?.classList.add('pointer-events-none');
+                } else {
+                    graphContainerRef.current?.classList.remove('pointer-events-none');
+                }
+            });
         }
         
         const { element, resizeObserver } = setResizeObserver();
@@ -626,6 +623,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         // cleanup
         return () => {
             allSubscribers.forEach(subscriber => subscriber.unsubscribe());
+            unsubscribeGraphBusy?.();
 
             if (element) {
                 resizeObserver?.unobserve(element);
@@ -698,7 +696,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }
 
     function setGraphBusy(busy: boolean) {
-        publishEvent(createCustomEvent(setGraphBusyEvent, busy));
+        pubSub.publish('setGraphBusy', busy);
     }
 
     // Debugging

@@ -6,8 +6,7 @@ import { getGraphState, updateGraphState } from "@/state/graphState";
 import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import { createCustomEvent, publishEvent } from '@/events/PubSub';
-import { fetchDocumentsEvent, globalBlurEvent, setActiveTopicEvent } from '@/events/customEvents';
-import { TabState } from '@/app/graph/[id]/InfoPanel';
+import { fetchDocumentsEvent, setActiveTopicEvent } from '@/events/customEvents';
 import pubSub from '@/events/ModuleScopedPubSub';
 
 interface GraphProps {
@@ -351,7 +350,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         updateGraphState('activeSelectionType', null);
         updateGraphState('shortestPathToNode', null);
         graphOverlayRef.current.hide();
-        publishEvent(createCustomEvent(globalBlurEvent, {}));
+        pubSub.publish('globalBlur');
     }
 
     return (
