@@ -15,7 +15,6 @@ import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
-import { ISubscriber } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
 import { bidirectional } from 'graphology-shortest-path'
@@ -68,7 +67,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const graphOverlayRef = useRef<any>(null);
     const contextMenuRef = useRef<HTMLDivElement>(null);
     const peekerRef = useRef<HTMLDivElement>(null);
-    const subscribers = useRef<ISubscriber[]>([]);
 
     useEffect(() => {
         setCmapMetadata({id: cmapMetadata.id, name: cmapMetadata.name, field: cmapMetadata.field});
@@ -615,13 +613,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
         
         const { element, resizeObserver } = setResizeObserver();
-
-        // maintain copies to perform cleanup
-        const allSubscribers = subscribers.current;
         
         // cleanup
         return () => {
-            allSubscribers.forEach(subscriber => subscriber.unsubscribe());
             unsubscribeGraphBusy?.();
 
             if (element) {

@@ -9,7 +9,7 @@ type NodeExplainEventPayload = {
 
 // the payload arguments for the events are written in the form of a tuple
 // for example, the payload for the event 'changeTab' is a tuple with one element of type TabState
-export type SupportedEvents = {
+export type Events = {
     changeTab: [tab: TabState];
     setActiveTopic: [topic: string];
     setGraphBusy: [busy: boolean];

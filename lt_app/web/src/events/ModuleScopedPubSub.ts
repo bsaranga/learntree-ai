@@ -1,10 +1,10 @@
 import { nanoId } from "@/components/lib/utils";
-import { SupportedEvents } from "./customEvents";
+import { Events } from "./Events";
 
-type ListenerCallback<K extends keyof SupportedEvents> = (...args: SupportedEvents[K]) => void;
+type ListenerCallback<K extends keyof Events> = (...args: Events[K]) => void;
 
 type ListenerStore = {
-    [K in keyof SupportedEvents]?: {
+    [K in keyof Events]?: {
         [functionName: string]: ListenerCallback<K>;
     };
 };
@@ -22,7 +22,7 @@ class PubSub {
         return PubSub.instance;
     }
 
-    subscribe<K extends keyof SupportedEvents>(event: K, callback: ListenerCallback<K>): () => void {
+    subscribe<K extends keyof Events>(event: K, callback: ListenerCallback<K>): () => void {
         const functionName = callback.name || nanoId(10);
 
         if (!this.listeners[event]) {
@@ -42,13 +42,13 @@ class PubSub {
         };
     }
 
-    publish<K extends keyof SupportedEvents>(event: K, ...args: SupportedEvents[K]): void {
+    publish<K extends keyof Events>(event: K, ...args: Events[K]): void {
         if (this.listeners[event]) {
             Object.values(this.listeners[event]).forEach(callback => callback(...args));
         }
     }
 
-    unsubscribe<K extends keyof SupportedEvents>(event: K, callback: ListenerCallback<K>): void {
+    unsubscribe<K extends keyof Events>(event: K, callback: ListenerCallback<K>): void {
         if (this.listeners[event]) {
             const functionName = Object.keys(this.listeners[event]!).find(
                 key => this.listeners[event]![key] === callback
@@ -63,7 +63,7 @@ class PubSub {
         }
     }
 
-    unsubscribeAll(event: keyof SupportedEvents): void {
+    unsubscribeAll(event: keyof Events): void {
         delete this.listeners[event];
     }
 }
