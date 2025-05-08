@@ -5,9 +5,7 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { nodeExplainEvent } from "@/events/customEvents";
 import { getFunction } from "@/events/functionStore";
-import { subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
@@ -240,8 +238,8 @@ export default function GraphExplanation() {
             setActiveTopic(topic);
         })
 
-        const explainSub = subscribe(nodeExplainEvent, (event: CustomEvent<object>) => {
-            const { main_topic, topic, field, concept_hierarchy } = event.detail as any;
+        const unsubscribeNodeExplain = PubSub.subscribe('nodeExplain', (payload) => {
+            const { main_topic, topic, field, concept_hierarchy } = payload;
             setActiveTopic(topic);
             setExplanations([]);
             setCitationMap(null);
@@ -277,7 +275,7 @@ export default function GraphExplanation() {
             });
         });
 
-        const fetchUnsubscribe = PubSub.subscribe('fetchDocuments', () => {
+        const unsubscribeFetchDocuments = PubSub.subscribe('fetchDocuments', () => {
             const { selectedNode } = getGraphState();
             if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
                 readDocuments().then(() => {
@@ -290,8 +288,8 @@ export default function GraphExplanation() {
         
         return () => {
             unsubscribeActiveTopic();
-            explainSub.unsubscribe();
-            fetchUnsubscribe();
+            unsubscribeNodeExplain();
+            unsubscribeFetchDocuments();
         }
     }, [cmapMetadata, messages, readDocuments, saveDocuments]);
 

@@ -1,11 +1,5 @@
 import { TabState } from "@/app/graph/[id]/InfoPanel";
 
-const nodeExplainEvent = 'nodeExplain';
-
-export {
-    nodeExplainEvent
-};
-
 type NodeExplainEventPayload = {
     main_topic: string;
     topic: string;

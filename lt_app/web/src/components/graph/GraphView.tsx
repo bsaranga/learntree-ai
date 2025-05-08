@@ -15,10 +15,9 @@ import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
-import { createCustomEvent, ISubscriber, publishEvent } from '@/events/PubSub'
+import { ISubscriber } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { nodeExplainEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -121,12 +120,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             updateGraphState('currentRoot', rootNode);
                             updateGraphState('activeNode', rootNode);
 
-                            publishEvent(createCustomEvent(nodeExplainEvent, {
+                            pubSub.publish('nodeExplain', {
                                 main_topic: cmapMetadata.name,
                                 topic: payload,
                                 field: cmapMetadata.field,
                                 concept_hierarchy: []
-                            }));
+                            });
 
                             const { currentRoot } = getGraphState();
                             updateGraphState('nodeCache', [...nodes, currentRoot]);
@@ -512,12 +511,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             const { activeNode, shortestPathToNode } =  getGraphState();
 
             if (activeNode != null) {
-                publishEvent(createCustomEvent(nodeExplainEvent, {
+                pubSub.publish('nodeExplain', {
                     main_topic: cmapMetadata.name,
                     topic: activeNode.name,
                     field: cmapMetadata.field,
                     concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
-                }));
+                });
             } else throw new Error('No active node found');
 
             clearTimeout(to);
