@@ -257,7 +257,6 @@ export default function GraphExplanation() {
                         const updateFn = getFunction('updateNodes');
 
                         if (activeNode && Object.hasOwn(activeNode, 'data') && updateFn) {
-                            console.log('modding node...');
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
                             updateFn();
