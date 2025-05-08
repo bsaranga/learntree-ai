@@ -25,7 +25,6 @@ import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 import { useLTStore } from '@/state/provider'
-import { registerFunction } from '@/events/functionStore'
 import pubSub from '@/events/ModuleScopedPubSub'
 
 const DEBUG = false;
@@ -73,7 +72,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         setStartingPrompt(cmapMetadata.prompt);
     }, [cmapMetadata, setCmapMetadata, setStartingPrompt]);
     
-
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;
         return {
@@ -336,8 +334,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }, [cmapMetadata]);
 
-    registerFunction('updateNodes', updateNodes);
-
     async function updateEdges() {
         const { edgesToBeUpdatedCache } = getGraphState();
         if (edgesToBeUpdatedCache) {
@@ -586,6 +582,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     useEffect(() => {
 
         let unsubscribeGraphBusy: () => void;
+
         if (!initialized) {
             // Graph configuration
             if (forceGraphRef.current != null) {
@@ -612,11 +609,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             });
         }
         
+        const unsubscribeNodeUpdateTrigger = pubSub.subscribe('triggerNodeUpdate', () => {
+            updateNodes();
+        });
+
         const { element, resizeObserver } = setResizeObserver();
         
         // cleanup
         return () => {
             unsubscribeGraphBusy?.();
+            unsubscribeNodeUpdateTrigger?.();
 
             if (element) {
                 resizeObserver?.unobserve(element);

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import fixedLayout from '@/helpers/imgLayout';
 import { getRawImageData } from "@/helpers/clientUtils";
+import { image } from "d3";
 
 type ImageLayoutOptions = {
     spacing: number;
@@ -60,8 +61,10 @@ export default function ImageGrid({images, options}: {images: ImageItem[], optio
 
             const occupiedSpace = loadedImages.reduce((acc: number, img: any) => acc + img.layout.width, 0) + (loadedImages.length - 1) * options.spacing;
 
-            imageContainer.current!.style.width = Math.min(occupiedSpace, layoutInfo.width) + 'px';
-            imageContainer.current!.style.height = layoutInfo.height + 'px';
+            if (imageContainer.current) {
+                imageContainer.current.style.width = Math.min(occupiedSpace, layoutInfo.width) + 'px';
+                imageContainer.current.style.height = layoutInfo.height + 'px';
+            }
 
             setAllImages(loadedImages);
         });

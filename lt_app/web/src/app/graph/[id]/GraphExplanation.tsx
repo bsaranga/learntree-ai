@@ -5,7 +5,6 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { getFunction } from "@/events/functionStore";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import { explanationParser, explanationType } from "@/parsers/explanationParser";
 import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@/state/chatState";
@@ -254,12 +253,11 @@ export default function GraphExplanation() {
                         clearDocuments();
                         
                         const { activeNode } = getGraphState();
-                        const updateFn = getFunction('updateNodes');
 
-                        if (activeNode && Object.hasOwn(activeNode, 'data') && updateFn) {
+                        if (activeNode && Object.hasOwn(activeNode, 'data')) {
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
-                            updateFn();
+                            PubSub.publish('triggerNodeUpdate')
                             updateGraphState('lastExplainedNode', activeNode);
                         }
 

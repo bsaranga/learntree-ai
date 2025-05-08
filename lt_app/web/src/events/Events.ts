@@ -16,4 +16,5 @@ export type Events = {
     nodeExplain: [payload: NodeExplainEventPayload];
     globalBlur: [];
     fetchDocuments: [];
+    triggerNodeUpdate: [];
 };
