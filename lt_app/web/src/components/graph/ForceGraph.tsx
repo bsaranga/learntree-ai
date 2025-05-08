@@ -1,5 +1,5 @@
 import chroma from 'chroma-js';
-import { MutableRefObject, useContext } from "react";
+import { MutableRefObject, useCallback, useContext, useEffect } from "react";
 import { GraphContext } from "./GraphContext";
 import { ForceGraph2D } from "react-force-graph";
 import { getGraphState, updateGraphState } from "@/state/graphState";
@@ -340,7 +340,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         }
     }
 
-    function resetSelections() {
+    const resetSelections = useCallback(() => {
         updateGraphState('selectedNode', null);
         updateGraphState('selectedLink', null);
         updateGraphState('hoveredNode', null);
@@ -349,7 +349,31 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         updateGraphState('shortestPathToNode', null);
         graphOverlayRef.current.hide();
         pubSub.publish('globalBlur');
-    }
+    }, [graphOverlayRef]);
+
+    // Subscriptions
+
+    useEffect(() => {
+        const unsubscribeNodeSelection = pubSub.subscribe('triggerNodeSelection', (node: INode) => {
+            // setTimeout needed here to ensure the explanations component is mounted
+            const to = setTimeout(() => {
+                resetSelections();
+                updateGraphState('selectedNode', node);
+                updateGraphState('activeSelectionType', 'node');
+                zoomToNode(node);
+                updateGraphState('shortestPathToNode', getShortestPathToNode(node));
+
+                if (node.data?.explained) {
+                    pubSub.publish('setActiveTopic', node.name);
+                    pubSub.publish('fetchDocuments');
+                }
+            }, 0);
+        });
+
+        return () => {
+            unsubscribeNodeSelection();
+        }
+    }, [zoomToNode, getShortestPathToNode, resetSelections]);
 
     return (
         <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">

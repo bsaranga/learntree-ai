@@ -5,6 +5,7 @@ import GraphExplanation from "./GraphExplanation"
 import GraphChat from "./GraphChat"
 import { useEffect, useLayoutEffect, useState } from "react"
 import pubSub from "@/events/ModuleScopedPubSub";
+import { getGraphState, updateGraphState } from "@/state/graphState"
 
 const TabStates = {
     chat: "chat",
@@ -38,6 +39,13 @@ export default function InfoPanel() {
 
     function handleTabChange(value: string) {
         setTabState(value as TabState);
+        
+        if (value === TabStates.explanation) {
+            const { lastExplainedNode } = getGraphState();
+            if (lastExplainedNode) {
+                pubSub.publish('triggerNodeSelection', lastExplainedNode);
+            }
+        }
     }
 
     return (

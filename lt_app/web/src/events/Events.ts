@@ -1,4 +1,5 @@
 import { TabState } from "@/app/graph/[id]/InfoPanel";
+import { INode } from "@/interfaces/graph";
 
 type NodeExplainEventPayload = {
     main_topic: string;
@@ -17,4 +18,5 @@ export type Events = {
     globalBlur: [];
     fetchDocuments: [];
     triggerNodeUpdate: [];
+    triggerNodeSelection: [node: INode];
 };

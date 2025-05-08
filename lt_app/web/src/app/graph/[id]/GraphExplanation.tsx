@@ -277,6 +277,7 @@ export default function GraphExplanation() {
             if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
                 readDocuments().then(() => {
                     console.log('Documents fetched');
+                    updateGraphState('lastExplainedNode', selectedNode);
                 }).catch((error) => {
                     console.error('Error fetching documents:', error);
                 });
