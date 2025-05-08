@@ -5,7 +5,7 @@ import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";
 import { ExplainNodeDTO } from "@/dtos/request/explainnode";
 import GenAIModel from "@/enums/genAIModels";
-import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent } from "@/events/customEvents";
+import { nodeExplainEvent, setActiveTopicEvent } from "@/events/customEvents";
 import { getFunction } from "@/events/functionStore";
 import { subscribe } from "@/events/PubSub";
 import { neoFetchClient } from "@/helpers/clientUtils";
@@ -277,7 +277,7 @@ export default function GraphExplanation() {
             });
         });
 
-        const fetchSub = subscribe(fetchDocumentsEvent, () => {
+        const fetchUnsubscribe = PubSub.subscribe('fetchDocuments', () => {
             const { selectedNode } = getGraphState();
             if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
                 readDocuments().then(() => {
@@ -286,12 +286,12 @@ export default function GraphExplanation() {
                     console.error('Error fetching documents:', error);
                 });
             }
-        });
+        })
         
         return () => {
             activeTopicSub.unsubscribe();
             explainSub.unsubscribe();
-            fetchSub.unsubscribe();
+            fetchUnsubscribe();
         }
     }, [cmapMetadata, messages, readDocuments, saveDocuments]);
 

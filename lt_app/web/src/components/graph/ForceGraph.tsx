@@ -6,7 +6,7 @@ import { getGraphState, updateGraphState } from "@/state/graphState";
 import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import { createCustomEvent, publishEvent } from '@/events/PubSub';
-import { fetchDocumentsEvent, setActiveTopicEvent } from '@/events/customEvents';
+import { setActiveTopicEvent } from '@/events/customEvents';
 import pubSub from '@/events/ModuleScopedPubSub';
 
 interface GraphProps {
@@ -388,7 +388,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                             pubSub.publish('changeTab', 'explanation');
                             const to = setTimeout(() => {
                                 publishEvent(createCustomEvent(setActiveTopicEvent, node.name));
-                                publishEvent(createCustomEvent(fetchDocumentsEvent, null));
+                                pubSub.publish('fetchDocuments');
                                 clearTimeout(to);
                             }, 10);
                         }

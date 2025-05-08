@@ -18,7 +18,7 @@ import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
 import { createCustomEvent, ISubscriber, publishEvent } from '@/events/PubSub'
 import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
-import { fetchDocumentsEvent, nodeExplainEvent, setActiveTopicEvent } from '@/events/customEvents'
+import { nodeExplainEvent, setActiveTopicEvent } from '@/events/customEvents'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
@@ -197,7 +197,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         setActiveTopic(rootNode.name);
         updateGraphState('selectedNode', rootNode);
         if (rootNode.data['explained']) {
-            publishEvent(createCustomEvent(fetchDocumentsEvent, null));
+            pubSub.publish('fetchDocuments');
         }
 
         setNodes(newNodes);
