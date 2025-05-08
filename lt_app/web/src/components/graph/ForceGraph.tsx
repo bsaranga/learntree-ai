@@ -7,6 +7,8 @@ import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import { createCustomEvent, publishEvent } from '@/events/PubSub';
 import { fetchDocumentsEvent, globalBlurEvent, setActiveTopicEvent } from '@/events/customEvents';
+import { TabState } from '@/app/graph/[id]/InfoPanel';
+import pubSub from '@/events/ModuleScopedPubSub';
 
 interface GraphProps {
     graphContainerRef: React.RefObject<HTMLDivElement>,
@@ -384,8 +386,12 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                         updateGraphState('shortestPathToNode', getShortestPathToNode(node));
 
                         if (node.data?.explained) {
-                            publishEvent(createCustomEvent(setActiveTopicEvent, node.name));
-                            publishEvent(createCustomEvent(fetchDocumentsEvent, null));
+                            pubSub.publish('changeTab', 'explanation');
+                            const to = setTimeout(() => {
+                                publishEvent(createCustomEvent(setActiveTopicEvent, node.name));
+                                publishEvent(createCustomEvent(fetchDocumentsEvent, null));
+                                clearTimeout(to);
+                            }, 10);
                         }
                     }}
                     onNodeHover={(node: any) => {

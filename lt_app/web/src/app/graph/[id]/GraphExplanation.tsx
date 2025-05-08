@@ -1,6 +1,5 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
-import PrompterFactory from "@/app/[[...slug]]/PrompterFactory";
 import ImageGrid from "@/components/ImageGrid";
 import ImageWFb from "@/components/ImageWFb";
 import { nanoId } from "@/components/lib/utils";

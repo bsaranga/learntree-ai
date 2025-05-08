@@ -28,6 +28,7 @@ import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 import { useLTStore } from '@/state/provider'
 import { registerFunction } from '@/events/functionStore'
+import pubSub from '@/events/ModuleScopedPubSub'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -502,17 +503,25 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
-        setActiveNode(getGraphState().selectedNode);
-        const { activeNode, shortestPathToNode } =  getGraphState();
 
-        if (activeNode != null) {
-            publishEvent(createCustomEvent(nodeExplainEvent, {
-                main_topic: cmapMetadata.name,
-                topic: activeNode.name,
-                field: cmapMetadata.field,
-                concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
-            }));
-        } else throw new Error('No active node found');
+        // set tab state
+        pubSub.publish('changeTab', 'explanation');
+
+        const to = setTimeout(() => {
+            setActiveNode(getGraphState().selectedNode);
+            const { activeNode, shortestPathToNode } =  getGraphState();
+
+            if (activeNode != null) {
+                publishEvent(createCustomEvent(nodeExplainEvent, {
+                    main_topic: cmapMetadata.name,
+                    topic: activeNode.name,
+                    field: cmapMetadata.field,
+                    concept_hierarchy: shortestPathToNode.map((p: any) => p.name)
+                }));
+            } else throw new Error('No active node found');
+
+            clearTimeout(to);
+        }, 0);
     }
 
     function setActiveTopic(topic: string) {

@@ -1,3 +1,5 @@
+import { TabState } from "@/app/graph/[id]/InfoPanel";
+
 const setActiveTopicEvent = 'setActiveTopic';
 const setGraphBusyEvent = 'setGraphBusy';
 const nodeExplainEvent = 'nodeExplain';
@@ -12,4 +14,8 @@ export {
     zoomToNodeEvent,
     globalBlurEvent,
     fetchDocumentsEvent
+};
+
+export type SupportedEvents = {
+    changeTab: [tab: TabState];
 };

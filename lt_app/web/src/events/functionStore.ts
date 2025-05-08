@@ -1,9 +1,5 @@
-type updateNodes = () => void;
-type setTextAreaVal = (text: string) => void;
-
 type FunctionMap = {
-  updateNodes: updateNodes;
-  setTextAreaVal: setTextAreaVal;
+  updateNodes: () => void;
 };
 
 const functionStore = new Map<keyof FunctionMap, FunctionMap[keyof FunctionMap]>();

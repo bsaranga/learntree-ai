@@ -3,16 +3,30 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import GraphExplanation from "./GraphExplanation"
 import GraphChat from "./GraphChat"
-import { useLayoutEffect } from "react"
-import { getGraphState, updateGraphState } from "@/state/graphState"
-import { getFunction } from "@/events/functionStore"
+import { useEffect, useLayoutEffect, useState } from "react"
+import pubSub from "@/events/ModuleScopedPubSub";
 
 const TabStates = {
-    "chat": "chat",
-    "explanation": "explanation",
+    chat: "chat",
+    explanation: "explanation"
 }
 
+export type TabState = keyof typeof TabStates;
+
 export default function InfoPanel() {
+
+    const [tabState, setTabState] = useState<TabState>("chat");
+
+    // Subscriptions
+    useEffect(() => {
+        const unsubscribe = pubSub.subscribe('changeTab', (tab) => {
+            setTabState(tab);
+        });
+
+        return () => {
+            unsubscribe();
+        }
+    }, []);
 
     useLayoutEffect(() => {
         const chatContainer = document.getElementById("chat_container");
@@ -23,13 +37,11 @@ export default function InfoPanel() {
     }, []);
 
     function handleTabChange(value: string) {
-        if (value === 'explanation') {
-            
-        }
+        setTabState(value as TabState);
     }
 
     return (
-        <Tabs defaultValue={TabStates.chat} onValueChange={handleTabChange} className="w-full h-screen overflow-hidden">
+        <Tabs value={tabState} onValueChange={handleTabChange} className="w-full h-screen overflow-hidden">
             <div className="w-full flex justify-center py-2">
                 <TabsList>
                     <TabsTrigger value={TabStates.chat}>Chat</TabsTrigger>
