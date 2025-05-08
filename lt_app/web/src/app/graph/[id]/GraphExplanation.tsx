@@ -298,8 +298,6 @@ export default function GraphExplanation() {
         }
     }, [explanations, messages, statusMessage]);
 
-    console.log(infobox)
-
     // Transforms
     const filteredImages = infobox.flatMap(ib => ib.images)
         .filter((img) => img != undefined)
