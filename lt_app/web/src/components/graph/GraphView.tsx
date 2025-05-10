@@ -106,7 +106,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 if (payload) {
                     
                     const currentNode: INode = createNewNode(payload);
-
                     setNodes(nodes => {
                         if (type == 'root_concept') {
                             
@@ -115,14 +114,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             updateGraphState('selectedNode', rootNode);
                             updateGraphState('currentRoot', rootNode);
                             updateGraphState('activeNode', rootNode);
-
-                            pubSub.publish('nodeExplain', {
-                                main_topic: cmapMetadata.name,
-                                topic: payload,
-                                field: cmapMetadata.field,
-                                concept_hierarchy: []
-                            });
-
                             const { currentRoot } = getGraphState();
                             updateGraphState('nodeCache', [...nodes, currentRoot]);
                             return [...nodes, currentRoot];
@@ -637,24 +628,25 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // GRAPHOLOGY
     useEffect(() => {
-        graphologyInstance.current.clear();
+        if (graphChangeSignal > 0) {
+            graphologyInstance.current.clear();
 
-        nodes.forEach(node => {
-            graphologyInstance.current.addNode(node.id, node.data);
-        });
+            nodes.forEach(node => {
+                graphologyInstance.current.addNode(node.id, node.data);
+            });
 
-        edges.forEach(edge => {
-            if (edge.source.id == undefined || edge.target.id == undefined) {
-                graphologyInstance.current.addEdge(edge.source, edge.target, edge.data);
-            } else {
-                graphologyInstance.current.addEdge(edge.source.id, edge.target.id, edge.data);
+            edges.forEach(edge => {
+                if (edge.source.id == undefined || edge.target.id == undefined) {
+                    graphologyInstance.current.addEdge(edge.source, edge.target, edge.data);
+                } else {
+                    graphologyInstance.current.addEdge(edge.source.id, edge.target.id, edge.data);
+                }
+            });
+
+            if (graphologyInstance.current) {
+                updateGraphState('graphologyInstance', graphologyInstance.current);
             }
-        });
-
-        if (graphologyInstance.current) {
-            updateGraphState('graphologyInstance', graphologyInstance.current);
         }
-
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [graphChangeSignal]);
 
