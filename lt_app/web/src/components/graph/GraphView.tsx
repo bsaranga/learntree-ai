@@ -643,6 +643,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             }
         });
 
+        if (graphologyInstance.current) {
+            updateGraphState('graphologyInstance', graphologyInstance.current);
+        }
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [graphChangeSignal]);
 

@@ -1,4 +1,5 @@
 import { IEdge, INode } from "@/interfaces/graph";
+import { default as Graph } from 'graphology'
 
 let globalGraphState: GraphState | null = null;
 
@@ -22,6 +23,7 @@ interface GraphState {
     labelSwitch: boolean;
     peekSnippet: string;
     lastExplainedNode: INode | null;
+    graphologyInstance: Graph | null;
 }
 
 function initializeGraphState() {
@@ -44,7 +46,8 @@ function initializeGraphState() {
         shortestPathToNode: null,
         labelSwitch: false,
         peekSnippet: "",
-        lastExplainedNode: null
+        lastExplainedNode: null,
+        graphologyInstance: null,
     }
 }
 
