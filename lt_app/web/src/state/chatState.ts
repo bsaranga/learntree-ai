@@ -4,6 +4,7 @@ import { DocumentDTO } from "@/dtos/request/document";
 let globalChatState: ChatState | null = null;
 
 interface ChatState {
+    startingPrompt: string | null;
     cachedDocFragment: {
         doc_type?: "user_chat" | "direct_response" | "explanation";
         [key: string]: any;
@@ -13,6 +14,7 @@ interface ChatState {
 
 function initializeChatState() {
     globalChatState = {
+        startingPrompt: null,
         cachedDocFragment: null,
         documents: [],
     }
@@ -75,6 +77,12 @@ function clearDocuments() {
     return chatState.documents;
 }
 
+function updateChatState<T extends keyof ChatState>(key: T, value: ChatState[T]) {
+    const chatState = getChatState();
+    chatState[key] = value;
+    return value;
+}
+
 export {
     initializeChatState,
     removeChatState,
@@ -83,4 +91,5 @@ export {
     evictDocCache,
     addDocument,
     clearDocuments,
+    updateChatState,
 }

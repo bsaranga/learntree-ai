@@ -99,6 +99,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             reader.closed.then(async () => {
                 triggerGraphChange();
                 await saveGraphChunk(cmapMetadata.id);
+                pubSub.publish('chatInitiate');
             });
 
             await cmapInitializationStreamParser(reader, (payload, type) => {
@@ -201,6 +202,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 id: node_id,
                 name: name,
                 data: {
+                    name: name,
                     incoming: 0,
                     outgoing: 0,
                     is_root: true,
@@ -216,6 +218,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 id: node_id,
                 name: name,
                 data: {
+                    name: name,
                     incoming: 1,
                     outgoing: 0,
                     timestamp: new Date().toISOString()
@@ -229,6 +232,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             id: node_id,
             name: name,
             data: {
+                name: name,
                 incoming: 1,
                 outgoing: 0,
                 timestamp: new Date().toISOString()

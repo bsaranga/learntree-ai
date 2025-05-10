@@ -20,4 +20,5 @@ export type Events = {
     triggerNodeUpdate: [];
     triggerNodeSelection: [node: INode];
     nodeLinkClick: [node_name: string];
+    chatInitiate: [];
 };
