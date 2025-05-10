@@ -143,8 +143,10 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                 PubSub.publish('setGraphBusy', false);
             });
 
+            let payload_cache = "";
             await directStreamParser(reader, (payload) => {
-                setPeekSnippet(updateGraphState('peekSnippet', payload));
+                payload_cache += payload;
+                setPeekSnippet(updateGraphState('peekSnippet', payload_cache));
             });
         } else {
             throw new Error("No stream reader");
