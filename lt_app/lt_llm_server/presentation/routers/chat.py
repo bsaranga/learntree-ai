@@ -1,14 +1,13 @@
 from typing import Annotated
-from baml_py import ClientRegistry
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from application.dtos.request.chatinit import ChatInitDTO
+from application.factories.client_registry import get_client_registry
 from application.repositories.audit_log_repository import AuditLogRepository
 from baml_client.async_client import b
 from baml_client.types import ChatInitPayload, InitialCmap
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionChunk
-
 from core.entities.auditlog import AuditLog
 from presentation.utils.headers import CommonHeaders
 
@@ -26,11 +25,7 @@ async def chat_init(
         user_id = request.state.user["id"]
         model = headers.GenAIModel
         
-        cr = ClientRegistry()
-        if model == 'gpt-4o' or model == 'gpt-4o-2024-08-06' or model == 'gpt-4o-2024-05-13':
-            cr.set_primary('CustomGPT4o')
-        elif model == 'gpt-4o-mini':
-            cr.set_primary('CustomGPT4oMini')
+        cr = get_client_registry(model)
         
         initial_cmap = InitialCmap(rootNode=payload.initial_cmap.rootNode, childNodes=payload.initial_cmap.childNodes)
         chat_init_payload = ChatInitPayload(initial_cmap=initial_cmap, prompt=payload.prompt)
