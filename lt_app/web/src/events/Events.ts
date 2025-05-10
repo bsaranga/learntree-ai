@@ -19,4 +19,5 @@ export type Events = {
     fetchDocuments: [];
     triggerNodeUpdate: [];
     triggerNodeSelection: [node: INode];
+    nodeLinkClick: [node_name: string];
 };

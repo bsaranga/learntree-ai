@@ -27,10 +27,10 @@ function InitiateChat(chat_init: ChatInitPayload) -> string {
     Give the user directions as to which node to see first to dive deeper into the query.
 
     Important:
-    When referencing nodes from the concept map, use the following format:
-    %node_name%
+    When referencing nodes from the concept map, use the markdown link format:
+    [Node Name](#)
 
-    {{ ctx.output_format }}
+    Respond in clean markdown format.
   "#
 }
 

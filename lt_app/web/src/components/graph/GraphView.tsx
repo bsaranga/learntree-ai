@@ -608,6 +608,13 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 }
             });
         }
+
+        const unsubscibeNodeLinkClick = pubSub.subscribe('nodeLinkClick', (nodeName: string) => {
+            const node = nodes.find(node => node.name == nodeName);
+            if (node) {
+                pubSub.publish('triggerNodeSelection', node);
+            }
+        });
         
         const unsubscribeNodeUpdateTrigger = pubSub.subscribe('triggerNodeUpdate', () => {
             updateNodes();
@@ -619,6 +626,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return () => {
             unsubscribeGraphBusy?.();
             unsubscribeNodeUpdateTrigger?.();
+            unsubscibeNodeLinkClick();
 
             if (element) {
                 resizeObserver?.unobserve(element);

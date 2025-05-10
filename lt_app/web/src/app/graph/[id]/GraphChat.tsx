@@ -8,6 +8,8 @@ import directStreamParser from "@/parsers/directParser";
 import { getGraphState } from "@/state/graphState";
 import { useLTStore } from "@/state/provider";
 import { useEffect, useState } from "react";
+import Markdown, { ExtraProps } from "react-markdown";
+import PubSub from "@/events/ModuleScopedPubSub";
 
 type ChatType = "user" | "bot";
 type ChatMessage = {
@@ -62,8 +64,11 @@ export default function GraphChat() {
             throw new Error("No stream reader");
         }
     }
-
-    console.log('rendered graph chat');
+    
+    function handleLinkClick(event: React.MouseEvent<HTMLAnchorElement>) {
+        event.preventDefault();
+        PubSub.publish('nodeLinkClick', event.currentTarget.innerText);
+    }
 
     return (
     <div className="flex flex-col h-[calc(100%-5px)] px-6">
@@ -77,8 +82,15 @@ export default function GraphChat() {
                 </div>
             ))}
         </div>
-        <div className="text-xs">{response}</div>
-        {debug && <button onClick={handleChatInitiate} className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+        <div className="text-sm flex flex-col gap-2"><Markdown components={{
+            li: ({node, ...props}: ExtraProps) => {
+                return <li {...props} className="list-decimal list-outside mb-2 ml-6" />
+            },
+            a: ({node, ...props}: ExtraProps) => {
+                return <a {...props} onClick={handleLinkClick} className="text-[#4171a8] hover:underline" />
+            },
+        }}>{response}</Markdown></div>
+        {debug && <button onClick={handleChatInitiate} className="px-4 py-2 bg-[#4171a8] text-white rounded hover:bg-blue-600">
             chat debug
         </button>}
         <div className="sticky bottom-0 bg-white pb-4 mt-6 flex items-center">
