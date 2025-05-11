@@ -25,8 +25,9 @@ import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 import { useLTStore } from '@/state/provider'
 import pubSub from '@/events/ModuleScopedPubSub'
+import louvain from 'graphology-communities-louvain'
 
-const DEBUG = false;
+const DEBUG = true;
 const sha256 = new hashes.SHA256;
 
 const cmapInitAbortController = new AbortController();
@@ -713,9 +714,34 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         pubSub.publish('setGraphBusy', busy);
     }
 
+    function groupNodesByPartition(nodes: Record<string, number>): string[][] {
+        const partitions = Object.entries(nodes).reduce<Record<number, string[]>>(
+          (acc, [nodeId, partition]) => {
+            if (!acc[partition]) {
+              acc[partition] = [];
+            }
+            acc[partition].push(nodeId);
+            return acc;
+          },
+          {}
+        );
+      
+        return Object.values(partitions);
+      }      
+
     // Debugging
     function __handleShowState() {
-        
+        const graph = graphologyInstance.current;
+        const deets = louvain.detailed(graph, {
+            resolution: 0.4
+        });
+        const groupedNodes = groupNodesByPartition(deets.communities).map(group => {
+            return group.map(nodeId => {
+                const node = graph.getNodeAttributes(nodeId);
+                return node.name
+            });
+        });
+        console.log(groupedNodes);
     }
 
     console.log('graph view rendered');
