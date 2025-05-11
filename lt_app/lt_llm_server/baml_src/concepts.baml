@@ -1,3 +1,43 @@
+function InitializeConceptMap(name: string, field: string, prompt: string, num: int) -> string {
+    client "openai/gpt-4o"
+    
+    prompt #"
+    {{_.role("system")}}
+    You're an expert of {{field}}, and you're tasked with generating the main concepts for a concept map named "{{name}}".
+    You will be given a user prompt, to which you will respond with a concept map.
+    
+    {{_.role("user")}}
+    User Prompt: ```{{prompt}}```
+    
+    Instructions:
+    Based on the user prompt, and your knowledge of {{field}}, extract the most sensible root concept first,
+    and then generate a list of 3 to {{num}} strongly related concepts that are relevant to the root concept.
+    
+    Finally, return the concepts in the following custom format:
+    root concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5⊕...
+    
+    Custom formatting guide:
+    Each concept should be separated by the '⊕' symbol.
+    
+    Constraints:
+    *Concepts should be short and concise.
+    *All concepts should be nouns or noun phrases.
+    *All concepts should be related to {{field}} and naturally be a part of {{name}}.
+    *Strictly follow the custom formatting guide. 
+    *Do not include any other information in the output.
+  "#
+}
+
+test initialize_concept_map {
+    functions [InitializeConceptMap]
+    args {
+        name "Origins of the Space Race"
+        field "History"
+        prompt "What led to the space race?"
+        num 7
+    }
+}
+
 function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> string {
     client "openai/gpt-4o"
     

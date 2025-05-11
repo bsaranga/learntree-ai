@@ -11,7 +11,6 @@ import { IEdge, INode } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 import { MouseEvent, useEffect, useCallback, useMemo, useRef, useState } from "react"
-import cmapInitializationStreamParser from "@/parsers/conceptMapInitParser"
 import { debounce, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
@@ -116,22 +115,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 });
             });
 
-            await cmapInitializationStreamParser(reader, (payload, type) => {
+            let rootNodeSet = false;
+            await flatStreamParser(reader, (payload) => {
                 
                 if (payload) {
-                    
                     const currentNode: INode = createNewNode(payload);
                     setNodes(nodes => {
-                        if (type == 'root_concept') {
-                            
+                        if (!rootNodeSet) {
+                            rootNodeSet = true;
                             setActiveTopic(payload);
                             const rootNode = createNewNode(payload, 'root');
                             updateGraphState('selectedNode', rootNode);
                             updateGraphState('currentRoot', rootNode);
                             updateGraphState('activeNode', rootNode);
-                            const { currentRoot } = getGraphState();
-                            updateGraphState('nodeCache', [...nodes, currentRoot]);
-                            return [...nodes, currentRoot];
+                            updateGraphState('nodeCache', [...nodes, rootNode]);
+                            return [...nodes, rootNode];
                         } else {
                             const mappedNodes = nodes.map((node) => {
                                 const { currentRoot } = getGraphState();
@@ -147,8 +145,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     });
 
                     setEdges(edges => {
-                        if (type == 'related_concepts') {
-                            const { currentRoot } = getGraphState();
+                        const { currentRoot } = getGraphState();
+                        if (currentRoot.id != currentNode.id) {
                             const newEdge: IEdge = {
                                 id: sha256.hex(`${currentRoot.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
                                 source: currentRoot.id as string,
@@ -160,9 +158,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                             updateGraphState('edgeCache', [...edges, newEdge]);
                             return [...edges, newEdge];
                         } else {
-                            updateGraphState('edgeCache', [...edges]);
-                            return [...edges]
-                        };
+                            return [...edges];
+                        }
                     });
                 }
             });

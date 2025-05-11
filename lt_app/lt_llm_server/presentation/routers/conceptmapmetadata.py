@@ -10,10 +10,13 @@ from typing import Annotated, List
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.runnables import RunnableParallel
+from openai import AsyncOpenAI
+from baml_client.async_client import b
 from application.dtos.request.cmapcreate import CmapCreate
 from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
 from application.dtos.response.cmapmetadata import CmapMetadata
+from application.factories.client_registry import get_client_registry
 from application.llm.chains.graph import create_level1_cmap
 from application.llm.chains.classifier import get_namer_chain, get_descriptor_chain
 from application.llm.chains.prevalidation import get_intentvalidaton_chain
@@ -23,6 +26,10 @@ from core.entities.auditlog import AuditLog
 from core.entities.conceptmapmetadata import ConceptMapMetadata
 from infrastructure.redis.redis_manager import RedisManager
 from presentation.utils.headers import CommonHeaders
+from openai.types.chat import ChatCompletionChunk
+
+from baml_py import Collector
+collector = Collector(name="graph_collector")
 
 conceptmapmetadata_router = APIRouter()
 
@@ -84,24 +91,35 @@ async def create_concept_map(
     try:
         user_id = request.state.user["id"]
         model = headers.GenAIModel
-
-        async def streamer():
-            async for event in create_level1_cmap(model, user_id).astream_events({
-            "field_of_study": payload.field,
-            "name_of_concept_map": payload.name,
-            "guiding_prompt": payload.prompt,
-            "num": payload.init_num
-            }, version='v2'):
-                if event["event"] == "on_chain_stream":
-                    yield json.dumps({
-                        "content": event["data"]["chunk"].content
-                    }) + "\n"
-                if event["event"] == "on_chat_model_end":
-                    usage_metadata = event["data"]["output"].usage_metadata
-                    auditlog = AuditLog(usage_metadata["input_tokens"], event["run_id"], model, usage_metadata["output_tokens"], "")
+        
+        cr = get_client_registry(model)
+        
+        async def stream_resp():
+            stream = b.stream.InitializeConceptMap(
+                name=payload.name, 
+                field=payload.field, 
+                prompt=payload.prompt, 
+                num=10, 
+                baml_options={
+                    "collector": collector,
+            })
+            
+            base_count = 0
+            async for item in stream:
+                if item is not None and item.count('⊕') > base_count:
+                    yield item.split('⊕')[-2]+"\n"
+                    base_count = item.count('⊕')
+            
+            if collector is not None:
+                input_tokens = collector.usage.input_tokens
+                output_tokens = collector.usage.output_tokens
+                if input_tokens is None or output_tokens is None:
+                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
+                else:
+                    auditlog = AuditLog(input_tokens, "/graph/node/expand", model, output_tokens, "")
                     await auditlog_repo.save_auditlog(user_id, auditlog)
 
-        return StreamingResponse(streamer())
+        return StreamingResponse(stream_resp())
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
