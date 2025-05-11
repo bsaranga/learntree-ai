@@ -6,7 +6,6 @@ import Spinner from "@/components/elements/Spinner";
 import { CircleArrowRight, CirclePlus, FilePlus2 } from "lucide-react";
 import { CSSProperties, Dispatch, SetStateAction, useLayoutEffect, useRef } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { set } from "react-hook-form";
 
 export type PrompterLocation = 'home' | 'graph';
 

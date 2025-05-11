@@ -1,4 +1,5 @@
 import { TabState } from "@/app/graph/[id]/InfoPanel";
+import { ChatInitDTO } from "@/dtos/request/chatinit";
 import { INode } from "@/interfaces/graph";
 
 type NodeExplainEventPayload = {
@@ -20,5 +21,5 @@ export type Events = {
     triggerNodeUpdate: [];
     triggerNodeSelection: [node: INode];
     nodeLinkClick: [node_name: string];
-    chatInitiate: [];
+    chatInitiate: [chat_init_payload: ChatInitDTO];
 };

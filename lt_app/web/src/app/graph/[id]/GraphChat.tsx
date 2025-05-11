@@ -5,9 +5,8 @@ import { ChatInitDTO } from "@/dtos/request/chatinit";
 import GenAIModel from "@/enums/genAIModels";
 import { neoFetchClient } from "@/helpers/clientUtils";
 import directStreamParser from "@/parsers/directParser";
-import { getGraphState } from "@/state/graphState";
 import { useLTStore } from "@/state/provider";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Markdown, { ExtraProps } from "react-markdown";
 import PubSub from "@/events/ModuleScopedPubSub";
 
@@ -48,31 +47,13 @@ function ChatMessage({ type, message }: ChatMessage) {
 }
 
 export default function GraphChat() {
-    const { startingPrompt, cmapMetadata } = useLTStore((state) => state);
+    const { cmapMetadata } = useLTStore((state) => state);
     const [chatState, setChatState] = useState<ChatMessage[]>([]);
 
-    useEffect(() => {
-        setChatState([{ type: "user", message: startingPrompt }]);
-    }, [startingPrompt]);
-
-    async function handleChatInitiate() {
-
-        // Get immediate neighbors of the root node
-        const {graphologyInstance} = getGraphState();
-        const rootNode = graphologyInstance?.findNode((node) => graphologyInstance?.getNodeAttributes(node)["is_root"]);
-        const neighbors = graphologyInstance?.neighbors(rootNode);
-
-        const chatInitPayload: ChatInitDTO = {
-            prompt: startingPrompt,
-            initial_cmap: {
-                rootNode: graphologyInstance?.getNodeAttribute(rootNode, "name"),
-                childNodes: neighbors?.map(node => graphologyInstance?.getNodeAttribute(node, "name")) as string[],
-            }
-        }
-
+    const chatInit = useCallback(async (payload: ChatInitDTO) => {
         const response = await neoFetchClient(`/chat/${cmapMetadata?.id}/init`, {
             method: 'POST',
-            body: JSON.stringify(chatInitPayload),
+            body: JSON.stringify(payload),
             headers: {
                 'Content-Type': 'application/json',
                 'GenAIModel': GenAIModel.GPT4o
@@ -87,7 +68,7 @@ export default function GraphChat() {
                 console.log("READER CLOSED!");
             });
 
-            const currentChatIndex = chatState.length;
+            let currentChatIndex: number | null = null;
             const currentChatMessage: ChatMessage = {
                 type: "bot",
                 message: ""
@@ -96,6 +77,9 @@ export default function GraphChat() {
             await directStreamParser(reader, (payload: string) => {
                 currentChatMessage.message += payload;
                 setChatState(state => {
+                    if (currentChatIndex === null) {
+                        currentChatIndex = state.length;
+                    }
                     const newState = [...state];
                     newState[currentChatIndex] = currentChatMessage;
                     return newState;
@@ -104,7 +88,17 @@ export default function GraphChat() {
         } else {
             throw new Error("No stream reader");
         }
-    }
+    }, [cmapMetadata])
+
+    useEffect(() => {
+        const unsubscribeChatInitiate = PubSub.subscribe('chatInitiate', (chat_init_payload: ChatInitDTO) => {
+            setChatState(state => [...state, { type: "user", message: chat_init_payload.prompt }]);
+            chatInit(chat_init_payload);
+        });
+        return () => {
+            unsubscribeChatInitiate();
+        }
+    }, [chatInit]);
 
     return (
     <div className="flex flex-col h-[calc(100%-5px)] px-6">
@@ -115,9 +109,6 @@ export default function GraphChat() {
                 ))
             }
         </div>
-        {debug && <button onClick={handleChatInitiate} className="px-4 py-2 bg-[#4171a8] text-white rounded hover:bg-blue-600">
-            chat debug
-        </button>}
         <div className="sticky bottom-0 bg-white pb-4 mt-6 flex items-center">
             <GraphPrompter />
         </div>

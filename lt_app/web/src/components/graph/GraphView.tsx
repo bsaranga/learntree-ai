@@ -20,7 +20,7 @@ import GraphOverlay from './GraphOverlay'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
 import { GraphContext } from './GraphContext'
-import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getGraphState, setActiveNode, updateGraphState } from '@/state/graphState'
+import { addToEdgeCache, addToNodeCache, addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, setActiveNode, updateGraphState } from '@/state/graphState'
 import ForceGraph from './ForceGraph'
 import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
@@ -38,7 +38,7 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
-    const { navMode, setCmapMetadata, setStartingPrompt } = useLTStore(state => state);
+    const { navMode, setCmapMetadata, setStartingPrompt, setNavMode } = useLTStore(state => state);
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();
@@ -96,10 +96,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         const reader = initResponse.body?.getReader();
         if (reader) {
+
             reader.closed.then(async () => {
+                
                 triggerGraphChange();
                 await saveGraphChunk(cmapMetadata.id);
-                pubSub.publish('chatInitiate');
+                resetActiveNode();
+                setNavMode('read');
+
+                const rootNode = graphologyInstance.current?.findNode((node) => graphologyInstance.current?.getNodeAttributes(node)["is_root"]);
+                const neighbors = graphologyInstance.current?.neighbors(rootNode);
+
+                pubSub.publish('chatInitiate', {
+                    prompt: payload.prompt,
+                    initial_cmap: {
+                        rootNode: graphologyInstance.current?.getNodeAttribute(rootNode, "name"),
+                        childNodes: neighbors?.map(node => graphologyInstance.current?.getNodeAttribute(node, "name")) as string[],
+                    }
+                });
             });
 
             await cmapInitializationStreamParser(reader, (payload, type) => {

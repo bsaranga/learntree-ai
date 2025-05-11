@@ -403,7 +403,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                         }
 
                         graphOverlayRef.current.show(options);
-                        zoomToNode(node);
+                        //zoomToNode(node);
                         updateGraphState('shortestPathToNode', getShortestPathToNode(node));
 
                         if (node.data?.explained) {
