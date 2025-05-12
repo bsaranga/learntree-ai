@@ -43,34 +43,41 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
     
     prompt #"
     {{_.role("system")}}
-    You're an expert of `{{field}}` in the context of `{{title}}`, and you're tasked with expanding the concept of `{{concept}}` to several sub-concepts.
-    By `expansion`, we mean that you need to list sub-concepts that are related to `{{concept}}`.
+    You are an expert in `{{field}}`, specifically within the domain of `{{title}}`. Your task is to expand the concept `{{concept}}` by identifying several directly related sub-concepts.
 
-    You will obey these constraints:
-    - Concepts should be short and concise.
-    - You will return concepts as compound nouns instead of phrases or sentences. Consider concepts as labels or entities. Follow examples below:
-        i. if the concept is "Isaac Newton", you can list "Principia Mathematica", "Newton's Laws of Motion", etc as a sub-concepts, but not "Isaac Newton's Contributions to Physics", because:
-            a. It is a sentence or phrase.
-            b. It is categorical in nature and doesn't represent a concrete entity of concept.
-    - Feel free to list between 0 to 10 sub-concepts that are highly relevant to `{{concept}}` and within the context of `{{field}}`.        
-    - If you can't list atleast 1 meaningful sub-concept related to `{{concept}}` within the context of `{{field}}`, return an empty list.
-    
+    Definition of expansion:
+    By "expansion", we mean identifying distinct, meaningful sub-concepts that are semantically or thematically connected to `{{concept}}`.
+
+    Constraints:
+    - Sub-concepts must be short, precise compound nouns—**not** full phrases or sentences.
+    - Treat concepts as discrete **labels or named entities** (e.g., "Newton's Laws of Motion", not "Isaac Newton's contributions to physics").
+    - Avoid generic, categorical labels (e.g., "Types of Algorithms") unless they represent a specific concept or publication.
+    - Return **between 0 and 10** sub-concepts. Fewer is acceptable if relevance is limited.
+    - If no meaningful sub-concepts can be found within the given context, return an empty list.
+
     {{_.role("user")}}
-    The concept of `{{concept}}` is a leaf node of the chain of concepts below. They are all related to one another. With that knowledge,
-    return a list of sub-concepts that are related to `{{concept}}` and are also relevant to the chain of concepts.
-    
-    Chain of concepts:
+    The concept `{{concept}}` is a leaf node in the following conceptual hierarchy, which defines its broader context:
+
+    **Concept Hierarchy:**
     {{concept_hierarchy}}
-    
-    Here's a bag of concepts that we already have in the concept map: {{bag_of_concepts}}
-    
+
+    Here is a list of concepts already present in the overall concept map:
+
+    **Bag of Existing Concepts:**
+    {{bag_of_concepts}}
+
     Instructions:
-    - If a new sub-concept you're about to return is in the bag of concepts in a lexically similar form, use the same concept name from the bag without any changes.
-    - Try to return new sub-concepts not in the bag 50% of the time, but don't return altered versions of the bag concepts.
-    
-    Custom formatting guide:
-    Each concept should be separated by the '⊕' symbol.
-    Example: sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕sub-concept 4⊕sub-concept 5⊕...
+    - For each sub-concept you return:
+    - If it already exists in the bag of concepts in a **lexically similar form**, reuse the exact spelling from the bag.
+    - Do not create alternate or modified forms of concepts already in the bag.
+    - Aim for a 50/50 balance between:
+    - Concepts that already exist in the bag.
+    - Newly generated, highly relevant sub-concepts (i.e., those not found in the bag).
+    - Do not invent new concepts simply for novelty—relevance within `{{field}}` and `{{title}}` is critical.
+
+    **Formatting Guide:**
+    - Separate sub-concepts using the `⊕` symbol.
+    - Example: `sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕...`
   "#
 }
 
