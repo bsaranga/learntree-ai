@@ -738,10 +738,16 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         const groupedNodes = groupNodesByPartition(deets.communities).map(group => {
             return group.map(nodeId => {
                 const node = graph.getNodeAttributes(nodeId);
-                return node.name
+                return {
+                    id: nodeId,
+                    name: node.name,
+                    x: node.x,
+                    y: node.y,
+                }
             });
         });
-        console.log(groupedNodes);
+        
+        updateGraphState('communities', groupedNodes);
     }
 
     console.log('graph view rendered');

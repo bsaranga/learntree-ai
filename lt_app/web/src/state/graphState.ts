@@ -24,6 +24,7 @@ interface GraphState {
     peekSnippet: string;
     lastExplainedNode: INode | null;
     graphologyInstance: Graph | null;
+    communities: {id: string, name: string, x: number, y: number}[][] | null;
 }
 
 function initializeGraphState() {
@@ -48,6 +49,7 @@ function initializeGraphState() {
         peekSnippet: "",
         lastExplainedNode: null,
         graphologyInstance: null,
+        communities: null
     }
 }
 
