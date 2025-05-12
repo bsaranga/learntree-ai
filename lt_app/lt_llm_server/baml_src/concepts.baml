@@ -56,16 +56,17 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
     - If you can't list atleast 1 meaningful sub-concept related to `{{concept}}` within the context of `{{field}}`, return an empty list.
     
     {{_.role("user")}}
-    The concept of interest ({{concept}}) has a conceptual hierarchy that can be used as a guide to determine relevancy of the new sub-concepts.
+    The concept of `{{concept}}` is a leaf node of the chain of concepts below. They are all related to one another. With that knowledge,
+    return a list of sub-concepts that are related to `{{concept}}` and are also relevant to the chain of concepts.
     
-    This is the concept hierarchy:
+    Chain of concepts:
     {{concept_hierarchy}}
     
     Here's a bag of concepts that we already have in the concept map: {{bag_of_concepts}}
     
     Instructions:
     - If a new sub-concept you're about to return is in the bag of concepts in a lexically similar form, use the same concept name from the bag without any changes.
-    - Try to return new sub-concepts not in the bag 50% of the time.
+    - Try to return new sub-concepts not in the bag 50% of the time, but don't return altered versions of the bag concepts.
     
     Custom formatting guide:
     Each concept should be separated by the '⊕' symbol.
