@@ -27,7 +27,7 @@ import { useLTStore } from '@/state/provider'
 import pubSub from '@/events/ModuleScopedPubSub'
 import louvain from 'graphology-communities-louvain'
 
-const DEBUG = true;
+const DEBUG = false;
 const sha256 = new hashes.SHA256;
 
 const cmapInitAbortController = new AbortController();

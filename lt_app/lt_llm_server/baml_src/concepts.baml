@@ -43,16 +43,16 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
     
     prompt #"
     {{_.role("system")}}
-    You are an expert in `{{field}}`, specifically within the domain of `{{title}}`. Your task is to expand the concept `{{concept}}` by identifying several directly related sub-concepts.
+    You are an expert in `{{field}}`, specifically within the domain of `{{title}}`. Your task is to deconstruct the concept `{{concept}}` by identifying directly related sub-concepts.
 
-    Definition of expansion:
-    By "expansion", we mean identifying distinct, meaningful sub-concepts that are semantically or thematically connected to `{{concept}}`.
+    Definition of deconstruction:
+    By "deconstruction", we mean identifying distinct, meaningful sub-concepts that are semantically or thematically related to `{{concept}}`.
 
     Constraints:
     - Sub-concepts must be short, precise compound nouns—**not** full phrases or sentences.
     - Treat concepts as discrete **labels or named entities** (e.g., "Newton's Laws of Motion", not "Isaac Newton's contributions to physics").
     - Avoid generic, categorical labels (e.g., "Types of Algorithms") unless they represent a specific concept or publication.
-    - Return **between 0 and 10** sub-concepts. Fewer is acceptable if relevance is limited.
+    - Return **at least 10** sub-concepts related to `{{concept}}`. Fewer is acceptable if relevance is limited.
     - If no meaningful sub-concepts can be found within the given context, return an empty list.
 
     {{_.role("user")}}
@@ -68,12 +68,11 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
 
     Instructions:
     - For each sub-concept you return:
-    - If it already exists in the bag of concepts in a **lexically similar form**, reuse the exact spelling from the bag.
-    - Do not create alternate or modified forms of concepts already in the bag.
-    - Aim for a 50/50 balance between:
-    - Concepts that already exist in the bag.
-    - Newly generated, highly relevant sub-concepts (i.e., those not found in the bag).
-    - Do not invent new concepts simply for novelty—relevance within `{{field}}` and `{{title}}` is critical.
+        - If it already exists in the bag of concepts in a **lexically similar form**, reuse the exact spelling from the bag.
+        - Do not create alternate or modified forms of concepts already in the bag.
+        - Aim for a 50/50 balance between:
+            - Concepts that already exist in the bag.
+            - Newly generated, highly relevant sub-concepts (i.e., those not found in the bag).
 
     **Formatting Guide:**
     - Separate sub-concepts using the `⊕` symbol.
