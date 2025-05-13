@@ -114,7 +114,11 @@ export default function GraphExplanation() {
                 setExplanations(payload.explanation);
                 cacheDocFragment('explanation', payload.explanation);
                 if (explanationBlockRef.current) {
-                    explanationBlockRef.current.scrollIntoView({ behavior: 'instant', block: 'end' });
+                    explanationBlockRef.current.scrollTo({
+                        top: explanationBlockRef.current.scrollHeight + 10,
+                        behavior: 'smooth'
+                    })
+                    //explanationBlockRef.current.scrollIntoView({ behavior: 'instant', block: 'end' });
                 }
             }
         }
