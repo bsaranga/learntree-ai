@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import Markdown, { ExtraProps } from "react-markdown";
 import PubSub from "@/events/ModuleScopedPubSub";
 import { ChatHistoryDTO } from "@/dtos/request/chat_history";
+import { set } from "react-hook-form";
 
 const debug = true;
 
@@ -98,8 +99,10 @@ export default function GraphChat() {
             neoFetchClient(`/chat/${cmapMetadata?.id}/history`).then((response) => {
                 if (response.status === 200) {
                     response.json().then((data: ChatHistoryDTO[]) => {
-                        chatHistory = data.map(c => ({ message: c.message, type: c.sender }));
-                        setChatState(chatHistory);
+                        if (data.length > 0) {
+                            chatHistory = data.map(c => ({ message: c.message, type: c.sender }));
+                            setChatState(chatHistory);
+                        }
                     });
                 } else {
                     console.error("Error fetching chat history");

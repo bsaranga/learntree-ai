@@ -34,14 +34,13 @@ async def chat_init(
         cr = get_client_registry(model)
         
         conversation_id = uuid4()
-        now = datetime.utcnow()
         
         await chat_history_repo.save_chat_message(ChatHistoryDTO(
             conversation_id=conversation_id,
             concept_map_id=cmap_id,
             sender=Sender.user,
             message=payload.prompt,
-            timestamp=now,
+            timestamp=datetime.utcnow(),
             metadata={"model": model}
         ))
         
@@ -70,7 +69,7 @@ async def chat_init(
                     concept_map_id=cmap_id,
                     sender=Sender.assistant,
                     message=full_response,
-                    timestamp=now,
+                    timestamp=datetime.utcnow(),
                     metadata={"model": model}
                 ))
             
