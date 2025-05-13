@@ -57,6 +57,8 @@ export default function GraphExplanation() {
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
 
+    const explanationBlockRef = useRef<HTMLDivElement>(null);
+
     const saveDocuments = useCallback(async () => {
         const documents = getChatState().documents;
         console.log('saving documents', documents);
@@ -111,6 +113,9 @@ export default function GraphExplanation() {
             if (type === 'explanation') {
                 setExplanations(payload.explanation);
                 cacheDocFragment('explanation', payload.explanation);
+                if (explanationBlockRef.current) {
+                    explanationBlockRef.current.scrollIntoView({ behavior: 'instant', block: 'end' });
+                }
             }
         }
 
@@ -282,7 +287,7 @@ export default function GraphExplanation() {
         <div className="flex flex-col flex-1 mb-2 px-4">
             <Summary infobox={infobox} filteredImages={filteredImages} />
             {infobox.length > 0 && <div className="h-4"></div>}
-            <Explanations explanations={explanations} citationDict={citationDict} />
+            <Explanations explanations={explanations} citationDict={citationDict} explanationBlockRef={explanationBlockRef}/>
         </div>
     </div>
 }
@@ -323,9 +328,7 @@ function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any
 }
 
 
-
 function Explanation({index, explanation, citationDict}: {index: number, explanation: ExplanationType, citationDict: CitationDict}) {
-    console.log(`rendering explanation ${index}`);
     return <div key={`passage_${index}`}>
         {explanation.passage}
         {
@@ -357,8 +360,8 @@ const MemoizedExplanation = memo(Explanation, (prevProps, nextProps) => {
 });
   
 
-function Explanations({explanations, citationDict}: {explanations: ExplanationType[], citationDict: CitationDict | null}) {
-    return <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2 mb-8">
+function Explanations({explanations, citationDict, explanationBlockRef}: {explanations: ExplanationType[], citationDict: CitationDict | null, explanationBlockRef: React.RefObject<HTMLDivElement>}) {
+    return <div ref={explanationBlockRef} id="explanation-block" className="flex flex-col gap-2 text-sm mt-2 mb-8">
         {
             explanations && citationDict &&
             explanations.map((ex, index) => {
