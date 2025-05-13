@@ -116,7 +116,7 @@ export default function GraphExplanation() {
         ]
     }, []);
 
-    const { cmapMetadata } = useLTStore(state => state);
+    const { cmapMetadata, setLastExplainedNode } = useLTStore(state => state);
 
     const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
     const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
@@ -258,7 +258,7 @@ export default function GraphExplanation() {
                             activeNode['data']['explained'] = true;
                             addToNodesToBeUpdatedCache(activeNode);
                             PubSub.publish('triggerNodeUpdate')
-                            updateGraphState('lastExplainedNode', activeNode);
+                            setLastExplainedNode(activeNode);
                         }
 
                         resetActiveNode();
@@ -277,7 +277,7 @@ export default function GraphExplanation() {
             if (selectedNode && Object.hasOwn(selectedNode, 'data')) {
                 readDocuments().then(() => {
                     console.log('Documents fetched');
-                    updateGraphState('lastExplainedNode', selectedNode);
+                    setLastExplainedNode(selectedNode);
                 }).catch((error) => {
                     console.error('Error fetching documents:', error);
                 });
@@ -289,7 +289,7 @@ export default function GraphExplanation() {
             unsubscribeNodeExplain();
             unsubscribeFetchDocuments();
         }
-    }, [cmapMetadata, messages, readDocuments, saveDocuments]);
+    }, [cmapMetadata, messages, readDocuments, saveDocuments, setLastExplainedNode]);
 
     useEffect(() => {
         if (statusMessage != messages[3] && statusMessage != messages[0] && explanations.length > 0) {

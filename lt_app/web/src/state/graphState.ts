@@ -22,7 +22,6 @@ interface GraphState {
     shortestPathToNode: any;
     labelSwitch: boolean;
     peekSnippet: string;
-    lastExplainedNode: INode | null;
     graphologyInstance: Graph | null;
     communities: {id: string, name: string, x: number, y: number}[][] | null;
 }
@@ -47,7 +46,6 @@ function initializeGraphState() {
         shortestPathToNode: null,
         labelSwitch: false,
         peekSnippet: "",
-        lastExplainedNode: null,
         graphologyInstance: null,
         communities: null
     }
