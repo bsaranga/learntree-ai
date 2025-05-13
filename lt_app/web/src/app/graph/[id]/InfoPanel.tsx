@@ -5,7 +5,6 @@ import GraphExplanation from "./GraphExplanation"
 import GraphChat from "./GraphChat"
 import { useEffect, useLayoutEffect, useState } from "react"
 import pubSub from "@/events/ModuleScopedPubSub";
-import { getGraphState, updateGraphState } from "@/state/graphState"
 import { useLTStore } from "@/state/provider"
 
 const TabStates = {
@@ -17,7 +16,7 @@ export type TabState = keyof typeof TabStates;
 
 export default function InfoPanel() {
 
-    const { lastExplainedNode } = useLTStore(state => state);
+    const lastExplainedNode = useLTStore(state => state.lastExplainedNode);
     const [tabState, setTabState] = useState<TabState>("chat");
 
     // Subscriptions

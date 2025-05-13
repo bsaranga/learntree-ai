@@ -76,6 +76,7 @@ export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, 
 
 	function handleOnChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
 		setTextAreaVal(event.target.value);
+		setStartingPrompt(event.target.value);
 	}
 
 	return (

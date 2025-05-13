@@ -1,4 +1,5 @@
 'use client'
+import { useLTStore } from "@/state/provider";
 import { Dispatch, SetStateAction } from "react";
 
 const samplePrompts = [
@@ -36,11 +37,13 @@ type SamplePromptsProps = {
 }
 
 export default function SamplePrompts({waiting, setWaiting, setTextAreaVal, cmapValidateAndInitialize}: SamplePromptsProps) {
+    const setStartingPrompt = useLTStore(state => state.setStartingPrompt);
 
     function handlePromptClick(prompt: string) {
       if (!waiting) {
         setWaiting(true);
         setTextAreaVal(prompt);
+        setStartingPrompt(prompt);
         cmapValidateAndInitialize(prompt);
       }
     }

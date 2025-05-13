@@ -29,10 +29,10 @@ export const createLTStore = (initState: State = initialState) => {
     return createStore<LearnTreeStore>()(
         devtools((set) => ({
             initState,
-            setNavMode: (mode: 'create' | 'read') => set({ navMode: mode }),
-            setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => set({ cmapMetadata }),
-            setStartingPrompt: (prompt: string) => set({ startingPrompt: prompt }),
-            setLastExplainedNode: (lastExplainedNode: INode | null) => set({ lastExplainedNode })
+            setNavMode: (mode: 'create' | 'read') => set((state) => ({ ...state, navMode: mode })),
+            setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => set((state) => ({ ...state, cmapMetadata })),
+            setStartingPrompt: (prompt: string) => set((state) => ({ ...state, startingPrompt: prompt })),
+            setLastExplainedNode: (lastExplainedNode: INode | null) => set((state) => ({...state, lastExplainedNode }))
         }))
     );
 }

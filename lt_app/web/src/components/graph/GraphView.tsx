@@ -40,7 +40,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     const navMode = useLTStore(state => state.navMode);
     const setCmapMetadata = useLTStore(state => state.setCmapMetadata);
-    const setStartingPrompt = useLTStore(state => state.setStartingPrompt);
     const setNavMode = useLTStore(state => state.setNavMode);
 
     // Abort Controllers
@@ -64,6 +63,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         multi: false,
         type: 'mixed'
     }));
+
     const forceGraphRef = useRef<any>(null);
     const graphContainerRef = useRef<HTMLDivElement>(null);
     const graphOverlayRef = useRef<any>(null);
@@ -72,8 +72,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     useEffect(() => {
         setCmapMetadata({id: cmapMetadata.id, name: cmapMetadata.name, field: cmapMetadata.field});
-        setStartingPrompt(cmapMetadata.prompt);
-    }, [cmapMetadata, setCmapMetadata, setStartingPrompt]);
+    }, [cmapMetadata, setCmapMetadata]);
     
     const payload: CmapCreate = useMemo(() => {
         const metadata = cmapMetadata;

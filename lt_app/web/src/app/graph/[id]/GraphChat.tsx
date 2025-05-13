@@ -48,8 +48,8 @@ function ChatMessage({ type, message }: ChatMessage) {
 }
 
 export default function GraphChat() {
-    const { cmapMetadata, navMode } = useLTStore((state) => state);
-    const [chatState, setChatState] = useState<ChatMessage[]>([]);
+    const { cmapMetadata, navMode, startingPrompt } = useLTStore((state) => state);
+    const [chatState, setChatState] = useState<ChatMessage[]>([{ type: "user", message: startingPrompt }]);
 
     const chatInit = useCallback(async (payload: ChatInitDTO) => {
         const response = await neoFetchClient(`/chat/${cmapMetadata?.id}/init`, {
@@ -89,7 +89,7 @@ export default function GraphChat() {
         } else {
             throw new Error("No stream reader");
         }
-    }, [cmapMetadata])
+    }, [cmapMetadata]);
 
     useEffect(() => {
         
@@ -110,7 +110,6 @@ export default function GraphChat() {
 
     useEffect(() => {
         const unsubscribeChatInitiate = PubSub.subscribe('chatInitiate', (chat_init_payload: ChatInitDTO) => {
-            setChatState(state => [...state, { type: "user", message: chat_init_payload.prompt }]);
             chatInit(chat_init_payload);
         });
         return () => {
