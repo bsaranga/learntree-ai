@@ -325,6 +325,7 @@ function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any
 
 
 function Explanation({index, explanation, citationDict}: {index: number, explanation: ExplanationType, citationDict: CitationDict}) {
+    console.log(`rendering explanation ${index}`);
     return <div key={`passage_${index}`}>
         {explanation.passage}
         {
@@ -350,7 +351,7 @@ const MemoizedExplanation = memo(Explanation, (prevProps, nextProps) => {
 
     return (
         prevExplanation.passage === nextExplanation.passage &&
-        prevExplanation.citation_id.length === nextExplanation.citation_id.length &&
+        ((prevExplanation != null && Object.hasOwn(prevExplanation, 'citation_id')) && prevExplanation.citation_id.length === nextExplanation.citation_id.length) &&
         prevCitationDict === nextCitationDict
     );
 });

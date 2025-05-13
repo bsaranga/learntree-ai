@@ -38,7 +38,10 @@ cmapInitAbortController.signal.addEventListener('abort', (ev) => {
 
 export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) {
 
-    const { navMode, setCmapMetadata, setStartingPrompt, setNavMode } = useLTStore(state => state);
+    const navMode = useLTStore(state => state.navMode);
+    const setCmapMetadata = useLTStore(state => state.setCmapMetadata);
+    const setStartingPrompt = useLTStore(state => state.setStartingPrompt);
+    const setNavMode = useLTStore(state => state.setNavMode);
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();

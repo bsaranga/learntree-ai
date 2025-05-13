@@ -68,7 +68,7 @@ export function GraphPrompter() {
 				disabled={waiting}
 				value={textAreaVal}
 				onChange={handleOnChange}
-				placeholder={"Chat with the concept map..."}
+				placeholder={"Ask LearnTree (Hint: You can use /slash commands)"}
 				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} text-sm border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
 				style={cssProps}
 				autoFocus={true}
