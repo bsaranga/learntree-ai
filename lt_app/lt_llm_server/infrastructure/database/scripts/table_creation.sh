@@ -16,6 +16,7 @@ TABLES=(
     "nodes.sql"
     "edges.sql"
     "documents.sql"
+    "chat_history.sql"
 )
 
 TABLE_BASE_PATH="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/infrastructure/database/scripts/tables/"

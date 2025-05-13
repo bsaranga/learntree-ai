@@ -3,28 +3,26 @@ function InitializeConceptMap(name: string, field: string, prompt: string, num: 
     
     prompt #"
     {{_.role("system")}}
-    You're an expert of {{field}}, and you're tasked with generating the main concepts for a concept map named "{{name}}".
-    You will be given a user prompt, to which you will respond with a concept map.
-    
+    You are a domain expert in {{field}}. Your task is to generate the main concepts for a concept map titled "{{name}}", based on a user prompt.
+
+    You will be provided with a prompt from the user. From it, identify the most central or foundational idea as the *root concept*. Then, generate a set of 3 to {{num}} closely related concepts that naturally connect to or expand upon the root concept.
+
     {{_.role("user")}}
     User Prompt: ```{{prompt}}```
-    
+
     Instructions:
-    Based on the user prompt, and your knowledge of {{field}}, extract the most sensible root concept first,
-    and then generate a list of 3 to {{num}} strongly related concepts that are relevant to the root concept.
-    
-    Finally, return the concepts in the following custom format:
-    root concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5⊕...
-    
-    Custom formatting guide:
-    Each concept should be separated by the '⊕' symbol.
+        1. Analyze the user prompt and, using your expertise in {{field}}, extract the most meaningful root concept.
+        2. Based on the root concept, generate 3 to {{num}} strongly related concepts that are concise, relevant, and appropriate for inclusion in a concept map titled "{{name}}".
+
+    Output Format:
+        Return the list of concepts in the following format (using the ⊕ symbol as a delimiter):
+        Example: root concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5⊕...
     
     Constraints:
-    *Concepts should be short and concise.
-    *All concepts should be nouns or noun phrases.
-    *All concepts should be related to {{field}} and naturally be a part of {{name}}.
-    *Strictly follow the custom formatting guide. 
-    *Do not include any other information in the output.
+        - Each concept must be a noun or noun phrase (no verbs or sentences).
+        - Keep concepts short, precise, and jargon-appropriate for the domain of {{field}}.
+        - All concepts must logically relate to both the root and the concept map title "{{name}}".
+        - Do **not** include any explanations, headings, or extra text—only the concept list in the specified format.
   "#
 }
 

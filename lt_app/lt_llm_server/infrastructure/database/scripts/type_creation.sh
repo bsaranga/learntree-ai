@@ -10,6 +10,7 @@ export PGPASSWORD="complexnumbers"
 
 TYPES=(
     "document_type.sql"
+    "chat_type.sql"
 )
 
 TABLE_BASE_PATH="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/infrastructure/database/scripts/types/"

@@ -1,0 +1,47 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "ChatHistoryDTO",
+	"type": "object",
+	"required": [
+		"conversation_id",
+		"concept_map_id",
+		"sender",
+		"message",
+		"timestamp"
+	],
+	"properties": {
+		"id": {
+			"type": "integer",
+			"description": "Unique identifier of the chat message"
+		},
+		"conversation_id": {
+			"type": "string",
+			"format": "uuid",
+			"description": "ID to group chat messages into the same conversation"
+		},
+		"concept_map_id": {
+			"type": "string",
+			"maxLength": 25,
+			"description": "Foreign key linking to the concept map metadata"
+		},
+		"sender": {
+			"type": "string",
+			"enum": ["user", "system", "info", "assistant", "error"],
+			"description": "Who sent the message"
+		},
+		"message": {
+			"type": "string",
+			"description": "The actual content of the chat message"
+		},
+		"timestamp": {
+			"type": "string",
+			"format": "date-time",
+			"description": "Timestamp of when the message was sent"
+		},
+		"metadata": {
+			"type": "object",
+			"description": "Optional additional metadata",
+			"additionalProperties": true
+		}
+	}
+}
