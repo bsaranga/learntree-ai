@@ -72,9 +72,10 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
             - Concepts that already exist in the bag.
             - Newly generated, highly relevant sub-concepts (i.e., those not found in the bag).
 
-    **Formatting Guide:**
-    - Separate sub-concepts using the `⊕` symbol.
-    - Example: `sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕...`
+    Output Format:
+    - Return the list of concepts in the following format (using the ⊕ symbol as a delimiter):
+        Example:sub-concept 1⊕sub-concept 2⊕sub-concept 3⊕...
+    - Do **not** include any explanations, headings, or extra text—only the concept list in the specified format.
   "#
 }
 

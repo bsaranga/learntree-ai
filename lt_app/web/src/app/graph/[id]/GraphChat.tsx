@@ -11,6 +11,7 @@ import Markdown, { ExtraProps } from "react-markdown";
 import PubSub from "@/events/ModuleScopedPubSub";
 import { ChatHistoryDTO } from "@/dtos/request/chat_history";
 import { set } from "react-hook-form";
+import Spinner from "@/components/elements/Spinner";
 
 const debug = true;
 
@@ -35,14 +36,19 @@ function ChatMessage({ type, message }: ChatMessage) {
     } else {
         return <div className="my-2 flex justify-start">
             <div className="px-4 py-2 bg-gray-200 text-black rounded-lg text-sm">
-            <div className="text-sm flex flex-col gap-2"><Markdown components={{
-                li: ({node, ...props}: ExtraProps) => {
-                    return <li {...props} className="list-decimal list-outside mb-2 ml-6" />
-                },
-                a: ({node, ...props}: ExtraProps) => {
-                    return <a {...props} onClick={handleLinkClick} className="text-[#4171a8] hover:underline" />
-                },
-            }}>{message}</Markdown></div>
+                {
+                    message === "" ? <div className="flex justify-center items-center"><Spinner /></div> : null
+                }
+                <div className="text-sm flex flex-col gap-2">
+                    <Markdown components={{
+                        li: ({node, ...props}: ExtraProps) => {
+                            return <li {...props} className="list-decimal list-outside mb-2 ml-6" />
+                        },
+                        a: ({node, ...props}: ExtraProps) => {
+                            return <a {...props} onClick={handleLinkClick} className="text-[#4171a8] hover:underline" />
+                        },
+                    }}>{message}</Markdown>
+                </div>
             </div>
         </div>
     }
@@ -50,7 +56,10 @@ function ChatMessage({ type, message }: ChatMessage) {
 
 export default function GraphChat() {
     const { cmapMetadata, navMode, startingPrompt } = useLTStore((state) => state);
-    const [chatState, setChatState] = useState<ChatMessage[]>([{ type: "user", message: startingPrompt }]);
+    const [chatState, setChatState] = useState<ChatMessage[]>([
+        { type: "user", message: startingPrompt },
+        { type: "assistant", message: "" },
+    ]);
 
     const chatInit = useCallback(async (payload: ChatInitDTO) => {
         const response = await neoFetchClient(`/chat/${cmapMetadata?.id}/init`, {
@@ -80,7 +89,7 @@ export default function GraphChat() {
                 currentChatMessage.message += payload;
                 setChatState(state => {
                     if (currentChatIndex === null) {
-                        currentChatIndex = state.length;
+                        currentChatIndex = state.length - 1;
                     }
                     const newState = [...state];
                     newState[currentChatIndex] = currentChatMessage;
