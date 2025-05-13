@@ -11,83 +11,8 @@ import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@
 import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, updateGraphState } from "@/state/graphState";
 import { useLTStore } from "@/state/provider";
 import { GlobeIcon, XIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PubSub from "@/events/ModuleScopedPubSub";
-
-const dummyExplanation = [
-    {
-        "passage": "Conservation laws are fundamental principles in classical mechanics, which is a branch of physics that deals with the motion of bodies under the influence of forces. These laws assert that certain physical quantities remain constant throughout the evolution of a system, provided specific conditions are met. The primary conservation laws in classical mechanics include the conservation of energy, linear momentum, and angular momentum. These laws are not merely mathematical constructs but essential tools for solving a wide range of physical problems by simplifying the analysis and reducing the number of variables and equations needed to describe a system's behavior.",
-        "citation_id": 1
-    },
-    {
-        "passage": "In classical mechanics, conservation laws are crucial for elucidating the dynamics of systems. They are particularly useful in isolated many-body systems, where they often conserve linear momentum, angular momentum, and mass/energy. While mass and energy are coupled in the Theory of Relativity, in non-relativistic mechanics, they are treated separately. Conservation laws simplify calculations in classical dynamics by combining with first integrals for linear momentum, angular momentum, and work-energy, which are derived from Newton's laws of motion. These laws are fundamental and apply beyond the scope of Newtonian mechanics.",
-        "citation_id": 2
-    },
-    {
-        "passage": "A conservation law in physics states that a measurable quantity does not change over time within an isolated system. In classical physics, these laws govern energy, momentum, angular momentum, mass, and electric charge. The conservation of energy implies that energy cannot be created or destroyed, only transformed from one form to another. Except in nuclear reactions, the conversion of rest mass into other forms of mass-energy is negligible, allowing rest mass to be considered conserved. The laws of conservation of mass and energy can be unified into the conservation of mass-energy.",
-        "citation_id": 3
-    },
-    {
-        "passage": "Conservation laws are powerful because they are independent of the details of the trajectory or the specific forces involved. They can be applied even when the force is unknown, making them versatile tools in physics. These laws are often linked to symmetries in nature, with each conservation law corresponding to a particular symmetry. For instance, the conservation of linear momentum is associated with translational symmetry, while angular momentum conservation is linked to rotational symmetry. This connection to symmetries highlights the fundamental nature of conservation laws in physics.",
-        "citation_id": 8
-    }
-];
-const dummyTitle = "Conservation Laws";
-const dummyCitations = {
-    "citation_map": {
-        "1": {
-            "source": "Socratica",
-            "url": "https://learn.socratica.com/en/topic/physics/classical-mechanics/conservation-laws",
-            "favicon": "https://imgs.search.brave.com/sNqdr2MutMTufizu-Ujb6oVdfYJKvPG4VbImRvWef6w/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNjQ4ZjcwNWJj/NDdkOWI3YTA2Nzkw/ZmM0ZjdjNjg5NGRm/Y2ViNjVkZDI5ZWE3/MTVkMjUwOTU1MGZi/YTM5NGU5Yi9sZWFy/bi5zb2NyYXRpY2Eu/Y29tLw"
-        },
-        "2": {
-            "source": "Physics LibreTexts",
-            "url": "https://phys.libretexts.org/Bookshelves/Classical_Mechanics/Variational_Principles_in_Classical_Mechanics_(Cline)/02:_Review_of_Newtonian_Mechanics/2.05:_Conservation_Laws_in_Classical_Mechanics",
-            "favicon": "https://imgs.search.brave.com/WcSdzSIut9s60iMVsCY0ujroWf4YALM68zvokNvgGwY/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjgxOTk1NmU3/MWNmMjI0NDQwYmFk/ZTY4ZTJmYjg1NzYy/Mjg1ZDRlMzZhM2Q0/ZmVmNTc3YWQwNWZm/ZmM0ZDdmNi9waHlz/LmxpYnJldGV4dHMu/b3JnLw"
-        },
-        "3": {
-            "source": "Britannica",
-            "url": "https://www.britannica.com/science/conservation-law",
-            "favicon": "https://imgs.search.brave.com/jMDHLEzOKBVbwQ7-d4wBSobNay75CY4fiZkxDsHYBkA/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNzJmYzgxOWRk/Y2FhNWI2MzQzMjQ4/MWVhZDZhNGY3ZjY0/MDgxZTM3YWU5MzYz/NGU2MzM3Y2Y2YTYz/M2IyM2Y0NC93d3cu/YnJpdGFubmljYS5j/b20v"
-        },
-        "4": {
-            "source": "Physics LibreTexts",
-            "url": "https://phys.libretexts.org/Bookshelves/Classical_Mechanics/Essential_Graduate_Physics_-_Classical_Mechanics_(Likharev)/01:_Review_of_Fundamentals/1.04:_Conservation_Laws",
-            "favicon": "https://imgs.search.brave.com/WcSdzSIut9s60iMVsCY0ujroWf4YALM68zvokNvgGwY/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjgxOTk1NmU3/MWNmMjI0NDQwYmFk/ZTY4ZTJmYjg1NzYy/Mjg1ZDRlMzZhM2Q0/ZmVmNTc3YWQwNWZm/ZmM0ZDdmNi9waHlz/LmxpYnJldGV4dHMu/b3JnLw"
-        },
-        "5": {
-            "source": "YouTube",
-            "url": "https://www.youtube.com/watch?v=Rfmser-Xb5s",
-            "favicon": "https://imgs.search.brave.com/Wg4wjE5SHAargkzePU3eSLmWgVz84BEZk1SjSglJK_U/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvOTkyZTZiMWU3/YzU3Nzc5YjExYzUy/N2VhZTIxOWNlYjM5/ZGVjN2MyZDY4Nzdh/ZDYzMTYxNmI5N2Rk/Y2Q3N2FkNy93d3cu/eW91dHViZS5jb20v"
-        },
-        "6": {
-            "source": "Academia",
-            "url": "https://www.academia.edu/28285491/Symmetry_and_conservation_laws_in_classical_mechanics",
-            "favicon": "https://imgs.search.brave.com/7J9uPNH9ZFuUX6lmeZqLEl2mtfTqhnxMHQ8jWKVmHJQ/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNzkyYTA0Zjdi/YjJkMzgzMjI4ZTUz/OTg3ODAwZjllOGZl/ZjIyOTdlY2U0YTcz/N2ZiMWJlZmEwNzFi/ZjgwZWEwMC93d3cu/YWNhZGVtaWEuZWR1/Lw"
-        },
-        "7": {
-            "source": "Wikipedia",
-            "url": "https://en.wikipedia.org/wiki/Conservation_law",
-            "favicon": "https://imgs.search.brave.com/m6XxME4ek8DGIUcEPCqjRoDjf2e54EwL9pQzyzogLYk/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvNjQwNGZhZWY0/ZTQ1YWUzYzQ3MDUw/MmMzMGY3NTQ0ZjNj/NDUwMDk5ZTI3MWRk/NWYyNTM4N2UwOTE0/NTI3ZDQzNy9lbi53/aWtpcGVkaWEub3Jn/Lw"
-        },
-        "8": {
-            "source": "Cambridge Core",
-            "url": "https://www.cambridge.org/core/books/abs/fundamentals-of-mechanics/conservation-laws/FE2AFB609C26A58A6E9B1DCC714F8712",
-            "favicon": "https://imgs.search.brave.com/_MHdEwhE0gBUdv_Xa6tvqg-4VRHW2kaUDbHvmkfOqJk/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvMjI3N2ExZWQ3/NDZmYjM1OTAyNjQ5/OGFlM2ExZjc0NDkw/NmQzYzBhYTU5YWYy/NDZlZTQ2M2ZmMWVj/MzVlZmQzYy93d3cu/Y2FtYnJpZGdlLm9y/Zy8"
-        },
-        "9": {
-            "source": "Gsu",
-            "url": "http://hyperphysics.phy-astr.gsu.edu/hbase/conser.html",
-            "favicon": "https://imgs.search.brave.com/UA5-iA-GcDvYhG-cTIK7K915sJSDbLtRjPTz1TvfeMM/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvZjNlODg2Mjgy/NjllOGZmMTcwYTdk/MWY0YjUyNjFmYzk2/ZmMyNzAxOWEyZmMw/Y2IxOGY3NWM4NDVi/ZDM0NmM3NC9oeXBl/cnBoeXNpY3MucGh5/LWFzdHIuZ3N1LmVk/dS8"
-        },
-        "10": {
-            "source": "Quora",
-            "url": "https://www.quora.com/Can-you-write-about-the-importance-of-conservation-laws-in-classical-mechanics",
-            "favicon": "https://imgs.search.brave.com/jGre8FRmkjFxQij3rGpjeFOF-u1NLnEoE4FiyrJhNLI/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjg3ZTk4MDVm/ZTE3YzUxZTc4Yjc3/YTE2MGI3MGVhNmQ2/MGE0Yjc4NzRhMmM1/ODMxYTIwNzI1ZjI0/NDkyZDI2Yy93d3cu/cXVvcmEuY29tLw"
-        }
-    }
-};
-const useMockData = false;
 
 // Utils
 const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => {
@@ -95,6 +20,13 @@ const getUniqueKey = (obj: any, primaryKey: string, fallbackKey: string) => {
     return obj[primaryKey] !== undefined ? obj[primaryKey] : obj[fallbackKey];
 };
 const readProperty = (obj: any, key: string) => obj && obj[key] !== undefined ? obj[key] : null;
+
+type Citation = { source: string; url: string; favicon: string }
+type CitationDict = { [key: number]: Citation }
+type ExplanationType = {
+    passage: string;
+    citation_id: number[];
+}
 
 export default function GraphExplanation() {
     
@@ -118,10 +50,10 @@ export default function GraphExplanation() {
 
     const { cmapMetadata, setLastExplainedNode } = useLTStore(state => state);
 
-    const [activeTopic, setActiveTopic] = useState<string | null>(useMockData ? dummyTitle : null);
-    const [citationMap, setCitationMap] = useState<object | null>(useMockData ? dummyCitations : null);
+    const [activeTopic, setActiveTopic] = useState<string | null>(null);
+    const [citationDict, setCitationDict] = useState<CitationDict | null>(null);
     const [infobox, setInfobox] = useState<any[]>([]);
-    const [explanations, setExplanations] = useState<any[]>(useMockData ? dummyExplanation : []);
+    const [explanations, setExplanations] = useState<ExplanationType[]>([]);
     const [statusMessage, setStatusMessage] = useState<{icon: JSX.Element, text: string}|null>(messages[0]);
     const cancellationTokens = useRef<AbortController[]>([]);
 
@@ -155,7 +87,7 @@ export default function GraphExplanation() {
             const firstDocument = payload[0];
 
             if (firstDocument.document_type === 'explanation') {
-                setCitationMap({"citation_map": firstDocument.data.citations});
+                setCitationDict(firstDocument.data.citations);
                 setInfobox(firstDocument.data.info_box);
                 setExplanations(firstDocument.data.explanation);
             }
@@ -167,7 +99,7 @@ export default function GraphExplanation() {
         
         function explanationReducer(payload: any, type: explanationType) {
             if (type === 'citation_map') {
-                setCitationMap({"citation_map": payload.citation_map});
+                setCitationDict(payload.citation_map);
                 cacheDocFragment('citation_map', payload.citation_map);
             }
 
@@ -241,7 +173,7 @@ export default function GraphExplanation() {
             const { main_topic, topic, field, concept_hierarchy } = payload;
             setActiveTopic(topic);
             setExplanations([]);
-            setCitationMap(null);
+            setCitationDict(null);
             setInfobox([]);
 
             streamExplanation({ main_topic, topic, field, concept_hierarchy}, cancellationTokens.current).then((done) => {
@@ -302,8 +234,6 @@ export default function GraphExplanation() {
     const filteredImages = infobox.flatMap(ib => ib.images)
         .filter((img) => img != undefined)
         .filter((img, index, arr) => arr.findIndex(i => getUniqueKey(i, 'original', 'src') === getUniqueKey(img, 'original', 'src')) === index);
-    
-    const citationDict = useMemo(() => citationMap ? (citationMap as any)['citation_map'] : null, [citationMap]);
 
     return <div className="px-8 h-full">
         {/*Head*/}
@@ -331,7 +261,7 @@ export default function GraphExplanation() {
                 </div>
             }
             {
-                !statusMessage && explanations.length > 0 && citationMap &&
+                !statusMessage && explanations.length > 0 && citationDict != null &&
                 <div className="flex py-0.5 items-center w-fit">
                     {
                         explanations.flatMap(c => c.citation_id)
@@ -352,7 +282,7 @@ export default function GraphExplanation() {
         <div className="flex flex-col flex-1 mb-2 px-4">
             <Summary infobox={infobox} filteredImages={filteredImages} />
             {infobox.length > 0 && <div className="h-4"></div>}
-            <Explanations explanations={explanations} citationMap={citationMap} citationDict={citationDict} />
+            <Explanations explanations={explanations} citationDict={citationDict} />
         </div>
     </div>
 }
@@ -392,23 +322,46 @@ function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any
     </div>
 }
 
-function Explanations({explanations, citationMap, citationDict}: {explanations: any[], citationMap: any, citationDict: any}) {
-    return explanations &&
-    <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2 mb-8">
+
+
+function Explanation({index, explanation, citationDict}: {index: number, explanation: ExplanationType, citationDict: CitationDict}) {
+    return <div key={`passage_${index}`}>
+        {explanation.passage}
         {
+            explanation.citation_id && citationDict &&
+            explanation.citation_id.map((cid) => {
+                return <a target="_blank" href={citationDict[cid].url} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                    <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={citationDict[cid].favicon} alt={citationDict[cid].source} />
+                    <p key={nanoId(5)} className="font-semibold">{citationDict[cid].source}</p>
+                </a>
+            })
+        }
+    </div>
+}
+
+// Memoized Explanation component
+const MemoizedExplanation = memo(Explanation, (prevProps, nextProps) => {
+    // Check if the explanation or citationDict has changed
+    const prevExplanation = prevProps.explanation;
+    const nextExplanation = nextProps.explanation;
+
+    const prevCitationDict = prevProps.citationDict;
+    const nextCitationDict = nextProps.citationDict;
+
+    return (
+        prevExplanation.passage === nextExplanation.passage &&
+        prevExplanation.citation_id.length === nextExplanation.citation_id.length &&
+        prevCitationDict === nextCitationDict
+    );
+});
+  
+
+function Explanations({explanations, citationDict}: {explanations: ExplanationType[], citationDict: CitationDict | null}) {
+    return <div id="explanation-block" className="flex flex-col gap-2 text-sm mt-2 mb-8">
+        {
+            explanations && citationDict &&
             explanations.map((ex, index) => {
-                return <div key={`${nanoId(5)}_passage_${index}`}>
-                    {ex.passage}
-                    {
-                        ex.citation_id && citationMap &&
-                        (ex.citation_id as number[]).map((cid) => {
-                            return <a target="_blank" href={readProperty(citationDict[cid], 'url')} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
-                                <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={readProperty(citationDict[cid], 'favicon')} alt={readProperty(citationDict[cid], 'source')} />
-                                <p key={nanoId(5)} className="font-semibold">{readProperty(citationDict[cid], 'source')}</p>
-                            </a>
-                        })
-                    }
-                </div>
+                return <MemoizedExplanation key={`explanation_${index}`} index={index} explanation={ex} citationDict={citationDict} />
             })
         }
     </div>
