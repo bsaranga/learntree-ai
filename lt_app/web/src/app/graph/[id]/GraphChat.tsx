@@ -25,10 +25,6 @@ function ChatMessage({ type, message }: ChatMessage) {
     function handleLinkClick(event: React.MouseEvent<HTMLAnchorElement>) {
         event.preventDefault();
         PubSub.publish('nodeLinkClick', event.currentTarget.innerText);
-        const to = setTimeout(() => {
-            PubSub.publish('nodeExpand');
-            clearTimeout(to);
-        }, 0);
     }
 
     if (type === "user") {
@@ -114,7 +110,7 @@ export default function GraphChat() {
 
     useEffect(() => {
         const unsubscribeChatInitiate = PubSub.subscribe('chatInitiate', (chat_init_payload: ChatInitDTO) => {
-            setChatState(state => [...state, { type: "user", message: chat_init_payload.prompt, timestamp: new Date().toISOString() }]);
+            setChatState(state => [...state, { type: "user", message: chat_init_payload.prompt }]);
             chatInit(chat_init_payload);
         });
         return () => {

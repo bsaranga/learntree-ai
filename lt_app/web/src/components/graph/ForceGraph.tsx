@@ -360,8 +360,20 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                 resetSelections();
                 updateGraphState('selectedNode', node);
                 updateGraphState('activeSelectionType', 'node');
-                zoomToNode(node);
                 updateGraphState('shortestPathToNode', getShortestPathToNode(node));
+
+                const options: ShowHideOptions = {
+                    expanded: (node.data?.expanded || node.data?.is_root) ?? false,
+                    explained: node.data?.explained || false,
+                    type: 'node',
+                    nodePeeked: Object.hasOwn(node.data, 'peeked') && node.data.peeked,
+                    peekerLabel: node.name,
+                    peekerSnippet: Object.hasOwn(node.data, 'peekedSnippet') && node.data.peekedSnippet,
+                }
+
+                graphOverlayRef.current.show(options);
+
+                zoomToNode(node);
 
                 if (node.data?.explained) {
                     pubSub.publish('setActiveTopic', node.name);
@@ -373,7 +385,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         return () => {
             unsubscribeNodeSelection();
         }
-    }, [zoomToNode, getShortestPathToNode, resetSelections]);
+    }, [zoomToNode, getShortestPathToNode, resetSelections, graphOverlayRef]);
 
     return (
         <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
