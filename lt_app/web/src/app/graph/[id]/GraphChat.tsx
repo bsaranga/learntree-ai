@@ -9,10 +9,11 @@ import { useLTStore } from "@/state/provider";
 import { useCallback, useEffect, useState } from "react";
 import Markdown, { ExtraProps } from "react-markdown";
 import PubSub from "@/events/ModuleScopedPubSub";
+import { ChatHistoryDTO } from "@/dtos/request/chat_history";
 
 const debug = true;
 
-type ChatType = "user" | "bot";
+type ChatType = "user" | "system" | "info" | "assistant" | "error";
 
 type ChatMessage = {
     type: ChatType;
@@ -24,6 +25,10 @@ function ChatMessage({ type, message }: ChatMessage) {
     function handleLinkClick(event: React.MouseEvent<HTMLAnchorElement>) {
         event.preventDefault();
         PubSub.publish('nodeLinkClick', event.currentTarget.innerText);
+        const to = setTimeout(() => {
+            PubSub.publish('nodeExpand');
+            clearTimeout(to);
+        }, 0);
     }
 
     if (type === "user") {
@@ -47,7 +52,7 @@ function ChatMessage({ type, message }: ChatMessage) {
 }
 
 export default function GraphChat() {
-    const { cmapMetadata } = useLTStore((state) => state);
+    const { cmapMetadata, navMode } = useLTStore((state) => state);
     const [chatState, setChatState] = useState<ChatMessage[]>([]);
 
     const chatInit = useCallback(async (payload: ChatInitDTO) => {
@@ -70,8 +75,8 @@ export default function GraphChat() {
 
             let currentChatIndex: number | null = null;
             const currentChatMessage: ChatMessage = {
-                type: "bot",
-                message: ""
+                type: "assistant",
+                message: "",
             };
 
             await directStreamParser(reader, (payload: string) => {
@@ -91,8 +96,25 @@ export default function GraphChat() {
     }, [cmapMetadata])
 
     useEffect(() => {
+        
+        let chatHistory: ChatMessage[] = [];
+        if (navMode === "read" || navMode == undefined) {
+            neoFetchClient(`/chat/${cmapMetadata?.id}/history`).then((response) => {
+                if (response.status === 200) {
+                    response.json().then((data: ChatHistoryDTO[]) => {
+                        chatHistory = data.map(c => ({ message: c.message, type: c.sender }));
+                        setChatState(chatHistory);
+                    });
+                } else {
+                    console.error("Error fetching chat history");
+                }
+            });
+        }
+    }, [navMode, cmapMetadata]);
+
+    useEffect(() => {
         const unsubscribeChatInitiate = PubSub.subscribe('chatInitiate', (chat_init_payload: ChatInitDTO) => {
-            setChatState(state => [...state, { type: "user", message: chat_init_payload.prompt }]);
+            setChatState(state => [...state, { type: "user", message: chat_init_payload.prompt, timestamp: new Date().toISOString() }]);
             chatInit(chat_init_payload);
         });
         return () => {

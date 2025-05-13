@@ -83,6 +83,21 @@ class ChatHistoryRepository:
                 await conn.rollback()
                 logging.error("Error fetching chat history: %s", e)
                 raise RuntimeError("Error fetching chat history") from e
+            
+    async def get_chat_history_by_concept_map_id(self, concept_map_id: str) -> List[ChatHistoryDTO]:
+        """Fetches all chat messages for a given concept map ID in chronological order."""
+        async with self.pool_provider.get_connection() as conn:
+            try:
+                async with conn.cursor(row_factory=ChatHistoryRowFactory) as cur:
+                    result = await cur.execute(
+                        "SELECT * FROM chat_history WHERE concept_map_id = %s ORDER BY timestamp ASC",
+                        (concept_map_id,)
+                    )
+                    return await result.fetchall()
+            except Error as e:
+                await conn.rollback()
+                logging.error("Error fetching chat history by concept map ID: %s", e)
+                raise RuntimeError("Error fetching chat history by concept map ID") from e
 
     async def delete_chat_history_by_concept_map_id(self, concept_map_id: str):
         """Deletes all chat history records for a specific concept map."""

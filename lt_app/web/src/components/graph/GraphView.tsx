@@ -168,7 +168,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             cmapInitAbortController.abort('An error occurred while initializing cmap');
             throw new Error('Null response reader');
         }
-    }, [cmapMetadata, payload, triggerGraphChange]);
+    }, [cmapMetadata, payload, triggerGraphChange, setNavMode]);
 
     const loadConceptMap = useCallback(async () => {
         const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
@@ -367,8 +367,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         }
     }
 
-    async function handleNodeExpand(event: MouseEvent): Promise<void> {
-        event.preventDefault();
+    const handleNodeExpand = useCallback(async (event?: MouseEvent) => {
+        event?.preventDefault();
         setGraphBusy(true);
         const { selectedNode, shortestPathToNode } = getGraphState();
         // we need to keep track of the current root node
@@ -499,7 +499,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             zoomToNode(currentRoot);
             clearTimeout(to);
         }, 400);
-    }
+    }, [cmapMetadata, nodes, nodeExpansionRequestAbortController, triggerGraphChange, updateNodes]);
 
     function handleNodeExplain(event: MouseEvent) {
         event.preventDefault();
@@ -615,13 +615,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 }
             });
         }
-
-        const unsubscibeNodeLinkClick = pubSub.subscribe('nodeLinkClick', (nodeName: string) => {
-            const node = nodes.find(node => node.name == nodeName);
-            if (node) {
-                pubSub.publish('triggerNodeSelection', node);
-            }
-        });
         
         const unsubscribeNodeUpdateTrigger = pubSub.subscribe('triggerNodeUpdate', () => {
             updateNodes();
@@ -633,7 +626,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         return () => {
             unsubscribeGraphBusy?.();
             unsubscribeNodeUpdateTrigger?.();
-            unsubscibeNodeLinkClick();
 
             if (element) {
                 resizeObserver?.unobserve(element);
@@ -641,6 +633,29 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             resizeObserver?.disconnect();
         }
     }, [initialized, updateNodes, zoomToRootNode]);
+
+    // Subscribers that always update
+    useEffect(() => {
+        const unsubscibeNodeLinkClick = pubSub.subscribe('nodeLinkClick', (nodeName: string) => {
+            const node = nodes.find(node => node.name == nodeName);
+            if (node) {
+                pubSub.publish('triggerNodeSelection', node);
+            }
+        });
+
+        const unsubscribeNodeExpand = pubSub.subscribe('nodeExpand', () => {
+            const { selectedNode } = getGraphState();
+            if (!Object.hasOwn(selectedNode?.data, 'expanded') || !selectedNode?.data['expanded']) {
+                handleNodeExpand();
+            }
+        });
+
+        return () => {
+            unsubscribeNodeExpand();
+            unsubscibeNodeLinkClick();
+        }
+
+    }, [handleNodeExpand, nodes]);
 
     // GRAPHOLOGY
     useEffect(() => {

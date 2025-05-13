@@ -86,3 +86,15 @@ async def chat_init(
         return StreamingResponse(stream_resp())
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
+    
+@chat_router.get("/chat/{cmap_id}/history", tags=["Chat"])
+async def get_chat_history(
+    cmap_id: str,
+    chat_history_repo: ChatHistoryRepository = Depends(ChatHistoryRepository)
+):
+    """Retrieves all chat messages for a given concept map ID."""
+    try:
+        chat_history = await chat_history_repo.get_chat_history_by_concept_map_id(cmap_id)
+        return chat_history
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
