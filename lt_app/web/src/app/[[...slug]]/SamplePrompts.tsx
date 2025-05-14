@@ -51,7 +51,7 @@ export default function SamplePrompts({waiting, setWaiting, setTextAreaVal, cmap
     return <div className='flex flex-wrap gap-x-4 gap-y-2 justify-center mt-2'>
         {
           samplePrompts.map((prompt, index) => {
-              return <button key={index} disabled={waiting} onClick={() => handlePromptClick(prompt.text)} className='text-sm text-blue-950 bg-blue-200 disabled:bg-slate-200 ring-1 ring-blue-300 disabled:ring-slate-300 hover:bg-blue-100 hover:ring-blue-400 px-2 py-1 rounded-sm shadow transition-all cursor-pointer disabled:cursor-not-allowed'>
+              return <button key={index} disabled={waiting} onClick={() => handlePromptClick(prompt.text)} className='text-sm text-blue-950 dark:text-blue-200 dark:disabled:text-slate-500 bg-blue-200 dark:bg-[#2d4156] disabled:bg-slate-200 dark:disabled:bg-slate-700 ring-1 ring-blue-300 dark:ring-[#4b6683] disabled:ring-slate-300 dark:disabled:ring-slate-500 hover:bg-blue-100 dark:hover:bg-[#374757] hover:ring-blue-400 dark:hover:ring-[#6b849e] px-2 py-1 rounded-sm shadow transition-all cursor-pointer disabled:cursor-not-allowed'>
                 {prompt.text}
               </button>
           })
