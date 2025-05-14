@@ -13,8 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export function ModeToggle() {
-  const { theme, setTheme } = useTheme();
-  console.log("Current theme:", theme);
+  const { setTheme } = useTheme();
 
   return (
     <DropdownMenu>

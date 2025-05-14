@@ -42,7 +42,7 @@ export default async function RootLayout({ children,}: Readonly<{children: React
               <div id="overlay_message" className="text-white">Authenticating</div>
               <div id="long_wait_message" className="text-white text-xs opacity-0">(Refresh browser to try again)</div>
             </div>
-            <div className="absolute w-fit right-2 top-2">
+            <div className="absolute w-fit right-2 top-2 z-20">
               <ModeToggle/>
             </div>
             <SidebarProvider>
