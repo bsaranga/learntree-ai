@@ -9,6 +9,7 @@ import { AppSidebar } from "@/components/shell/AppSidebar";
 import { getSession } from "@/actions/sessionActions";
 import { LearnTreeProvider } from "@/state/provider";
 import { ThemeProvider } from "./theme-provider";
+import { ModeToggle } from "@/components/ModeToggle";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -40,6 +41,9 @@ export default async function RootLayout({ children,}: Readonly<{children: React
               <div className="w-12 h-12 border-[6px] border-t-transparent border-slate-100 rounded-full animate-spin"></div>
               <div id="overlay_message" className="text-white">Authenticating</div>
               <div id="long_wait_message" className="text-white text-xs opacity-0">(Refresh browser to try again)</div>
+            </div>
+            <div className="absolute w-fit right-2 top-2">
+              <ModeToggle/>
             </div>
             <SidebarProvider>
               { isAuthenticated && (

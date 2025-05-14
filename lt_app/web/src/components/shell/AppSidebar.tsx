@@ -94,9 +94,6 @@ export function AppSidebar() {
       <SidebarFooter className='mb-2'>
         <SidebarMenu>
           <SidebarMenuItem>
-            <ModeToggle />
-          </SidebarMenuItem>
-          <SidebarMenuItem>
             {
               session != null && (
                 <AppDropDown>
