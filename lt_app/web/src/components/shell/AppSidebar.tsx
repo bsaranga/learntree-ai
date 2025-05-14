@@ -62,7 +62,7 @@ export function AppSidebar() {
   })
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant='inset'>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem className="flex justify-center mt-2">

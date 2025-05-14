@@ -26,13 +26,23 @@ export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, 
 		const textarea = textareaRef.current;
 
 		function fakeFocus() {
-			textarea?.classList.add("border-blue-300");
-			auxPartRef.current?.classList.add("border-blue-300");
+			// remove blur styles
+			textarea?.classList.remove(...["border-slate-300", "dark:border-slate-600"]);
+			auxPartRef.current?.classList.remove(...["border-slate-300", "dark:border-slate-600"]);
+
+			// add focus styles
+			textarea?.classList.add(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
+			auxPartRef.current?.classList.add(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
 		}
 
 		function fakeBlur() {
-			textarea?.classList.remove("border-blue-300");
-			auxPartRef.current?.classList.remove("border-blue-300");
+			// remove focus styles
+			textarea?.classList.remove(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
+			auxPartRef.current?.classList.remove(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
+
+			// add blur styles
+			textarea?.classList.add(...["border-slate-300", "dark:border-slate-600"]);
+			auxPartRef.current?.classList.add(...["border-slate-300", "dark:border-slate-600"]);
 		}
 
 		if (textarea) {
@@ -42,6 +52,7 @@ export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, 
 
 			if (startingPrompt == "") {
 				textarea.style.height = "auto"
+				fakeBlur();
 			} else {
 				fakeFocus();
 			}
@@ -88,25 +99,25 @@ export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, 
 				value={textAreaVal}
 				onChange={handleOnChange}
 				placeholder={"Satisfy your curiosity..."}
-				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} text-base border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
+				className={`${waiting ? 'text-slate-500 dark:text-slate-200 border-slate-300 dark:border-slate-600' : 'text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-600'} text-base border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white dark:bg-slate-800 dark:placeholder:text-slate-500`}
 				style={cssProps}
 				autoFocus={true}
 				rows={1}
 			/>
 			<div
 				ref={auxPartRef}
-				className="border-2 border-t-0 p-2 rounded-md rounded-t-none transition-colors bg-white"
+				className="border-2 border-t-0 p-2 rounded-md rounded-t-none transition-colors bg-white dark:bg-slate-800"
 			>
 				<div className="flex justify-between">
                     <div className="flex gap-2">
                         <TooltipProvider delayDuration={50}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
+                                    <button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 dark:text-slate-400 disabled:text-slate-300 dark:disabled:text-slate-600 disabled:cursor-not-allowed hover:text-slate-700 dark:hover:text-slate-100 transition-all focus:outline-0 focus:text-slate-700 dark:focus:text-slate-50">
                                         <FilePlus2 size="24" />
                                     </button>
                                 </TooltipTrigger>
-                                {!waiting && <TooltipContent className="bg-blue-100 text-blue-950">
+                                {!waiting && <TooltipContent className="bg-blue-100 dark:bg-slate-600 text-blue-950 dark:text-slate-100">
                                     <motion.div initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Attach PDF(s)
                                     </motion.div>
@@ -116,11 +127,11 @@ export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, 
                         <TooltipProvider delayDuration={50}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700">
+                                    <button disabled={waiting} className="rounded-full cursor-pointer text-slate-500 dark:text-slate-400 disabled:text-slate-300 dark:disabled:text-slate-600 disabled:cursor-not-allowed hover:text-slate-700 dark:hover:text-slate-100 transition-all focus:outline-0 focus:text-slate-700 dark:focus:text-slate-50">
                                         <CirclePlus size="24" />
                                     </button>
                                 </TooltipTrigger>
-                                {!waiting && <TooltipContent className="bg-blue-100 text-blue-950">
+                                {!waiting && <TooltipContent className="bg-blue-100 dark:bg-slate-600 text-blue-950 dark:text-slate-100">
                                     <motion.div initial={{ opacity: 0, translateY: 5 }} animate={{ opacity:1, translateY: 0 }} >
                                         Add Web Page(s)
                                     </motion.div>
@@ -131,7 +142,7 @@ export function HomePrompter({textAreaVal, waiting, setWaiting, setTextAreaVal, 
 					<div>
 						{
 							!waiting ?
-							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={textAreaVal == "" || waiting} onClick={handleSubmit}>
+							<button className="rounded-full cursor-pointer text-slate-500 dark:text-slate-400 disabled:text-slate-300 dark:disabled:text-slate-600 disabled:cursor-not-allowed hover:text-slate-700 dark:hover:text-slate-100 transition-all focus:outline-0 focus:text-slate-700 dark:focus:text-slate-50" disabled={textAreaVal == "" || waiting} onClick={handleSubmit}>
 								<CircleArrowRight />
 							</button> :
 							<Spinner />
