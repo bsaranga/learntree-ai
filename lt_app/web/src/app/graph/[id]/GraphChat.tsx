@@ -31,11 +31,11 @@ function ChatMessage({ type, message }: ChatMessage) {
 
     if (type === "user") {
         return <div className="my-2 flex justify-end">
-            <div className="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm">{message}</div>
+            <div className="px-4 py-2 bg-blue-500 dark:bg-[#216793] text-white rounded-lg text-sm">{message}</div>
         </div>
     } else {
         return <div className="my-2 flex justify-start">
-            <div className="px-4 py-2 bg-gray-200 text-black rounded-lg text-sm">
+            <div className="px-4 py-2 bg-gray-200 dark:bg-gray-800 text-black dark:text-slate-100 rounded-lg text-sm">
                 {
                     message === "" ? <div className="flex justify-center items-center"><Spinner /></div> : null
                 }
@@ -45,7 +45,7 @@ function ChatMessage({ type, message }: ChatMessage) {
                             return <li {...props} className="list-decimal list-outside mb-2 ml-6" />
                         },
                         a: ({node, ...props}: ExtraProps) => {
-                            return <a {...props} onClick={handleLinkClick} className="text-[#4171a8] hover:underline" />
+                            return <a {...props} onClick={handleLinkClick} className="text-[#4171a8] dark:text-[#63acff] hover:underline" />
                         },
                     }}>{message}</Markdown>
                 </div>
@@ -130,7 +130,7 @@ export default function GraphChat() {
     }, [chatInit]);
 
     return (
-    <div className="flex flex-col h-[calc(100%-5px)] px-6">
+    <div className="flex flex-col h-[calc(100%-5px)] px-6 bg-white dark:bg-slate-900">
         <div className="flex-1">
             {
                 chatState.map((chat, index) => (
@@ -138,7 +138,7 @@ export default function GraphChat() {
                 ))
             }
         </div>
-        <div className="sticky bottom-0 bg-white pb-4 mt-6 flex items-center">
+        <div className="sticky bottom-0 bg-white pb-4 mt-6 flex items-center dark:bg-slate-900">
             <GraphPrompter />
         </div>
     </div>)

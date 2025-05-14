@@ -27,8 +27,8 @@ export default async function Graph({params}: {params: {id: string}}) {
                                 <GraphView cmapMetadata={conceptMapMetadata} />
                             </div>
                         </ResizablePanel>
-                        <ResizableHandle className="bg-slate-200 w-[0.2rem]"/>
-                        <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3}>
+                        <ResizableHandle className="bg-slate-200 dark:bg-slate-500 w-[0.2rem]"/>
+                        <ResizablePanel defaultSize={50} maxSize={65} minSize={100/3} className="dark:bg-slate-900">
                             <InfoPanel/>
                         </ResizablePanel>
                     </ResizablePanelGroup>

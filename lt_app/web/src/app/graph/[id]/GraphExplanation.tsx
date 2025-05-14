@@ -246,7 +246,7 @@ export default function GraphExplanation() {
 
     return <div className="px-8 h-full">
         {/*Head*/}
-        <div className="px-4 mb-2 sticky top-0 bg-white z-10 pb-2">
+        <div className="px-4 mb-2 sticky top-0 bg-white dark:bg-slate-900 z-10 pb-2">
             {/*Title*/}
             <div>
                 {
@@ -281,7 +281,7 @@ export default function GraphExplanation() {
                                 </div>
                             })
                     }
-                    <span className="ml-2 text-sm text-slate-700">{explanations.flatMap(c => c.citation_id)
+                    <span className="ml-2 text-sm text-slate-700 dark:text-slate-200">{explanations.flatMap(c => c.citation_id)
                             .filter((num, index, arr) => arr.indexOf(num) === index).length} sources</span>
                 </div>
             }
@@ -300,9 +300,9 @@ export default function GraphExplanation() {
 // including discussions, answers from the web, etc.
 function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any[]}) {
     return infobox && infobox.length > 0 &&
-    <div className="rounded-md shadow-md px-1 py-3">
+    <div className="rounded-md shadow-md dark:bg-slate-200 dark:shadow-slate-700 px-1 py-3">
         <div className="flex justify-end py-1">
-            <div className="text-xs mr-2 font-medium text-slate-600">Web Summary</div>
+            <div className="text-xs mr-2 mb-1 font-medium text-slate-600">Summary</div>
         </div>
         {
             Object.hasOwn(infobox[0], 'images') && infobox[0].images.length > 0 &&
@@ -321,12 +321,12 @@ function Summary({infobox, filteredImages}: {infobox: any[], filteredImages: any
                 }} />
             </div>
         }
-        <div className="flex flex-col h-fit gap-1 bg-white px-2">
+        <div className="flex flex-col h-fit gap-1 px-2">
             <div>
-                <div className="text-sm font-medium">{infobox[0].title}</div>
-                <div className="text-xs font-medium">{infobox[0].description}</div>
+                <div className="text-sm font-medium dark:text-slate-800">{infobox[0].title}</div>
+                <div className="text-xs font-medium dark:text-slate-800">{infobox[0].description}</div>
             </div>
-            <p className="text-xs">{infobox[0].long_desc}</p>
+            <p className="text-xs dark:text-slate-800">{infobox[0].long_desc}</p>
         </div>
     </div>
 }
@@ -338,7 +338,7 @@ function Explanation({index, explanation, citationDict}: {index: number, explana
         {
             explanation.citation_id && citationDict &&
             explanation.citation_id.map((cid) => {
-                return <a target="_blank" href={citationDict[cid].url} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 px-1 py-0.5">
+                return <a target="_blank" href={citationDict[cid].url} key={`${nanoId(5)}_citation_${index}`} className="inline-flex align-sub ml-1 text-xs w-fit gap-1 rounded-sm bg-slate-200 dark:bg-slate-700 px-1 py-0.5">
                     <ImageWFb key={nanoId(5)} className="w-[16px] h-[16px]" src={citationDict[cid].favicon} alt={citationDict[cid].source} />
                     <p key={nanoId(5)} className="font-semibold">{citationDict[cid].source}</p>
                 </a>

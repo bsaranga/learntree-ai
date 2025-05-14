@@ -52,7 +52,7 @@ export default function InfoPanel() {
 
     return (
         <Tabs value={tabState} onValueChange={handleTabChange} className="w-full h-screen overflow-hidden">
-            <div className="w-full flex justify-center py-2">
+            <div className="w-full flex justify-center py-2 dark:bg-slate-900">
                 <TabsList>
                     <TabsTrigger value={TabStates.chat}>Chat</TabsTrigger>
                     <TabsTrigger disabled={lastExplainedNode == null} value={TabStates.explanation}>Explanation</TabsTrigger>

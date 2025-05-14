@@ -24,13 +24,23 @@ export function GraphPrompter() {
 		const textarea = textareaRef.current;
 
 		function fakeFocus() {
-			textarea?.classList.add("border-blue-300");
-			auxPartRef.current?.classList.add("border-blue-300");
+			// remove blur styles
+			textarea?.classList.remove(...["border-slate-300", "dark:border-slate-600"]);
+			auxPartRef.current?.classList.remove(...["border-slate-300", "dark:border-slate-600"]);
+
+			// add focus styles
+			textarea?.classList.add(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
+			auxPartRef.current?.classList.add(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
 		}
 
 		function fakeBlur() {
-			textarea?.classList.remove("border-blue-300");
-			auxPartRef.current?.classList.remove("border-blue-300");
+			// remove focus styles
+			textarea?.classList.remove(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
+			auxPartRef.current?.classList.remove(...["border-[#5884B3]", "dark:border-[#9FB7BF]"]);
+
+			// add blur styles
+			textarea?.classList.add(...["border-slate-300", "dark:border-slate-600"]);
+			auxPartRef.current?.classList.add(...["border-slate-300", "dark:border-slate-600"]);
 		}
 
 		if (textarea) {
@@ -69,20 +79,20 @@ export function GraphPrompter() {
 				value={textAreaVal}
 				onChange={handleOnChange}
 				placeholder={"Ask LearnTree (Hint: You can use /slash commands)"}
-				className={`${waiting ? 'text-slate-500' : 'text-slate-800'} text-sm border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white`}
+				className={`${waiting ? 'text-slate-500 dark:text-slate-200 border-slate-300 dark:border-slate-600' : 'text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-600'} text-sm border-2 border-b-0 rounded-b-none p-2 rounded-md focus:outline-0 transition-colors bg-white dark:bg-slate-800 dark:placeholder:text-slate-500`}
 				style={cssProps}
 				autoFocus={true}
 				rows={1}
 			/>
 			<div
 				ref={auxPartRef}
-				className="border-2 border-t-0 p-2 rounded-md rounded-t-none transition-colors bg-white"
+				className="border-2 border-t-0 p-2 rounded-md rounded-t-none transition-colors bg-white dark:bg-slate-800"
 			>
 				<div className="flex justify-end">
 					<div>
 						{
 							!waiting ?
-							<button className="rounded-full cursor-pointer text-slate-500 disabled:text-slate-300 disabled:cursor-not-allowed hover:text-slate-700 transition-all focus:outline-0 focus:text-slate-700" disabled={textAreaVal == ""} onClick={handleSubmit}>
+							<button className="rounded-full cursor-pointer text-slate-500 dark:text-slate-400 disabled:text-slate-300 dark:disabled:text-slate-600 disabled:cursor-not-allowed hover:text-slate-700 dark:hover:text-slate-100 transition-all focus:outline-0 focus:text-slate-700 dark:focus:text-slate-50" disabled={textAreaVal == ""} onClick={handleSubmit}>
 								<CircleArrowUp size="20" />
 							</button> :
 							<Spinner />

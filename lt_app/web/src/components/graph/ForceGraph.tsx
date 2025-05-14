@@ -388,7 +388,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     }, [zoomToNode, getShortestPathToNode, resetSelections, graphOverlayRef]);
 
     return (
-        <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] h-full">
+        <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] dark:bg-[#212121] h-full">
             {
                 (nodes.length > 0 && edges.length > 0) ?
                 <ForceGraph2D
