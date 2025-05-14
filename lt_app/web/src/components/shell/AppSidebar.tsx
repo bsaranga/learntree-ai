@@ -8,6 +8,7 @@ import { memo, useEffect, useState } from "react";
 import { getSession, Session } from "@/actions/sessionActions";
 import AppDropDown from "../AppDropDown";
 import Link from 'next/link';
+import { ModeToggle } from '../ModeToggle';
 
 // Menu items.
 const items = [
@@ -92,6 +93,9 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className='mb-2'>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <ModeToggle />
+          </SidebarMenuItem>
           <SidebarMenuItem>
             {
               session != null && (
