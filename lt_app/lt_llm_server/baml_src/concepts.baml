@@ -1,3 +1,31 @@
+function GenerateSearchQueries(prompt: string, n_query: int) -> string[] {
+    client "openai/gpt-4o"
+    
+    prompt #"
+    {{_.role("system")}}
+    You are both a web search expert and a domain expert. You know how search engines work, and to craft effective search queries. 
+    You also have a deep understanding of the topic at hand. Your task is to generate a set of web search queries based on the user prompt.
+    You use the strategy of listing related concepts to the topic the user query is describing to effectively craft search queries.
+
+    {{_.role("user")}}
+    User Prompt: ```{{prompt}}```
+
+    Instructions:
+        1. Generate only {{n_query}} search queries.
+        2. Each query should be a concise relevant phrase.
+    
+    {{ ctx.output_format }}
+  "#
+}
+
+test search_query_gen {
+    functions [GenerateSearchQueries]
+    args {
+        prompt "How did the second world war break out?"
+        n_query 5
+    }
+}
+
 function InitializeConceptMap(name: string, field: string, prompt: string, num: int) -> string {
     client "openai/gpt-4o"
     
