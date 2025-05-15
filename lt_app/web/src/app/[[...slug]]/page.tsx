@@ -1,7 +1,4 @@
-import '../customscroll.css'
 import HomeBackground from './HomeBackground';
-import SamplePrompts from './SamplePrompts';
-import PrompterFactory from './PrompterFactory';
 import MainPrompter from './MainPrompter';
 
 export const dynamicParams = false;

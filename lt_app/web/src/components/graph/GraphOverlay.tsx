@@ -356,12 +356,12 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             }
             {
                 peekerState.show &&
-                <div ref={peekerRef} className="absolute w-[500px] bg-white px-4 py-4 rounded-md shadow-lg border border-slate-200 z-50">
+                <div ref={peekerRef} className="absolute w-[500px] bg-white dark:bg-slate-700 px-4 py-4 rounded-md shadow-lg dark:shadow-[#101010] border border-slate-200 dark:border-slate-500 z-50">
                     {
                         peekSnippet != "" ?
                         <>
-                            <p className="text-sm font-semibold text-slate-800">{peekerState.data.topic}</p>
-                            <p className="mt-1 text-xs text-slate-800">{peekSnippet}</p>
+                            <p className="text-sm font-semibold text-slate-800 dark:text-slate-300">{peekerState.data.topic}</p>
+                            <p className="mt-1 text-xs text-slate-800 dark:text-slate-300">{peekSnippet}</p>
                         </> : <div className="flex justify-center"><Spinner color="#FF6E6E" size={16} /></div>
                     } 
                 </div>

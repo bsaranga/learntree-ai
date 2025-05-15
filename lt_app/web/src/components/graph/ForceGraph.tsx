@@ -1,11 +1,12 @@
 import chroma from 'chroma-js';
-import { MutableRefObject, useCallback, useContext, useEffect } from "react";
+import { MutableRefObject, useCallback, useContext, useEffect, useLayoutEffect } from "react";
 import { GraphContext } from "./GraphContext";
 import { ForceGraph2D } from "react-force-graph";
 import { getGraphState, updateGraphState } from "@/state/graphState";
 import { INode } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import pubSub from '@/events/ModuleScopedPubSub';
+import { useTheme } from 'next-themes';
 
 interface GraphProps {
     graphContainerRef: React.RefObject<HTMLDivElement>,
@@ -20,22 +21,40 @@ type NodeTypes = 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
 export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOverlayRef, peekerRef, contextMenuRef }: GraphProps) {
     
     const {nodes, edges, graphDimensions, zoomToNode, zoomToFit, getShortestPathToNode } = useContext(GraphContext);
+    const { theme } = useTheme();
 
     // Graph utility functions
-    function getNodeColorByType(type: NodeTypes) {
-        switch (type) {
-            case 'root':
-                return '#EF6F89'
-            case 'hub':
-                return '#DF8993'
-            case 'shared':
-                return '#C98AD6'
-            case 'sink':
-                return '#C195D6'
-            case 'leaf':
-                return '#9EAADA'
-            default:
-                return '#715D5D'
+    function getNodeColorByType(type: NodeTypes, isDarkMode?: boolean) {
+        if (!isDarkMode) {
+            switch (type) {
+                case 'root':
+                    return '#EF6F89'
+                case 'hub':
+                    return '#DF8993'
+                case 'shared':
+                    return '#C98AD6'
+                case 'sink':
+                    return '#C195D6'
+                case 'leaf':
+                    return '#9EAADA'
+                default:
+                    return '#715D5D'
+            }
+        } else {
+            switch (type) {
+                case 'root':
+                    return '#860A31'
+                case 'hub':
+                    return '#B64052'
+                case 'shared':
+                    return '#DA35C1'
+                case 'sink':
+                    return '#8C4FA1'
+                case 'leaf':
+                    return '#427F9C'
+                default:
+                    return '#715D5D'
+            }
         }
     }
 
@@ -186,7 +205,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
 
     function getLinkColor(link: any) {
         // color shortest-path
-        const { selectedLink, hoveredLink, shortestPathToNode } = getGraphState();
+        const { selectedLink, hoveredLink, shortestPathToNode, isDarkMode } = getGraphState();
 
         if (shortestPathToNode) {
             if (shortestPathToNode.some((n: any) => n.id == link.source.id) && shortestPathToNode.some((n: any) => n.id == link.target.id)) {
@@ -195,19 +214,19 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         }
 
         if (hoveredLink && hoveredLink.id == link.id) {
-            return '#3584A3'
+            return isDarkMode ? '#446988' : '#3584A3'
         }
 
         if (selectedLink && selectedLink.id == link.id) {
-            return '#19249F'
+            return isDarkMode ? '#2470B3' : '#19249F'
         }
 
         if (Object.hasOwn(link.data, 'peeked') && link.data.peeked) {
-            return '#959595'
+            return isDarkMode ? '#008FAC' : '#959595'
         }
         
         // default color
-        return '#D8D8D8'
+        return isDarkMode ? '#2B475F' : '#D8D8D8'
     }
 
     function linkCanvasCustomizer(link: any, ctx: CanvasRenderingContext2D, scale: number) {
@@ -235,7 +254,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
 
         if (Object.hasOwn(node, 'data')) {
             
-            const { selectedNode, hoveredNode } = getGraphState();
+            const { selectedNode, hoveredNode, isDarkMode } = getGraphState();
 
             let textY = 0;
             ctx.imageSmoothingEnabled = true;
@@ -298,17 +317,20 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             )
 
             if (selectedNode?.id == node.id) {
-                ctx.fillStyle = chroma(getNodeColorByType(nodeType)).darken(0.2).saturate(0.4).hex();
+                ctx.fillStyle = isDarkMode ? chroma(getNodeColorByType(nodeType, isDarkMode)).brighten(0.75).desaturate(0.2).hex()
+                                : chroma(getNodeColorByType(nodeType, isDarkMode)).darken(0.2).saturate(0.4).hex();
                 ctx.fill(bgCircle);
             }
 
             if (node.data.explained) {
-                ctx.fillStyle = chroma.mix(getNodeColorByType(nodeType), 'rgb(55 178 255)', 0.5, 'rgb').brighten(0.7).desaturate(0.1).hex();
+                ctx.fillStyle = isDarkMode ? chroma.mix(getNodeColorByType(nodeType, isDarkMode), 'rgb(75 156 210)', 0.8, 'rgb').hex()
+                                : chroma.mix(getNodeColorByType(nodeType, isDarkMode), 'rgb(55 178 255)', 0.5, 'rgb').brighten(0.7).desaturate(0.1).hex();
                 ctx.fill(explainedBgCircle);
             }
 
             if (node.data.peeked) {
-                ctx.fillStyle = chroma.mix(getNodeColorByType(nodeType), 'rgb(214 214 114)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
+                ctx.fillStyle = isDarkMode ? chroma.mix(getNodeColorByType(nodeType, isDarkMode), 'rgb(218 176 255)', 0.8, 'rgb').hex()
+                                : chroma.mix(getNodeColorByType(nodeType, isDarkMode), 'rgb(214 214 114)', 0.5, 'rgb').brighten(0.66).desaturate(0.25).hex();
                 ctx.fill(peekedBgCircle);
             }
 
@@ -326,13 +348,13 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             }
 
             ctx.font = getFontStyleByType(nodeType);
-            ctx.fillStyle = getNodeColorByAction(currentNodeAction, getNodeColorByType(nodeType));
+            ctx.fillStyle = getNodeColorByAction(currentNodeAction, getNodeColorByType(nodeType, isDarkMode));
             ctx.fill(circle);
         
             // Text
             const textOpacity = 1 - 0.1*(1 / Math.pow(scale, 2));
             updateGraphState('labelSwitch', textOpacity < 0.5);
-		    ctx.fillStyle = `rgba(0,0,0,${textOpacity})`;
+		    ctx.fillStyle = isDarkMode ? `rgba(255,255,255,${textOpacity})` : `rgba(0,0,0,${textOpacity})`;
             ctx.textAlign = "center";
             ctx.textRendering = 'optimizeLegibility';
             ctx.textBaseline = 'middle';
@@ -352,7 +374,6 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     }, [graphOverlayRef]);
 
     // Subscriptions
-
     useEffect(() => {
         const unsubscribeNodeSelection = pubSub.subscribe('triggerNodeSelection', (node: INode) => {
             // setTimeout needed here to ensure the explanations component is mounted
@@ -387,8 +408,32 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         }
     }, [zoomToNode, getShortestPathToNode, resetSelections, graphOverlayRef]);
 
+    // Querying DOM specific things
+    useLayoutEffect(() => {
+        function handleMatch(match: MediaQueryListEvent) {
+            const isDarkMode = match.matches;
+            updateGraphState('isDarkMode', isDarkMode);
+        }
+
+        if (theme == 'system') {
+            const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            updateGraphState('isDarkMode', isDarkMode);
+        } else if (theme == 'dark') {
+            updateGraphState('isDarkMode', true);
+        } else {
+            updateGraphState('isDarkMode', false);
+        }
+
+        // Add event listener for changes in the color scheme
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleMatch);
+
+        return () => {
+            window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleMatch);
+        }
+    }, [theme]);
+
     return (
-        <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] dark:bg-[#212121] h-full">
+        <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] dark:bg-[#161515] h-full">
             {
                 (nodes.length > 0 && edges.length > 0) ?
                 <ForceGraph2D
