@@ -26,6 +26,92 @@ test search_query_gen {
     }
 }
 
+class Node {
+    name string
+    children Node[]
+}
+
+class ConceptMap {
+    root_concept Node
+}
+
+class SeedPayload {
+    name string
+    field string
+    prompt string
+}
+
+function ConcepMapDirector(prompt: string) -> SeedPayload {
+    client "openai/gpt-4o"
+    
+    prompt #"
+    {{_.role("system")}}
+    You are an assistant that generates input parameters for a concept map generation function.
+    Your task is to interpret the user prompt and generate a set of parameters, including a re-written prompt.
+    The re-written prompt is optimized for instructing the concept map generation function to create a concept map.
+
+    {{_.role("user")}}
+    User Prompt: ```{{prompt}}```
+
+    Instructions:
+        1. Generate a set of parameters for the concept map generation function.
+        2. The parameters should include:
+            - `name`: A title for the concept map.
+            - `field`: The field or domain of the concept map.
+            - `prompt`: A re-written prompt that is optimized for generating a concept map.
+        3. When re-writing the prompt make sure to:
+            - Highlight how the concept map should be structured.
+            - Highlight which core concepts should be included, and expanded further.
+            - Highlight the relationships between the concepts.
+
+    {{ ctx.output_format }}
+  "#
+}
+
+test concept_map_director {
+    functions [ConcepMapDirector]
+    args {
+        prompt "How did the second world war break out?"
+    }
+}
+
+function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
+    client "openai/gpt-4o"
+    
+    prompt #"
+    {{_.role("system")}}
+    As a domain expert of the topic of `{{payload.name}}` in the context of `{{payload.field}}`, your task is to generate a concept map based on the user prompt.
+
+    {{_.role("user")}}
+    User Prompt: ```{{payload.prompt}}```
+
+    Instructions:
+        - Generate concepts that are logically related to each other and to the root concept.
+        - Group categorically related concepts together. Use a suitable name for each group.
+        - Listing a parent name as a child of a node is encouraged if they share relevance, this will help in creating a more comprehensive concept map.
+        - Listing adjacent nodes as children of a node is also encouraged if they share relevance, this will help in creating a more comprehensive concept map.
+
+    Constraints:
+        - Each node name must be a noun or noun phrase (no verbs or sentences).
+        - Keep node names short, precise, and jargon-appropriate for the domain of `{{payload.field}}`.
+        - All nodes must logically relate to both the root and the concept map title `{{payload.name}}`.
+        - Do **not** include any explanations, headings, or extra text. Only the concept map in the specified format.
+
+    {{ ctx.output_format }}
+  "#
+}
+
+test seed_concept_map {
+    functions [SeedConceptMap]
+    args {
+        payload {
+            name "Causes of the Outbreak of World War II"
+            field "History"
+            prompt "Create a concept map detailing the causes of the outbreak of World War II. Begin with the main concept labeled 'Outbreak of World War II'. Connect this to core concepts such as 'Treaty of Versailles', 'Rise of Totalitarian Regimes', 'Economic Factors', 'Appeasement Policies', and 'Expansionist Aggressions'. Expand 'Treaty of Versailles' by linking to 'Economic Reparations' and 'German Grievances'. For 'Rise of Totalitarian Regimes', explore connections to 'Nazi Germany', 'Fascist Italy', and 'Imperial Japan'. Under 'Economic Factors', examine 'Great Depression' and 'Hyperinflation'. For 'Appeasement Policies', identify 'Munich Agreement' and 'Policy of Appeasement'. Finally, 'Expansionist Aggressions' should connect to specific events like 'Invasion of Poland' and 'Annexation of Czechoslovakia'. Highlight the interconnections and causal relationships between these concepts to illustrate how they collectively contributed to the start of World War II."
+        }
+    }
+}
+
 function InitializeConceptMap(name: string, field: string, prompt: string, num: int) -> string {
     client "openai/gpt-4o"
     
