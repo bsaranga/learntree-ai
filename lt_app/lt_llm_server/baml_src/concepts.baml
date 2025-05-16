@@ -41,7 +41,11 @@ class SeedPayload {
     prompt string
 }
 
-function ConcepMapDirector(prompt: string) -> string {
+class OptimizedPrompt {
+    prompt string
+}
+
+function ConcepMapDirector(prompt: string) -> OptimizedPrompt {
     client "openai/gpt-4o"
     
     prompt #"
@@ -103,7 +107,7 @@ test seed_concept_map {
         payload {
             name "Outbreak of WWII"
             field "History"
-            prompt "Create a concept map detailing the causes of the outbreak of the Second World War. Start with the central concept 'Outbreak of WWII' and branch out to include key events such as the Treaty of Versailles, the rise of Nazism, and the invasion of Poland. Include major elements like political alliances, economic factors, and ideological conflicts. Show the relationships between these events and how they contributed to the war's onset. Organize the map hierarchically to illustrate how these factors interconnect to lead to the outbreak of World War II."
+            prompt "Create a concept map outlining the breakout of the Second World War. Structure the map hierarchically, starting with the central concept of 'Outbreak of WWII' and branching into key concepts such as 'Treaty of Versailles', 'Rise of Totalitarian Regimes', 'Economic Factors', 'Expansionism', and 'Immediate Triggers'. Define each key concept and describe its role and influence in the outbreak of the war. Detail the relationships between concepts, such as how economic instability contributed to the rise of totalitarian regimes or how Hitler's expansionist policies led to conflict. Include examples like the invasion of Poland as immediate triggers. Ensure the map highlights both direct causes and underlying factors, providing a comprehensive view of the interconnected elements leading to the war's onset."
         }
     }
 }
