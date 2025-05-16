@@ -41,28 +41,23 @@ class SeedPayload {
     prompt string
 }
 
-function ConcepMapDirector(prompt: string) -> SeedPayload {
+function ConcepMapDirector(prompt: string) -> string {
     client "openai/gpt-4o"
     
     prompt #"
     {{_.role("system")}}
     You are an assistant that generates input parameters for a concept map generation function.
-    Your task is to interpret the user prompt and generate a set of parameters, including a re-written prompt.
+    Your task is to interpret the user prompt and re-write the user prompt as a parameter.
     The re-written prompt is optimized for instructing the concept map generation function to create a concept map.
 
     {{_.role("user")}}
     User Prompt: ```{{prompt}}```
 
     Instructions:
-        1. Generate a set of parameters for the concept map generation function.
-        2. The parameters should include:
-            - `name`: A title for the concept map.
-            - `field`: The field or domain of the concept map.
-            - `prompt`: A re-written prompt that is optimized for generating a concept map.
-        3. When re-writing the prompt make sure to:
-            - Highlight how the concept map should be structured.
-            - Highlight which core concepts should be included, and expanded further.
-            - Highlight the relationships between the concepts.
+        When re-writing the prompt make sure to:
+            - Describe how the concept map should be structured.
+            - Include relevant aspects such as key concepts, definitions, components, relationships, causes, effects, examples, applications, and possible solutions where applicable.
+            - Give directions to organize the map in a logical and hierarchical structure that clearly illustrates how ideas relate and branch out.
 
     {{ ctx.output_format }}
   "#
@@ -88,8 +83,9 @@ function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
     Instructions:
         - Generate concepts that are logically related to each other and to the root concept.
         - Group categorically related concepts together. Use a suitable name for each group.
-        - Listing a parent name as a child of a node is encouraged if they share relevance, this will help in creating a more comprehensive concept map.
+        - Listing a parent as a chile of a child is encouraged if they share relevance, this will help in creating a more comprehensive concept map.
         - Listing adjacent nodes as children of a node is also encouraged if they share relevance, this will help in creating a more comprehensive concept map.
+        - Listing multiple nested sub-children is encouraged to increase the quality of relationships.
 
     Constraints:
         - Each node name must be a noun or noun phrase (no verbs or sentences).
@@ -105,9 +101,9 @@ test seed_concept_map {
     functions [SeedConceptMap]
     args {
         payload {
-            name "Causes of the Outbreak of World War II"
+            name "Outbreak of WWII"
             field "History"
-            prompt "Create a concept map detailing the causes of the outbreak of World War II. Begin with the main concept labeled 'Outbreak of World War II'. Connect this to core concepts such as 'Treaty of Versailles', 'Rise of Totalitarian Regimes', 'Economic Factors', 'Appeasement Policies', and 'Expansionist Aggressions'. Expand 'Treaty of Versailles' by linking to 'Economic Reparations' and 'German Grievances'. For 'Rise of Totalitarian Regimes', explore connections to 'Nazi Germany', 'Fascist Italy', and 'Imperial Japan'. Under 'Economic Factors', examine 'Great Depression' and 'Hyperinflation'. For 'Appeasement Policies', identify 'Munich Agreement' and 'Policy of Appeasement'. Finally, 'Expansionist Aggressions' should connect to specific events like 'Invasion of Poland' and 'Annexation of Czechoslovakia'. Highlight the interconnections and causal relationships between these concepts to illustrate how they collectively contributed to the start of World War II."
+            prompt "Create a concept map detailing the causes of the outbreak of the Second World War. Start with the central concept 'Outbreak of WWII' and branch out to include key events such as the Treaty of Versailles, the rise of Nazism, and the invasion of Poland. Include major elements like political alliances, economic factors, and ideological conflicts. Show the relationships between these events and how they contributed to the war's onset. Organize the map hierarchically to illustrate how these factors interconnect to lead to the outbreak of World War II."
         }
     }
 }
