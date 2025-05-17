@@ -88,6 +88,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
+        updateGraphState('initializing', true);
         const initResponse = await neoFetchClient('/graph/init', {
             method: 'POST',
             body: JSON.stringify(payload),
@@ -106,7 +107,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 triggerGraphChange();
                 await saveGraphChunk(cmapMetadata.id);
                 resetActiveNode();
-                setNavMode('noload')
+                setNavMode('noload');
+                updateGraphState('initializing', false);
 
                 const rootNode = graphologyInstance.current?.findNode((node) => graphologyInstance.current?.getNodeAttributes(node)["is_root"]);
                 const neighbors = graphologyInstance.current?.neighbors(rootNode);

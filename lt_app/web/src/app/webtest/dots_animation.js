@@ -8,8 +8,8 @@ let config = {
 	numDots: 25,
 	minDotRadius: 1.0, // Minimum possible radius for a dot
 	maxDotRadius: 5.0, // Maximum possible radius for a dot
-	dotColor: "#FF80A2",
-	lineColor: "#B3C5C2",
+	dotColor: "",
+	lineColor: "",
 	maxDistance: 120,
 	velocityFactor: 0.5,
 	popDuration: 50,
@@ -211,11 +211,13 @@ function animate() {
 	animationFrameId = requestAnimationFrame(animate);
 }
 
-function setProps(_loadingContainer, _canvas, _ctx, _bgColor) {
+function setProps(_loadingContainer, _canvas, _ctx, _bgColor, _dotColor, _lineColor) {
 	loadingContainer = _loadingContainer;
 	canvas = _canvas;
 	ctx = _ctx;
     bgColor = _bgColor;
+	config.dotColor = _dotColor;
+	config.lineColor = _lineColor;
 }
 
 export { initAnimation, animate, setProps };
