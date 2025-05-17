@@ -23,6 +23,9 @@ async def get_token(email: str, json: bool, user_repo: UserRepository = Depends(
     audience = os.getenv("AUTH_AUDIENCE")
     issuer = os.getenv("AUTH_ISSUER")
     algorithm = "HS256"
+    
+    if auth_secret is None:
+        return JSONResponse({"error": "AUTH_SECRET not set"}, status_code=500)
 
     if user:
         payload = {
@@ -44,7 +47,7 @@ async def get_token(email: str, json: bool, user_repo: UserRepository = Depends(
 
         response.set_cookie(
             key="learntree_token", value=token,
-            httponly=True, secure=True, samesite="Lax")
+            httponly=True, secure=True, samesite="lax")
         return response
     else:
         return JSONResponse({"error": "User not found"}, status_code=404)
@@ -76,6 +79,9 @@ async def auth_with_credentials(email: str, password: str, user_repo: UserReposi
             audience = os.getenv("AUTH_AUDIENCE")
             issuer = os.getenv("AUTH_ISSUER")
             algorithm = "HS256"
+            
+            if auth_secret is None:
+                return JSONResponse({"error": "AUTH_SECRET not set"}, status_code=500)
 
             payload = {
                 "aud": audience,

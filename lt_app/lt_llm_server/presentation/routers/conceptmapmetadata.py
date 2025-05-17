@@ -22,7 +22,6 @@ from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.auditlog import AuditLog
 from core.entities.conceptmapmetadata import ConceptMapMetadata
-from infrastructure.redis.redis_manager import RedisManager
 from presentation.utils.headers import CommonHeaders
 from openai.types.chat import ChatCompletionChunk
 
@@ -30,16 +29,6 @@ from baml_py import Collector
 collector = Collector(name="graph_collector")
 
 conceptmapmetadata_router = APIRouter()
-
-async def initialize_cmap_key(cmap_id: str):
-    """
-    Initialize cache key
-    """
-    redis_client = RedisManager.get_client()
-    if redis_client is None:
-        raise RuntimeError("Redis client is not initialized.")
-    else:    
-        await redis_client.set(cmap_id, 0, ex=120)
 
 @conceptmapmetadata_router.post("/cmap/initialize", tags=["Concept Map Initialization"])
 async def initialize_concept_map(

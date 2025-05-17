@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from application.dtos.request.chat_history import ChatHistoryDTO, Sender
@@ -90,7 +90,7 @@ async def chat_init(
 async def get_chat_history(
     cmap_id: str,
     chat_history_repo: ChatHistoryRepository = Depends(ChatHistoryRepository)
-):
+) -> List[ChatHistoryDTO] | Any:
     """Retrieves all chat messages for a given concept map ID."""
     try:
         chat_history = await chat_history_repo.get_chat_history_by_concept_map_id(cmap_id)

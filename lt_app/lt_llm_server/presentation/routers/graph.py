@@ -4,7 +4,7 @@ This module contains the Profile router which is responsible
 for handling the profile related requests.
 """
 import logging
-from typing import Annotated, AsyncGenerator, List
+from typing import Annotated, Any, AsyncGenerator, List
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from openai import AsyncOpenAI
@@ -32,7 +32,7 @@ graph_router = APIRouter()
 @graph_router.get("/graph/{cmap_id}", tags=["Graph Data"])
 async def get_graph_data_by_id(
     cmap_id: str,
-    graph_repo: GraphRepository = Depends(GraphRepository)):
+    graph_repo: GraphRepository = Depends(GraphRepository)) -> SubGraphDTO | Any:
     """
     Gets graph data by cmap ID.
     """
@@ -46,7 +46,7 @@ async def get_graph_data_by_id(
 @graph_router.post("/graph", tags=["Graph Data"])
 async def save_graph_chunk(
     payload: SubGraphDTO,
-    graph_repo: GraphRepository = Depends(GraphRepository)):
+    graph_repo: GraphRepository = Depends(GraphRepository)) -> JSONResponse:
     """
     Saves graph data.
     """
@@ -182,7 +182,7 @@ async def peek_edge(
 async def update_node(
     cmap_id: str,
     payload: List[Node],
-    graph_repo: GraphRepository = Depends(GraphRepository)):
+    graph_repo: GraphRepository = Depends(GraphRepository)) -> JSONResponse:
     """Update a node in a Concept Map."""
     try:
         await graph_repo.update_nodes(payload, cmap_id)
@@ -194,7 +194,7 @@ async def update_node(
 async def update_edge(
     cmap_id: str,
     payload: List[Edge],
-    graph_repo: GraphRepository = Depends(GraphRepository)):
+    graph_repo: GraphRepository = Depends(GraphRepository)) -> JSONResponse:
     """Update an edge in a Concept Map."""
     try:
         await graph_repo.update_edges(payload, cmap_id)
@@ -213,7 +213,7 @@ async def create_document(cmap_id: str, payload: List[DocumentDTO], graph_repo: 
         return JSONResponse(content={"error": str(e)}, status_code=500)
     
 @graph_router.get("/graph/{node_id}/document", tags=["Document"])
-async def get_document(node_id: str, graph_repo: GraphRepository = Depends(GraphRepository)):
+async def get_document(node_id: str, graph_repo: GraphRepository = Depends(GraphRepository)) -> List[DocumentDTO] | Any:
     """Get a document for a Concept Map."""
     try:
         documents = await graph_repo.get_documents(node_id)
