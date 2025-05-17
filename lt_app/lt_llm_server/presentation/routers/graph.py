@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionChunk
+from application.dtos.request.cmapcreate import CmapCreate
 from application.dtos.request.document import DocumentDTO
 from application.dtos.request.edgepeek import EdgePeekDTO
 from application.dtos.request.expandnode import ExpandNodeDTO
@@ -24,10 +25,55 @@ from core.entities.auditlog import AuditLog
 from typing import List
 from baml_client import b
 from baml_py import Collector
+from baml_client.async_client import b as ba
 
 collector = Collector(name="graph_collector")
 
 graph_router = APIRouter()
+
+@graph_router.post("/graph/init", tags=["Concept Map Creation"])
+async def create_concept_map(
+    payload: CmapCreate,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """
+    Create a new Concept Map.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        
+        cr = get_client_registry(model)
+        
+        async def stream_resp():
+            stream = ba.stream.InitializeConceptMap(
+                name=payload.name, 
+                field=payload.field, 
+                prompt=payload.prompt, 
+                num=10, 
+                baml_options={
+                    "collector": collector,
+            })
+            
+            base_count = 0
+            async for item in stream:
+                if item is not None and item.count('⊕') > base_count:
+                    yield item.split('⊕')[-2]+"\n"
+                    base_count = item.count('⊕')
+            
+            if collector is not None:
+                input_tokens = collector.usage.input_tokens
+                output_tokens = collector.usage.output_tokens
+                if input_tokens is None or output_tokens is None:
+                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
+                else:
+                    auditlog = AuditLog(input_tokens, "/graph/init", model, output_tokens, "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+
+        return StreamingResponse(stream_resp())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @graph_router.get("/graph/{cmap_id}", tags=["Graph Data"])
 async def get_graph_data_by_id(

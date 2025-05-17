@@ -86,7 +86,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
-        const initResponse = await neoFetchClient('/cmap/init', {
+        const initResponse = await neoFetchClient('/graph/init', {
             method: 'POST',
             body: JSON.stringify(payload),
             headers: {
