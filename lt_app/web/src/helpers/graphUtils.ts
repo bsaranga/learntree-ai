@@ -168,6 +168,9 @@ function extractNodesAndEdges(graph: ConceptMap): { nodes: INode[]; edges: IEdge
 		const node = nodesMap.get(id);
 		if (node) {
 			node.data.outgoing = count;
+			if (count > 1) {
+				node.data.expanded = true;
+			}
 		}
 	}
 

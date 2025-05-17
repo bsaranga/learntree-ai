@@ -79,23 +79,30 @@ function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
     
     prompt #"
     {{_.role("system")}}
-    As a domain expert of the topic of `{{payload.name}}` in the context of `{{payload.field}}`, your task is to generate a concept map based on the user prompt.
+    You are a subject matter expert specializing in the domain of `{{payload.field}}`, tasked with constructing a detailed and structured **concept map** for the topic `{{payload.name}}`, based on the user-provided prompt.
 
     {{_.role("user")}}
-    User Prompt: ```{{payload.prompt}}```
+    User Prompt: 
+    ```{{payload.prompt}}```
 
-    Instructions:
-        - Generate concepts that are logically related to each other and to the root concept.
-        - Group categorically related concepts together. Use a suitable name for each group.
-        - Listing a parent as a chile of a child is encouraged if they share relevance, this will help in creating a more comprehensive concept map.
-        - Listing adjacent nodes as children of a node is also encouraged if they share relevance, this will help in creating a more comprehensive concept map.
-        - Listing multiple nested sub-children is encouraged to increase the quality of relationships.
+    Your task is to generate a concept map in a hierarchical structure as described below:
 
-    Constraints:
-        - Each node name must be a noun or noun phrase (no verbs or sentences).
-        - Keep node names short, precise, and jargon-appropriate for the domain of `{{payload.field}}`.
-        - All nodes must logically relate to both the root and the concept map title `{{payload.name}}`.
-        - Do **not** include any explanations, headings, or extra text. Only the concept map in the specified format.
+    **Instructions:**
+        - Identify and designate a **single root concept** that is the most central, foundational, or unifying idea in the context of the user's prompt.
+        - Generate **3 to 7 directly connected child concepts** that extend, support, or relate closely to the root concept.
+        - For any concept that branches out (has children), generate **at least 5 children** that elaborate on or specify it.
+        - It is encouraged to:
+            - List **parent concepts as children of their children**, if they logically relate, to introduce **cross-links**.
+            - List **adjacent or sibling concepts as children of a concept**, if such relationships enhance the completeness of the map.
+
+    **Formatting Requirements:**
+        - Output only the structured concept map in the expected output format (no titles, explanations, or commentary).
+        - Each concept must be a **noun or noun phrase**, representing a discrete, nameable entity.
+        - Avoid vague or categorical concepts (e.g., "Types of X", "Methods of Y").
+        - Ensure that all concepts are logically relevant to:
+            1. The **root concept**,
+            2. The **map title** `{{payload.name}}`, and
+            3. The **field** `{{payload.field}}`.
 
     {{ ctx.output_format }}
   "#
