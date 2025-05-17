@@ -104,6 +104,10 @@ function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
             2. The **map title** `{{payload.name}}`, and
             3. The **field** `{{payload.field}}`.
 
+    **Constraints**
+        - Do *not* directly link a parent as a child concept (NO Cyclic Relationships).
+        - Do *not* include any explanations, headings, or extra text—only the concept map in the specified format.
+
     {{ ctx.output_format }}
   "#
 }
@@ -119,44 +123,6 @@ test seed_concept_map {
     }
 }
 
-function InitializeConceptMap(name: string, field: string, prompt: string, num: int) -> string {
-    client "openai/gpt-4o"
-    
-    prompt #"
-    {{_.role("system")}}
-    You are a domain expert in {{field}}. Your task is to generate the main concepts for a concept map titled "{{name}}", based on a user prompt.
-
-    You will be provided with a prompt from the user. From it, identify the most central or foundational idea as the *root concept*. Then, generate a set of 3 to {{num}} closely related concepts that naturally connect to or expand upon the root concept.
-
-    {{_.role("user")}}
-    User Prompt: ```{{prompt}}```
-
-    Instructions:
-        1. Analyze the user prompt and, using your expertise in {{field}}, extract the most meaningful root concept.
-        2. Based on the root concept, generate 3 to {{num}} strongly related concepts that are concise, relevant, and appropriate for inclusion in a concept map titled "{{name}}".
-
-    Output Format:
-        Return the list of concepts in the following format (using the ⊕ symbol as a delimiter):
-        Example: root concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5⊕...
-    
-    Constraints:
-        - Each concept must be a noun or noun phrase (no verbs or sentences).
-        - Keep concepts short, precise, and jargon-appropriate for the domain of {{field}}.
-        - All concepts must logically relate to both the root and the concept map title "{{name}}".
-        - Do **not** include any explanations, headings, or extra text—only the concept list in the specified format.
-  "#
-}
-
-test initialize_concept_map {
-    functions [InitializeConceptMap]
-    args {
-        name "Origins of the Space Race"
-        field "History"
-        prompt "What led to the space race?"
-        num 7
-    }
-}
-
 function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> string {
     client "openai/gpt-4o"
     
@@ -165,14 +131,14 @@ function ListSubConcepts(concept: string, title: string, field: string, concept_
     You are an expert in `{{field}}`, specifically within the domain of `{{title}}`. Your task is to deconstruct the concept `{{concept}}` by identifying directly related sub-concepts.
 
     Definition of deconstruction:
-    By "deconstruction", we mean identifying distinct, meaningful sub-concepts that are semantically or thematically related to `{{concept}}`.
+    By "deconstruction", we mean identifying distinct, meaningful sub-concepts that are semantically, thematically or causally related to `{{concept}}`.
 
     Constraints:
     - Sub-concepts must be short, precise compound nouns—**not** full phrases or sentences.
-    - Treat concepts as discrete **labels or named entities** (e.g., "Newton's Laws of Motion", not "Isaac Newton's contributions to physics").
-    - Avoid generic, categorical labels (e.g., "Types of Algorithms") unless they represent a specific concept or publication.
-    - Return **at least 10** sub-concepts related to `{{concept}}`. Fewer is acceptable if relevance is limited.
-    - If no meaningful sub-concepts can be found within the given context, return an empty list.
+    - Treat concepts as discrete **named entities** (e.g., "Newton's Laws of Motion", not "Isaac Newton's contributions to physics").
+    - Avoid generic, categorical labels (e.g., "Types of Algorithms").
+    - Return **at least 10** sub-concepts related to `{{concept}}` in the context of {{field}}. Fewer is acceptable if relevance is limited.
+    - If no meaningful sub-concepts can be found for `{{concept}}` within the context of {{field}}, return an empty list.
 
     {{_.role("user")}}
     The concept `{{concept}}` is a leaf node in the following conceptual hierarchy, which defines its broader context:
