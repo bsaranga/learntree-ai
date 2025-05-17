@@ -33,50 +33,6 @@ collector = Collector(name="graph_collector")
 graph_router = APIRouter()
 
 @graph_router.post("/graph/init", tags=["Concept Map Creation"])
-async def create_concept_map(
-    payload: CmapCreate,
-    headers: Annotated[CommonHeaders, Header()],
-    request: Request,
-    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
-    """
-    Create a new Concept Map.
-    """
-    try:
-        user_id = request.state.user["id"]
-        model = headers.GenAIModel
-        
-        cr = get_client_registry(model)
-        
-        async def stream_resp():
-            stream = ba.stream.InitializeConceptMap(
-                name=payload.name, 
-                field=payload.field, 
-                prompt=payload.prompt, 
-                num=10, 
-                baml_options={
-                    "collector": collector,
-            })
-            
-            base_count = 0
-            async for item in stream:
-                if item is not None and item.count('⊕') > base_count:
-                    yield item.split('⊕')[-2]+"\n"
-                    base_count = item.count('⊕')
-            
-            if collector is not None:
-                input_tokens = collector.usage.input_tokens
-                output_tokens = collector.usage.output_tokens
-                if input_tokens is None or output_tokens is None:
-                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
-                else:
-                    auditlog = AuditLog(input_tokens, "/graph/init", model, output_tokens, "")
-                    await auditlog_repo.save_auditlog(user_id, auditlog)
-
-        return StreamingResponse(stream_resp())
-    except Exception as e:
-        return JSONResponse(content={"error": str(e)}, status_code=500)
-
-@graph_router.post("/graph/init2", tags=["Concept Map Creation"])
 async def create_concept_map_2(
     payload: CmapCreate,
     headers: Annotated[CommonHeaders, Header()],

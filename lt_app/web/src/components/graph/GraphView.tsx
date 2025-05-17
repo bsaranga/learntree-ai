@@ -88,7 +88,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
-        const initResponse = await neoFetchClient('/graph/init2', {
+        const initResponse = await neoFetchClient('/graph/init', {
             method: 'POST',
             body: JSON.stringify(payload),
             headers: {
@@ -135,60 +135,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     console.error("Skipping invalid JSON chunk");
                 }
             });
-
-            /* let rootNodeSet = false;
-            await flatStreamParser(reader, (payload) => {
-                
-                if (payload) {
-                    const currentNode: INode = createNewNode(payload);
-                    setNodes(nodes => {
-                        if (!rootNodeSet) {
-                            rootNodeSet = true;
-                            setActiveTopic(payload);
-                            const rootNode = createNewNode(payload, 'root');
-                            updateGraphState('selectedNode', rootNode);
-                            updateGraphState('currentRoot', rootNode);
-                            updateGraphState('activeNode', rootNode);
-                            updateGraphState('nodeCache', [...nodes, rootNode]);
-                            return [...nodes, rootNode];
-                        } else {
-                            const mappedNodes = nodes.map((node) => {
-                                const { currentRoot } = getGraphState();
-                                if (node.id == currentRoot.id) {
-                                    node.data.outgoing += 1;
-                                }
-                                return node;
-                            });
-
-                            updateGraphState('nodeCache', [...mappedNodes, currentNode]);
-                            return [...mappedNodes, currentNode];
-                        }
-                    });
-
-                    setEdges(edges => {
-                        const { currentRoot } = getGraphState();
-                        if (currentRoot.id != currentNode.id) {
-                            const newEdge: IEdge = {
-                                id: sha256.hex(`${currentRoot.name.replace(" ", "").toLowerCase()}->${currentNode.name.replace(" ", "").toLowerCase()}`),
-                                source: currentRoot.id as string,
-                                target: currentNode.id as string,
-                                data: {
-                                    timestamp: new Date().toISOString()
-                                }
-                            };
-                            updateGraphState('edgeCache', [...edges, newEdge]);
-                            return [...edges, newEdge];
-                        } else {
-                            return [...edges];
-                        }
-                    });
-                }
-            }); */
         } else {
             cmapInitAbortController.abort('An error occurred while initializing cmap');
             throw new Error('Null response reader');
         }
-    }, [cmapMetadata, payload, triggerGraphChange, setNavMode]);
+    }, [cmapMetadata, payload, triggerGraphChange]);
 
     const loadConceptMap = useCallback(async () => {
         const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();
