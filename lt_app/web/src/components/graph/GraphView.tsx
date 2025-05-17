@@ -14,7 +14,7 @@ import { MouseEvent, useEffect, useCallback, useMemo, useRef, useState } from "r
 import { debounce, neoFetchClient } from "@/helpers/clientUtils"
 import { ExpandNodeDTO } from '@/dtos/request/expandnode'
 import { Node, SubGraphDTO } from '@/dtos/request/subgraph'
-import { levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
+import { extractNodesAndEdges, levenshteinSimilarity, randomPointOnCircle } from '@/helpers/graphUtils'
 import GraphOverlay from './GraphOverlay'
 import { bidirectional } from 'graphology-shortest-path'
 import flatStreamParser from '@/parsers/flatStreamParser'
@@ -26,6 +26,8 @@ import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 import { useLTStore } from '@/state/provider'
 import pubSub from '@/events/ModuleScopedPubSub'
 import louvain from 'graphology-communities-louvain'
+import directStreamParser from '@/parsers/directParser'
+import { ConceptMap } from '@/dtos/response/conceptmap'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -86,7 +88,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
-        const initResponse = await neoFetchClient('/graph/init', {
+        const initResponse = await neoFetchClient('/graph/init2', {
             method: 'POST',
             body: JSON.stringify(payload),
             headers: {
@@ -104,7 +106,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 triggerGraphChange();
                 await saveGraphChunk(cmapMetadata.id);
                 resetActiveNode();
-                setNavMode('read');
 
                 const rootNode = graphologyInstance.current?.findNode((node) => graphologyInstance.current?.getNodeAttributes(node)["is_root"]);
                 const neighbors = graphologyInstance.current?.neighbors(rootNode);
@@ -118,7 +119,24 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 });
             });
 
-            let rootNodeSet = false;
+            await directStreamParser(reader, (chunk: string) => {
+                try {
+                    const parsedHierarchy = JSON.parse(chunk) as ConceptMap;
+                    const { nodes, edges } = extractNodesAndEdges(parsedHierarchy);
+                    setNodes(() => {
+                        updateGraphState('nodeCache', [...nodes]);
+                        return [...nodes];
+                    });
+                    setEdges(() => {
+                        updateGraphState('edgeCache', [...edges]);
+                        return [...edges];
+                    });
+                } catch (error) {
+                    console.error("Skipping invalid JSON chunk");
+                }
+            });
+
+            /* let rootNodeSet = false;
             await flatStreamParser(reader, (payload) => {
                 
                 if (payload) {
@@ -165,7 +183,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         }
                     });
                 }
-            });
+            }); */
         } else {
             cmapInitAbortController.abort('An error occurred while initializing cmap');
             throw new Error('Null response reader');

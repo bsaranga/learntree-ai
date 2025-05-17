@@ -18,7 +18,7 @@ from application.dtos.request.subgraph import Edge, Node, SubGraphDTO
 from application.factories.client_registry import get_client_registry
 from application.repositories.graph_repository import GraphRepository
 from application.repositories.audit_log_repository import AuditLogRepository
-from baml_client.types import EdgePeekRequestPayload, NodePeekRequestPayload
+from baml_client.types import EdgePeekRequestPayload, NodePeekRequestPayload, SeedPayload
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
 
@@ -26,6 +26,7 @@ from typing import List
 from baml_client import b
 from baml_py import Collector
 from baml_client.async_client import b as ba
+import json
 
 collector = Collector(name="graph_collector")
 
@@ -61,6 +62,55 @@ async def create_concept_map(
                 if item is not None and item.count('⊕') > base_count:
                     yield item.split('⊕')[-2]+"\n"
                     base_count = item.count('⊕')
+            
+            if collector is not None:
+                input_tokens = collector.usage.input_tokens
+                output_tokens = collector.usage.output_tokens
+                if input_tokens is None or output_tokens is None:
+                    raise ValueError("Input tokens or output tokens are missing in the collector usage data.")
+                else:
+                    auditlog = AuditLog(input_tokens, "/graph/init", model, output_tokens, "")
+                    await auditlog_repo.save_auditlog(user_id, auditlog)
+
+        return StreamingResponse(stream_resp())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.post("/graph/init2", tags=["Concept Map Creation"])
+async def create_concept_map_2(
+    payload: CmapCreate,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """
+    Create a new Concept Map.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        
+        cr = get_client_registry(model)
+        
+        rewritten_prompt = b.ConcepMapDirector(payload.prompt, baml_options={
+            "client_registry": cr,
+            "collector": collector,
+        })
+        
+        seed_payload = SeedPayload(name=payload.name, field=payload.field, prompt=rewritten_prompt.prompt)
+        
+        async def stream_resp():
+            stream = ba.stream.SeedConceptMap(
+                payload=seed_payload,
+                baml_options={
+                    "collector": collector,
+            })
+            
+            cache = None
+            async for item in stream:
+                new_item = item.model_dump_json()
+                if cache != new_item:
+                    yield new_item + "\n"
+                cache = item.model_dump_json()
             
             if collector is not None:
                 input_tokens = collector.usage.input_tokens
