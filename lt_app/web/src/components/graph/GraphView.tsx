@@ -106,6 +106,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 triggerGraphChange();
                 await saveGraphChunk(cmapMetadata.id);
                 resetActiveNode();
+                setNavMode('noload')
 
                 const rootNode = graphologyInstance.current?.findNode((node) => graphologyInstance.current?.getNodeAttributes(node)["is_root"]);
                 const neighbors = graphologyInstance.current?.neighbors(rootNode);
@@ -139,7 +140,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             cmapInitAbortController.abort('An error occurred while initializing cmap');
             throw new Error('Null response reader');
         }
-    }, [cmapMetadata, payload, triggerGraphChange]);
+    }, [cmapMetadata, payload, triggerGraphChange, setNavMode]);
 
     const loadConceptMap = useCallback(async () => {
         const response = await (await neoFetchClient(`/graph/${cmapMetadata.id}`)).json();

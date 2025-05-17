@@ -2,15 +2,16 @@ import { INode } from '@/interfaces/graph';
 import { devtools } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 
+type NavMode = 'create' | 'read' | 'noload';
 type State = {
-    navMode: 'create' | 'read';
+    navMode: NavMode;
     cmapMetadata: {id: string, name: string, field: string} | null;
     startingPrompt: string;
     lastExplainedNode: INode | null;
 }
 
 type Actions = {
-    setNavMode: (mode: 'create' | 'read') => void;
+    setNavMode: (mode: NavMode) => void;
     setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => void;
     setStartingPrompt: (prompt: string) => void;
     setLastExplainedNode: (lastExplainedNode: INode | null) => void;
