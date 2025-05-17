@@ -5,7 +5,7 @@ All the routes related to Concept Map Metadata are defined here.
 """
 import json
 
-from typing import Annotated, List
+from typing import Annotated, Any, List
 
 from fastapi import APIRouter, Depends, Header, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -17,9 +17,7 @@ from application.dtos.request.prompt import Prompt
 from application.dtos.response.cmapinit import CmapInit
 from application.dtos.response.cmapmetadata import CmapMetadata
 from application.factories.client_registry import get_client_registry
-from application.llm.chains.graph import create_level1_cmap
 from application.llm.chains.classifier import get_namer_chain, get_descriptor_chain
-from application.llm.chains.prevalidation import get_intentvalidaton_chain
 from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
 from core.entities.auditlog import AuditLog
@@ -37,24 +35,32 @@ async def initialize_cmap_key(cmap_id: str):
     """
     Initialize cache key
     """
-    await RedisManager.get_client().set(cmap_id, 0, ex=120)
+    redis_client = RedisManager.get_client()
+    if redis_client is None:
+        raise RuntimeError("Redis client is not initialized.")
+    else:    
+        await redis_client.set(cmap_id, 0, ex=120)
 
 @conceptmapmetadata_router.post("/cmap/initialize", tags=["Concept Map Initialization"])
 async def initialize_concept_map(
     prompt: Prompt,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> CmapInit:
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> CmapInit | Any:
     """
     Validate and initialize a Concept Map.
     """
     try:
         user_id = request.state.user["id"]
         model = headers.GenAIModel
-        validation_state = await get_intentvalidaton_chain(model, user_id).ainvoke({"intent": prompt.prompt})
+        cr = get_client_registry(model)
+        
+        prevalidation_result = await b.Prevalidate(prompt.prompt, baml_options={
+            "client_registry": cr,
+        })
 
-        if not validation_state["valid"]:
-            return CmapInit(valid=False, reason=validation_state["reason"])
+        if not prevalidation_result.valid:
+            return CmapInit(valid=False, reason=prevalidation_result.reason)
         else:
             parallel_chain = RunnableParallel(
                 namer=get_namer_chain(model, user_id),
@@ -126,7 +132,7 @@ async def create_concept_map(
 @conceptmapmetadata_router.get("/cmapmetadata", tags=["Concept Map Metadata"])
 async def get(
     request: Request,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> List[CmapMetadata]:
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> List[CmapMetadata] | Any:
     """
     Get all Concept Map Metadata.
     """
@@ -152,7 +158,7 @@ async def get(
 @conceptmapmetadata_router.get("/cmapmetadata/{cmap_id}", tags=["Concept Map Metadata"])
 async def get_conceptmap_metadata_by_id(
     cmap_id: str,
-    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> CmapMetadata:
+    cmap_repo: ConceptMapMetadataRepository = Depends(ConceptMapMetadataRepository)) -> CmapMetadata | Any:
     """
     Get a Concept Map Metadata by its ID.
     """

@@ -1,0 +1,6 @@
+@startuml Basic
+prompt --> intent validation
+--> metadata extraction 
+--> prompt rewrite
+--> concept map seeding
+@enduml
