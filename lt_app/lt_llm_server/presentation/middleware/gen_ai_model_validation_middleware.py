@@ -13,7 +13,7 @@ class GenAIModelValidation(BaseHTTPMiddleware):
     """
     Middleware to validate the Gen AI model.
     """
-    def __init__(self, app, activated_for: List[Tuple[str, str]] = None):
+    def __init__(self, app, activated_for: List[Tuple[str, str]] | None = None):
         super().__init__(app)
         self.activated_for = activated_for
 

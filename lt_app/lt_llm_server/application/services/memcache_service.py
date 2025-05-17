@@ -41,4 +41,7 @@ class MemCacheService():
         """
         Get the model pricing from the cache.
         """
-        return MemCacheService.instance.reg.model_cache
+        if MemCacheService.instance is not None:
+            return MemCacheService.instance.reg.model_cache
+        else:
+            raise RuntimeError("MemCacheService has not been initialized")

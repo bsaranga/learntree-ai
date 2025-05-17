@@ -31,13 +31,19 @@ async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
 
     memcache_service = MemCacheService()
     await memcache_service.initialize_model_pricing_cache()
+    
     redis_manager = RedisManager("redis://localhost:6379/0")
-    await redis_manager.get_client().set("Status", "OK")
+    redis_client = redis_manager.get_client()
+    
+    if redis_client is None:
+        raise Exception("Redis client is not initialized.")
+    
+    await redis_client.set("Status", "OK")
     #------------------------------------------------------
     yield
     #------------------------------------------------------
-    await redis_manager.get_client().flushall()
-    await redis_manager.get_client().aclose()
+    await redis_client.flushall()
+    await redis_client.aclose()
     await redis_manager.close()
     await pool_provider.close()
     AsyncConnectionPoolProvider.destroy_instance()
