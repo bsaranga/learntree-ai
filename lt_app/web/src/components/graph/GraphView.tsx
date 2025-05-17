@@ -132,7 +132,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         return [...edges];
                     });
                 } catch (error) {
-                    console.error("Skipping invalid JSON chunk");
+                    //skipped
                 }
             });
         } else {
