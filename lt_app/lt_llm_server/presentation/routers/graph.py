@@ -59,7 +59,8 @@ async def create_concept_map_2(
                 payload=seed_payload,
                 baml_options={
                     "collector": collector,
-            })
+                    "client_registry": cr,
+            }) 
             
             cache = None
             async for item in stream:

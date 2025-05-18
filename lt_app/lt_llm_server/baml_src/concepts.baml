@@ -46,7 +46,7 @@ class OptimizedPrompt {
 }
 
 function ConcepMapDirector(prompt: string) -> OptimizedPrompt {
-    client "openai/gpt-4o"
+    client CustomGPT4_1
     
     prompt #"
     {{_.role("system")}}
@@ -75,7 +75,7 @@ test concept_map_director {
 }
 
 function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
-    client "openai/gpt-4o"
+    client CustomGPT4_1
     
     prompt #"
     {{_.role("system")}}
@@ -87,10 +87,18 @@ function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
 
     Your task is to generate a concept map in a hierarchical structure as described below:
 
+    **Hierarchical Structure**
+        - There should be a **single root concept** at the top.
+        - The root concept should be followed by **3 to 7 directly connected child concepts** that extend, support, or relate closely to the root concept.
+        - Each child concept should branch out into **3 to 7 sub-concepts** that are directly related to them.
+        - The hierarchical levels are:
+            * Root Concept
+                * 3 to 7 Child Concepts
+                    * 3 to 7 Sub-Concepts for each Child Concept
+        - Do not add further levels beyond this structure.
+
     **Instructions:**
         - Identify and designate a **single root concept** that is the most central, foundational, or unifying idea in the context of the user's prompt.
-        - Generate **3 to 7 directly connected child concepts** that extend, support, or relate closely to the root concept.
-        - For any concept that branches out (has children), generate **at least 5 children** that elaborate on or specify it.
         - It is encouraged to:
             - List **parent concepts as children of their children**, if they logically relate, to introduce **cross-links**.
             - List **adjacent or sibling concepts as children of a concept**, if such relationships enhance the completeness of the map.
@@ -124,7 +132,7 @@ test seed_concept_map {
 }
 
 function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> string {
-    client "openai/gpt-4o"
+    client CustomGPT4_1
     
     prompt #"
     {{_.role("system")}}

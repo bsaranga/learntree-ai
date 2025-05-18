@@ -94,7 +94,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             body: JSON.stringify(payload),
             headers: {
                 'Content-Type': 'application/json',
-                'GenAIModel': GenAIModel.GPT4o
+                'GenAIModel': GenAIModel.GPT4_1
             },
             signal: cmapInitAbortController.signal
         });
