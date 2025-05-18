@@ -366,7 +366,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 body: JSON.stringify(expandNodePayload),
                 headers: {
                     'Content-Type': 'application/json',
-                    'GenAIModel': GenAIModel.GPT4o
+                    'GenAIModel': GenAIModel.GPT4_1
                 },
                 signal: nodeExpansionRequestAbortController.signal
             });
@@ -439,6 +439,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                         
                         // add new edge between existing nodes
                         const newEdge: IEdge = createNewEdge(currentRoot, existingNode);
+
+                        if (edges.some(edge => edge.id === newEdge.id)) {
+                            console.log(`edge between ${currentRoot.name} and ${existingNode.name} already exists`);
+                            return edges;
+                        }
 
                         if (newEdge.source == newEdge.target) {
                             console.log('%cSELF LOOP DETECTED', 'color: red');
