@@ -1,0 +1,80 @@
+@startuml reasoning_flow
+
+card Prompt [
+  <i>User prompt</i>
+]
+
+process TL0 [
+  <i>[Tool Call]</i>
+  <b>Tool:</b> Web Search (search_query=<sub-queries based on Prompt>)
+  <b>Action:</b> feed forward search_results
+]
+
+process TL1 [
+  <i>[Tool Call]</i>
+  <b>Context:</b> Prompt + TOP(N) search_results
+  <b>Instruction:</b> Identify single/multiple cores with field tags
+  <b>Action:</b> add cors to the graph (new_node=<Cores>, parent_node=graph_root)
+]
+
+process TL2 [
+  <i>[Tool Call]</i>
+  <b>Context:</b> Prompt + Cores
+  <b>Instruction:</b> Break down the cores into sub‐concepts
+  <b>Action:</b> add node(s) to the graph (new_node=<SubConcept>, parent_node=<Core>)
+]
+
+process TL3 [
+  <i>[Tool Call]</i>
+  <b>Tool:</b> web search(search_query=<SubConcept>)
+  <b>Context:</b> SubConcept
+  <b>Instruction:</b> Retrieve related info
+  <b>Action:</b> feed forward search_results
+]
+
+process TL4 [
+  <i>[Tool Call]</i>
+  <b>Tool:</b> extract nodes(context=<search_results>)
+  <b>Instruction:</b> Pull out named entities/concepts
+  <b>Action:</b> add node to the graph (new_node=<Candidate>, parent_node=<SubConcept>)
+]
+
+' 6. Identify and add relationships between nodes
+process TL5 [
+  <i>[Tool Call]</i>
+  <b>Tool:</b> connect two nodes(source=<NodeA>, target=<NodeB>)
+  <b>Context:</b> Current Graph
+  <b>Instruction:</b> Infer semantic links
+  <b>Action:</b> link NodeA → NodeB
+]
+
+' 7. Prune or merge redundant or irrelevant nodes
+process TL6 [
+  <i>[Tool Call]</i>
+  <b>Tool:</b> delete a node(node_name=<RedundantNode>)
+  <b>Context:</b> Current Graph
+  <b>Instruction:</b> Remove duplicates/irrelevant items
+  <b>Action:</b> remove node
+]
+
+' 8. Loop until convergence
+TL4 -> TL5 : for each new candidate  
+TL5 --> TL6 : if redundancy detected  
+TL6 --> TL4 : continue extraction  
+
+' 9. Final review & output
+process Finalize [
+  <b>Instruction:</b> Summarize graph
+  <b>Action:</b> return completed concept map
+  <i>(no external Tool Call)</i>
+]
+
+' Flows
+Prompt --> TL0
+TL0 --> TL1
+TL1 --> TL2 : for each core
+TL2 --> TL3
+TL3 --> TL4
+TL6 -> Finalize
+
+@enduml
