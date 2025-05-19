@@ -33,7 +33,7 @@ collector = Collector(name="graph_collector")
 graph_router = APIRouter()
 
 @graph_router.post("/graph/init", tags=["Concept Map Creation"])
-async def create_concept_map_2(
+async def create_concept_map(
     payload: CmapCreate,
     headers: Annotated[CommonHeaders, Header()],
     request: Request,
