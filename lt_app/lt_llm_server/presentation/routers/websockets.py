@@ -1,5 +1,6 @@
-from fastapi import APIRouter, WebSocket
+import json
 from fastapi import WebSocketDisconnect
+from fastapi import APIRouter, WebSocket
 
 ws_router = APIRouter()
 
@@ -11,8 +12,12 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
-            print(f"Client {client_id} sent: {data}")
-            await websocket.send_text(f"Client {client_id} sent: {data}")
+            parsed_data = json.loads(data)
+            
+            if (parsed_data['type'] == "ping"):
+                pong = json.dumps({ "type": "pong"})
+                await websocket.send_text(pong)
+            
     except WebSocketDisconnect:
         print(f"Client {client_id} disconnected")
     except Exception as e:
