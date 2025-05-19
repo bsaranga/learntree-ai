@@ -1,4 +1,5 @@
 # manager.py
+import asyncio
 from typing import Dict
 from fastapi import HTTPException, WebSocket
 from starlette.websockets import WebSocketState
@@ -22,7 +23,6 @@ class ConnectionManager:
         ws = self.active_connections.pop(client_id, None)
         if ws and ws.client_state == WebSocketState.CONNECTED:
             # Optionally close it gracefully
-            import asyncio
             asyncio.create_task(ws.close())
 
     async def send_to(self, client_id: str, message: str):
@@ -31,5 +31,7 @@ class ConnectionManager:
         """
         ws = self.active_connections.get(client_id)
         if not ws or ws.client_state != WebSocketState.CONNECTED:
-            raise HTTPException(status_code=404, detail="WebSocket not connected")
+            raise HTTPException(status_code=500, detail="WebSocket not connected")
         await ws.send_text(message)
+
+connection_manager_instance = ConnectionManager()
