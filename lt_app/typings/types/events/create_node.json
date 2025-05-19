@@ -1,0 +1,55 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "CreateNodeEvent",
+    "allOf": [
+        {
+            "$ref": "event_baseclass.json"
+        },
+        {
+            "type": "object",
+            "required": ["node"],
+            "properties": {
+                "node": {
+                    "type": "object",
+                    "required": ["id", "data"],
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "description": "Unique identifier for the node"
+                        },
+                        "data": {
+                            "type": "object",
+                            "required": ["name", "incoming", "outgoing", "type", "timestamp"],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "incoming": {
+                                    "type": "number"
+                                },
+                                "outgoing": {
+                                    "type": "number"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "enum": ["static_root", "root", "leaf", "shared", "hub", "sink"]
+                                },
+                                "timestamp": {
+                                    "type": "string"
+                                }
+                            },
+                            "additionalProperties": true,
+                            "description": "Additional data associated with the node"
+                        }
+                    },
+                    "additionalProperties": true
+                },
+                "parentId": {
+                    "type": ["string", "null"],
+                    "description": "Optional parent node ID to attach the new node under"
+                }
+            }
+        }
+    ],
+    "additionalProperties": false
+}

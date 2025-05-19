@@ -3,7 +3,7 @@ import { MutableRefObject, useCallback, useContext, useEffect, useLayoutEffect }
 import { GraphContext } from "./GraphContext";
 import { ForceGraph2D } from "react-force-graph";
 import { getGraphState, updateGraphState } from "@/state/graphState";
-import { INode } from '@/interfaces/graph';
+import { INode, NodeType } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import pubSub from '@/events/ModuleScopedPubSub';
 import { useTheme } from 'next-themes';
@@ -16,15 +16,13 @@ interface GraphProps {
     contextMenuRef: React.RefObject<HTMLDivElement>,
 }
 
-type NodeTypes = 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
-
 export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOverlayRef, peekerRef, contextMenuRef }: GraphProps) {
     
     const {nodes, edges, graphDimensions, zoomToNode, zoomToFit, getShortestPathToNode } = useContext(GraphContext);
     const { theme } = useTheme();
 
     // Graph utility functions
-    function getNodeColorByType(type: NodeTypes, isDarkMode?: boolean) {
+    function getNodeColorByType(type: NodeType, isDarkMode?: boolean) {
         if (!isDarkMode) {
             switch (type) {
                 case 'root':
@@ -58,7 +56,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         }
     }
 
-    function getNodeType(nodeData: any, id:string): NodeTypes {
+    function getNodeType(nodeData: any, id:string): NodeType {
         
         if (Object.hasOwn(nodeData, "is_root") && nodeData.is_root) {
             return 'root'
@@ -93,7 +91,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         }
     }
 
-    function getFontStyleByType(type: NodeTypes) {
+    function getFontStyleByType(type: NodeType) {
         switch (type) {
             case 'leaf':
                 return '8px Arial'

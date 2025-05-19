@@ -1,8 +1,13 @@
 #!/bin/bash
 
 # Directory containing the JSON files
+EVENTS_DIR="/home/bsaranga/repos/learntree-ai/lt_app/typings/types/events"
 REQUEST_DTO_DIR="/home/bsaranga/repos/learntree-ai/lt_app/typings/types/requestDTOs"
 RESPONSE_DTO_DIR="/home/bsaranga/repos/learntree-ai/lt_app/typings/types/responseDTOs"
+
+# Output directories for generated files
+EVENTS_OUTDIR_TS="/home/bsaranga/repos/learntree-ai/lt_app/web/src/dtos/events"
+EVENTS_OUTDIR_PY="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/application/dtos/events"
 
 REQUEST_DTO_OUTDIR_TS="/home/bsaranga/repos/learntree-ai/lt_app/web/src/dtos/request"
 RESPONSE_DTO_OUTDIR_TS="/home/bsaranga/repos/learntree-ai/lt_app/web/src/dtos/response"
@@ -10,11 +15,11 @@ REQUEST_DTO_OUTDIR_PY="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/ap
 RESPONSE_DTO_OUTDIR_PY="/home/bsaranga/repos/learntree-ai/lt_app/lt_llm_server/application/dtos/response"
 
 # Define a blacklist (skiplist) of filenames to skip
-BLACKLIST=("")
+BLACKLIST=("event_baseclass")
 
 # Create the output directory if it doesn't exist
 # Create the output directories if they don't exist
-for dir in "$REQUEST_DTO_OUTDIR_TS" "$REQUEST_DTO_OUTDIR_PY" "$RESPONSE_DTO_OUTDIR_TS" "$RESPONSE_DTO_OUTDIR_PY"; do
+for dir in "$REQUEST_DTO_OUTDIR_TS" "$REQUEST_DTO_OUTDIR_PY" "$RESPONSE_DTO_OUTDIR_TS" "$RESPONSE_DTO_OUTDIR_PY" "$EVENTS_OUTDIR_TS" "$EVENTS_OUTDIR_PY"; do
     if [ ! -d "$dir" ]; then
         mkdir -p "$dir"
     fi
@@ -22,11 +27,11 @@ done
 
 # Check for duplicated filenames
 declare -A filenames
-for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json; do
+for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json "$EVENTS_DIR"/*.json; do
     filename=$(basename -- "$file")
     filename="${filename%.*}"
     if [[ -n "${filenames[$filename]}" ]]; then
-        echo "Error: Duplicate filename '$filename' found in both REQUEST_DTO_DIR and RESPONSE_DTO_DIR."
+        echo "Error: Duplicate filename '$filename' found."
         exit 1
     fi
     filenames["$filename"]=1
@@ -34,7 +39,7 @@ done
 
 # check for title property in JSON files
 declare -A titles
-for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json; do
+for file in "$REQUEST_DTO_DIR"/*.json "$RESPONSE_DTO_DIR"/*.json "$EVENTS_DIR"/*.json; do
     title=$(jq -r '.title' "$file")
     if [[ -z "$title" ]]; then
         echo "Error: File '$file' does not have a title property."
@@ -101,4 +106,32 @@ for file in "$RESPONSE_DTO_DIR"/*.json; do
     fi
     # Run the datamodel-codegen command
     npx json2ts --input "$file" --output "$RESPONSE_DTO_OUTDIR_TS/$filename.ts"
+done
+
+# Pydantic v2
+# Loop through each JSON file in the EVENTS_DIR
+for file in "$EVENTS_DIR"/*.json; do
+    # Extract the filename without the extension
+    filename=$(basename -- "$file")
+    filename="${filename%.*}"
+    if [[ " ${BLACKLIST[@]} " =~ " ${filename} " ]]; then
+        echo "Skipping blacklisted file: $filename"
+        continue
+    fi
+    # Run the datamodel-codegen command
+    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --output "$EVENTS_OUTDIR_PY/$filename.py"
+done
+
+# TypeScript
+# Loop through each JSON file in the EVENTS_DIR
+for file in "$EVENTS_DIR"/*.json; do
+    # Extract the filename without the extension
+    filename=$(basename -- "$file")
+    filename="${filename%.*}"
+    if [[ " ${BLACKLIST[@]} " =~ " ${filename} " ]]; then
+        echo "Skipping blacklisted file: $filename"
+        continue
+    fi
+    # Run the datamodel-codegen command
+    npx json2ts --input "$file" --output "$EVENTS_OUTDIR_TS/$filename.ts"
 done

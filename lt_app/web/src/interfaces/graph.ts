@@ -20,7 +20,7 @@ interface IEdge {
     [others: string]: any
 }
 
-type NodeType = 'root' | 'static_root' | 'related'
+type NodeType = 'static_root' | 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | any;
 
 export type {
     INode,
