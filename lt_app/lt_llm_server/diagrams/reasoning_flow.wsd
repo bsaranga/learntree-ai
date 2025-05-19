@@ -14,12 +14,20 @@ process TL1 [
   <i>[Tool Call]</i>
   <b>Context:</b> Prompt + TOP(N) search_results
   <b>Instruction:</b> Identify single/multiple cores with field tags
-  <b>Action:</b> add cors to the graph (new_node=<Cores>, parent_node=graph_root)
+  <b>Action:</b> add cores to the graph (new_node=<Cores>, parent_node=graph_root)
+]
+
+process TL1A [
+  <i>[Tool Call]</i>
+  <b>Tool:</b> web search(search_query=<Core Concepts[]>)
+  <b>Context:</b> Core Concepts
+  <b>Instruction:</b> Retrieve related info
+  <b>Action:</b> feed forward search_results
 ]
 
 process TL2 [
   <i>[Tool Call]</i>
-  <b>Context:</b> Prompt + Cores
+  <b>Context:</b> Prompt + Cores + TOP(N) search_results
   <b>Instruction:</b> Break down the cores into sub‐concepts
   <b>Action:</b> add node(s) to the graph (new_node=<SubConcept>, parent_node=<Core>)
 ]
@@ -72,7 +80,8 @@ process Finalize [
 ' Flows
 Prompt --> TL0
 TL0 --> TL1
-TL1 --> TL2 : for each core
+TL1 --> TL1A : for each core
+TL1A --> TL2 : for each search result
 TL2 --> TL3
 TL3 --> TL4
 TL6 -> Finalize
