@@ -1,20 +1,32 @@
 "use client"
 
-import { useLayoutEffect, useState } from "react"
 import SpinnerInfo from "./SpinnerInfo";
-import { attachSpinnerListener, detachSpinnerListeners } from "@/helpers/clientUtils";
-import { initializeGraphState, removeGraphState } from "@/state/graphState";
+import { useLTStore } from "@/state/provider";
+import { useLayoutEffect, useState } from "react"
+import { getSession } from "@/actions/sessionActions";
 import { initializeChatState, removeChatState } from "@/state/chatState";
+import { initializeGraphState, removeGraphState } from "@/state/graphState";
+import { attachSpinnerListener, detachSpinnerListeners } from "@/helpers/clientUtils";
 
 export default function ClientWrapper() {
     const [spinner, setSpinner] = useState(false);
     const [spinnerMessage, setSpinnerMessage] = useState("Loading");
+    const { setClientId } = useLTStore(state => state);
 
     useLayoutEffect(() => {
         
         // Initialize ephemeral states
         initializeGraphState();
         initializeChatState();
+
+        getSession().then((session) => {
+            const { id } = session;
+            if (id) {
+                setClientId(id);
+            }
+        }).catch((error) => {
+            console.error("Error fetching session:", error);
+        });
 
         attachSpinnerListener(event => {
             const evObj = event.detail;
@@ -32,7 +44,7 @@ export default function ClientWrapper() {
             removeGraphState();
             removeChatState();
         };
-    }, []);
+    }, [setClientId]);
 
     return (
         <SpinnerInfo visible={spinner} message={spinnerMessage}/>

@@ -4,6 +4,7 @@ import { createStore } from 'zustand/vanilla';
 
 type NavMode = 'create' | 'read' | 'noload';
 type State = {
+    clientId: string | null;
     webSocketConnection: WebSocket | null;
     navMode: NavMode;
     cmapMetadata: {id: string, name: string, field: string} | null;
@@ -12,6 +13,7 @@ type State = {
 }
 
 type Actions = {
+    setClientId: (clientId: string) => void;
     setWebSocketConnection: (webSocketConnection: WebSocket | null) => void;
     setNavMode: (mode: NavMode) => void;
     setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => void;
@@ -22,6 +24,7 @@ type Actions = {
 type LearnTreeStore = State & Actions;
 
 const initialState: State = {
+    clientId: null,
     webSocketConnection: null,
     navMode: 'read',
     cmapMetadata: null,
@@ -33,6 +36,7 @@ export const createLTStore = (initState: State = initialState) => {
     return createStore<LearnTreeStore>()(
         devtools((set) => ({
             initState,
+            setClientId: (clientId: string) => set((state) => ({ ...state, clientId })),
             setWebSocketConnection: (webSocketConnection: WebSocket | null) => set((state) => ({ ...state, webSocketConnection })),
             setNavMode: (mode: 'create' | 'read') => set((state) => ({ ...state, navMode: mode })),
             setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => set((state) => ({ ...state, cmapMetadata })),

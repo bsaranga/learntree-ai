@@ -1,38 +1,11 @@
 'use client';
 
-import { useLTStore } from "@/state/provider";
-import { useEffect, useState } from "react";
+import { useWebSocket } from "@/components/hooks/useWebSockets";
+import { useState } from "react";
 
 export default function WebSockTestClient() {
     const [message, setMessage] = useState("");
-    const [ws, setWs] = useState<WebSocket | null>(null);
-    const { setWebSocketConnection } = useLTStore(state => state);
-
-    useEffect(() => {
-        const socket = new WebSocket("ws://localhost:8000/ws?client_id=9sdfohusf");
-
-        socket.onopen = () => {
-            console.log("WebSocket connection opened");
-            setWs(socket);
-            setWebSocketConnection(socket);
-            console.log("WebSocket connection set in store");
-        };
-
-        socket.onmessage = (event) => {
-            console.log("Message from server:", event.data);
-        };
-
-        socket.onclose = () => {
-            console.log("WebSocket connection closed");
-            setWebSocketConnection(null);
-        };
-
-        return () => {
-            socket.close();
-            setWebSocketConnection(null);
-            console.log("WebSocket connection closed on cleanup");
-        };
-    }, [setWebSocketConnection]);
+    const ws = useWebSocket();
 
     function handleSend() {
         if (ws && ws.readyState === WebSocket.OPEN) {

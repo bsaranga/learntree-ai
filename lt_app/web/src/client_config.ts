@@ -3,7 +3,11 @@ function isMobile(): boolean {
 }
 
 const client_config = {
-    base_url: "http://localhost:8000"
+    host: "localhost",
+    port: 8000,
+    get base_url() {
+        return `http://${this.host}:${this.port}`;
+    }
 };
 
 export default client_config;
