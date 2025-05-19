@@ -1,6 +1,6 @@
 import client_config from "@/client_config";
 import { useLTStore } from "@/state/provider";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const DEBUG = false;
 
@@ -11,28 +11,25 @@ const HEARTBEAT_TIMEOUT = 5000;   // 5 seconds
 
 export function useWebSocket() {
     const { host, port } = client_config;
-    const [connectionErrorCount, setConnectionErrorCount] = useState(0);
     const { clientId, webSocketConnection, setWebSocketConnection } = useLTStore(state => state);
 
+    const connectionErrorCount = useRef(0);
     const retryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const heartbeatIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const heartbeatTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const socket = useRef<WebSocket | null>(null);
 
     useEffect(() => {
-        let socket: WebSocket | null = null;
-
-        // Reset connectionErrorCount when clientId changes
-        setConnectionErrorCount(0);
 
         function startHeartbeat() {
             heartbeatIntervalRef.current = setInterval(() => {
-                if (socket && socket.readyState === WebSocket.OPEN) {
-                    socket.send(JSON.stringify({ type: "ping" }));
+                if (socket.current && socket.current.readyState === WebSocket.OPEN) {
+                    socket.current.send(JSON.stringify({ type: "ping" }));
                     if (DEBUG) console.log("%cSent ping to server", "color: lightblue");
                     heartbeatTimeoutRef.current = setTimeout(() => {
                         // No pong received in time
                         console.warn("No pong received, closing socket.");
-                        socket?.close();
+                        socket.current?.close();
                     }, HEARTBEAT_TIMEOUT);
                 }
             }, HEARTBEAT_INTERVAL);
@@ -49,21 +46,25 @@ export function useWebSocket() {
             }
         }
 
-        if (clientId != null && connectionErrorCount < MAX_RETRIES) {
+        function connect() {
+            if (clientId == null || connectionErrorCount.current >= MAX_RETRIES) {
+                return;
+            }
             console.log(`%cAttempting to connect to WebSocket, [ClientID: ${clientId}]`, "color: orange");
-            socket = new WebSocket(`ws://${host}:${port}/ws?client_id=${clientId}`);
+            socket.current = new WebSocket(`ws://${host}:${port}/ws?client_id=${clientId}`);
 
-            socket.onopen = () => {
+            socket.current.onopen = () => {
                 console.log(`%cWebSocket connection opened, [ClientID: ${clientId}]`, "color: lime");
                 if (retryTimeoutRef.current) {
                     clearTimeout(retryTimeoutRef.current);
                     retryTimeoutRef.current = null;
                 }
-                setWebSocketConnection(socket);
+                setWebSocketConnection(socket.current);
                 startHeartbeat();
+                connectionErrorCount.current = 0; // Reset error count on successful connection
             };
 
-            socket.onmessage = (event: any) => {
+            socket.current.onmessage = (event: any) => {
                 // Handle pong
                 try {
                     const data = JSON.parse(event.data);
@@ -76,34 +77,35 @@ export function useWebSocket() {
                 console.log("%cMessage from server:", "color: mediumslateblue", event.data);
             };
 
-            socket.onclose = () => {
+            socket.current.onclose = () => {
                 console.log(`%cWebSocket connection closed, [ClientID: ${clientId}]`, "color: lightcoral");
                 setWebSocketConnection(null);
                 stopHeartbeat();
-                if (connectionErrorCount < MAX_RETRIES) {
+                if (connectionErrorCount.current == MAX_RETRIES - 1) {
+                    console.error(`%cMax retries reached for WebSocket connection, [ClientID: ${clientId}]`, "color: red");
+                    setWebSocketConnection(null);
+                }
+                if (connectionErrorCount.current < MAX_RETRIES) {
+                    connectionErrorCount.current++;
                     retryTimeoutRef.current = setTimeout(() => {
-                        setConnectionErrorCount(prev => prev + 1);
+                        connect();
                     }, RETRY_INTERVAL);
                 }
             };
-        } else {
-            if (connectionErrorCount >= MAX_RETRIES) {
-                console.error(`%cMax retries reached for WebSocket connection, [ClientID: ${clientId}]`, "color: red");
-                setWebSocketConnection(null);
-            }
         }
+
+        connect();
 
         // Cleanup function
         return () => {
-            if (socket && socket.readyState === WebSocket.OPEN) {
-                socket.close();
+            if (socket.current) {
+                socket.current.close();
             }
             if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
             stopHeartbeat();
             setWebSocketConnection(null);
-            setConnectionErrorCount(0); // Reset error count on unmount
         };
-    }, [connectionErrorCount, host, port, clientId, setWebSocketConnection]);
+    }, [host, port, clientId, setWebSocketConnection]);
 
     return webSocketConnection;
 }

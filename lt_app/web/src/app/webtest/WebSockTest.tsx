@@ -9,7 +9,7 @@ export default function WebSockTestClient() {
 
     function handleSend() {
         if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(message);
+            ws.send(JSON.stringify({ type: "message", content: message }));
             setMessage("");
         } else {
             console.error("WebSocket is not open. Unable to send message.");
