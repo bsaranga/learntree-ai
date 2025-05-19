@@ -81,15 +81,18 @@ export function useWebSocket() {
                 console.log(`%cWebSocket connection closed, [ClientID: ${clientId}]`, "color: lightcoral");
                 setWebSocketConnection(null);
                 stopHeartbeat();
-                if (connectionErrorCount.current == MAX_RETRIES - 1) {
-                    console.error(`%cMax retries reached for WebSocket connection, [ClientID: ${clientId}]`, "color: red");
-                    setWebSocketConnection(null);
-                }
-                if (connectionErrorCount.current < MAX_RETRIES) {
-                    connectionErrorCount.current++;
-                    retryTimeoutRef.current = setTimeout(() => {
-                        connect();
-                    }, RETRY_INTERVAL);
+                
+                if (socket.current) {
+                    if (connectionErrorCount.current == MAX_RETRIES - 1) {
+                        console.error(`%cMax retries reached for WebSocket connection, [ClientID: ${clientId}]`, "color: red");
+                        setWebSocketConnection(null);
+                    }
+                    if (connectionErrorCount.current < MAX_RETRIES) {
+                        connectionErrorCount.current++;
+                        retryTimeoutRef.current = setTimeout(() => {
+                            connect();
+                        }, RETRY_INTERVAL);
+                    }
                 }
             };
         }
@@ -100,6 +103,7 @@ export function useWebSocket() {
         return () => {
             if (socket.current) {
                 socket.current.close();
+                socket.current = null;
             }
             if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
             stopHeartbeat();
