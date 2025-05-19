@@ -152,6 +152,7 @@ function extractNodesAndEdges(graph: ConceptMap): { nodes: INode[]; edges: IEdge
 				incoming: type === "root" ? 0 : 1,
 				outgoing: 0,
 				is_root: type === "root" ? true : false,
+				type: type,
 				timestamp: now,
 			},
 		};

@@ -7,7 +7,7 @@ import hashes from 'jshashes'
 import { default as Graph } from 'graphology'
 import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
-import { IEdge, INode } from "@/interfaces/graph"
+import { IEdge, INode, NodeType } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
 import { CmapMetadata } from "@/dtos/response/cmapmetadata"
 import { MouseEvent, useEffect, useCallback, useMemo, useRef, useState } from "react"
@@ -28,6 +28,7 @@ import pubSub from '@/events/ModuleScopedPubSub'
 import louvain from 'graphology-communities-louvain'
 import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
+import { useWebSocket } from '../hooks/useWebSockets'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -43,6 +44,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const navMode = useLTStore(state => state.navMode);
     const setCmapMetadata = useLTStore(state => state.setCmapMetadata);
     const setNavMode = useLTStore(state => state.setNavMode);
+    const websocket = useWebSocket();
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();
@@ -85,6 +87,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             init_num: 7
         } as CmapCreate;  
     }, [cmapMetadata]);
+
+    const initializeCmapBackground = useCallback(async () => {
+        updateGraphState('initializing', true);
+        const initResponse = await neoFetchClient('/graph/bg_init', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: {
+                'Content-Type': 'application/json',
+                'GenAIModel': GenAIModel.GPT4_1
+            },
+            signal: cmapInitAbortController.signal
+        });
+        const reponse = await initResponse.json();
+        console.log(reponse);
+    }, [payload]);
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
@@ -179,7 +196,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }, [cmapMetadata, triggerGraphChange]);
 
     // Graph Creation Utils
-    function createNewNode(name: string, type: 'root' | 'related' = 'related'): INode {
+    function createNewNode(name: string, type: NodeType = 'related'): INode {
         const { selectedNode } = getGraphState();
         const node_id = sha256.hex(name.replace(" ", "").toLowerCase());
 
@@ -192,6 +209,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     incoming: 0,
                     outgoing: 0,
                     is_root: true,
+                    type: type,
                     timestamp: new Date().toISOString()
                 }
             }
@@ -207,6 +225,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                     name: name,
                     incoming: 1,
                     outgoing: 0,
+                    type: type,
                     timestamp: new Date().toISOString()
                 },
                 x: insX,
@@ -221,6 +240,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 name: name,
                 incoming: 1,
                 outgoing: 0,
+                type: type,
                 timestamp: new Date().toISOString()
             }
         }
@@ -248,7 +268,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
                 nodes: nodeCache.map(node => ({
                     id: node.id,
                     node_data: JSON.stringify({
-                        name: node.name,
                         fx: node.fx,
                         fy: node.fy,
                         vx: node.vx,
@@ -291,7 +310,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             const mappedNodes: Node[] = nodesToBeUpdatedCache.map((node: INode) => ({
                 id: node.id,
                 node_data: JSON.stringify({
-                    name: node.name,
                     fx: node.fx,
                     fy: node.fy,
                     vx: node.vx,
@@ -548,12 +566,17 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     // Data loader
     useEffect(() => {
         if (navMode == 'create') {
-            initializeConceptMap();
+            //initializeConceptMap();
+            initializeCmapBackground();
+            const to = setTimeout(() => {
+                setNavMode('noload');
+                updateGraphState('initializing', false);
+            }, 2500);
         } else if (navMode == 'read' || !navMode) {
             loadConceptMap();
         }
 
-    }, [navMode, initializeConceptMap, loadConceptMap]);
+    }, [navMode, setNavMode, initializeCmapBackground, loadConceptMap]);
 
     const zoomToRootNode = useCallback(() => {
         const root_node = nodes.filter(node => node.data.is_root)[0];
@@ -624,7 +647,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
         const unsubscribeNodeExpand = pubSub.subscribe('nodeExpand', () => {
             const { selectedNode } = getGraphState();
-            if (!Object.hasOwn(selectedNode?.data, 'expanded') || !selectedNode?.data['expanded']) {
+            if (selectedNode && !Object.hasOwn(selectedNode.data, 'expanded') || !selectedNode?.data['expanded']) {
                 handleNodeExpand();
             }
         });
