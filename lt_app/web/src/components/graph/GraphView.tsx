@@ -25,11 +25,9 @@ import { NodePeekDTO } from '@/dtos/request/nodepeek'
 import { EdgePeekDTO } from '@/dtos/request/edgepeek'
 import { useLTStore } from '@/state/provider'
 import pubSub from '@/events/ModuleScopedPubSub'
-import louvain from 'graphology-communities-louvain'
 import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
 import { useWebSocket } from '../hooks/useWebSockets'
-import { CreateNodeEvent } from '@/dtos/events/create_node'
 
 const DEBUG = true;
 const sha256 = new hashes.SHA256;
@@ -61,7 +59,12 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [graphChangeSignal, setGraphChangeSignal] = useState<number>(0);
     const triggerGraphChange = useCallback(() => (setGraphChangeSignal(state => state + 1)), [])
 
-    const websocket = useWebSocket(async (event) => console.log(event));
+    const websocket = useWebSocket(webSocketHandler);
+
+    async function webSocketHandler(event: MessageEvent) {
+        const data = JSON.parse(event.data);
+        console.log(data);
+    }
 
     // Refs
     const graphologyInstance = useRef<Graph>(new Graph({
@@ -91,7 +94,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     }, [cmapMetadata]);
 
     const initializeCmapBackground = useCallback(async () => {
-        updateGraphState('initializing', true);
         const initResponse = await neoFetchClient('/graph/bg_init', {
             method: 'POST',
             body: JSON.stringify(payload),
@@ -103,7 +105,21 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         });
         const reponse = await initResponse.json();
         console.log(reponse);
-    }, [payload]);
+
+        const rootNode: INode = createNewNode("static_root", 'root');
+        setNodes(() => {
+            updateGraphState('nodeCache', [rootNode]);
+            return [rootNode];
+        });
+
+        const to = setTimeout(async () => {
+            triggerGraphChange();
+            await saveGraphChunk(cmapMetadata.id);
+            resetActiveNode();
+            setNavMode('noload');
+        }, 100);
+
+    }, [cmapMetadata, payload, setNavMode, triggerGraphChange]);
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
@@ -574,7 +590,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             loadConceptMap();
         }
 
-    }, [navMode, setNavMode, initializeCmapBackground, loadConceptMap]);
+    }, [navMode, setNavMode, initializeConceptMap, initializeCmapBackground, loadConceptMap]);
 
     const zoomToRootNode = useCallback(() => {
         const root_node = nodes.filter(node => node.data.is_root)[0];
@@ -745,8 +761,28 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
       }      
 
     // Debugging
-    function __handleShowState() {
-        console.log(nodes);
+    async function __handleShowState() {
+        const rootNode: INode = {
+            id: '90sdufosijdfksdf',
+            name: 'Home',
+            data: {
+                name: 'Home',
+                incoming: 0,
+                outgoing: 0,
+                is_root: true,
+                type: 'root',
+                timestamp: new Date().toISOString()
+            }
+        }
+        setNodes(() => {
+            updateGraphState('nodeCache', [rootNode]);
+            return [rootNode];
+        });
+
+        triggerGraphChange();
+        await saveGraphChunk(cmapMetadata.id);
+        resetActiveNode();
+        setNavMode('noload');
     }
 
     console.log('graph view rendered');
