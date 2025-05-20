@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Literal, Optional
+from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -41,12 +41,31 @@ class Node(BaseModel):
     data: Data = Field(..., description='Additional data associated with the node')
 
 
-class CreateNodeEvent(BaseModel):
+class EventType(Enum):
+    """
+    Type of the event
+    """
+
+    create_node = 'create_node'
+    update_node = 'update_node'
+    delete_node = 'delete_node'
+    create_edge = 'create_edge'
+    update_edge = 'update_edge'
+    delete_edge = 'delete_edge'
+
+
+class EventBase(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    eventType: Literal['create_node'] = Field(..., description='Type of the event')
+    eventType: EventType = Field(..., description='Type of the event')
     timestamp: str = Field(..., description='Timestamp of the event')
+
+
+class CreateNodeEvent(EventBase):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
     node: Node
     parentId: Optional[str] = Field(
         None, description='Optional parent node ID to attach the new node under'

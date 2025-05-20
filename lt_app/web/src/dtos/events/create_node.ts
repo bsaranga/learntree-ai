@@ -5,15 +5,7 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
-export interface CreateNodeEvent {
-  /**
-   * Type of the event
-   */
-  eventType: "create_node";
-  /**
-   * Timestamp of the event
-   */
-  timestamp: string;
+export type CreateNodeEvent = EventBase & {
   node: {
     /**
      * Unique identifier for the node
@@ -36,4 +28,15 @@ export interface CreateNodeEvent {
    * Optional parent node ID to attach the new node under
    */
   parentId?: string | null;
+};
+
+export interface EventBase {
+  /**
+   * Type of the event
+   */
+  eventType: "create_node" | "update_node" | "delete_node" | "create_edge" | "update_edge" | "delete_edge";
+  /**
+   * Timestamp of the event
+   */
+  timestamp: string;
 }
