@@ -9,7 +9,9 @@ const RETRY_INTERVAL = 2500; // 1 second
 const HEARTBEAT_INTERVAL = 10000; // 10 seconds
 const HEARTBEAT_TIMEOUT = 5000;   // 5 seconds
 
-export function useWebSocket() {
+type MessageCallback = (event: MessageEvent) => Promise<void>;
+
+export function useWebSocket(messageCallback: MessageCallback) {
     const { host, port } = client_config;
     const { clientId, webSocketConnection, setWebSocketConnection } = useLTStore(state => state);
 
@@ -74,7 +76,7 @@ export function useWebSocket() {
                         return;
                     }
                 } catch {}
-                console.log("%cMessage from server:", "color: mediumslateblue", event.data);
+                messageCallback(event);
             };
 
             socket.current.onclose = () => {

@@ -29,8 +29,9 @@ import louvain from 'graphology-communities-louvain'
 import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
 import { useWebSocket } from '../hooks/useWebSockets'
+import { CreateNodeEvent } from '@/dtos/events/create_node'
 
-const DEBUG = false;
+const DEBUG = true;
 const sha256 = new hashes.SHA256;
 
 const cmapInitAbortController = new AbortController();
@@ -44,7 +45,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const navMode = useLTStore(state => state.navMode);
     const setCmapMetadata = useLTStore(state => state.setCmapMetadata);
     const setNavMode = useLTStore(state => state.setNavMode);
-    const websocket = useWebSocket();
 
     // Abort Controllers
     const nodeExpansionRequestAbortController = new AbortController();
@@ -60,6 +60,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const [dim, setDim] = useState({ width: null, height: null });
     const [graphChangeSignal, setGraphChangeSignal] = useState<number>(0);
     const triggerGraphChange = useCallback(() => (setGraphChangeSignal(state => state + 1)), [])
+
+    const websocket = useWebSocket(async (event) => console.log(event));
 
     // Refs
     const graphologyInstance = useRef<Graph>(new Graph({
@@ -568,10 +570,6 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         if (navMode == 'create') {
             //initializeConceptMap();
             initializeCmapBackground();
-            const to = setTimeout(() => {
-                setNavMode('noload');
-                updateGraphState('initializing', false);
-            }, 2500);
         } else if (navMode == 'read' || !navMode) {
             loadConceptMap();
         }
@@ -748,23 +746,7 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
 
     // Debugging
     function __handleShowState() {
-        const graph = graphologyInstance.current;
-        const deets = louvain.detailed(graph, {
-            resolution: 0.4
-        });
-        const groupedNodes = groupNodesByPartition(deets.communities).map(group => {
-            return group.map(nodeId => {
-                const node = graph.getNodeAttributes(nodeId);
-                return {
-                    id: nodeId,
-                    name: node.name,
-                    x: node.x,
-                    y: node.y,
-                }
-            });
-        });
-        
-        updateGraphState('communities', groupedNodes);
+        console.log(nodes);
     }
 
     console.log('graph view rendered');

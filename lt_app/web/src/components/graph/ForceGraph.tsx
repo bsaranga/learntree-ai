@@ -36,7 +36,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                 case 'leaf':
                     return '#9EAADA'
                 default:
-                    return '#715D5D'
+                    return '#D3D3D3'
             }
         } else {
             switch (type) {
@@ -51,7 +51,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                 case 'leaf':
                     return '#427F9C'
                 default:
-                    return '#715D5D'
+                    return '#D3D3D3'
             }
         }
     }
