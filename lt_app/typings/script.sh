@@ -63,7 +63,7 @@ for file in "$REQUEST_DTO_DIR"/*.json; do
         continue
     fi
     # Run the datamodel-codegen command
-    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --output "$REQUEST_DTO_OUTDIR_PY/$filename.py"
+    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --disable-timestamp --output "$REQUEST_DTO_OUTDIR_PY/$filename.py"
 done
 
 # Pydantic v2
@@ -77,7 +77,7 @@ for file in "$RESPONSE_DTO_DIR"/*.json; do
         continue
     fi
     # Run the datamodel-codegen command
-    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --output "$RESPONSE_DTO_OUTDIR_PY/$filename.py"
+    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --disable-timestamp --output "$RESPONSE_DTO_OUTDIR_PY/$filename.py"
 done
 
 # TypeScript
@@ -119,7 +119,7 @@ for file in "$EVENTS_DIR"/*.json; do
         continue
     fi
     # Run the datamodel-codegen command
-    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --output "$EVENTS_OUTDIR_PY/$filename.py"
+    datamodel-codegen --input "$file" --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-schema-description --disable-timestamp --output "$EVENTS_OUTDIR_PY/$filename.py"
 done
 
 # TypeScript
