@@ -56,9 +56,8 @@ app = FastAPI(
 )
 
 origins = [
-    "http://localhost",
-    "http://localhost:3000",
-    "http://192.168.1.6:3000"
+    "http://learntree.x",
+    "http://learntree.x:3000"
 ]
 
 app.add_middleware(
