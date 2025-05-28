@@ -25,6 +25,7 @@ interface GraphState {
     graphologyInstance: Graph | null;
     communities: {id: string, name: string, x: number, y: number}[][] | null;
     isDarkMode: boolean;
+    initializing: boolean;
 }
 
 function initializeGraphState() {
@@ -49,7 +50,8 @@ function initializeGraphState() {
         peekSnippet: "",
         graphologyInstance: null,
         communities: null,
-        isDarkMode: false
+        isDarkMode: false,
+        initializing: false
     }
 }
 

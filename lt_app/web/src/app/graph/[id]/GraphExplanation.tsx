@@ -11,7 +11,7 @@ import { cacheDocFragment, clearDocuments, evictDocCache, getChatState } from "@
 import { addToNodesToBeUpdatedCache, getGraphState, resetActiveNode, updateGraphState } from "@/state/graphState";
 import { useLTStore } from "@/state/provider";
 import { GlobeIcon, XIcon } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import PubSub from "@/events/ModuleScopedPubSub";
 
 // Utils
@@ -364,7 +364,7 @@ const MemoizedExplanation = memo(Explanation, (prevProps, nextProps) => {
 });
   
 
-function Explanations({explanations, citationDict, explanationBlockRef}: {explanations: ExplanationType[], citationDict: CitationDict | null, explanationBlockRef: React.RefObject<HTMLDivElement>}) {
+function Explanations({explanations, citationDict, explanationBlockRef}: {explanations: ExplanationType[], citationDict: CitationDict | null, explanationBlockRef: React.RefObject<HTMLDivElement | null>}) {
     return <div ref={explanationBlockRef} id="explanation-block" className="flex flex-col gap-2 text-sm mt-2 mb-8">
         {
             explanations && citationDict &&

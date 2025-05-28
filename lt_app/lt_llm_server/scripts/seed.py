@@ -32,14 +32,14 @@ async def main():
             name='Saranga B',
             email='bsaranga@gmail.com',
             image='https://lh3.googleusercontent.com/a/ACg8ocJA0T_GWmsGKiXDZcILjrT8ttTfugQRca3I9_7UA4YL1VAbvAst=s96-c',
-            password_hash=None
+            password_hash=""
         ),
         User (
             user_id='P5aM9H7aOcwTW5nY',
             name='Buwaneka Saranga',
             email='zsaranga@gmail.com',
             image='https://lh3.googleusercontent.com/a/ACg8ocJVwiccbOzBz9XVi8QG1j49Pp1TG_hL-mj9lZy6V5fBUOi2FfA=s96-c',
-            password_hash=None
+            password_hash=""
         )
     ]
 

@@ -14,7 +14,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import chat, dev, graph, identity, profile, conceptmapmetadata, user, inference
+from presentation.routers import chat, dev, graph, identity, profile, conceptmapmetadata, user, inference, websockets
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -56,9 +56,8 @@ app = FastAPI(
 )
 
 origins = [
-    "http://localhost",
-    "http://localhost:3000",
-    "http://192.168.1.6:3000"
+    "http://learntree.x",
+    "http://learntree.x:3000"
 ]
 
 app.add_middleware(
@@ -103,6 +102,7 @@ app.include_router(graph.graph_router)
 app.include_router(dev.dev_router)
 app.include_router(inference.inference_router)
 app.include_router(chat.chat_router)
+app.include_router(websockets.ws_router)
 
 logfire.configure()
 logfire.instrument_psycopg()

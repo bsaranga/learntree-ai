@@ -1,12 +1,10 @@
 import { cn } from "@/components/lib/utils"
 
-function Skeleton({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-slate-900/10 dark:bg-slate-50/10", className)}
+      data-slot="skeleton"
+      className={cn("bg-slate-100 animate-pulse rounded-md dark:bg-slate-800", className)}
       {...props}
     />
   )

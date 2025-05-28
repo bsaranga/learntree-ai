@@ -56,11 +56,5 @@ def get_openai_gpt_model(model_name:str, user_id:str, temperature=0.7) -> ChatOp
         )
         logfire.instrument_openai(model.root_async_client)
         return model
-    elif model_name == "deepseek-v3":
-        model = ChatFireworks(
-            model="accounts/fireworks/models/deepseek-v3",
-            temperature=temperature,
-        )
-        return model
     else:
         raise RuntimeError("Model not supported")

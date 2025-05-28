@@ -1,22 +1,20 @@
 import chroma from 'chroma-js';
 import { MutableRefObject, useCallback, useContext, useEffect, useLayoutEffect } from "react";
 import { GraphContext } from "./GraphContext";
-import { ForceGraph2D } from "react-force-graph";
+import ForceGraph2D from "react-force-graph-2d";
 import { getGraphState, updateGraphState } from "@/state/graphState";
-import { INode } from '@/interfaces/graph';
+import { INode, NodeType } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
 import pubSub from '@/events/ModuleScopedPubSub';
 import { useTheme } from 'next-themes';
 
 interface GraphProps {
-    graphContainerRef: React.RefObject<HTMLDivElement>,
+    graphContainerRef: React.RefObject<HTMLDivElement | null>,
     graphOverlayRef: MutableRefObject<any>,
     forceGraphRef: MutableRefObject<any>,
-    peekerRef: React.RefObject<HTMLDivElement>,
-    contextMenuRef: React.RefObject<HTMLDivElement>,
+    peekerRef: React.RefObject<HTMLDivElement | null>,
+    contextMenuRef: React.RefObject<HTMLDivElement | null>,
 }
-
-type NodeTypes = 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | undefined;
 
 export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOverlayRef, peekerRef, contextMenuRef }: GraphProps) {
     
@@ -24,7 +22,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     const { theme } = useTheme();
 
     // Graph utility functions
-    function getNodeColorByType(type: NodeTypes, isDarkMode?: boolean) {
+    function getNodeColorByType(type: NodeType, isDarkMode?: boolean) {
         if (!isDarkMode) {
             switch (type) {
                 case 'root':
@@ -38,7 +36,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                 case 'leaf':
                     return '#9EAADA'
                 default:
-                    return '#715D5D'
+                    return '#D3D3D3'
             }
         } else {
             switch (type) {
@@ -53,12 +51,12 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
                 case 'leaf':
                     return '#427F9C'
                 default:
-                    return '#715D5D'
+                    return '#D3D3D3'
             }
         }
     }
 
-    function getNodeType(nodeData: any, id:string): NodeTypes {
+    function getNodeType(nodeData: any, id:string): NodeType {
         
         if (Object.hasOwn(nodeData, "is_root") && nodeData.is_root) {
             return 'root'
@@ -93,7 +91,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
         }
     }
 
-    function getFontStyleByType(type: NodeTypes) {
+    function getFontStyleByType(type: NodeType) {
         switch (type) {
             case 'leaf':
                 return '8px Arial'
@@ -431,6 +429,8 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleMatch);
         }
     }, [theme]);
+
+    console.log('ForceGraph rendered with nodes:', nodes.length, 'and edges:', edges.length);
 
     return (
         <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] dark:bg-[#161515] h-full">

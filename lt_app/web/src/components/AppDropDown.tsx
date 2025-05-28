@@ -1,3 +1,4 @@
+'use client'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -31,10 +32,13 @@ export default function AppDropDown(props: { children: React.ReactNode }) {
 					<DropdownMenuItem>Settings</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem>
-					<form action="/auth/logout" method="post" className="w-full">
-						<button className="flex w-full" type="submit">Sign out</button>
-					</form>
+				<DropdownMenuItem className="cursor-pointer"
+					onClick={async () => {
+						await fetch("/auth/logout", { method: "POST" });
+						window.location.href = "/"; // or wherever you redirect after logout
+					}}
+				>
+				Sign out
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

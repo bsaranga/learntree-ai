@@ -1,3 +1,9 @@
+// @ts-expect-error This is a javascript library without a typescript definition file
+import hashes from 'jshashes'
+const sha256 = new hashes.SHA256;
+import { IEdge, INode } from "@/interfaces/graph";
+import { ConceptMap, ConceptNode } from "@/dtos/response/conceptmap";
+
 //Used by the `levenshteinDistance` function
 function _min(d0: number, d1: number, d2: number, bx: number, ay: number)
 {
@@ -123,4 +129,91 @@ function polarToRectangular(r: number, theta: number) {
 	return [r * Math.cos(theta), r * Math.sin(theta)];
 }
 
-export { levenshteinDistance, levenshteinSimilarity, randomPointOnCircle, polarToRectangular };
+function extractNodesAndEdges(graph: ConceptMap): { nodes: INode[]; edges: IEdge[];} {
+	const nodesMap = new Map<string, INode>();
+	const edges: IEdge[] = [];
+    
+    function getNodeId(name: string): string {
+        return sha256.hex(name.replace(/\s+/g, "").toLowerCase());
+    }
+
+	function createNode(
+		name: string,
+		type: "root" | "related" = "related"
+	): INode {
+		const id = getNodeId(name);
+		const now = new Date().toISOString();
+
+		return {
+			id,
+			name,
+			data: {
+				name,
+				incoming: type === "root" ? 0 : 1,
+				outgoing: 0,
+				is_root: type === "root" ? true : false,
+				type: type,
+				timestamp: now,
+			},
+		};
+	}
+
+	function incrementIncoming(id: string) {
+		const node = nodesMap.get(id);
+		if (node) {
+			node.data.incoming += 1;
+		}
+	}
+
+	function setOutgoing(id: string, count: number) {
+		const node = nodesMap.get(id);
+		if (node) {
+			node.data.outgoing = count;
+			if (count > 1) {
+				node.data.expanded = true;
+			}
+		}
+	}
+
+	function traverse(
+		node: ConceptNode,
+		parentId?: string,
+		type: "root" | "related" = "related"
+	) {
+		const nodeId = getNodeId(node.name);
+
+		if (!nodesMap.has(nodeId)) {
+			nodesMap.set(nodeId, createNode(node.name, type));
+		} else if (parentId) {
+			incrementIncoming(nodeId);
+		}
+
+		if (parentId) {
+			const edgeId = sha256.hex(`${nodesMap.get(parentId)?.name.replace(/\s+/g, "").toLowerCase()}->${node.name.replace(/\s+/g, "").toLowerCase()}`);
+			edges.push({
+				id: edgeId,
+				source: parentId,
+				target: nodeId,
+				data: {
+					timestamp: new Date().toISOString(),
+				},
+			});
+		}
+
+		const children = node.children || [];
+		setOutgoing(nodeId, children.length);
+
+		for (const child of children) {
+			traverse(child, nodeId, "related");
+		}
+	}
+
+	traverse(graph.root_concept, undefined, "root");
+
+	return {
+		nodes: Array.from(nodesMap.values()),
+		edges,
+	};
+}
+
+export { levenshteinDistance, levenshteinSimilarity, randomPointOnCircle, polarToRectangular, extractNodesAndEdges };

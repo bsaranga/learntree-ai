@@ -1,5 +1,5 @@
 "use server"
-import { cookies } from "next/headers";
+import { cookies, type UnsafeUnwrappedCookies } from "next/headers";
 
 
 /**
@@ -11,10 +11,10 @@ import { cookies } from "next/headers";
  * @returns A promise that resolves to the response of the fetch request.
  * @throws Will throw an error if the URL contains the host and protocol part or does not start with a forward slash.
  */
-function neoFetch(url: string, options?: RequestInit, setApiKey?: boolean): Promise<Response> {
+async function neoFetch(url: string, options?: RequestInit, setApiKey?: boolean): Promise<Response> {
     try {
         
-        const sessionCookie = cookies().get(process.env.SESSION_COOKIE_NAME!);
+        const sessionCookie = (await cookies()).get(process.env.SESSION_COOKIE_NAME!);
 
         const urlPattern = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\/[^\s/$.?#].[^\s]*$/i;
         if (urlPattern.test(url)) {

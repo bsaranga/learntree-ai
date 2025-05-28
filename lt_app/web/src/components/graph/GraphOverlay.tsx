@@ -16,10 +16,11 @@ import { GraphContext } from "./GraphContext"
 import { addToEdgesToBeUpdatedCache, addToNodesToBeUpdatedCache, getGraphState, updateGraphState } from "@/state/graphState"
 import { EdgePeekDTO } from "@/dtos/request/edgepeek"
 import PubSub from "@/events/ModuleScopedPubSub"
+import DotsAnimation from "@/app/webtest/DotsAnimation"
 
 interface GraphOverlayProps {
-    contextMenuRef: React.RefObject<HTMLDivElement>,
-    peekerRef: React.RefObject<HTMLDivElement>
+    contextMenuRef: React.RefObject<HTMLDivElement | null>,
+    peekerRef: React.RefObject<HTMLDivElement | null>
 }
 
 interface PeekerState {
@@ -225,7 +226,17 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
     const [value, setValue] = useState("");
     
     return <>
-        <div id='overlay' style={{width: graphDimensions.width!, height: graphDimensions.height!}} className='absolute pointer-events-none z-10 overflow-hidden'>
+    {/*  */}
+        <div id='overlay' style={{width: graphDimensions.width!, height: graphDimensions.height!}} className="absolute pointer-events-none z-10 overflow-hidden">
+            {
+                getGraphState().initializing &&
+                <>
+                    <div className="absolute w-full h-full z-10">
+                        <DotsAnimation bgColor="#1717178B" dotColor="#D54A6B" lineColor="#686868" opacity={0.7}/>
+                    </div>
+                    <div className="h-full w-full absolute backdrop-blur-2xl"></div>
+                </>
+            }
             <div className="absolute right-4 top-8 pointer-events-auto">
                 <Popover open={open} onOpenChange={(open) => {
                         setOpen(open);

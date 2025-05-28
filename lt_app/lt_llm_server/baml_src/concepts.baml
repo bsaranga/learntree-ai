@@ -3,16 +3,20 @@ function GenerateSearchQueries(prompt: string, n_query: int) -> string[] {
     
     prompt #"
     {{_.role("system")}}
-    You are both a web search expert and a domain expert. You know how search engines work, and to craft effective search queries. 
-    You also have a deep understanding of the topic at hand. Your task is to generate a set of web search queries based on the user prompt.
-    You use the strategy of listing related concepts to the topic the user query is describing to effectively craft search queries.
+    You're a web search assistant. Your task is to generate a list of search queries based on the user's prompt.
+    You can use the following search operators:
+        - `site:` to limit the search to a specific website.
+        - `intitle:` to find pages with specific words in the title.
+        - `inbody:` to find pages with specific words in the body.
+        - `AND`, `OR`, `NOT` to combine or exclude keywords.
 
     {{_.role("user")}}
     User Prompt: ```{{prompt}}```
 
     Instructions:
         1. Generate only {{n_query}} search queries.
-        2. Each query should be a concise relevant phrase.
+        2. Use several broad terms paired with specific terms using the inbody: operator
+            - Example: Climate Change inbody:global warming, Physics inbody:kinetic energy, etc
     
     {{ ctx.output_format }}
   "#
@@ -21,7 +25,7 @@ function GenerateSearchQueries(prompt: string, n_query: int) -> string[] {
 test search_query_gen {
     functions [GenerateSearchQueries]
     args {
-        prompt "How did the second world war break out?"
+        prompt "Create a concept map outlining the breakout of the Second World War. Structure the map hierarchically, starting with the central concept of 'Outbreak of WWII' and branching into key concepts such as 'Treaty of Versailles', 'Rise of Totalitarian Regimes', 'Economic Factors', 'Expansionism', and 'Immediate Triggers'. Define each key concept and describe its role and influence in the outbreak of the war. Detail the relationships between concepts, such as how economic instability contributed to the rise of totalitarian regimes or how Hitler's expansionist policies led to conflict. Include examples like the invasion of Poland as immediate triggers. Ensure the map highlights both direct causes and underlying factors, providing a comprehensive view of the interconnected elements leading to the war's onset."
         n_query 5
     }
 }
@@ -46,7 +50,7 @@ class OptimizedPrompt {
 }
 
 function ConcepMapDirector(prompt: string) -> OptimizedPrompt {
-    client "openai/gpt-4o"
+    client CustomGPT4_1
     
     prompt #"
     {{_.role("system")}}
@@ -75,27 +79,46 @@ test concept_map_director {
 }
 
 function SeedConceptMap(payload: SeedPayload) -> ConceptMap {
-    client "openai/gpt-4o"
+    client CustomGPT4_1
     
     prompt #"
     {{_.role("system")}}
-    As a domain expert of the topic of `{{payload.name}}` in the context of `{{payload.field}}`, your task is to generate a concept map based on the user prompt.
+    You are a subject matter expert specializing in the domain of `{{payload.field}}`, tasked with constructing a detailed and structured **concept map** for the topic `{{payload.name}}`, based on the user-provided prompt.
 
     {{_.role("user")}}
-    User Prompt: ```{{payload.prompt}}```
+    User Prompt: 
+    ```{{payload.prompt}}```
 
-    Instructions:
-        - Generate concepts that are logically related to each other and to the root concept.
-        - Group categorically related concepts together. Use a suitable name for each group.
-        - Listing a parent as a chile of a child is encouraged if they share relevance, this will help in creating a more comprehensive concept map.
-        - Listing adjacent nodes as children of a node is also encouraged if they share relevance, this will help in creating a more comprehensive concept map.
-        - Listing multiple nested sub-children is encouraged to increase the quality of relationships.
+    Your task is to generate a concept map in a hierarchical structure as described below:
 
-    Constraints:
-        - Each node name must be a noun or noun phrase (no verbs or sentences).
-        - Keep node names short, precise, and jargon-appropriate for the domain of `{{payload.field}}`.
-        - All nodes must logically relate to both the root and the concept map title `{{payload.name}}`.
-        - Do **not** include any explanations, headings, or extra text. Only the concept map in the specified format.
+    **Hierarchical Structure**
+        - There should be a **single root concept** at the top.
+        - The root concept should be followed by **3 to 7 directly connected child concepts** that extend, support, or relate closely to the root concept.
+        - Each child concept should branch out into **3 to 7 sub-concepts** that are directly related to them.
+        - The hierarchical levels are:
+            * Root Concept
+                * 3 to 7 Child Concepts
+                    * 3 to 7 Sub-Concepts for each Child Concept
+        - Do not add further levels beyond this structure.
+
+    **Instructions:**
+        - Identify and designate a **single root concept** that is the most central, foundational, or unifying idea in the context of the user's prompt.
+        - It is encouraged to:
+            - List **parent concepts as children of their children**, if they logically relate, to introduce **cross-links**.
+            - List **adjacent or sibling concepts as children of a concept**, if such relationships enhance the completeness of the map.
+
+    **Formatting Requirements:**
+        - Output only the structured concept map in the expected output format (no titles, explanations, or commentary).
+        - Each concept must be a **noun or noun phrase**, representing a discrete, nameable entity.
+        - Avoid vague or categorical concepts (e.g., "Types of X", "Methods of Y").
+        - Ensure that all concepts are logically relevant to:
+            1. The **root concept**,
+            2. The **map title** `{{payload.name}}`, and
+            3. The **field** `{{payload.field}}`.
+
+    **Constraints**
+        - Do *not* directly link a parent as a child concept (NO Cyclic Relationships).
+        - Do *not* include any explanations, headings, or extra text—only the concept map in the specified format.
 
     {{ ctx.output_format }}
   "#
@@ -112,60 +135,22 @@ test seed_concept_map {
     }
 }
 
-function InitializeConceptMap(name: string, field: string, prompt: string, num: int) -> string {
-    client "openai/gpt-4o"
-    
-    prompt #"
-    {{_.role("system")}}
-    You are a domain expert in {{field}}. Your task is to generate the main concepts for a concept map titled "{{name}}", based on a user prompt.
-
-    You will be provided with a prompt from the user. From it, identify the most central or foundational idea as the *root concept*. Then, generate a set of 3 to {{num}} closely related concepts that naturally connect to or expand upon the root concept.
-
-    {{_.role("user")}}
-    User Prompt: ```{{prompt}}```
-
-    Instructions:
-        1. Analyze the user prompt and, using your expertise in {{field}}, extract the most meaningful root concept.
-        2. Based on the root concept, generate 3 to {{num}} strongly related concepts that are concise, relevant, and appropriate for inclusion in a concept map titled "{{name}}".
-
-    Output Format:
-        Return the list of concepts in the following format (using the ⊕ symbol as a delimiter):
-        Example: root concept⊕related concept 1⊕related concept 2⊕related concept 3⊕related concept 4⊕related concept 5⊕...
-    
-    Constraints:
-        - Each concept must be a noun or noun phrase (no verbs or sentences).
-        - Keep concepts short, precise, and jargon-appropriate for the domain of {{field}}.
-        - All concepts must logically relate to both the root and the concept map title "{{name}}".
-        - Do **not** include any explanations, headings, or extra text—only the concept list in the specified format.
-  "#
-}
-
-test initialize_concept_map {
-    functions [InitializeConceptMap]
-    args {
-        name "Origins of the Space Race"
-        field "History"
-        prompt "What led to the space race?"
-        num 7
-    }
-}
-
 function ListSubConcepts(concept: string, title: string, field: string, concept_hierarchy: string, bag_of_concepts: string) -> string {
-    client "openai/gpt-4o"
+    client CustomGPT4_1
     
     prompt #"
     {{_.role("system")}}
     You are an expert in `{{field}}`, specifically within the domain of `{{title}}`. Your task is to deconstruct the concept `{{concept}}` by identifying directly related sub-concepts.
 
     Definition of deconstruction:
-    By "deconstruction", we mean identifying distinct, meaningful sub-concepts that are semantically or thematically related to `{{concept}}`.
+    By "deconstruction", we mean identifying distinct, meaningful sub-concepts that are semantically, thematically or causally related to `{{concept}}`.
 
     Constraints:
     - Sub-concepts must be short, precise compound nouns—**not** full phrases or sentences.
-    - Treat concepts as discrete **labels or named entities** (e.g., "Newton's Laws of Motion", not "Isaac Newton's contributions to physics").
-    - Avoid generic, categorical labels (e.g., "Types of Algorithms") unless they represent a specific concept or publication.
-    - Return **at least 10** sub-concepts related to `{{concept}}`. Fewer is acceptable if relevance is limited.
-    - If no meaningful sub-concepts can be found within the given context, return an empty list.
+    - Treat concepts as discrete **named entities** (e.g., "Newton's Laws of Motion", not "Isaac Newton's contributions to physics").
+    - Avoid generic, categorical labels (e.g., "Types of Algorithms").
+    - Return **at least 10** sub-concepts related to `{{concept}}` in the context of {{field}}. Fewer is acceptable if relevance is limited.
+    - If no meaningful sub-concepts can be found for `{{concept}}` within the context of {{field}}, return an empty list.
 
     {{_.role("user")}}
     The concept `{{concept}}` is a leaf node in the following conceptual hierarchy, which defines its broader context:

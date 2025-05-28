@@ -2,15 +2,20 @@ import { INode } from '@/interfaces/graph';
 import { devtools } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 
+type NavMode = 'create' | 'read' | 'noload';
 type State = {
-    navMode: 'create' | 'read';
+    clientId: string | null;
+    webSocketConnection: WebSocket | null;
+    navMode: NavMode;
     cmapMetadata: {id: string, name: string, field: string} | null;
     startingPrompt: string;
     lastExplainedNode: INode | null;
 }
 
 type Actions = {
-    setNavMode: (mode: 'create' | 'read') => void;
+    setClientId: (clientId: string) => void;
+    setWebSocketConnection: (webSocketConnection: WebSocket | null) => void;
+    setNavMode: (mode: NavMode) => void;
     setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => void;
     setStartingPrompt: (prompt: string) => void;
     setLastExplainedNode: (lastExplainedNode: INode | null) => void;
@@ -19,6 +24,8 @@ type Actions = {
 type LearnTreeStore = State & Actions;
 
 const initialState: State = {
+    clientId: null,
+    webSocketConnection: null,
     navMode: 'read',
     cmapMetadata: null,
     startingPrompt: "",
@@ -29,6 +36,8 @@ export const createLTStore = (initState: State = initialState) => {
     return createStore<LearnTreeStore>()(
         devtools((set) => ({
             initState,
+            setClientId: (clientId: string) => set((state) => ({ ...state, clientId })),
+            setWebSocketConnection: (webSocketConnection: WebSocket | null) => set((state) => ({ ...state, webSocketConnection })),
             setNavMode: (mode: 'create' | 'read') => set((state) => ({ ...state, navMode: mode })),
             setCmapMetadata: (cmapMetadata: {id: string, name: string, field: string}) => set((state) => ({ ...state, cmapMetadata })),
             setStartingPrompt: (prompt: string) => set((state) => ({ ...state, startingPrompt: prompt })),

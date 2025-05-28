@@ -1,5 +1,4 @@
 import { neoFetch } from "@/helpers/extensions";
-import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {

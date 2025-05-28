@@ -6,14 +6,14 @@ import { getConceptMapMetadata } from "@/actions/dataActions";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import InfoPanel from "./InfoPanel";
 
-export default async function Graph({params}: {params: {id: string}}) {
+export default async function Graph(props: {params: Promise<{id: string}>}) {
+    const params = await props.params;
     const conceptMapMetadata = await getConceptMapMetadata(params.id);
     const GraphView = dynamic(() => import('../../../components/graph/GraphView'), {
-        ssr: false,
-        loading: () => <div className="h-full w-full flex items-center justify-center">
+        loading: () => <div className="h-full w-full flex items-center justify-center dark:bg-slate-800">
             <div className="flex items-center flex-col gap-2">
                 <Spinner/>
-                <div className="font-medium text-slate-600">Loading</div>
+                <div className="font-medium text-slate-600 dark:text-slate-200">Loading</div>
             </div>
         </div>
     });

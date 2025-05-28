@@ -17,6 +17,33 @@ client<llm> CustomGPT4oMini {
   }
 }
 
+client<llm> CustomGPT4_1 {
+  provider openai
+  retry_policy Exponential
+  options {
+    model "gpt-4.1-2025-04-14"
+    api_key env.OPENAI_API_KEY
+  }
+}
+
+client<llm> CustomGPT4_1_Mini {
+  provider openai
+  retry_policy Exponential
+  options {
+    model "gpt-4.1-mini-2025-04-14"
+    api_key env.OPENAI_API_KEY
+  }
+}
+
+client<llm> CustomGPT4_1_Nano {
+  provider openai
+  retry_policy Exponential
+  options {
+    model "gpt-4.1-nano-2025-04-14"
+    api_key env.OPENAI_API_KEY
+  }
+}
+
 client<llm> DeepSeekV3 {
   provider openai-generic
   options {

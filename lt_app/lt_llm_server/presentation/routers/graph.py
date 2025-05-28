@@ -5,7 +5,7 @@ for handling the profile related requests.
 """
 import logging
 from typing import Annotated, Any, AsyncGenerator, List
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionChunk
@@ -18,14 +18,16 @@ from application.dtos.request.subgraph import Edge, Node, SubGraphDTO
 from application.factories.client_registry import get_client_registry
 from application.repositories.graph_repository import GraphRepository
 from application.repositories.audit_log_repository import AuditLogRepository
-from baml_client.types import EdgePeekRequestPayload, NodePeekRequestPayload
+from baml_client.types import EdgePeekRequestPayload, NodePeekRequestPayload, SeedPayload
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
+from application.bg_tasks.cmap_initializer import concept_map_initializer
 
 from typing import List
 from baml_client import b
 from baml_py import Collector
 from baml_client.async_client import b as ba
+import json
 
 collector = Collector(name="graph_collector")
 
@@ -46,21 +48,27 @@ async def create_concept_map(
         
         cr = get_client_registry(model)
         
+        rewritten_prompt = b.ConcepMapDirector(payload.prompt, baml_options={
+            "client_registry": cr,
+            "collector": collector,
+        })
+        
+        seed_payload = SeedPayload(name=payload.name, field=payload.field, prompt=rewritten_prompt.prompt)
+        
         async def stream_resp():
-            stream = ba.stream.InitializeConceptMap(
-                name=payload.name, 
-                field=payload.field, 
-                prompt=payload.prompt, 
-                num=10, 
+            stream = ba.stream.SeedConceptMap(
+                payload=seed_payload,
                 baml_options={
                     "collector": collector,
-            })
+                    "client_registry": cr,
+            }) 
             
-            base_count = 0
+            cache = None
             async for item in stream:
-                if item is not None and item.count('⊕') > base_count:
-                    yield item.split('⊕')[-2]+"\n"
-                    base_count = item.count('⊕')
+                new_item = item.model_dump_json()
+                if cache != new_item:
+                    yield new_item + "\n"
+                cache = item.model_dump_json()
             
             if collector is not None:
                 input_tokens = collector.usage.input_tokens
@@ -72,6 +80,27 @@ async def create_concept_map(
                     await auditlog_repo.save_auditlog(user_id, auditlog)
 
         return StreamingResponse(stream_resp())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.post("/graph/bg_init", tags=["Concept Map Background Creation"])
+async def init_graph_background(
+    payload: CmapCreate,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """
+    Create a new Concept Map in the background, and does bi-directional communication with the client.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        
+        cr = get_client_registry(model)
+        background_tasks.add_task(concept_map_initializer, user_id, payload.prompt)
+
+        return JSONResponse(content={"message": "Concept map initialization started."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
