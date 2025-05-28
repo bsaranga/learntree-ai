@@ -46,7 +46,7 @@ export default async function RootLayout({ children,}: Readonly<{children: React
               <ModeToggle/>
             </div>
             <SidebarProvider>
-              { isAuthenticated && (
+              {/* { isAuthenticated && (
                 <>
                   <AppSidebar/>
                   {
@@ -57,13 +57,15 @@ export default async function RootLayout({ children,}: Readonly<{children: React
                     )
                   }
                 </>
-              )}
-              <div id="container" className={cn("grow", "flex", "flex-col")}>
+              )} */}
+              {
+                <div id="container" className={cn("grow", "flex", "flex-col")}>
                   <LearnTreeProvider>
                       {children}
                   </LearnTreeProvider>
-                <Toaster richColors/>
-              </div>
+                  <Toaster richColors/>
+                </div>
+              }
             </SidebarProvider>
           </div>
         </ThemeProvider>

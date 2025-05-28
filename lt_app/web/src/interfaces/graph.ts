@@ -1,7 +1,14 @@
 interface INode {
     id: string,
     name: string,
-    data: any,
+    data: {
+        name: string,
+        incoming: number,
+        outgoing: number,
+        type: NodeType,
+        timestamp: string,
+        [key: string]: any
+    },
     [others: string]: any
 }
 
@@ -13,7 +20,10 @@ interface IEdge {
     [others: string]: any
 }
 
+type NodeType = 'static_root' | 'root' | 'leaf' | 'shared' | 'hub' | 'sink' | any;
+
 export type {
     INode,
-    IEdge
+    IEdge,
+    NodeType
 }

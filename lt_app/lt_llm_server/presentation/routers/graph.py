@@ -5,7 +5,7 @@ for handling the profile related requests.
 """
 import logging
 from typing import Annotated, Any, AsyncGenerator, List
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionChunk
@@ -21,6 +21,7 @@ from application.repositories.audit_log_repository import AuditLogRepository
 from baml_client.types import EdgePeekRequestPayload, NodePeekRequestPayload, SeedPayload
 from presentation.utils.headers import CommonHeaders
 from core.entities.auditlog import AuditLog
+from application.bg_tasks.cmap_initializer import concept_map_initializer
 
 from typing import List
 from baml_client import b
@@ -79,6 +80,27 @@ async def create_concept_map(
                     await auditlog_repo.save_auditlog(user_id, auditlog)
 
         return StreamingResponse(stream_resp())
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@graph_router.post("/graph/bg_init", tags=["Concept Map Background Creation"])
+async def init_graph_background(
+    payload: CmapCreate,
+    headers: Annotated[CommonHeaders, Header()],
+    request: Request,
+    background_tasks: BackgroundTasks,
+    auditlog_repo: AuditLogRepository = Depends(AuditLogRepository)):
+    """
+    Create a new Concept Map in the background, and does bi-directional communication with the client.
+    """
+    try:
+        user_id = request.state.user["id"]
+        model = headers.GenAIModel
+        
+        cr = get_client_registry(model)
+        background_tasks.add_task(concept_map_initializer, user_id, payload.prompt)
+
+        return JSONResponse(content={"message": "Concept map initialization started."})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 

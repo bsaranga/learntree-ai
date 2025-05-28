@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    allowedDevOrigins: ['learntree.x'],
+    devIndicators: false,
     reactStrictMode: false,
     images: {
         remotePatterns: [
@@ -17,7 +19,7 @@ const nextConfig = {
     },
     webpack: (config, { dev, isServer }) => {
         if (dev) {
-          config.devtool = 'eval-source-map'
+          config.devtool = isServer ? false : 'eval-source-map'
         }
         return config
     },
