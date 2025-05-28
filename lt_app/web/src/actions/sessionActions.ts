@@ -12,7 +12,7 @@ type Session = {
 }
 
 async function getSession(): Promise<Session> {
-    const sessionCookie = cookies().get(process.env.SESSION_COOKIE_NAME!);
+    const sessionCookie = (await cookies()).get(process.env.SESSION_COOKIE_NAME!);
     const [_, payload] = sessionCookie ? sessionCookie.value.split('.') : [null, null];
     const decodedPayload = !!payload ? JSON.parse(atob(payload)) : null;
 

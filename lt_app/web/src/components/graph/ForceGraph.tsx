@@ -1,7 +1,7 @@
 import chroma from 'chroma-js';
 import { MutableRefObject, useCallback, useContext, useEffect, useLayoutEffect } from "react";
 import { GraphContext } from "./GraphContext";
-import { ForceGraph2D } from "react-force-graph";
+import ForceGraph2D from "react-force-graph-2d";
 import { getGraphState, updateGraphState } from "@/state/graphState";
 import { INode, NodeType } from '@/interfaces/graph';
 import { ShowHideOptions } from './GraphOverlay';
@@ -9,11 +9,11 @@ import pubSub from '@/events/ModuleScopedPubSub';
 import { useTheme } from 'next-themes';
 
 interface GraphProps {
-    graphContainerRef: React.RefObject<HTMLDivElement>,
+    graphContainerRef: React.RefObject<HTMLDivElement | null>,
     graphOverlayRef: MutableRefObject<any>,
     forceGraphRef: MutableRefObject<any>,
-    peekerRef: React.RefObject<HTMLDivElement>,
-    contextMenuRef: React.RefObject<HTMLDivElement>,
+    peekerRef: React.RefObject<HTMLDivElement | null>,
+    contextMenuRef: React.RefObject<HTMLDivElement | null>,
 }
 
 export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOverlayRef, peekerRef, contextMenuRef }: GraphProps) {
@@ -429,6 +429,8 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
             window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleMatch);
         }
     }, [theme]);
+
+    console.log('ForceGraph rendered with nodes:', nodes.length, 'and edges:', edges.length);
 
     return (
         <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] dark:bg-[#161515] h-full">

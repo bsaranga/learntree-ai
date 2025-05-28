@@ -19,8 +19,8 @@ import PubSub from "@/events/ModuleScopedPubSub"
 import DotsAnimation from "@/app/webtest/DotsAnimation"
 
 interface GraphOverlayProps {
-    contextMenuRef: React.RefObject<HTMLDivElement>,
-    peekerRef: React.RefObject<HTMLDivElement>
+    contextMenuRef: React.RefObject<HTMLDivElement | null>,
+    peekerRef: React.RefObject<HTMLDivElement | null>
 }
 
 interface PeekerState {
