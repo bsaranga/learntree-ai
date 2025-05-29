@@ -67,8 +67,8 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem className="flex justify-center mt-2">
             {
-              open ? <LearnTreeLogo fill="rgb(213 75 75)" size={0.20} />
-              : <LearnTreeLogo fill="rgb(213 75 75)" glyphOnly size={0.20} />
+              open ? <LearnTreeLogo fill="rgb(213 75 75)" size={1} />
+              : <LearnTreeLogo fill="rgb(213 75 75)" glyphOnly size={1} />
             }
           </SidebarMenuItem>
         </SidebarMenu>
