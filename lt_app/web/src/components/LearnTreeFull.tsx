@@ -1,4 +1,4 @@
-export default function LearnTreeLogo(props: { size: number, fill: string, glyphOnly?: boolean }) {
+export default function LearnTreeFull(props: { size: number, fill: string }) {
     if (props.size < 0)
         throw new Error("Invalid size. The size should be greater than 0.");
 

@@ -3,7 +3,7 @@
 import './appsidebar_overrides.css';
 import { Sparkles, TestTube, CircleDotDashed } from "lucide-react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar"
-import LearnTreeLogo from "../LearnTreeLogo";
+import LearnTreeFull from "../LearnTreeFull";
 import { memo, useEffect, useState } from "react";
 import { getSession, Session } from "@/actions/sessionActions";
 import AppDropDown from "../AppDropDown";
@@ -67,8 +67,8 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem className="flex justify-center mt-2">
             {
-              open ? <LearnTreeLogo fill="rgb(213 75 75)" size={1} />
-              : <LearnTreeLogo fill="rgb(213 75 75)" glyphOnly size={1} />
+              open ? <LearnTreeFull fill="rgb(213 75 75)" size={1} />
+              : <LearnTreeFull fill="rgb(213 75 75)" glyphOnly size={1} />
             }
           </SidebarMenuItem>
         </SidebarMenu>

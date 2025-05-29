@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import {
-  IconInnerShadowTop,
   IconChartDots3,
   IconCompass,
   IconPlant2
@@ -18,8 +17,10 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
-import LearnTreeLogo from "./LearnTreeLogo"
+import LearnTreeFull from "./LearnTreeFull"
+import LearnTreeGlyph from "./LearnTreeGlyph"
 
 const data = {
   user: {
@@ -47,6 +48,7 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { open } = useSidebar();
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -57,7 +59,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-0.5"
             >
               <a href="#">
-                <LearnTreeLogo fill="rgb(252 153 153)" size={1} />
+                {
+                  open ?
+                  <LearnTreeFull fill="rgb(252 153 153)" size={1} />
+                  : <LearnTreeGlyph fill="rgb(252 153 153)" size={1} />
+                }
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

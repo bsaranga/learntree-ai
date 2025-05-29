@@ -1,4 +1,4 @@
-import LearnTreeLogo from "./LearnTreeLogo";
+import LearnTreeFull from "./LearnTreeFull";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import AppDropDown from "./AppDropDown";
 import { getSession } from "@/actions/sessionActions";
@@ -12,7 +12,7 @@ export default async function Header() {
     return (
         <div id="header" className="sticky top-0 bg-white flex justify-between items-center px-8 py-2 shadow-md z-10">
             <Link href={"/"}>
-                <LearnTreeLogo fill="black" size={0.20} />
+                <LearnTreeFull fill="black" size={0.20} />
             </Link>
             <AppDropDown>
                 <Avatar>
