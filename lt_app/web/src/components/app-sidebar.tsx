@@ -31,17 +31,17 @@ const data = {
   navMain: [
     {
       title: "Explore",
-      url: "#",
+      url: "/",
       icon: IconCompass,
     },
     {
       title: "Concept Maps",
-      url: "#",
+      url: "/cmaps",
       icon: IconChartDots3,
     },
     {
       title: "Knowledge Pods",
-      url: "#",
+      url: "/webtest",
       icon: IconPlant2,
     },
   ]
