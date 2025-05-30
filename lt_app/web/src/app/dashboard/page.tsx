@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <SidebarProvider
       style={
-        { "--sidebar-width-mobile": "calc(var(--spacing) * 12)",
+        { "--sidebar-width-mobile": "calc(var(--spacing) * 1)",
           "--sidebar-width": "calc(var(--spacing) * 56)",
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
