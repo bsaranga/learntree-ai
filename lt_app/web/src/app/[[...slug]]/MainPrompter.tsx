@@ -48,13 +48,15 @@ export default function MainPrompter() {
 	}
 
     return <>
-        <HomePrompter 
-            textAreaVal={textAreaVal}
-            waiting={waiting}
-			setWaiting={setWaiting}
-            setTextAreaVal={setTextAreaVal}
-            cmapValidateAndInitialize={cmapValidateAndInitialize}
-        />
+		<div className="px-6 md:px-0">
+			<HomePrompter 
+				textAreaVal={textAreaVal}
+				waiting={waiting}
+				setWaiting={setWaiting}
+				setTextAreaVal={setTextAreaVal}
+				cmapValidateAndInitialize={cmapValidateAndInitialize}
+        	/>
+		</div>
         <SamplePrompts
             waiting={waiting}
 			setWaiting={setWaiting}

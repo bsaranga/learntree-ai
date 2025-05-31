@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
+				<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 				<Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" async />
 				<Script strategy="afterInteractive" src="/script.js" defer />
 			</head>

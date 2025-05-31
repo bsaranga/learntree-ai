@@ -10,7 +10,7 @@ export default async function Home() {
       <div className='w-full'>
         <div className='flex justify-center items-center h-full'>
           <div className='flex flex-col w-[40rem] z-10'>
-            <h1 className='text-3xl text-slate-600 dark:text-slate-100 text-center mb-6'>What&apos;s your deep dive today?</h1>
+            <h1 className='text-xl md:text-3xl text-slate-600 dark:text-slate-100 text-center mb-6'>What&apos;s your deep dive today?</h1>
               <MainPrompter />
           </div>
         </div>
