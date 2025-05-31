@@ -4,6 +4,7 @@ import { createStore } from 'zustand/vanilla';
 
 type NavMode = 'create' | 'read' | 'noload';
 type State = {
+    pageTitle: string;
     clientId: string | null;
     webSocketConnection: WebSocket | null;
     navMode: NavMode;
@@ -13,6 +14,7 @@ type State = {
 }
 
 type Actions = {
+    setPageTitle: (title: string) => void;
     setClientId: (clientId: string) => void;
     setWebSocketConnection: (webSocketConnection: WebSocket | null) => void;
     setNavMode: (mode: NavMode) => void;
@@ -24,6 +26,7 @@ type Actions = {
 type LearnTreeStore = State & Actions;
 
 const initialState: State = {
+    pageTitle: "LearnTree AI",
     clientId: null,
     webSocketConnection: null,
     navMode: 'read',
@@ -36,6 +39,7 @@ export const createLTStore = (initState: State = initialState) => {
     return createStore<LearnTreeStore>()(
         devtools((set) => ({
             initState,
+            setPageTitle: (title: string) => set((state) => ({ ...state, pageTitle: title })),
             setClientId: (clientId: string) => set((state) => ({ ...state, clientId })),
             setWebSocketConnection: (webSocketConnection: WebSocket | null) => set((state) => ({ ...state, webSocketConnection })),
             setNavMode: (mode: 'create' | 'read') => set((state) => ({ ...state, navMode: mode })),

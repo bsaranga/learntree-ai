@@ -28,6 +28,7 @@ import pubSub from '@/events/ModuleScopedPubSub'
 import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
 import { useWebSocket } from '../hooks/useWebSockets'
+import PageTitle from '@/app/cmaps/pageTitle'
 
 const DEBUG = false;
 const sha256 = new hashes.SHA256;
@@ -788,43 +789,45 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     console.log('graph view rendered');
 
     return (
-        <div className="h-full w-full flex flex-col">
-            {
-                DEBUG &&
-                <div className='absolute w-full bg-[#cb303081] p-2 z-100'>
-                    <button onClick={__handleShowState} className='bg-black hover:bg-slate-800 text-white p-1 text-xs'>Show State</button>
-                </div>
-            }
-            <GraphContext.Provider value={{
-                nodes: nodes,
-                edges: edges,
-                graphDimensions: dim,
-                cmap_name: cmapMetadata.name,
-                cmap_field: cmapMetadata.field,
-                zoomToNode: zoomToNode,
-                zoomToFit: zoomToFit,
-                handleNodeExpand: handleNodeExpand,
-                handleNodeExplain: handleNodeExplain,
-                handleNodePeek: handleNodePeek,
-                handleEdgePeek: handleEdgePeek,
-                getShortestPathToNode: getShortestPathToNode,
-                updateNodes: updateNodes,
-                updateEdges: updateEdges,
-            }}>
-                <GraphTitle />
-                <GraphOverlay
-                    ref={graphOverlayRef}
-                    contextMenuRef={contextMenuRef}
-                    peekerRef={peekerRef}
-                />
-                <ForceGraph
-                    forceGraphRef={forceGraphRef} 
-                    graphContainerRef={graphContainerRef}
-                    graphOverlayRef={graphOverlayRef}
-                    peekerRef={peekerRef}
-                    contextMenuRef={contextMenuRef}
-                />
-            </GraphContext.Provider>
-        </div>
+        <>
+            <PageTitle title={cmapMetadata.name} />
+            <div className="h-full w-full flex flex-col">
+                {
+                    DEBUG &&
+                    <div className='absolute w-full bg-[#cb303081] p-2 z-100'>
+                        <button onClick={__handleShowState} className='bg-black hover:bg-slate-800 text-white p-1 text-xs'>Show State</button>
+                    </div>
+                }
+                <GraphContext.Provider value={{
+                    nodes: nodes,
+                    edges: edges,
+                    graphDimensions: dim,
+                    cmap_name: cmapMetadata.name,
+                    cmap_field: cmapMetadata.field,
+                    zoomToNode: zoomToNode,
+                    zoomToFit: zoomToFit,
+                    handleNodeExpand: handleNodeExpand,
+                    handleNodeExplain: handleNodeExplain,
+                    handleNodePeek: handleNodePeek,
+                    handleEdgePeek: handleEdgePeek,
+                    getShortestPathToNode: getShortestPathToNode,
+                    updateNodes: updateNodes,
+                    updateEdges: updateEdges,
+                }}>
+                    <GraphOverlay
+                        ref={graphOverlayRef}
+                        contextMenuRef={contextMenuRef}
+                        peekerRef={peekerRef}
+                    />
+                    <ForceGraph
+                        forceGraphRef={forceGraphRef} 
+                        graphContainerRef={graphContainerRef}
+                        graphOverlayRef={graphOverlayRef}
+                        peekerRef={peekerRef}
+                        contextMenuRef={contextMenuRef}
+                    />
+                </GraphContext.Provider>
+            </div>
+        </>
     )
 }

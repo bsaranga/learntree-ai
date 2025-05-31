@@ -211,7 +211,6 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
     const [value, setValue] = useState("");
     
     return <>
-    {/*  */}
         <div id='overlay' style={{width: graphDimensions.width!, height: graphDimensions.height!}} className="absolute pointer-events-none z-10 overflow-hidden">
             {
                 getGraphState().initializing &&

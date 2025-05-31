@@ -1,8 +1,8 @@
 import ImageWFb from "@/components/ImageWFb";
 import ImageGrid from "../../components/ImageGrid";
-import TestClient from "./TestClient";
 import DotsAnimation from "./DotsAnimation";
 import WebSockTestClient from "./WebSockTest";
+import PageTitle from "../cmaps/pageTitle";
 
 export default async function TestPage() {
     const images = [
@@ -38,6 +38,7 @@ export default async function TestPage() {
         {/* <ImageGrid images={images} options={{spacing: 5, containerWidth: 700, idealElementHeight: 200}} />
         <ImageWFb className="w-16 h-16" alt="some image" src={goodImage} />
         <TestClient/> */}
+        <PageTitle title="Knowledge Pods"/>
         <WebSockTestClient/>
     </>
 }

@@ -1,5 +1,6 @@
 import { getAllConceptMapMetadata } from "@/actions/dataActions";
 import ConceptMapCard from "@/components/ConceptMapCard";
+import PageTitle from "./pageTitle";
 
 function NoData({message}: {message?: string}) {
     return <>
@@ -13,8 +14,8 @@ export default async function ConceptMaps() {
     const allConceptMapMetadata = await getAllConceptMapMetadata();
   return (
     <main className="flex w-full justify-center">
+      <PageTitle title="Concept Maps"/>
       <div className='w-full bg-white dark:bg-[#282828]'>
-        <div className="text-3xl font-medium mt-7 ml-9">Concept Maps</div>
         <div className="flex flex-col items-center gap-4 mt-2">
           {
             allConceptMapMetadata.length == 0 ? <NoData message="Create a new concept map to get started"/> : 

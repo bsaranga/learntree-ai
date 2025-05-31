@@ -53,22 +53,22 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 								} as React.CSSProperties
 							}
 						>
-							<AppSidebar variant="inset" collapsible="icon" />
-							<SidebarInset>
-								<SiteHeader />
-								<div className="flex flex-1 flex-col">
-									<div className="@container/main flex flex-1 flex-col gap-2">
-										{
-											<div id="container" className={cn("grow", "flex", "flex-col")}>
-												<LearnTreeProvider>
-													{children}
-												</LearnTreeProvider>
-												<Toaster richColors />
-											</div>
-										}
+							<LearnTreeProvider>
+								<AppSidebar variant="inset" collapsible="icon" />
+								<SidebarInset>
+									<SiteHeader />
+									<div className="flex flex-1 flex-col">
+										<div className="@container/main flex flex-1 flex-col gap-2">
+											{
+												<div id="container" className={cn("grow", "flex", "flex-col")}>
+														{children}
+													<Toaster richColors />
+												</div>
+											}
+										</div>
 									</div>
-								</div>
-							</SidebarInset>
+								</SidebarInset>
+							</LearnTreeProvider>
 						</SidebarProvider>
 					</div>
 				</ThemeProvider>
