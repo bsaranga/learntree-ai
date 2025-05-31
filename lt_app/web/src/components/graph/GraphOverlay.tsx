@@ -1,13 +1,9 @@
 'use client'
 
-import { Check, ChevronsUpDown, CircleHelp, Eye, PlusIcon } from "lucide-react"
+import { CircleHelp, Eye, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
 import Spinner from "../elements/Spinner"
 import { AnimatePresence, motion } from "motion/react"
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
-import { Button } from "../ui/button"
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
-import { cn } from "@/components/lib/utils"
 import { neoFetchClient } from "@/helpers/clientUtils"
 import GenAIModel from "@/enums/genAIModels"
 import directStreamParser from "@/parsers/directParser"
@@ -40,18 +36,11 @@ export interface ShowHideOptions {
     peekerSnippet?: string
 }
 
-export interface NodeSearchItem {
-    id: string
-    name: string
-}
-
 const DEBUG = false;
 function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any) {
     
-    const { 
-        nodes, 
+    const {
         graphDimensions, 
-        zoomToNode, 
         handleNodeExpand, 
         handleNodeExplain, 
         handleNodePeek, 
@@ -69,9 +58,6 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
     const [explained, setExplained] = useState(false);
     const [nodePeeked, setNodePeeked] = useState(false);
     const [edgePeeked, setEdgePeeked] = useState(false);
-
-    const [nodeList] = useState<NodeSearchItem[]>(nodes.map((node) => ({id: node.id, name: node.name})));
-    const [filterList, setFilterList] = useState<NodeSearchItem[]>(nodeList);
 
     const [peekSnippet, setPeekSnippet] = useState<string>("");
     const [peekerState, setPeekerState] = useState<PeekerState>({show: false});
@@ -222,7 +208,6 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
             });
     }
 
-    const [open, setOpen] = useState(false);
     const [value, setValue] = useState("");
     
     return <>
@@ -237,68 +222,6 @@ function GraphOverlay({ contextMenuRef, peekerRef }: GraphOverlayProps, ref: any
                     <div className="h-full w-full absolute backdrop-blur-2xl"></div>
                 </>
             }
-            <div className="absolute right-4 top-8 pointer-events-auto">
-                <Popover open={open} onOpenChange={(open) => {
-                        setOpen(open);
-                    }}>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            role="combobox"
-                            aria-expanded={open}
-                            className="w-[200px]">
-                                {
-                                    // TODO: Add ellipsis to long text and make sure the icon doesn't jump around
-                                }
-                                <div className="flex w-full justify-between">
-                                    <span className="overflow-ellipsis overflow-clip">{value ? nodeList.find((node) => node.id === value)?.name : "Lookup concept"}</span>
-                                    <ChevronsUpDown className="opacity-50" />
-                                </div>
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[200px] p-0">
-                        <Command>
-                            <CommandInput placeholder="Search..." onValueChange={(query) => {
-                                if (query === "") {
-                                    setFilterList(nodeList);
-                                } else {
-                                    setFilterList(
-                                        nodeList.filter((node) => {
-                                            return node.name.toLowerCase().includes(query.toLowerCase());
-                                        })
-                                    );
-                                }
-                            }} />
-                            <CommandList>
-                                <CommandEmpty>No concept found.</CommandEmpty>
-                                <CommandGroup>
-                                {filterList.map((node, index) => (
-                                    <CommandItem
-                                        key={index}
-                                        value={node.id}
-                                        onSelect={(currentValue) => {
-                                            setValue(currentValue === value ? "" : currentValue);
-                                            setOpen(false);
-                                            const node = nodes.filter(node => node.id == currentValue)[0];
-                                            if (zoomToNode) {
-                                                zoomToNode(node);
-                                            } else {
-                                                console.error("zoomToNode function is not defined");
-                                            }
-                                        }}
-                                    >
-                                    <Check
-                                        className={cn("mr-2 h-4 w-4", value === node.name ? "opacity-100" : "opacity-0")}
-                                    />
-                                    {node.name}
-                                    </CommandItem>
-                                ))}
-                                </CommandGroup>
-                            </CommandList>
-                        </Command>
-                    </PopoverContent>
-                </Popover>
-            </div>
             <AnimatePresence>
                 {
                     nodeContextVisible && selectedType == 'node' &&
