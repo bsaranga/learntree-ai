@@ -11,6 +11,7 @@ import { getSession } from "@/actions/sessionActions";
 import { LearnTreeProvider } from "@/state/provider";
 import { ThemeProvider } from "./theme-provider";
 import { ModeToggle } from "@/components/ModeToggle";
+import { headers } from "next/headers";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -21,7 +22,10 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	
-  const { isAuthenticated } = await getSession();
+  	const { isAuthenticated } = await getSession();
+	const headersList = await headers();
+	const pathname = headersList.get("x-pathname");
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -35,42 +39,51 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 					enableSystem
 					disableTransitionOnChange
 				>
-					<div
-						className={cn(
-							"flex flex-col h-screen antialiased",
-							mainFont.variable
-						)}
-					>
-						<div className="absolute w-fit right-2 top-2 z-20">
-							<ModeToggle />
-						</div>
-						<SidebarProvider
-							style={
-								{
-									"--sidebar-width-mobile": "calc(var(--spacing) * 10)",
-									"--sidebar-width": "calc(var(--spacing) * 56)",
-									"--header-height": "calc(var(--spacing) * 12)",
-								} as React.CSSProperties
-							}
+					<LearnTreeProvider>
+						<div
+							className={cn(
+								"flex flex-col h-screen antialiased",
+								mainFont.variable
+							)}
 						>
-							<LearnTreeProvider>
-								<AppSidebar variant="inset" collapsible="icon" />
-								<SidebarInset>
-									<SiteHeader />
-									<div className="flex flex-1 flex-col">
-										<div className="@container/main flex flex-1 flex-col gap-2">
-											{
-												<div id="container" className={cn("grow", "flex", "flex-col")}>
-														{children}
-													<Toaster richColors />
-												</div>
-											}
-										</div>
+							{
+								!isAuthenticated && pathname !== "/login" &&
+								<>{children}</>
+							}
+							{
+								isAuthenticated &&
+								<>
+									<div className="absolute w-fit right-2 top-2 z-20">
+										<ModeToggle />
 									</div>
-								</SidebarInset>
-							</LearnTreeProvider>
-						</SidebarProvider>
-					</div>
+									<SidebarProvider
+										style={
+											{
+												"--sidebar-width-mobile": "calc(var(--spacing) * 10)",
+												"--sidebar-width": "calc(var(--spacing) * 56)",
+												"--header-height": "calc(var(--spacing) * 12)",
+											} as React.CSSProperties
+										}
+									>
+										<AppSidebar variant="inset" collapsible="icon" />
+										<SidebarInset>
+											<SiteHeader />
+											<div className="flex flex-1 flex-col">
+												<div className="@container/main flex flex-1 flex-col gap-2">
+													{
+														<div id="container" className={cn("grow", "flex", "flex-col")}>
+																{children}
+															<Toaster richColors />
+														</div>
+													}
+												</div>
+											</div>
+										</SidebarInset>
+									</SidebarProvider>
+								</>
+							}
+						</div>
+					</LearnTreeProvider>
 				</ThemeProvider>
 			</body>
 		</html>

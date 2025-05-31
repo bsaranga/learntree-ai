@@ -1,7 +1,8 @@
 import { chain } from "./middlewares/chain";
 import { withAuthMiddleware } from "./middlewares/authMiddleware";
+import { customHeadersMiddleware } from "./middlewares/customHeadersMiddleware";
 
-export default chain([withAuthMiddleware])
+export default chain([withAuthMiddleware, customHeadersMiddleware])
 
 export const config = {
     matcher: [
