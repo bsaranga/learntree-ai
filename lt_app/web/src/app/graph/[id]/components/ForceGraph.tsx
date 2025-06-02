@@ -435,7 +435,7 @@ export default function ForceGraph({ graphContainerRef, forceGraphRef, graphOver
     return (
         <div ref={graphContainerRef} id="graph_container" className="bg-[#ffffff] dark:bg-[#161515] h-full">
             {
-                (nodes.length > 0 && edges.length > 0) ?
+                (nodes.length > 0 || (nodes.length > 0 && edges.length > 0)) ?
                 <ForceGraph2D
                     ref={forceGraphRef}
                     width={ graphDimensions.width ?? document.getElementById('graph_container')?.clientWidth }

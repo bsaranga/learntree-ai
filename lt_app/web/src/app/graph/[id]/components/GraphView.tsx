@@ -28,8 +28,9 @@ import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
 import { useWebSocket } from '../../../../components/hooks/useWebSockets'
 import PageTitle from '@/app/cmaps/pageTitle'
+import { CreateNodeEvent } from '@/dtos/events/create_node'
 
-const DEBUG = false;
+const DEBUG = true;
 const sha256 = new hashes.SHA256;
 
 const cmapInitAbortController = new AbortController();
@@ -62,8 +63,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const websocket = useWebSocket(webSocketHandler);
 
     async function webSocketHandler(event: MessageEvent) {
-        const data = JSON.parse(event.data);
-        console.log(data);
+        const { eventType, node, timestamp, parentId } = JSON.parse(JSON.parse(event.data)['payload']) as CreateNodeEvent;
+        console.log('websocket event received', eventType, node, timestamp, parentId);
     }
 
     // Refs
@@ -103,23 +104,10 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             },
             signal: cmapInitAbortController.signal
         });
-        const reponse = await initResponse.json();
-        console.log(reponse);
+        const responseStatus = await initResponse.status;
+        console.log(responseStatus);
 
-        const rootNode: INode = createNewNode("static_root", 'root');
-        setNodes(() => {
-            updateGraphState('nodeCache', [rootNode]);
-            return [rootNode];
-        });
-
-        const to = setTimeout(async () => {
-            triggerGraphChange();
-            await saveGraphChunk(cmapMetadata.id);
-            resetActiveNode();
-            setNavMode('noload');
-        }, 100);
-
-    }, [cmapMetadata, payload, setNavMode, triggerGraphChange]);
+    }, [payload]);
 
     // Initialization and Loading
     const initializeConceptMap = useCallback(async () => {
@@ -758,31 +746,11 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
         );
       
         return Object.values(partitions);
-      }      
+    }
 
     // Debugging
     async function __handleShowState() {
-        const rootNode: INode = {
-            id: '90sdufosijdfksdf',
-            name: 'Home',
-            data: {
-                name: 'Home',
-                incoming: 0,
-                outgoing: 0,
-                is_root: true,
-                type: 'root',
-                timestamp: new Date().toISOString()
-            }
-        }
-        setNodes(() => {
-            updateGraphState('nodeCache', [rootNode]);
-            return [rootNode];
-        });
-
-        triggerGraphChange();
-        await saveGraphChunk(cmapMetadata.id);
-        resetActiveNode();
-        setNavMode('noload');
+        initializeCmapBackground();
     }
 
     console.log('graph view rendered');
