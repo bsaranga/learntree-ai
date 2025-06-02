@@ -8,7 +8,7 @@ import InfoPanel from "./InfoPanel";
 export default async function Graph(props: {params: Promise<{id: string}>}) {
     const params = await props.params;
     const conceptMapMetadata = await getConceptMapMetadata(params.id);
-    const GraphView = dynamic(() => import('../../../components/graph/GraphView'), {
+    const GraphView = dynamic(() => import('./components/GraphView'), {
         loading: () => <div className="h-full w-full flex items-center justify-center dark:bg-slate-800">
             <div className="flex items-center flex-col gap-2">
                 <Spinner/>

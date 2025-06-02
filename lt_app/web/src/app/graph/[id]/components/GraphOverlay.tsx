@@ -2,7 +2,7 @@
 
 import { CircleHelp, Eye, PlusIcon } from "lucide-react"
 import { forwardRef, MouseEvent, useContext, useEffect, useImperativeHandle, useState } from "react"
-import Spinner from "../elements/Spinner"
+import Spinner from "../../../../components/elements/Spinner"
 import { AnimatePresence, motion } from "motion/react"
 import { neoFetchClient } from "@/helpers/clientUtils"
 import GenAIModel from "@/enums/genAIModels"

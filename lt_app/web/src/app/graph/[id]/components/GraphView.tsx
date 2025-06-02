@@ -5,7 +5,6 @@ import './graphoverrides.css'
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 import { default as Graph } from 'graphology'
-import { GraphTitle } from "./GraphUtils"
 import GenAIModel from "@/enums/genAIModels"
 import { IEdge, INode, NodeType } from "@/interfaces/graph"
 import { CmapCreate } from "@/dtos/request/cmapcreate"
@@ -27,7 +26,7 @@ import { useLTStore } from '@/state/provider'
 import pubSub from '@/events/ModuleScopedPubSub'
 import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
-import { useWebSocket } from '../hooks/useWebSockets'
+import { useWebSocket } from '../../../../components/hooks/useWebSockets'
 import PageTitle from '@/app/cmaps/pageTitle'
 
 const DEBUG = false;
