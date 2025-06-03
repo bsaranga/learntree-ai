@@ -65,16 +65,15 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     async function webSocketHandler(event: MessageEvent) {
         const parsedEvent = JSON.parse(JSON.parse(event.data)['payload']) as EventBase;
         if (parsedEvent.eventType == 'create_node') {
-            const createNodeEvent = parsedEvent as CreateNodeEvent;
-            handleCreateNode(createNodeEvent);
+            const { payload } = parsedEvent as any;
+            handleCreateNode(payload);
         }
     }
 
     function handleCreateNode(event: CreateNodeEvent) {
-        const { node, parentId } = event;
+        const { node } = event;
         setNodes(nodes => {
             addToNodeCache(node as INode);
-            console.log('Node created via websocket', node);
             return [...nodes, node as INode];
         })
     }
