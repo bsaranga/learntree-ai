@@ -28,7 +28,7 @@ import directStreamParser from '@/parsers/directParser'
 import { ConceptMap } from '@/dtos/response/conceptmap'
 import { useWebSocket } from '../../../../components/hooks/useWebSockets'
 import PageTitle from '@/app/cmaps/pageTitle'
-import { CreateNodeEvent } from '@/dtos/events/create_node'
+import { CreateNodeEvent, EventBase } from '@/dtos/events/create_node'
 
 const DEBUG = true;
 const sha256 = new hashes.SHA256;
@@ -63,8 +63,20 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const websocket = useWebSocket(webSocketHandler);
 
     async function webSocketHandler(event: MessageEvent) {
-        const { eventType, node, timestamp, parentId } = JSON.parse(JSON.parse(event.data)['payload']) as CreateNodeEvent;
-        console.log('websocket event received', eventType, node, timestamp, parentId);
+        const parsedEvent = JSON.parse(JSON.parse(event.data)['payload']) as EventBase;
+        if (parsedEvent.eventType == 'create_node') {
+            const createNodeEvent = parsedEvent as CreateNodeEvent;
+            handleCreateNode(createNodeEvent);
+        }
+    }
+
+    function handleCreateNode(event: CreateNodeEvent) {
+        const { node, parentId } = event;
+        setNodes(nodes => {
+            addToNodeCache(node as INode);
+            console.log('Node created via websocket', node);
+            return [...nodes, node as INode];
+        })
     }
 
     // Refs
@@ -575,7 +587,8 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
             //initializeConceptMap();
             initializeCmapBackground();
         } else if (navMode == 'read' || !navMode) {
-            loadConceptMap();
+            // TODO: Enable this when we have a concept map to load
+            //loadConceptMap();
         }
 
     }, [navMode, setNavMode, initializeConceptMap, initializeCmapBackground, loadConceptMap]);
