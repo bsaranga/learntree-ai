@@ -98,7 +98,7 @@ async def init_graph_background(
         model = headers.GenAIModel
         
         cr = get_client_registry(model)
-        background_tasks.add_task(concept_map_initializer, user_id, payload.prompt)
+        background_tasks.add_task(concept_map_initializer, model, user_id, payload.prompt)
 
         return JSONResponse(content={"message": "Concept map initialization started."})
     except Exception as e:

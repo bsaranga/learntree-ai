@@ -71,7 +71,7 @@ class SerializationTests(unittest.TestCase):
         self.assertEqual(len(documents), 1)
         self.assertIsInstance(documents[0], DocumentDTO)
         
-class DateTimeConversionTests(unittest.TestCase):
+class DateTimeConversionTests2(unittest.TestCase):
     """
     Test all utilities here
     """

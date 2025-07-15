@@ -1,0 +1,42 @@
+import hashlib
+from enum import Enum
+
+class NodeType(Enum):
+    """
+        Enumeration for different types of nodes in the graph.
+    """
+    STATIC_ROOT = "static_root"
+    ROOT = "root"
+    LEAF = "leaf"
+    SHARED = "shared"
+    HUB = "hub"
+    SINK = "sink"
+
+class NodeData:
+    """
+    Additional data associated with the node
+    """
+    def __init__(self, name: str, incoming: float, outgoing: float, type: NodeType, timestamp: str) -> None:
+        self.name = name
+        self.incoming = incoming
+        self.outgoing = outgoing
+        self.type = type
+        self.timestamp = timestamp
+
+class Node:
+    """
+        Represents a node in the graph with an ID, name, and associated data.
+    """
+    def __init__(self, name: str, data: NodeData) -> None:
+        self.id = hashlib.sha256(self.name.encode("utf-8")).hexdigest()
+        self.name = name
+        self.data = data
+        
+class Edge:
+    """
+        Represents an edge in the graph connecting two nodes.
+    """
+    def __init__(self, source: Node, target: Node) -> None:
+        self.source = source
+        self.target = target
+        self.id = hashlib.sha256(f"{source.name}-{target.name}".encode("utf-8")).hexdigest()

@@ -1,7 +1,8 @@
-from pydantic import BaseModel
-from application.models.graph.node import Node
+from collections.abc import Iterable
+from application.models.graph.graph_models import Node
 
 
-class CreateNodeEventPayload(BaseModel):
-    node: Node
-    parentId: str | None = None
+class CreateNodeEventPayload:
+    def __init__(self, node: Node, parentId: str | None = None):
+        self.node = node
+        self.parentId = parentId

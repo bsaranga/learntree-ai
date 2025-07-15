@@ -10,6 +10,7 @@ class MessageType(str, Enum):
     """
     event = 'event'
     command = 'command'
+    status = 'status'
 
 class Message(BaseModel):
     id: EventType

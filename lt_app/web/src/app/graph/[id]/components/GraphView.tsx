@@ -29,6 +29,7 @@ import { ConceptMap } from '@/dtos/response/conceptmap'
 import { useWebSocket } from '../../../../components/hooks/useWebSockets'
 import PageTitle from '@/app/cmaps/pageTitle'
 import { CreateNodeEvent, EventBase } from '@/dtos/events/create_node'
+import { Message } from '@/models/message'
 
 const DEBUG = true;
 const sha256 = new hashes.SHA256;
@@ -63,9 +64,9 @@ export default function GraphView({cmapMetadata}: {cmapMetadata: CmapMetadata}) 
     const websocket = useWebSocket(webSocketHandler);
 
     async function webSocketHandler(event: MessageEvent) {
-        const parsedEvent = JSON.parse(JSON.parse(event.data)['payload']) as EventBase;
-        if (parsedEvent.eventType == 'create_node') {
-            const { payload } = parsedEvent as any;
+        const parsedData: Message = JSON.parse(event.data) as Message;
+        if (parsedData.type == 'event' && parsedData.id == 'create_node') {
+            const payload = parsedData.payload as CreateNodeEvent;
             handleCreateNode(payload);
         }
     }

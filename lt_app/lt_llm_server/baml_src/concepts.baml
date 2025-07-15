@@ -1,35 +1,3 @@
-function GenerateSearchQueries(prompt: string, n_query: int) -> string[] {
-    client "openai/gpt-4o"
-    
-    prompt #"
-    {{_.role("system")}}
-    You're a web search assistant. Your task is to generate a list of search queries based on the user's prompt.
-    You can use the following search operators:
-        - `site:` to limit the search to a specific website.
-        - `intitle:` to find pages with specific words in the title.
-        - `inbody:` to find pages with specific words in the body.
-        - `AND`, `OR`, `NOT` to combine or exclude keywords.
-
-    {{_.role("user")}}
-    User Prompt: ```{{prompt}}```
-
-    Instructions:
-        1. Generate only {{n_query}} search queries.
-        2. Use several broad terms paired with specific terms using the inbody: operator
-            - Example: Climate Change inbody:global warming, Physics inbody:kinetic energy, etc
-    
-    {{ ctx.output_format }}
-  "#
-}
-
-test search_query_gen {
-    functions [GenerateSearchQueries]
-    args {
-        prompt "Create a concept map outlining the breakout of the Second World War. Structure the map hierarchically, starting with the central concept of 'Outbreak of WWII' and branching into key concepts such as 'Treaty of Versailles', 'Rise of Totalitarian Regimes', 'Economic Factors', 'Expansionism', and 'Immediate Triggers'. Define each key concept and describe its role and influence in the outbreak of the war. Detail the relationships between concepts, such as how economic instability contributed to the rise of totalitarian regimes or how Hitler's expansionist policies led to conflict. Include examples like the invasion of Poland as immediate triggers. Ensure the map highlights both direct causes and underlying factors, providing a comprehensive view of the interconnected elements leading to the war's onset."
-        n_query 5
-    }
-}
-
 class Node {
     name string
     children Node[]
