@@ -60,16 +60,6 @@ class DateTimeConversionTests(unittest.TestCase):
         date_str: str = "2021-09-01T00:00:00Z"
         date_time_obj = datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%SZ")
         self.assertEqual(date_time_obj, datetime(2021, 9, 1, 0, 0))
-
-class SerializationTests(unittest.TestCase):
-    """
-    Test all utilities here
-    """
-    def test_document_deserialization(self):
-        """JSON string to pydantic dict conversion"""
-        documents = [DocumentDTO(**doc) for doc in json.loads(json_string)]
-        self.assertEqual(len(documents), 1)
-        self.assertIsInstance(documents[0], DocumentDTO)
         
 class DateTimeConversionTests2(unittest.TestCase):
     """

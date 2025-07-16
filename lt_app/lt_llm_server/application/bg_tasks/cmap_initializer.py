@@ -5,15 +5,10 @@ from application.models.events.types.event_types import EventType
 from application.models.graph.graph_models import Edge, Node, NodeData, NodeType
 from application.models.events.types.message import Message, MessageType
 from application.services.costing_service import CostingService
-from infrastructure.websockets.ConnectionManager import connection_manager_instance
+from infrastructure.websockets.ConnectionManager import ConnectionManager, connection_manager_instance
 from datetime import datetime, timezone
 from baml_client.async_client import b as ba
 import hashlib
-
-class ConceptPair:
-    def __init__(self, parent: str, child: str) -> None:
-        self.parent = parent
-        self.child = child
         
 class ConceptMap:
     def __init__(self, nodes: list[Node], edges: list[Edge]) -> None:
@@ -21,17 +16,39 @@ class ConceptMap:
         self.edges: list[Edge] = edges
 
 class ConceptMapGenerator:
-    def __init__(self, prompt: str) -> None:
+    def __init__(self, prompt: str, initial_nodes: int, iterations: int, expand_count: int) -> None:
         self.prompt = prompt
         self.nodes: list[Node] = []
         self.edges: list[Edge] = []
-        
-    def initialize(self, initial_nodes: int, iterations: int, expand_count: int):
         self.initial_nodes = initial_nodes
         self.iterations = iterations
         self.expand_count = expand_count
-        return self
+        self.iteration_nodes: dict[int, list[Node]] = {i: [] for i in range(self.iterations)}
+        self.__connection_manager: ConnectionManager = connection_manager_instance
     
+    def generate_first_level(self) -> None:
+        """
+        Use the number of initial_nodes to generate higher level first layer of nodes of the concept map.
+        These are root nodes, and they will branch out into more nodes in the next iterations.
+        """
+        self.iterations -= 1  # Decrement iterations since this is the first level
+        # use baml to generate the first level of nodes
+    
+    def generate_iter_levels(self) -> None:
+        """
+        Generate the next levels of nodes based on the initial nodes.
+        Each node will branch out into expand_count number of new nodes.
+        """
+        for i in range(self.iterations):
+            pass  # Placeholder for actual implementation of generating nodes
+    
+    def expand_concept(self, concept_name: str) -> None:
+        """
+        Use the concept name to generate a new node and connect it to the existing concept map.
+        This will be used to expand the concept map with new nodes based on the existing concepts.
+        """
+        pass
+
     def add_node(self, node: Node, parent: Node | None) -> None:
         if parent is None:
             if node not in self.nodes:
@@ -78,9 +95,9 @@ async def concept_map_initializer(model: str, client_id: str, prompt: str) -> No
         timestamp=datetime.now(timezone.utc)
     )
     
-    search_queries = await ba.GenerateSearchQueries(prompt, 3, {
+    """ search_queries = await ba.GenerateSearchQueries(prompt, 3, {
         "collector": collector,
-    })
+    }) """
     
     await costing_service.record_usage(model=model, user_id=client_id)
     
