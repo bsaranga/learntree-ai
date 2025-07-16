@@ -40,3 +40,10 @@ class Edge:
         self.source = source
         self.target = target
         self.id = hashlib.sha256(f"{source.name}-{target.name}".encode("utf-8")).hexdigest()
+        
+class ConceptMap:
+    def __init__(self, title: str, domains: list[str], nodes: list[Node], edges: list[Edge]) -> None:
+        self.title: str = title
+        self.domains: list[str] = domains
+        self.nodes: list[Node] = nodes
+        self.edges: list[Edge] = edges
