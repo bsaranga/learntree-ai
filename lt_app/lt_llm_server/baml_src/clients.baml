@@ -1,4 +1,11 @@
 // Learn more about clients at https://docs.boundaryml.com/docs/snippets/clients/overview
+client<llm> Gemma3ViaOllama {
+  provider "openai-generic"
+  options {
+    base_url "http://localhost:11434/v1"
+    model gemma3
+  }
+}
 
 client<llm> CustomGPT4o {
   provider openai
