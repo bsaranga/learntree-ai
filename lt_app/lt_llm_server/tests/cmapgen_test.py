@@ -77,3 +77,15 @@ class ConceptMapGeneratorTests(unittest.TestCase):
         self.assertGreater(len(cmap.domains), 0)
         self.assertGreater(title_eval_result.score, 0.70)
         self.assertGreater(domain_eval_result.score, 0.70)
+        
+    def test_generate_first_level(self):
+        
+        prompt = "What caused the second world war?"
+        initial_nodes = 6
+        iterations = 2
+        expand_count = 5
+        
+        generator = ConceptMapGenerator(prompt, initial_nodes, iterations, expand_count)
+        generator.set_model_internals("CustomGPT4_1", "test_collector")
+        asyncio.run(generator.extract_metadata())
+        asyncio.run(generator.generate_first_level())

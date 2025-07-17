@@ -17,6 +17,38 @@ class OptimizedPrompt {
     prompt string
 }
 
+function GenerateFirstLevelConcepts(prompt: string, domains: string[], num_concepts: int) -> string[] {
+    client CustomGPT4_1
+    
+    prompt #"
+    {{_.role("system")}}
+    You are an expert in concept mapping. Your task is to generate a list of **higher level concepts** that acts as root concepts based on the user-provided prompt.
+
+    {{_.role("user")}}
+    User Prompt: ```{{prompt}}```
+
+    The concepts should be relevant to the following domains:
+    {{ domains | join(", ") }}
+
+    Instructions:
+        - Generate **key concepts** that are directly related to the user's prompt.
+        - Each concept should be a **noun or noun phrase** that represents a distinct, nameable entity.
+        - Avoid vague or categorical concepts (e.g., "Types of X", "Methods of Y").
+        - Return exactly {{num_concepts}} concepts.
+
+    {{ ctx.output_format }}
+  "#
+}
+
+test generate_first_level_concepts {
+    functions [GenerateFirstLevelConcepts]
+    args {
+        prompt "What are the causes of World War II?"
+        domains ["History", "Political Science", "International Relations", "Military Studies"]
+        num_concepts 5
+    }
+}
+
 function ConcepMapDirector(prompt: string) -> OptimizedPrompt {
     client CustomGPT4_1
     

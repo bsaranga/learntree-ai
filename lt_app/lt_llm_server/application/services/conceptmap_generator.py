@@ -1,3 +1,5 @@
+from datetime import datetime
+from baml_src.helpers import collect_from_stream_list
 from baml_client.async_client import b as ba
 from baml_py import ClientRegistry, Collector
 from infrastructure.websockets.ConnectionManager import ConnectionManager, connection_manager_instance
@@ -12,6 +14,7 @@ class ConceptMapGenerator:
         self.iterations = iterations
         self.expand_count = expand_count
         self.iteration_nodes: dict[int, list[Node]] = {i: [] for i in range(self.iterations)}
+        self.__current_iteration: int = 0
         self.__connection_manager: ConnectionManager = connection_manager_instance
         self.__concept_map: ConceptMap = ConceptMap("Untitled", [], [], [])
         
@@ -33,13 +36,27 @@ class ConceptMapGenerator:
         self.__concept_map.title = metadata.title
         self.__concept_map.domains = metadata.domains
     
-    def generate_first_level(self) -> None:
+    async def generate_first_level(self) -> None:
         """
         Use the number of initial_nodes to generate higher level first layer of nodes of the concept map.
         These are root nodes, and they will branch out into more nodes in the next iterations.
         """
-        self.iterations -= 1  # Decrement iterations since this is the first level
-        # use baml to generate the first level of nodes
+        # feed the number of initial nodes to the model to generate the first level of nodes
+        first_level_concepts_stream = ba.stream.GenerateFirstLevelConcepts(
+            self.prompt, 
+            self.__concept_map.domains, 
+            self.initial_nodes, {"collector": self.collector, "client_registry": self.cr})
+        
+        def callback(concept: str) -> None:
+            node = Node(name=concept, data=NodeData(concept, 0, 0, NodeType.ROOT, datetime.now().isoformat()))
+            self.add_node(node, None)
+            self.broadcast(self.nodes)
+            print(len(self.nodes))
+        
+        await collect_from_stream_list(first_level_concepts_stream, callback)
+    
+    def broadcast(self, content) -> None:
+        print(content)
     
     def generate_iter_levels(self) -> None:
         """

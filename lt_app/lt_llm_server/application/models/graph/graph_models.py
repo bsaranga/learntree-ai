@@ -1,5 +1,6 @@
 import hashlib
 from enum import Enum
+import json
 
 class NodeType(Enum):
     """
@@ -28,9 +29,15 @@ class Node:
         Represents a node in the graph with an ID, name, and associated data.
     """
     def __init__(self, name: str, data: NodeData) -> None:
-        self.id = hashlib.sha256(self.name.encode("utf-8")).hexdigest()
         self.name = name
         self.data = data
+        self.id = hashlib.sha256(self.name.encode("utf-8")).hexdigest()
+        
+    def __str__(self) -> str:
+        return self.name
+    
+    def __repr__(self) -> str:
+        return self.__str__()
         
 class Edge:
     """
