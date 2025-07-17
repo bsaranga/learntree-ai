@@ -80,8 +80,8 @@ class ConceptMapGeneratorTests(unittest.TestCase):
         
     def test_generate_first_level(self):
         
-        prompt = "What caused the second world war?"
-        initial_nodes = 6
+        prompt = "What are computers?"
+        initial_nodes = 7
         iterations = 2
         expand_count = 5
         
