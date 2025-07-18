@@ -23,6 +23,15 @@ class NodeData:
         self.outgoing = outgoing
         self.type = type
         self.timestamp = timestamp
+        
+    def __repr__(self) -> str:
+        return json.dumps({
+            "name": self.name,
+            "incoming": self.incoming,
+            "outgoing": self.outgoing,
+            "type": self.type.value,
+            "timestamp": self.timestamp
+        })
 
 class Node:
     """

@@ -1,3 +1,4 @@
+import networkx as nx
 from datetime import datetime
 from baml_src.helpers import collect_from_stream_list
 from baml_client.async_client import b as ba
@@ -17,6 +18,7 @@ class ConceptMapGenerator:
         self.__current_iteration: int = 0
         self.__connection_manager: ConnectionManager = connection_manager_instance
         self.__concept_map: ConceptMap = ConceptMap("Untitled", [], [], [])
+        self.__graph: nx.Graph = nx.DiGraph()
         
     def set_model_internals(self, primary_client_registry: str, collector_name: str) -> None:
         """ 
@@ -33,6 +35,7 @@ class ConceptMapGenerator:
         """
         # Placeholder for actual implementation of metadata extraction
         metadata = await ba.ExtractCondensedMetadata(self.prompt, {"collector": self.collector, "client_registry": self.cr})
+        self.__graph.name = metadata.title
         self.__concept_map.title = metadata.title
         self.__concept_map.domains = metadata.domains
     
@@ -74,6 +77,9 @@ class ConceptMapGenerator:
         pass
 
     def add_node(self, node: Node, parent: Node | None) -> None:
+        
+        self.__graph.add_node(node.id, data=node.data)
+        
         if parent is None:
             if node not in self.nodes:
                 self.nodes.append(node)
@@ -98,3 +104,24 @@ class ConceptMapGenerator:
         new_nodes = [node for node in self.nodes if node not in other.nodes]
         new_edges = [edge for edge in self.edges if edge not in other.edges]
         return new_nodes, new_edges
+    
+    def get_graph(self) -> nx.Graph:
+        """
+        Returns the underlying graph representation of the concept map.
+        """
+        return self.__graph
+    
+    def view_graph(self) -> None:
+        """
+        Visualize the concept map using networkx and matplotlib, with node labels set to node.data.name.
+        """
+        import matplotlib.pyplot as plt
+        import networkx as nx
+
+        # Create a dictionary mapping nodes to their 'name' attributes
+        labels = {node[0]: node[1]['data'].name for node in self.get_graph().nodes(data=True)}
+        
+        # Compute layout and draw the graph
+        pos = nx.spring_layout(self.__graph)
+        nx.draw(self.__graph, pos, with_labels=True, labels=labels, node_size=700, node_color='lightblue', font_size=10, font_color='black')
+        plt.show()

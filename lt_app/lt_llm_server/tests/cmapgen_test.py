@@ -89,3 +89,6 @@ class ConceptMapGeneratorTests(unittest.TestCase):
         generator.set_model_internals("CustomGPT4_1", "test_collector")
         asyncio.run(generator.extract_metadata())
         asyncio.run(generator.generate_first_level())
+            
+        generator.view_graph()
+            
