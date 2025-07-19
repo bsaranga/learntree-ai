@@ -80,7 +80,7 @@ class ConceptMapGeneratorTests(unittest.TestCase):
         
     def test_generate_first_level(self):
         
-        prompt = "What are computers?"
+        prompt = "What are the fundamental forces in physics?"
         initial_nodes = 7
         iterations = 2
         expand_count = 5

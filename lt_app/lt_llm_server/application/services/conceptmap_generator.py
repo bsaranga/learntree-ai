@@ -120,8 +120,10 @@ class ConceptMapGenerator:
 
         # Create a dictionary mapping nodes to their 'name' attributes
         labels = {node[0]: node[1]['data'].name for node in self.get_graph().nodes(data=True)}
+        # can check existence like this...
+        print('43262aef95ee1fad3ef3895fb2d23c394befd5e33da422615d794bc2dc5d56b3' in self.get_graph().nodes)
         
         # Compute layout and draw the graph
         pos = nx.spring_layout(self.__graph)
         nx.draw(self.__graph, pos, with_labels=True, labels=labels, node_size=700, node_color='lightblue', font_size=10, font_color='black')
-        plt.show()
+        #plt.show()
