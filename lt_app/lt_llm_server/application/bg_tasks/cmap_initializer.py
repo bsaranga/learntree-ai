@@ -5,7 +5,7 @@ from application.models.events.types.event_types import EventType
 from application.models.graph.graph_models import Edge, Node, NodeData, NodeType, ConceptMap
 from application.models.events.types.message import Message, MessageType
 from application.services.costing_service import CostingService
-from infrastructure.websockets.ConnectionManager import ConnectionManager, connection_manager_instance
+from infrastructure.websockets.ConnectionManager import WebSocketConnectionManager, websocket_connection_manager_instance
 from datetime import datetime, timezone
 from baml_client.async_client import b as ba
 from baml_py import ClientRegistry
@@ -38,7 +38,7 @@ async def concept_map_initializer(model: str, client_id: str, prompt: str) -> No
     
     await costing_service.record_usage(model=model, user_id=client_id)
     
-    await connection_manager_instance.send_to(client_id=client_id, message=status_message.model_dump_json())
+    await websocket_connection_manager_instance.send_to(client_id=client_id, message=status_message.model_dump_json())
     
     current_timestamp = datetime.now(timezone.utc).isoformat()
     
@@ -71,4 +71,4 @@ async def concept_map_initializer(model: str, client_id: str, prompt: str) -> No
             timestamp=datetime.now(timezone.utc)
         )
         
-        await connection_manager_instance.send_to(client_id=client_id, message=message.model_dump_json())
+        await websocket_connection_manager_instance.send_to(client_id=client_id, message=message.model_dump_json())

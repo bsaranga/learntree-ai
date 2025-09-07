@@ -4,7 +4,7 @@ from typing import Dict
 from fastapi import HTTPException, WebSocket
 from starlette.websockets import WebSocketState
 
-class ConnectionManager:
+class WebSocketConnectionManager:
     def __init__(self):
         # Map client_id -> WebSocket
         self.active_connections: Dict[str, WebSocket] = {}
@@ -34,4 +34,4 @@ class ConnectionManager:
             raise HTTPException(status_code=500, detail="WebSocket not connected")
         await ws.send_text(message)
 
-connection_manager_instance = ConnectionManager()
+websocket_connection_manager_instance = WebSocketConnectionManager()

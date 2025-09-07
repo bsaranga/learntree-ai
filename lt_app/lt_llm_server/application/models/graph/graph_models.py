@@ -56,6 +56,17 @@ class Edge:
         self.source = source
         self.target = target
         self.id = hashlib.sha256(f"{source.name}-{target.name}".encode("utf-8")).hexdigest()
+        self.data = EdgeData()
+        
+class EdgeData:
+    """
+        Additional data associated with the edge.
+    """
+    def __init__(self, weight: float = 1.0) -> None:
+        self.weight = weight
+        
+    def __repr__(self) -> str:
+        return json.dumps({"weight": self.weight})
         
 class ConceptMap:
     def __init__(self, title: str, domains: list[str], nodes: list[Node], edges: list[Edge]) -> None:

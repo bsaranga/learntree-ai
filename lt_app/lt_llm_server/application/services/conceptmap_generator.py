@@ -3,7 +3,7 @@ from datetime import datetime
 from baml_src.helpers import collect_from_stream_list
 from baml_client.async_client import b as ba
 from baml_py import ClientRegistry, Collector
-from infrastructure.websockets.ConnectionManager import ConnectionManager, connection_manager_instance
+from infrastructure.websockets.ConnectionManager import WebSocketConnectionManager, websocket_connection_manager_instance
 from application.models.graph.graph_models import Edge, Node, NodeData, NodeType, ConceptMap
 
 class ConceptMapGenerator:
@@ -16,7 +16,7 @@ class ConceptMapGenerator:
         self.expand_count = expand_count
         self.iteration_nodes: dict[int, list[Node]] = {i: [] for i in range(self.iterations)}
         self.__current_iteration: int = 0
-        self.__connection_manager: ConnectionManager = connection_manager_instance
+        self.__websock: WebSocketConnectionManager = websocket_connection_manager_instance
         self.__concept_map: ConceptMap = ConceptMap("Untitled", [], [], [])
         self.__graph: nx.Graph = nx.DiGraph()
         
@@ -54,7 +54,6 @@ class ConceptMapGenerator:
             node = Node(name=concept, data=NodeData(concept, 0, 0, NodeType.ROOT, datetime.now().isoformat()))
             self.add_node(node, None)
             self.broadcast(self.nodes)
-            print(len(self.nodes))
         
         await collect_from_stream_list(first_level_concepts_stream, callback)
     
@@ -78,21 +77,19 @@ class ConceptMapGenerator:
 
     def add_node(self, node: Node, parent: Node | None) -> None:
         
-        self.__graph.add_node(node.id, data=node.data)
-        
         if parent is None:
-            if node not in self.nodes:
-                self.nodes.append(node)
+            if node.id not in self.__graph.nodes:
+                self.__graph.add_node(node.id, data=node.data)
         else:
-            if node in self.nodes:
+            if node.id in self.__graph.nodes:
                 # Node exists, just connect parent and node
                 edge = Edge(source=parent, target=node)
-                self.edges.append(edge)
+                self.__graph.add_edge(parent.id, node.id, data=edge.data)
             else:
                 # Node does not exist, add node and connect parent
-                self.nodes.append(node)
+                self.__graph.add_node(node.id, data=node.data)
                 edge = Edge(source=parent, target=node)
-                self.edges.append(edge)
+                self.__graph.add_edge(parent.id, node.id, data=edge.data)
                 
     def get_concept_map(self) -> ConceptMap:
         return self.__concept_map
@@ -120,10 +117,8 @@ class ConceptMapGenerator:
 
         # Create a dictionary mapping nodes to their 'name' attributes
         labels = {node[0]: node[1]['data'].name for node in self.get_graph().nodes(data=True)}
-        # can check existence like this...
-        print('43262aef95ee1fad3ef3895fb2d23c394befd5e33da422615d794bc2dc5d56b3' in self.get_graph().nodes)
         
         # Compute layout and draw the graph
         pos = nx.spring_layout(self.__graph)
         nx.draw(self.__graph, pos, with_labels=True, labels=labels, node_size=700, node_color='lightblue', font_size=10, font_color='black')
-        #plt.show()
+        plt.show()

@@ -1,7 +1,7 @@
 import json
 from fastapi import WebSocketDisconnect
 from fastapi import APIRouter, WebSocket
-from infrastructure.websockets.ConnectionManager import connection_manager_instance
+from infrastructure.websockets.ConnectionManager import websocket_connection_manager_instance
 
 ws_router = APIRouter()
 
@@ -13,7 +13,7 @@ async def websocket_endpoint(websocket: WebSocket):
         await websocket.close()
         raise ValueError("client_id is required")
     
-    await connection_manager_instance.connect(client_id, websocket)
+    await websocket_connection_manager_instance.connect(client_id, websocket)
     
     print(f"Client {client_id} connected")
     try:
@@ -33,10 +33,10 @@ async def websocket_endpoint(websocket: WebSocket):
             
     except WebSocketDisconnect:
         print(f"Client {client_id} disconnected")
-        connection_manager_instance.disconnect(client_id)
+        websocket_connection_manager_instance.disconnect(client_id)
     except json.JSONDecodeError:
         print(f"Invalid JSON received from {client_id}")
-        connection_manager_instance.disconnect(client_id)
+        websocket_connection_manager_instance.disconnect(client_id)
     except Exception as e:
         print(f"Error: {e}")
-        connection_manager_instance.disconnect(client_id)
+        websocket_connection_manager_instance.disconnect(client_id)
