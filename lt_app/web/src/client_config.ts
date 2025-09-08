@@ -3,8 +3,8 @@ function isMobile(): boolean {
 }
 
 const client_config = {
-    host: "learntree.x",
-    port: 8000,
+    host: "localhost",
+    port: 3000,
     get base_url() {
         return `http://${this.host}:${this.port}`;
     }

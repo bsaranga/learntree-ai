@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    allowedDevOrigins: ['learntree.x'],
+    allowedDevOrigins: ['localhost'],
     devIndicators: false,
     reactStrictMode: false,
     images: {
@@ -17,12 +17,12 @@ const nextConfig = {
             fullUrl: true,
         }
     },
-    webpack: (config, { dev, isServer }) => {
+    /* webpack: (config, { dev, isServer }) => {
         if (dev) {
           config.devtool = isServer ? false : 'eval-source-map'
         }
         return config
-    },
+    }, */
 };
 
 export default nextConfig;

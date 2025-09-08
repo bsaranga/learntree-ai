@@ -1,11 +1,12 @@
-import { chain } from "./middlewares/chain";
-import { withAuthMiddleware } from "./middlewares/authMiddleware";
-import { customHeadersMiddleware } from "./middlewares/customHeadersMiddleware";
+import { auth0 } from "./lib/auth0";
+import { NextRequest } from "next/server";
 
-export default chain([withAuthMiddleware, customHeadersMiddleware])
+export async function middleware(request: NextRequest) {
+  return await auth0.middleware(request);
+}
 
 export const config = {
     matcher: [
-      '/((?!login|auth/idp/google|_next/static|_next/image|login/cred/api|favicon.ico|logo.png|script.js).*)',
+      '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)',
     ],
 }

@@ -1,3 +1,4 @@
+import { auth0 } from '@/lib/auth0';
 import * as jose from 'jose';
 import { NextFetchEvent, NextMiddleware, NextRequest, NextResponse } from "next/server";
 
@@ -31,5 +32,11 @@ export function withAuthMiddleware(middleware: NextMiddleware): NextMiddleware {
         }
 
         return middleware(request, event);
+    }
+}
+
+export function withAuth0Middleware(middleware: NextMiddleware): NextMiddleware {
+    return async (request: NextRequest, event: NextFetchEvent) => {
+        return await auth0.middleware(request);
     }
 }
