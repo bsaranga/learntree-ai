@@ -1,7 +1,6 @@
 import "./globals.css";
 import { Inter } from "next/font/google";
 import { cn } from "@/components/lib/utils";
-import Script from "next/script";
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -36,41 +35,34 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 					disableTransitionOnChange
 				>
 					<LearnTreeProvider>
-						<div
-							className={cn(
-								"flex flex-col h-screen antialiased",
-								mainFont.variable
-							)}
-						>
-							<>
-									<div className="absolute w-fit right-2 top-2 z-20">
-										<ModeToggle />
-									</div>
-									<SidebarProvider
-										style={
+						<div className={cn("flex flex-col h-screen antialiased", mainFont.variable)}>
+							<div className="absolute w-fit right-2 top-2 z-20">
+									<ModeToggle />
+							</div>
+							<SidebarProvider
+								style={
+									{
+										"--sidebar-width-mobile": "calc(var(--spacing) * 10)",
+										"--sidebar-width": "calc(var(--spacing) * 56)",
+										"--header-height": "calc(var(--spacing) * 12)",
+									} as React.CSSProperties
+								}
+							>
+								<AppSidebar variant="inset" collapsible="icon" />
+								<SidebarInset>
+									<SiteHeader />
+									<div className="flex flex-1 flex-col">
+										<div className="@container/main flex flex-1 flex-col gap-2">
 											{
-												"--sidebar-width-mobile": "calc(var(--spacing) * 10)",
-												"--sidebar-width": "calc(var(--spacing) * 56)",
-												"--header-height": "calc(var(--spacing) * 12)",
-											} as React.CSSProperties
-										}
-									>
-										<AppSidebar variant="inset" collapsible="icon" />
-										<SidebarInset>
-											<SiteHeader />
-											<div className="flex flex-1 flex-col">
-												<div className="@container/main flex flex-1 flex-col gap-2">
-													{
-														<div id="container" className={cn("grow", "flex", "flex-col")}>
-																{children}
-															<Toaster richColors />
-														</div>
-													}
+												<div id="container" className={cn("grow", "flex", "flex-col")}>
+														{children}
+													<Toaster richColors />
 												</div>
-											</div>
-										</SidebarInset>
-									</SidebarProvider>
-								</>
+											}
+										</div>
+									</div>
+								</SidebarInset>
+							</SidebarProvider>
 						</div>
 					</LearnTreeProvider>
 				</ThemeProvider>
