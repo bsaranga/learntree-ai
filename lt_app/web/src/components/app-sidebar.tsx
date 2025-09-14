@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar"
 import LearnTreeFull from "./LearnTreeFull"
 import LearnTreeGlyph from "./LearnTreeGlyph"
+import { SessionData, User } from "@auth0/nextjs-auth0/types"
 
 const data = {
   user: {
@@ -47,8 +48,19 @@ const data = {
   ]
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+type ExpandedSideBarProps = React.ComponentProps<typeof Sidebar> & {
+  user: User
+}
+
+export function AppSidebar({ user, ...props }: ExpandedSideBarProps) {
   const { open } = useSidebar();
+  
+  const userData = {
+    "name": user.name!,
+    "email": user.email!,
+    "avatar": user.picture!
+  }
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -73,7 +85,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={userData} />
       </SidebarFooter>
     </Sidebar>
   )

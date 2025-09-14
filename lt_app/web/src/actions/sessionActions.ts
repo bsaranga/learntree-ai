@@ -7,8 +7,10 @@ import { redirect, RedirectType } from "next/navigation";
 async function RedirectIfUnauthenticated() {
     const session = await auth0.getSession();
     console.log('getting session...');
-    if (!session)
+    if (!session) {
+        console.log("redirecting...");
         redirect(`${process.env.APP_BASE_URL}/auth/login`, RedirectType.replace);
+    }
 }
 
 async function getAuth0Session(): Promise<SessionData> {
@@ -16,7 +18,10 @@ async function getAuth0Session(): Promise<SessionData> {
         const session = await auth0.getSession();
         if (session)
             return session;
-        else throw new Error("The session is null.");
+        else {
+            console.log("redirecting...");
+            redirect(`${process.env.APP_BASE_URL}/auth/login`, RedirectType.replace);
+        }
     } catch (error) {
         throw error;
     }

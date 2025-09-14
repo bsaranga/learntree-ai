@@ -9,7 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { LearnTreeProvider } from "@/state/provider";
 import { ThemeProvider } from "./theme-provider";
 import { ModeToggle } from "@/components/ModeToggle";
-import { RedirectIfUnauthenticated } from "@/actions/sessionActions";
+import { getAuth0Session } from "@/actions/sessionActions";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	
-	await RedirectIfUnauthenticated();
+	const session = await getAuth0Session();
 
 	return (
 		<html lang="en" suppressHydrationWarning>
@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 									} as React.CSSProperties
 								}
 							>
-								<AppSidebar variant="inset" collapsible="icon" />
+								<AppSidebar user={session.user} variant="inset" collapsible="icon" />
 								<SidebarInset>
 									<SiteHeader />
 									<div className="flex flex-1 flex-col">
