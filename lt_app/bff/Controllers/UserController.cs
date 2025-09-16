@@ -8,16 +8,20 @@ namespace bff.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
+        private readonly ILogger<UserController> logger;
+
         private ApplicationDbContext _applicationDbContext { get; }
 
-        public UserController(ApplicationDbContext applicationDbContext)
+        public UserController(ApplicationDbContext applicationDbContext, ILogger<UserController> logger)
         {
             _applicationDbContext = applicationDbContext;
+            this.logger = logger;
         }
 
         [HttpPost("create", Name = "Post User")]
         public async Task<IActionResult> CreateNewUser([FromBody] ApplicationUser user)
         {
+            logger.LogInformation("Hitting POST /create endpoint");
             var existingUser = await _applicationDbContext.ApplicationUsers.FirstOrDefaultAsync(u => u.Sid == user.Sid);
 
             if (existingUser != null)
