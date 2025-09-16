@@ -10,6 +10,8 @@ import { LearnTreeProvider } from "@/state/provider";
 import { ThemeProvider } from "./theme-provider";
 import { ModeToggle } from "@/components/ModeToggle";
 import { getAuth0Session } from "@/actions/sessionActions";
+import { ApplicationUser } from "@/types";
+import { neoFetch } from "@/helpers/extensions";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -21,6 +23,24 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	
 	const session = await getAuth0Session();
+
+	const { sub, email, email_verified, name } = session.user;
+	const { createdAt, sid } = session.internal;
+	
+	const applicationUser: ApplicationUser = {
+		sid, sub, email, email_verified, name, createdAt,
+	}
+
+	console.log("layout render....")
+
+	const res = await neoFetch('/api/user/create', {
+		method: "POST",
+		body: JSON.stringify(applicationUser),
+	});
+
+	if (res.status === 400) {
+		console.log("User already exists");
+	}
 
 	return (
 		<html lang="en" suppressHydrationWarning>
