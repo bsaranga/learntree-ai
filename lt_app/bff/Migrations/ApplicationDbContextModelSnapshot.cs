@@ -23,7 +23,7 @@ namespace bff.Migrations
 
             modelBuilder.Entity("bff.Models.ApplicationUser", b =>
                 {
-                    b.Property<string>("Sid")
+                    b.Property<string>("Id")
                         .HasColumnType("text");
 
                     b.Property<long>("CreatedAt")
@@ -33,7 +33,8 @@ namespace bff.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool?>("EmailVerified")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasAnnotation("Relational:JsonPropertyName", "email_verified");
 
                     b.Property<string>("Name")
                         .HasColumnType("text");
@@ -41,7 +42,7 @@ namespace bff.Migrations
                     b.Property<string>("Sub")
                         .HasColumnType("text");
 
-                    b.HasKey("Sid");
+                    b.HasKey("Id");
 
                     b.ToTable("ApplicationUsers");
                 });

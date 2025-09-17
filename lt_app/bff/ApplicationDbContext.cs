@@ -15,6 +15,6 @@ public class ApplicationDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<ApplicationUser>()
-            .HasKey(au => au.Sid);
+            .HasKey(au => au.Id);
     }
 }

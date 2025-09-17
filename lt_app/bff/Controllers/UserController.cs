@@ -22,7 +22,7 @@ namespace bff.Controllers
         public async Task<IActionResult> CreateNewUser([FromBody] ApplicationUser user)
         {
             logger.LogInformation("Hitting POST /create endpoint");
-            var existingUser = await _applicationDbContext.ApplicationUsers.FirstOrDefaultAsync(u => u.Sid == user.Sid);
+            var existingUser = await _applicationDbContext.ApplicationUsers.FirstOrDefaultAsync(u => u.Id == user.Id);
 
             if (existingUser != null)
                 return BadRequest("User with the same SID already exists.");
