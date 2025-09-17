@@ -1,5 +1,5 @@
 type ApplicationUser = {
-    sid: string;
+    id: string;
     sub: string;
     email: string | undefined;
     email_verified: boolean | undefined;
