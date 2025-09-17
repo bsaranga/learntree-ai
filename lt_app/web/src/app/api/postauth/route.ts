@@ -11,6 +11,7 @@ export async function GET(request: Request) {
     if (session) {
         const { sub, email, email_verified, name } = session.user;
         const { createdAt, sid } = session.internal;
+        const accessToken = session.tokenSet.accessToken;
 
         const hash = createHash('sha256').update(sub).digest('hex');
 
@@ -21,10 +22,16 @@ export async function GET(request: Request) {
         const res = await neoFetch('/api/user/create', {
             method: "POST",
             body: JSON.stringify(applicationUser),
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            }
         });
 
         if (res.status === 400) {
             console.log("User already exists");
+        } else {
+            console.log(res.status);
+            console.log(res.statusText);
         }
 
         redirect("/", RedirectType.replace);
