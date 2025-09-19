@@ -40,13 +40,6 @@ function detachSpinnerListeners() {
     }
 }
 
-function neoFetchClient(url: string, options?: RequestInit): Promise<Response> {
-    return fetch(`${client_config.base_url}${url}`, {
-        ...options,
-        credentials: 'include',
-    });
-}
-
 function debounce<T extends (...args: any[]) => void>(func: T, delay: number): (...args: Parameters<T>) => void {
     let timeout: ReturnType<typeof setTimeout>;
 
@@ -105,7 +98,6 @@ export {
     hideSpinner,
     attachSpinnerListener,
     detachSpinnerListeners,
-    neoFetchClient,
     debounce,
     memoizeFn,
     getRawImageData,
