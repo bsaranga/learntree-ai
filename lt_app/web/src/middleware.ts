@@ -1,4 +1,4 @@
-import { auth0 } from "./lib/auth0";
+import { auth0 } from "./__lib/auth0";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function middleware(request: NextRequest) {

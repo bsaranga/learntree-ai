@@ -1,5 +1,5 @@
 import { neoFetch } from "@/helpers/extensions";
-import { auth0 } from "@/lib/auth0";
+import { auth0 } from "@/__lib/auth0";
 import { ApplicationUser } from "@/types";
 import { redirect, RedirectType } from "next/navigation"
 import { createHash } from 'crypto'

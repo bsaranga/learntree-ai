@@ -5,11 +5,11 @@ import { useState } from "react";
 import SamplePrompts from "./SamplePrompts"
 import { HomePrompter } from "@/components/prompters/HomePrompter"
 import { Prompt } from "@/dtos/request/prompt";
-import { neoFetchClient } from "@/helpers/clientUtils";
 import GenAIModel from "@/enums/genAIModels";
 import { CmapInit } from "@/dtos/response/cmapinit";
 import { useRouter } from "next/navigation";
 import { useLTStore } from "@/state/provider";
+import { neoFetchClient } from "@/__lib/fetcher";
 
 export default function MainPrompter() {
     

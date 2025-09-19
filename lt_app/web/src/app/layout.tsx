@@ -9,7 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { LearnTreeProvider } from "@/state/provider";
 import { ThemeProvider } from "./theme-provider";
 import { ModeToggle } from "@/components/ModeToggle";
-import { getAuth0Session } from "@/lib/auth0";
+import { getAuth0Session } from "@/__lib/auth0";
 
 const mainFont = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
