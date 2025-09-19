@@ -22,6 +22,11 @@ collector = Collector(name="cmap_metadata_collector")
 
 conceptmapmetadata_router = APIRouter()
 
+# Test endpoint to return "Hello World" in JSON format
+@conceptmapmetadata_router.get("/cmapmetadata/test", response_class=JSONResponse)
+async def test_endpoint():
+    return {"message": "Hello World"}
+
 @conceptmapmetadata_router.post("/cmapmetadata/init", tags=["Concept Map Initialization"])
 async def initialize_concept_map(
     payload: Prompt,

@@ -76,27 +76,8 @@ app.add_middleware(GenAIModelValidation, activated_for=[
     ("POST", r"/chat(\?.*)?"),
 ])
 
-""" app.add_middleware(JwtMiddleware, ignore_for=[
-    ("GET", r"/docs(\?.*)?"),
-    ("GET", r"/openapi.json"),
-    ("POST", r"/token"),
-    ("GET", r"/user(\?.*)?"),
-    ("POST", r"/user(\?.*)?"),
-    ("OPTIONS", r"/.*"),
-    ("GET", r"/dev(/[\w]+)?(\?.*)?"),
-    ("POST", r"/auth_cred"),
-])
-
-app.add_middleware(ApiKeyMiddleware, activated_for=[
-    ("POST",r"/token"),
-    ("GET", r"/user(\?.*)?"),
-    ("POST", r"/user(\?.*)?"),
-    ("GET", r"/dev(/[\w]+)?(\?.*)?")
-]) """
-
 app.include_router(profile.profile_router)
 app.include_router(conceptmapmetadata.conceptmapmetadata_router)
-""" app.include_router(identity.identity_router) """
 app.include_router(user.user_router)
 app.include_router(graph.graph_router)
 app.include_router(dev.dev_router)
