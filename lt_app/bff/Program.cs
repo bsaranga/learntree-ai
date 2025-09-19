@@ -25,7 +25,11 @@ public class Program
                 options.Audience = builder.Configuration["Auth0:Audience"];
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    NameClaimType = ClaimTypes.NameIdentifier
+                    NameClaimType = ClaimTypes.NameIdentifier,
+                    ValidateAudience = true,
+                    ValidateIssuer = true,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromMinutes(1)
                 };
 
                 options.Events = new JwtBearerEvents
@@ -38,6 +42,20 @@ public class Program
                     }
                 };
             });
+
+        builder.Services.AddReverseProxy()
+            .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("WebClientPolicy", policy =>
+            {
+                policy.WithOrigins("http://localhost:3000")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials();
+            });
+        });
 
         builder.Services.AddControllers();
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -55,9 +73,14 @@ public class Program
 
         app.UseHttpsRedirection();
 
+        app.UseCors("WebClientPolicy");
+
         app.UseAuthorization();
 
         app.MapControllers();
+
+        app.MapReverseProxy()
+            .RequireAuthorization();
 
         app.Run();
     }
