@@ -31,16 +31,6 @@ public class Program
                     ValidateLifetime = true,
                     ClockSkew = TimeSpan.FromMinutes(1)
                 };
-
-                options.Events = new JwtBearerEvents
-                {
-                    OnTokenValidated = context =>
-                    {
-                        // Log to console when the token is validated
-                        Console.WriteLine("Token validated successfully.");
-                        return Task.CompletedTask;
-                    }
-                };
             });
 
         builder.Services.AddReverseProxy()
