@@ -26,7 +26,7 @@ export default function MainPrompter() {
 
 		toast.info("Validating");
 
-		const validatedDto = await neoFetchClient('/cmapmetadata/init', {
+		const validatedDto = await neoFetchClient('/ltllms/cmapmetadata/init', {
 			method: 'POST',
 			body: JSON.stringify(promptDto),
 			headers: {
