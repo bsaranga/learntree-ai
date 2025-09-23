@@ -4,12 +4,12 @@ This module contains the middleware for JWT authentication.
 import os
 import logging
 from typing import List, Tuple
-from jwt import decode, ExpiredSignatureError, InvalidTokenError
+from jwt import decode, InvalidAudienceError, InvalidIssuerError, ExpiredSignatureError, InvalidTokenError
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-
 from presentation.utils.common import url_path_matcher
+from jwks_client import get_jwks_client
 
 whitelist = ["/docs", "/openapi.json"]
 
@@ -23,6 +23,8 @@ class JwtMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
 
+        logging.debug(f"JwtMiddleware: {request.method} {request.url.path}")
+
         if self.ignore_for is not None:
             method_path_tuple = (request.method, request.url.path)
             for method_path_tuple in self.ignore_for:
@@ -30,39 +32,33 @@ class JwtMiddleware(BaseHTTPMiddleware):
                     and url_path_matcher(request.url.path, method_path_tuple[1])):
                     return await call_next(request)
 
-        token = request.cookies.get("learntree_token")
+        auth_header = request.headers.get("Authorization")
+        if not auth_header or not auth_header.startswith("Bearer "):
+            return JSONResponse(status_code=401, content={"detail": "Missing or invalid token"})
 
-        if token is None:
-            return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+        token = auth_header.split(" ")[1]
+        audience = os.getenv("AUTH0_AUDIENCE")
+        issuer = f"https://{os.getenv("AUTH0_DOMAIN")}/"
 
-        auth_secret = os.getenv("AUTH_SECRET")
-        audience = os.getenv("AUTH_AUDIENCE")
-        issuer = os.getenv("AUTH_ISSUER")
-
-        if not auth_secret:
-            logging.error("AUTH_SECRET is not set")
-            return JSONResponse(status_code=500, content={"error": "Internal Server Error"})
-
-        if not audience:
-            logging.error("AUDIENCE is not set")
-            return JSONResponse(status_code=500, content={"error": "Internal Server Error"})
-
-        if not issuer:
-            logging.error("ISSUER is not set")
-            return JSONResponse(status_code=500, content={"error": "Internal Server Error"})
+        signing_key = get_jwks_client().get_signing_key_from_jwt(token)
 
         try:
-            payload = decode(
-                token, auth_secret, algorithms=["HS256"],
-                audience=audience, issuer=issuer
+            payload = decode(token, signing_key, 
+                algorithms=["RS256"],
+                audience=audience, 
+                issuer=issuer,
+                options={
+                    "verify_signature": True
+                }
             )
             request.state.user = payload
-        except ExpiredSignatureError as e:
-            error_message = str(e)
-            logging.error("Token has expired: %s", error_message)
-            return JSONResponse(status_code=401, content={"error": "Token has expired"})
+        except ExpiredSignatureError:
+            return JSONResponse(status_code=401, content={"detail": "Token expired"})
+        except InvalidIssuerError:
+            return JSONResponse(status_code=401, content={"detail": "Invalid issuer"})
+        except InvalidAudienceError:
+            return JSONResponse(status_code=401, content={"detail": "Invalid audience"})
         except InvalidTokenError as e:
-            error_message = str(e)
-            logging.error("Invalid token: %s", error_message)
-            return JSONResponse(status_code=401, content={"error": "Invalid token"})
+            return JSONResponse(status_code=401, content={"detail": f"Invalid token: {str(e)}"})
+
         return await call_next(request)

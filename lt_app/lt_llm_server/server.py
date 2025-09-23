@@ -66,6 +66,13 @@ app.add_middleware(GenAIModelValidation, activated_for=[
     ("POST", r"/chat(\?.*)?"),
 ])
 
+app.add_middleware(JwtMiddleware, ignore_for=[
+    ("GET", r"/docs(\?.*)?"),
+    ("GET", r"/openapi.json"),
+    ("OPTIONS", r"/.*"),
+    ("GET", r"/dev(/[\w]+)?(\?.*)?"),
+])
+
 app.include_router(identity.identity_router)
 
 logfire.configure()
