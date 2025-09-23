@@ -14,7 +14,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import identity
+from presentation.routers import identity, dev
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -74,6 +74,7 @@ app.add_middleware(JwtMiddleware, ignore_for=[
 ])
 
 app.include_router(identity.identity_router)
+app.include_router(dev.dev_router)
 
 logfire.configure()
 logfire.instrument_psycopg()
