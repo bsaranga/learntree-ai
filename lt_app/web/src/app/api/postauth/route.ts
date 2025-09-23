@@ -1,7 +1,7 @@
 import { auth0 } from "@/__lib/auth0";
 import { redirect, RedirectType } from "next/navigation"
 import { createHash } from 'crypto'
-import { createFetchClient } from "@/client";
+import { FetchClientBuilder } from "@/client";
 
 export async function GET(request: Request) {
     
@@ -17,7 +17,9 @@ export async function GET(request: Request) {
             .digest("base64")
             .slice(0, 25);
 
-        const client = createFetchClient(process.env.BACKEND_URL as string);
+        const client = new FetchClientBuilder(process.env.BACKEND_URL as string)
+            .withAuthorization(accessToken)
+            .build();
 
         const res = await client.POST('/identity/applicationuser', {
             body: {
@@ -28,9 +30,6 @@ export async function GET(request: Request) {
                 sub: sub,
                 picture: picture,
                 created_at: createdAt
-            },
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
             }
         });
 

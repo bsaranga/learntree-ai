@@ -4,7 +4,7 @@ function isMobile(): boolean {
 
 const client_config = {
     host: "localhost",
-    port: 3001,
+    port: 8000,
     get base_url() {
         return `http://${this.host}:${this.port}`;
     }
