@@ -14,7 +14,7 @@ from infrastructure.database.asyncpoolprovider import AsyncConnectionPoolProvide
 from presentation.middleware.apikey_middleware import ApiKeyMiddleware
 from presentation.middleware.jwt_middleware import JwtMiddleware
 from presentation.middleware.gen_ai_model_validation_middleware import GenAIModelValidation
-from presentation.routers import chat, dev, graph, identity, profile, conceptmapmetadata, user, inference, websockets
+from presentation.routers import identity
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -32,19 +32,9 @@ async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
     memcache_service = MemCacheService()
     await memcache_service.initialize_model_pricing_cache()
     
-    redis_manager = RedisManager("redis://localhost:6379/0")
-    redis_client = redis_manager.get_client()
-    
-    if redis_client is None:
-        raise Exception("Redis client is not initialized.")
-    
-    await redis_client.set("Status", "OK")
     #------------------------------------------------------
     yield
     #------------------------------------------------------
-    await redis_client.flushall()
-    await redis_client.aclose()
-    await redis_manager.close()
     await pool_provider.close()
     AsyncConnectionPoolProvider.destroy_instance()
 
@@ -76,14 +66,7 @@ app.add_middleware(GenAIModelValidation, activated_for=[
     ("POST", r"/chat(\?.*)?"),
 ])
 
-app.include_router(profile.profile_router)
-app.include_router(conceptmapmetadata.conceptmapmetadata_router)
-app.include_router(user.user_router)
-app.include_router(graph.graph_router)
-app.include_router(dev.dev_router)
-app.include_router(inference.inference_router)
-app.include_router(chat.chat_router)
-app.include_router(websockets.ws_router)
+app.include_router(identity.identity_router)
 
 logfire.configure()
 logfire.instrument_psycopg()
