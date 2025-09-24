@@ -9,7 +9,6 @@ import GenAIModel from "@/enums/genAIModels";
 import { CmapInit } from "@/dtos/response/cmapinit";
 import { useRouter } from "next/navigation";
 import { useLTStore } from "@/state/provider";
-import { neoFetchClient } from "@/__lib/fetcher";
 
 export default function MainPrompter() {
     

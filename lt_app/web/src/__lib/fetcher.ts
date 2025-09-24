@@ -12,7 +12,7 @@ async function getCachedToken(): Promise<string> {
   
   if (expiry != null) {
     eta = Math.ceil(expiry - ((new Date()).getTime()/1000));
-    
+    // TODO: Add a threshold here
     if (cachedToken != null && (eta != null && eta > 0)) {
       return cachedToken;
     }
