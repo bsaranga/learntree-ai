@@ -4,7 +4,6 @@ Dev routers for debugging and testing purposes.
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from application.services.memcache_service import MemCacheService
-from infrastructure.websockets.ConnectionManager import websocket_connection_manager_instance
 
 dev_router = APIRouter()
 
@@ -29,8 +28,6 @@ async def test_message(request: Request):
     Test message endpoint.
     """
     try:
-        user_id = request.state.user["id"]
-        await websocket_connection_manager_instance.send_to(user_id, "Hello, World!")
         return {"message": "Hello, World!"}
     except Exception as e:
         return JSONResponse(

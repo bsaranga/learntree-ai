@@ -1,16 +1,14 @@
 'use client'
 
-import { neoFetchClient } from "@/__lib/fetcher";
+import { getOpenApiFetchClient } from "@/__lib/fetcher";
 import { MouseEvent, useEffect, useState } from "react"
 
 export default function ApiTester() {
 
-    function testApi(event: MouseEvent): void {
-        neoFetchClient('/ltllms/cmapmetadata/test', {headers: {"foo-x-bar": "kdshfksjdfsdk"}}).then(data => {
-            data.json().then(data => {
-                console.log(data);
-            })
-        })
+    async function testApi(event: MouseEvent): Promise<void> {
+        const client = await getOpenApiFetchClient();
+        const { response, data, error } = await client.GET("/test_message");
+        console.log(data);
     }
 
     return <>

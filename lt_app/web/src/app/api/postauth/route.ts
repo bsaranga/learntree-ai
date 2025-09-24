@@ -1,37 +1,40 @@
-import { neoFetch } from "@/helpers/extensions";
 import { auth0 } from "@/__lib/auth0";
-import { ApplicationUser } from "@/types";
 import { redirect, RedirectType } from "next/navigation"
 import { createHash } from 'crypto'
+import { FetchClientBuilder } from "@/client";
 
 export async function GET(request: Request) {
     
     const session = await auth0.getSession();
 
     if (session) {
-        const { sub, email, email_verified, name } = session.user;
+        const { sub, email, email_verified, name, picture } = session.user;
         const { createdAt, sid } = session.internal;
         const accessToken = session.tokenSet.accessToken;
 
-        const hash = createHash('sha256').update(sub).digest('hex');
+        const hash = createHash("sha256")
+            .update(sub as string)
+            .digest("base64")
+            .slice(0, 25);
 
-        const applicationUser: ApplicationUser = {
-            id: hash, sub, email, email_verified, name, createdAt,
-        }
-        
-        const res = await neoFetch('/api/user/create', {
-            method: "POST",
-            body: JSON.stringify(applicationUser),
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
+        const client = new FetchClientBuilder(process.env.BACKEND_URL as string)
+            .withAuthorization(accessToken)
+            .build();
+
+        const res = await client.POST('/identity/applicationuser', {
+            body: {
+                id: hash,
+                email: email as string,
+                email_verified: email_verified as boolean,
+                name: name as string,
+                sub: sub,
+                picture: picture,
+                created_at: createdAt
             }
         });
 
-        if (res.status === 400) {
-            console.log("User already exists");
-        } else {
-            console.log(res.status);
-            console.log(res.statusText);
+        if (!res.response.ok) {
+            console.error(res.error?.detail);
         }
 
         redirect("/", RedirectType.replace);
