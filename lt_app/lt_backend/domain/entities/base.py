@@ -1,17 +1,14 @@
 import uuid
-from typing import List
-from datetime import datetime, timezone
+from typing import List, Optional
+from ..events.base import DomainEvent
 
-class DomainEvent:
-    def __init__(self):
-        self.occurred_on = datetime.now(timezone.utc)
 
 class Entity:
-    def __init__(self, id: uuid.UUID = None):
+    def __init__(self, id: Optional[str] = None):
         if id is not None:
             self.id = id
         else:
-            self.id = uuid.uuid4()
+            self.id = str(uuid.uuid4())
         self.domain_events: List[DomainEvent] = []
 
     def add_domain_event(self, event: DomainEvent):
