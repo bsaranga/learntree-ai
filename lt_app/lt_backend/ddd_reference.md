@@ -33,8 +33,11 @@ my_app/
 │   │   ├── __init__.py
 │   │   ├── sqlalchemy_user_repository.py
 │   │   └── migrations/
+|   ├── readers/
+|   |   ├── model_pricing_reader.py
+|   |   └── ...
 │   ├── services/
-│   │   └── payment_gateway.py
+│   │   └── pricing_service.py  # combines reader + transformations + caching, etc
 │   └── config.py               # DB connection, environment config
 │
 ├── interfaces/                 # Presentation layer / FastAPI API
