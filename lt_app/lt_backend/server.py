@@ -1,11 +1,9 @@
 import logging
 from fastapi import FastAPI
-from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
+from infrastructure.configuration.app_config import AppConfig
 from infrastructure.configuration.asyncpoolprovider import AsyncConnectionPoolProvider
-
-load_dotenv()
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -14,15 +12,14 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI): # pylint: disable=redefined-outer-name
     """This is a custom lifespan context manager for the FastAPI app."""
-    pool_provider = AsyncConnectionPoolProvider()
-    await pool_provider.open()
-    await pool_provider.init_connection()
-    
+    #pool_provider = AsyncConnectionPoolProvider()
+    #await pool_provider.open()
+    #await pool_provider.init_connection()    
     #------------------------------------------------------
     yield
     #------------------------------------------------------
-    await pool_provider.close()
-    AsyncConnectionPoolProvider.destroy_instance()
+    #await pool_provider.close()
+    #AsyncConnectionPoolProvider.destroy_instance()
 
 app = FastAPI(
     title="LearnTree LLM Server",
