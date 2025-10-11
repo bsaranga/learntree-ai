@@ -1,23 +1,47 @@
 using Resend;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
 
 namespace learntree.infrastructure.Services.Email;
 
+public class ResolvedResendClientOptions : IOptionsSnapshot<ResendClientOptions>
+{
+    private readonly IConfiguration configuration;
+
+    public ResolvedResendClientOptions(IConfiguration configuration)
+    {
+        this.configuration = configuration;
+    }
+    public ResendClientOptions Value => new ResendClientOptions
+    {
+        ApiToken = configuration["EmailSettings:ResendApiKey"] ?? throw new InvalidOperationException("Resend API key is not configured.")
+    };
+
+    public ResendClientOptions Get(string? name)
+    {
+        throw new NotImplementedException();
+    }
+}
+
 public class ResendEmailSender : IEmailSender<ApplicationUser>
 {
-    private readonly IResend resend;
+    private ResendClient resend;
 
-    public ResendEmailSender(IResend resend)
+    private IOptionsSnapshot<ResendClientOptions> options = null!;
+
+    public ResendEmailSender(IConfiguration configuration, IHttpClientFactory httpClientFactory)
     {
-        this.resend = resend;
+        options = new ResolvedResendClientOptions(configuration);
+        resend = new ResendClient(options, httpClientFactory.CreateClient(typeof(ResendClient).Name));
     }
-    
+
     public async Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink)
     {
         var emailMessage = new EmailMessage
         {
             To = new EmailAddressList { new EmailAddress { Email = email, DisplayName = user.UserName } },
-            From = new EmailAddress{ Email = "noreply@learntree.ai", DisplayName = "LearnTree AI" },
+            From = new EmailAddress { Email = "noreply@learntree.ai", DisplayName = "LearnTree AI" },
             Subject = "Confirm your email",
             HtmlBody = $@"
                 <h1>Welcome to LearnTree AI!</h1>

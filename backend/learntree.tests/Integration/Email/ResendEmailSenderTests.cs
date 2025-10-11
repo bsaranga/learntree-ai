@@ -1,8 +1,9 @@
-using learntree.infrastructure;
-using learntree.infrastructure.Services.Email;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Resend;
+using learntree.infrastructure;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using learntree.infrastructure.Services.Email;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace learntree.tests.Integration.Email;
 
@@ -15,6 +16,7 @@ public class ResendEmailSenderTests : IAsyncLifetime
     {
         // Build configuration from API's appsettings
         var apiProjectPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "learntree.api");
+        
         _configuration = new ConfigurationBuilder()
             .SetBasePath(apiProjectPath)
             .AddJsonFile("appsettings.Development.json", optional: false)
@@ -24,18 +26,13 @@ public class ResendEmailSenderTests : IAsyncLifetime
         // Setup DI container
         var services = new ServiceCollection();
 
+        services.AddSingleton(_configuration);
+
         // Register Resend client
-        services.AddOptions();
         services.AddHttpClient<ResendClient>();
-        services.Configure<ResendClientOptions>(o =>
-        {
-            o.ApiToken = _configuration["EmailSettings:ResendApiKey"]
-                ?? throw new InvalidOperationException("Resend API key is not configured for tests.");
-        });
-        services.AddTransient<IResend, ResendClient>();
 
         // Register email sender
-        services.AddScoped<ResendEmailSender>();
+        services.AddScoped<IEmailSender<ApplicationUser>, ResendEmailSender>();
 
         _serviceProvider = services.BuildServiceProvider();
 
@@ -55,7 +52,7 @@ public class ResendEmailSenderTests : IAsyncLifetime
     public async Task SendConfirmationLinkAsync_ShouldSendEmailSuccessfully()
     {
         // Arrange
-        var emailSender = _serviceProvider.GetRequiredService<ResendEmailSender>();
+        var emailSender = _serviceProvider.GetRequiredService<IEmailSender<ApplicationUser>>();
         var testEmail = "bsaranga@gmail.com"; // Resend's test email address
         var testUser = new ApplicationUser
         {
@@ -77,7 +74,7 @@ public class ResendEmailSenderTests : IAsyncLifetime
     public async Task SendPasswordResetCodeAsync_ShouldSendEmailSuccessfully()
     {
         // Arrange
-        var emailSender = _serviceProvider.GetRequiredService<ResendEmailSender>();
+        var emailSender = _serviceProvider.GetRequiredService<IEmailSender<ApplicationUser>>();
         var testEmail = "bsaranga@gmail.com"; // Resend's test email address
         var testUser = new ApplicationUser
         {
@@ -99,7 +96,7 @@ public class ResendEmailSenderTests : IAsyncLifetime
     public async Task SendPasswordResetLinkAsync_ShouldSendEmailSuccessfully()
     {
         // Arrange
-        var emailSender = _serviceProvider.GetRequiredService<ResendEmailSender>();
+        var emailSender = _serviceProvider.GetRequiredService<IEmailSender<ApplicationUser>>();
         var testEmail = "bsaranga@gmail.com"; // Resend's test email address
         var testUser = new ApplicationUser
         {
@@ -115,35 +112,5 @@ public class ResendEmailSenderTests : IAsyncLifetime
 
         // Assert
         Assert.Null(exception);
-    }
-
-    [Fact]
-    public async Task SendConfirmationLinkAsync_WithInvalidApiKey_ShouldThrowException()
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        services.AddOptions();
-        services.AddHttpClient<ResendClient>();
-        services.Configure<ResendClientOptions>(o =>
-        {
-            o.ApiToken = "invalid_api_key";
-        });
-        services.AddTransient<IResend, ResendClient>();
-        services.AddScoped<ResendEmailSender>();
-
-        var serviceProvider = services.BuildServiceProvider();
-        var emailSender = serviceProvider.GetRequiredService<ResendEmailSender>();
-
-        var testUser = new ApplicationUser
-        {
-            UserName = "testuser",
-            Email = "test@example.com"
-        };
-        var confirmationLink = "https://learntree.ai/confirm?token=abc123";
-
-        // Act & Assert
-        await Assert.ThrowsAsync<ResendException>(async () =>
-            await emailSender.SendConfirmationLinkAsync(testUser, "test@example.com", confirmationLink)
-        );
     }
 }

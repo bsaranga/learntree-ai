@@ -1,5 +1,6 @@
 
 using learntree.infrastructure;
+using learntree.infrastructure.Services.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Resend;
@@ -12,14 +13,9 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddOptions();
         builder.Services.AddHttpClient<ResendClient>();
-        builder.Services.Configure<ResendClientOptions>(o =>
-        {
-            o.ApiToken = builder.Configuration["EmailSettings:ResendApiKey"] ?? throw new InvalidOperationException("Resend API key is not configured.");
-        });
-
-        builder.Services.AddTransient<IResend, ResendClient>();
+        builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
+        
         builder.Services.AddControllers();
 
         // Configure CORS for cookie-based authentication
@@ -60,6 +56,7 @@ public class Program
             options.Password.RequireNonAlphanumeric = true;
             options.Password.RequiredLength = 8;
             options.User.RequireUniqueEmail = true;
+            options.SignIn.RequireConfirmedEmail = true;
         })
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -129,6 +126,14 @@ public class Program
 
         // Map Identity API endpoints
         app.MapIdentityApi<ApplicationUser>();
+
+        // Add logout endpoint for cookie-based authentication
+        app.MapPost("/logout", async (SignInManager<ApplicationUser> signInManager) =>
+        {
+            await signInManager.SignOutAsync();
+            return Results.Ok(new { message = "Logged out successfully" });
+        })
+        .RequireAuthorization();
 
         app.MapControllers();
 
