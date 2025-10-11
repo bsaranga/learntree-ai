@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../learntree.infrastructure/learntree.infrastructure.csproj" />
+    <ProjectReference Include="..\learntree.application\learntree.application.csproj" />
   </ItemGroup>
 
 </Project>
