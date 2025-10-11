@@ -1,9 +1,9 @@
 
+using Resend;
 using learntree.infrastructure;
-using learntree.infrastructure.Services.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Resend;
+using learntree.infrastructure.Services.Email;
 
 namespace learntree.api;
 
@@ -24,9 +24,7 @@ public class Program
             options.AddDefaultPolicy(policy =>
             {
                 policy.WithOrigins(
-                    "http://localhost:3000",  // React default
-                    "http://localhost:5173",  // Vite default
-                    "http://localhost:4200"   // Angular default
+                    "http://localhost:3000"
                 )
                 .AllowCredentials()
                 .AllowAnyHeader()

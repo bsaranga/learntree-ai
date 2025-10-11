@@ -20,4 +20,8 @@
     <ProjectReference Include="..\learntree.application\learntree.application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers/" />
+  </ItemGroup>
+
 </Project>
