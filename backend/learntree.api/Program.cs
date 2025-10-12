@@ -4,6 +4,7 @@ using learntree.infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using learntree.infrastructure.Services.Email;
+using Microsoft.OpenApi.Models;
 
 namespace learntree.api;
 
@@ -34,7 +35,15 @@ public class Program
 
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
+        builder.Services.AddSwaggerGen(options =>
+        {
+            options.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Version = "v1",
+                Title = "LearnTree API",
+                Description = "An ASP.NET Core Web API for LearnTree"
+            });
+        });
 
         // Configure Database
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
