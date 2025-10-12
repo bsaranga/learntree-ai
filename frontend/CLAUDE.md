@@ -46,6 +46,15 @@ This is a React 19 + TypeScript frontend application using Vite as the build too
   - No `tailwind.config.js` file (v4 uses CSS-based configuration)
   - PostCSS plugin: `@tailwindcss/postcss` (NOT `tailwindcss` directly)
 
+### UI Components
+
+- **shadcn/ui** for component library
+- Components are located in `src/components/ui/`
+- Uses `@/` path alias for imports (configured in `tsconfig.app.json` and `vite.config.ts`)
+- Install new components with: `npx shadcn@latest add [component-name]`
+- Components use Radix UI primitives with Tailwind styling
+- Color scheme configured in `src/index.css` using CSS variables with oklch color space
+
 ### Build Configuration
 
 - **Vite plugins order matters**:

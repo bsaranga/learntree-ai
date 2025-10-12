@@ -1,5 +1,8 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/router-devtools'
+import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar'
+import { AppSidebar } from '@/components/app-sidebar'
+import { Separator } from '@/components/ui/separator'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -8,53 +11,18 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <>
-      <div className="min-h-screen bg-gray-900">
-        <nav className="bg-gray-800 border-b border-gray-700 shadow-lg">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16">
-              <div className="flex items-center space-x-4">
-                <Link
-                  to="/"
-                  className="text-white hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                  activeProps={{
-                    className: 'bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium',
-                  }}
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/about"
-                  className="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                  activeProps={{
-                    className: 'bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium',
-                  }}
-                >
-                  About
-                </Link>
-                <Link
-                  to="/dashboard"
-                  className="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                  activeProps={{
-                    className: 'bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium',
-                  }}
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  to="/products"
-                  className="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                  activeProps={{
-                    className: 'bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium',
-                  }}
-                >
-                  Products
-                </Link>
-              </div>
-            </div>
+      <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </header>
+          <div className="flex flex-1 flex-col gap-4 p-4">
+            <Outlet />
           </div>
-        </nav>
-        <Outlet />
-      </div>
+        </SidebarInset>
+      </SidebarProvider>
       <TanStackRouterDevtools />
     </>
   )

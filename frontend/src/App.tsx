@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 function App() {
   const [count, setCount] = useState(0)
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col items-center justify-center p-8">
+    <div className="flex flex-col items-center justify-center">
       <div className="flex gap-8 mb-8">
         <a
           href="https://vite.dev"
@@ -28,19 +30,26 @@ function App() {
 
       <h1 className="text-5xl font-bold mb-8">Vite + React</h1>
 
-      <div className="bg-gray-800 rounded-lg p-8 shadow-xl">
-        <button
-          onClick={() => setCount((count) => count + 1)}
-          className="bg-gray-700 hover:bg-indigo-600 text-white font-medium py-3 px-6 rounded-lg border border-transparent hover:border-indigo-500 transition-colors duration-200 mb-4"
-        >
-          count is {count}
-        </button>
-        <p className="text-gray-400">
-          Edit <code className="bg-gray-700 px-2 py-1 rounded">src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Interactive Counter</CardTitle>
+          <CardDescription>Click the button to increment the count</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Button
+            onClick={() => setCount((count) => count + 1)}
+            className="w-full"
+            size="lg"
+          >
+            count is {count}
+          </Button>
+          <p className="text-sm text-muted-foreground text-center">
+            Edit <code className="bg-muted px-2 py-1 rounded">src/App.tsx</code> and save to test HMR
+          </p>
+        </CardContent>
+      </Card>
 
-      <p className="text-gray-500 mt-8">
+      <p className="text-muted-foreground mt-8 text-sm">
         Click on the Vite and React logos to learn more
       </p>
     </div>

@@ -1,5 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { ShoppingCart } from 'lucide-react'
 
 export const Route = createFileRoute('/products')({
   component: ProductsComponent,
@@ -24,53 +28,46 @@ function ProductsComponent() {
   ])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-900 via-gray-900 to-gray-800 text-white p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-5xl font-bold mb-2 text-green-300">Products</h1>
-          <p className="text-gray-400">Browse our collection of amazing products</p>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold">Products</h1>
+        <p className="text-muted-foreground">Browse our collection of amazing products</p>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => (
-            <div
-              key={product.id}
-              className="bg-gray-800/50 backdrop-blur-sm rounded-lg p-6 shadow-2xl border border-green-500/20 hover:border-green-500/50 transition-all duration-300 hover:transform hover:scale-105"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <span className="text-xs font-semibold text-green-400 bg-green-400/10 px-2 py-1 rounded">
-                  {product.category}
-                </span>
-                {product.inStock ? (
-                  <span className="text-xs font-semibold text-green-400 bg-green-400/10 px-2 py-1 rounded flex items-center gap-1">
-                    <span className="h-2 w-2 bg-green-400 rounded-full"></span>
-                    In Stock
-                  </span>
-                ) : (
-                  <span className="text-xs font-semibold text-red-400 bg-red-400/10 px-2 py-1 rounded">
-                    Out of Stock
-                  </span>
-                )}
-              </div>
-
-              <h3 className="text-xl font-bold mb-2 text-white">{product.name}</h3>
-
-              <div className="flex items-baseline justify-between mt-4">
-                <p className="text-3xl font-bold text-green-300">${product.price}</p>
-                <button
+            <Card key={product.id} className="flex flex-col">
+              <CardHeader>
+                <div className="flex items-start justify-between mb-2">
+                  <Badge variant="secondary">{product.category}</Badge>
+                  {product.inStock ? (
+                    <Badge variant="default" className="bg-green-500 hover:bg-green-600">
+                      In Stock
+                    </Badge>
+                  ) : (
+                    <Badge variant="destructive">Out of Stock</Badge>
+                  )}
+                </div>
+                <CardTitle>{product.name}</CardTitle>
+                <CardDescription>
+                  High-quality {product.category.toLowerCase()} product
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <p className="text-3xl font-bold">${product.price.toFixed(2)}</p>
+              </CardContent>
+              <CardFooter>
+                <Button
                   disabled={!product.inStock}
-                  className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${
-                    product.inStock
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                  }`}
+                  className="w-full"
+                  variant={product.inStock ? 'default' : 'secondary'}
                 >
+                  <ShoppingCart className="mr-2 h-4 w-4" />
                   {product.inStock ? 'Add to Cart' : 'Unavailable'}
-                </button>
-              </div>
-            </div>
+                </Button>
+              </CardFooter>
+            </Card>
           ))}
-        </div>
       </div>
     </div>
   )
