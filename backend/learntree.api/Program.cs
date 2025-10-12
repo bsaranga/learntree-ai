@@ -4,7 +4,8 @@ using learntree.infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using learntree.infrastructure.Services.Email;
-using Microsoft.OpenApi.Models;
+using learntree.infrastructure.Services.Authentication;
+using learntree.application.Interfaces;
 
 namespace learntree.api;
 
@@ -16,7 +17,9 @@ public class Program
 
         builder.Services.AddHttpClient<ResendClient>();
         builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
-        
+        builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+        builder.Services.AddHttpContextAccessor();
+
         builder.Services.AddControllers();
 
         // Configure CORS for cookie-based authentication
@@ -35,15 +38,7 @@ public class Program
 
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen(options =>
-        {
-            options.SwaggerDoc("v1", new OpenApiInfo
-            {
-                Version = "v1",
-                Title = "LearnTree API",
-                Description = "An ASP.NET Core Web API for LearnTree"
-            });
-        });
+        builder.Services.AddSwaggerGen();
 
         // Configure Database
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -54,7 +49,7 @@ public class Program
             });
         });
 
-        // Configure Identity with built-in Bearer Token authentication
+        // Configure Identity for cookie-based authentication
         builder.Services.AddIdentityCore<ApplicationUser>(options =>
         {
             options.Password.RequireDigit = true;
@@ -67,21 +62,19 @@ public class Program
         })
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddApiEndpoints();
+        .AddSignInManager<SignInManager<ApplicationUser>>()
+        .AddDefaultTokenProviders();
 
-        // Configure Identity's built-in bearer token generation with cookie support
-        builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
-            .AddBearerToken(IdentityConstants.BearerScheme, options =>
-            {
-                options.BearerTokenExpiration = TimeSpan.FromHours(1);
-                options.RefreshTokenExpiration = TimeSpan.FromDays(7);
-            })
+        // Configure cookie-based authentication
+        builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddCookie(IdentityConstants.ApplicationScheme, options =>
             {
                 options.Cookie.Name = "LearnTree.Auth";
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.Cookie.SameSite = SameSiteMode.Strict;
+                // Use SameAsRequest in development to allow HTTP, Always in production
+                options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+                // Use Lax in development (same-site), None in production (cross-site with Secure)
+                options.Cookie.SameSite = SameSiteMode.None;
                 options.ExpireTimeSpan = TimeSpan.FromHours(1);
                 options.SlidingExpiration = true;
 
@@ -124,24 +117,40 @@ public class Program
             app.UseSwaggerUI();
         }
 
-        app.UseHttpsRedirection();
+        // Only use HTTPS redirection in production
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseHttpsRedirection();
+        }
 
         app.UseCors();
+
+        // Add request logging middleware for debugging
+        app.Use(async (context, next) =>
+        {
+            app.Logger.LogInformation("Request: {Method} {Path} from {Origin}",
+                context.Request.Method,
+                context.Request.Path,
+                context.Request.Headers["Origin"].ToString());
+
+            // Log cookies
+            if (context.Request.Cookies.Any())
+            {
+                app.Logger.LogInformation("Cookies: {Cookies}",
+                    string.Join(", ", context.Request.Cookies.Select(c => c.Key)));
+            }
+
+            await next();
+
+            app.Logger.LogInformation("Response: {StatusCode} for {Path}",
+                context.Response.StatusCode,
+                context.Request.Path);
+        });
 
         app.UseAuthentication();
         app.UseAuthorization();
 
-        // Map Identity API endpoints
-        app.MapIdentityApi<ApplicationUser>();
-
-        // Add logout endpoint for cookie-based authentication
-        app.MapPost("/logout", async (SignInManager<ApplicationUser> signInManager) =>
-        {
-            await signInManager.SignOutAsync();
-            return Results.Ok(new { message = "Logged out successfully" });
-        })
-        .RequireAuthorization();
-
+        // Map our custom authentication controller
         app.MapControllers();
 
         app.Run();
