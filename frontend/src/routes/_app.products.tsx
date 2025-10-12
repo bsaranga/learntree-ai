@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ShoppingCart } from 'lucide-react'
 
-export const Route = createFileRoute('/products')({
+export const Route = createFileRoute('/_app/products')({
   component: ProductsComponent,
 })
 

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Users, Activity, DollarSign, TrendingUp, TrendingDown, FolderPlus, UserPlus, FileText } from 'lucide-react'
 
-export const Route = createFileRoute('/dashboard')({
+export const Route = createFileRoute('/_app/dashboard')({
   component: DashboardComponent,
 })
 
