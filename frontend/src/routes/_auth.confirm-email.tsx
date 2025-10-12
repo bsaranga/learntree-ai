@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { emailConfirmationSchema, type EmailConfirmationFormData } from '@/lib/validations/auth'
-import { authAPI } from '@/lib/api'
+import { useConfirmEmail, useResendConfirmationEmail } from '@/lib/api'
 
 export const Route = createFileRoute('/_auth/confirm-email')({
   component: ConfirmEmailComponent,
@@ -33,13 +33,10 @@ export const Route = createFileRoute('/_auth/confirm-email')({
 })
 
 function ConfirmEmailComponent() {
-  const navigate = useNavigate()
   const { email, userId } = Route.useSearch()
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [confirmSuccess, setConfirmSuccess] = useState(false)
-  const [resendLoading, setResendLoading] = useState(false)
   const [resendMessage, setResendMessage] = useState<string | null>(null)
+  const confirmEmailMutation = useConfirmEmail()
+  const resendConfirmationMutation = useResendConfirmationEmail()
 
   const form = useForm<EmailConfirmationFormData>({
     resolver: zodResolver(emailConfirmationSchema),
@@ -48,46 +45,29 @@ function ConfirmEmailComponent() {
     },
   })
 
-  const onSubmit = async (data: EmailConfirmationFormData) => {
-    try {
-      setIsLoading(true)
-      setError(null)
-      await authAPI.confirmEmail({
-        userId: userId,
-        code: data.code,
-      })
-      setConfirmSuccess(true)
-      // Navigate to login after success
-      setTimeout(() => {
-        navigate({ to: '/login' })
-      }, 2000)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to confirm email')
-    } finally {
-      setIsLoading(false)
-    }
+  const onSubmit = (data: EmailConfirmationFormData) => {
+    confirmEmailMutation.mutate({
+      userId: userId,
+      code: data.code,
+    })
   }
 
-  const handleResendCode = async () => {
+  const handleResendCode = () => {
     if (!email) {
-      setError('Email address is required to resend confirmation code')
       return
     }
 
-    try {
-      setResendLoading(true)
-      setResendMessage(null)
-      setError(null)
-      await authAPI.resendConfirmationEmail(email)
-      setResendMessage('Confirmation code sent! Check your email.')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to resend confirmation code')
-    } finally {
-      setResendLoading(false)
-    }
+    resendConfirmationMutation.mutate(
+      { email },
+      {
+        onSuccess: () => {
+          setResendMessage('Confirmation code sent! Check your email.')
+        },
+      }
+    )
   }
 
-  if (confirmSuccess) {
+  if (confirmEmailMutation.isSuccess) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
@@ -138,16 +118,21 @@ function ConfirmEmailComponent() {
                         type="text"
                         placeholder="Enter the code from your email"
                         {...field}
-                        disabled={isLoading}
+                        disabled={confirmEmailMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {error && (
+              {confirmEmailMutation.error && (
                 <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-                  {error}
+                  {confirmEmailMutation.error.message}
+                </div>
+              )}
+              {resendConfirmationMutation.error && (
+                <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+                  {resendConfirmationMutation.error.message}
                 </div>
               )}
               {resendMessage && (
@@ -155,8 +140,8 @@ function ConfirmEmailComponent() {
                   {resendMessage}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Confirming...' : 'Confirm email'}
+              <Button type="submit" className="w-full" disabled={confirmEmailMutation.isPending}>
+                {confirmEmailMutation.isPending ? 'Confirming...' : 'Confirm email'}
               </Button>
             </form>
           </Form>
@@ -166,10 +151,10 @@ function ConfirmEmailComponent() {
             variant="outline"
             className="w-full"
             onClick={handleResendCode}
-            disabled={resendLoading}
+            disabled={resendConfirmationMutation.isPending}
           >
-            <RefreshCw className={`mr-2 h-4 w-4 ${resendLoading ? 'animate-spin' : ''}`} />
-            {resendLoading ? 'Sending...' : 'Resend code'}
+            <RefreshCw className={`mr-2 h-4 w-4 ${resendConfirmationMutation.isPending ? 'animate-spin' : ''}`} />
+            {resendConfirmationMutation.isPending ? 'Sending...' : 'Resend code'}
           </Button>
           <Link to="/login" className="w-full">
             <Button variant="ghost" className="w-full">

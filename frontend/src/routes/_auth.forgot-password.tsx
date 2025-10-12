@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { KeyRound, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,7 +21,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { forgotPasswordSchema, type ForgotPasswordFormData } from '@/lib/validations/auth'
-import { authAPI } from '@/lib/api'
+import { useForgotPassword } from '@/lib/api'
 
 export const Route = createFileRoute('/_auth/forgot-password')({
   component: ForgotPasswordComponent,
@@ -30,9 +29,7 @@ export const Route = createFileRoute('/_auth/forgot-password')({
 
 function ForgotPasswordComponent() {
   const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [emailSent, setEmailSent] = useState(false)
+  const forgotPasswordMutation = useForgotPassword()
 
   const form = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -41,24 +38,21 @@ function ForgotPasswordComponent() {
     },
   })
 
-  const onSubmit = async (data: ForgotPasswordFormData) => {
-    try {
-      setIsLoading(true)
-      setError(null)
-      await authAPI.forgotPassword(data.email)
-      setEmailSent(true)
-      // Navigate to reset password page after a short delay
-      setTimeout(() => {
-        navigate({ to: '/reset-password', search: { email: data.email } })
-      }, 2000)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send reset email')
-    } finally {
-      setIsLoading(false)
-    }
+  const onSubmit = (data: ForgotPasswordFormData) => {
+    forgotPasswordMutation.mutate(
+      { email: data.email },
+      {
+        onSuccess: () => {
+          // Navigate to reset password page after a short delay
+          setTimeout(() => {
+            navigate({ to: '/reset-password', search: { email: data.email } })
+          }, 2000)
+        },
+      }
+    )
   }
 
-  if (emailSent) {
+  if (forgotPasswordMutation.isSuccess) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
@@ -119,20 +113,20 @@ function ForgotPasswordComponent() {
                         type="email"
                         placeholder="name@example.com"
                         {...field}
-                        disabled={isLoading}
+                        disabled={forgotPasswordMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {error && (
+              {forgotPasswordMutation.error && (
                 <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-                  {error}
+                  {forgotPasswordMutation.error.message}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Sending...' : 'Send reset code'}
+              <Button type="submit" className="w-full" disabled={forgotPasswordMutation.isPending}>
+                {forgotPasswordMutation.isPending ? 'Sending...' : 'Send reset code'}
               </Button>
             </form>
           </Form>

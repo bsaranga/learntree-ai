@@ -1,7 +1,6 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,16 +21,14 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { registerSchema, type RegisterFormData } from '@/lib/validations/auth'
-import { authAPI } from '@/lib/api'
+import { useRegister } from '@/lib/api'
 
 export const Route = createFileRoute('/_auth/register')({
   component: RegisterComponent,
 })
 
 function RegisterComponent() {
-  const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
+  const registerMutation = useRegister()
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -42,21 +39,11 @@ function RegisterComponent() {
     },
   })
 
-  const onSubmit = async (data: RegisterFormData) => {
-    try {
-      setIsLoading(true)
-      setError(null)
-      await authAPI.register({
-        email: data.email,
-        password: data.password,
-      })
-      // Navigate to email confirmation page
-      navigate({ to: '/confirm-email', search: { email: data.email, userId: "" } })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed')
-    } finally {
-      setIsLoading(false)
-    }
+  const onSubmit = (data: RegisterFormData) => {
+    registerMutation.mutate({
+      email: data.email,
+      password: data.password,
+    })
   }
 
   return (
@@ -87,7 +74,7 @@ function RegisterComponent() {
                         type="email"
                         placeholder="name@example.com"
                         {...field}
-                        disabled={isLoading}
+                        disabled={registerMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -105,7 +92,7 @@ function RegisterComponent() {
                         type="password"
                         placeholder="Enter your password"
                         {...field}
-                        disabled={isLoading}
+                        disabled={registerMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -123,20 +110,20 @@ function RegisterComponent() {
                         type="password"
                         placeholder="Confirm your password"
                         {...field}
-                        disabled={isLoading}
+                        disabled={registerMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {error && (
+              {registerMutation.error && (
                 <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-                  {error}
+                  {registerMutation.error.message}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Creating account...' : 'Create account'}
+              <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
+                {registerMutation.isPending ? 'Creating account...' : 'Create account'}
               </Button>
             </form>
           </Form>

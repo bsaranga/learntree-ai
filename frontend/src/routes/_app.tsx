@@ -1,10 +1,44 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/app-sidebar'
 import { Separator } from '@/components/ui/separator'
+import { useAuth } from '@/lib/auth-context'
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
+  beforeLoad: async ({ context, location }) => {
+    // Check if user is authenticated by calling the /api/Authentication/user-info endpoint
+    const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:3001'
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/Authentication/user-info`, {
+        credentials: 'include',
+      })
+
+      if (!response.ok) {
+        // User is not authenticated, redirect to login
+        throw redirect({
+          to: '/login',
+          search: {
+            redirect: location.href,
+          },
+        })
+      }
+    } catch (error) {
+      // If it's already a redirect, re-throw it
+      if (error instanceof Response && error.status === 302) {
+        throw error
+      }
+
+      // Network error or other error, redirect to login
+      throw redirect({
+        to: '/login',
+        search: {
+          redirect: location.href,
+        },
+      })
+    }
+  },
 })
 
 function AppLayout() {

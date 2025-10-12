@@ -1,7 +1,6 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
 import { KeyRound, CheckCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,7 +21,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { resetPasswordSchema, type ResetPasswordFormData } from '@/lib/validations/auth'
-import { authAPI } from '@/lib/api'
+import { useResetPassword } from '@/lib/api'
 
 export const Route = createFileRoute('/_auth/reset-password')({
   component: ResetPasswordComponent,
@@ -32,11 +31,8 @@ export const Route = createFileRoute('/_auth/reset-password')({
 })
 
 function ResetPasswordComponent() {
-  const navigate = useNavigate()
   const { email } = Route.useSearch()
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [resetSuccess, setResetSuccess] = useState(false)
+  const resetPasswordMutation = useResetPassword()
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
@@ -48,28 +44,15 @@ function ResetPasswordComponent() {
     },
   })
 
-  const onSubmit = async (data: ResetPasswordFormData) => {
-    try {
-      setIsLoading(true)
-      setError(null)
-      await authAPI.resetPassword({
-        email: data.email,
-        resetCode: data.resetCode,
-        newPassword: data.newPassword,
-      })
-      setResetSuccess(true)
-      // Navigate to login after success
-      setTimeout(() => {
-        navigate({ to: '/login' })
-      }, 2000)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to reset password')
-    } finally {
-      setIsLoading(false)
-    }
+  const onSubmit = (data: ResetPasswordFormData) => {
+    resetPasswordMutation.mutate({
+      email: data.email,
+      resetCode: data.resetCode,
+      newPassword: data.newPassword,
+    })
   }
 
-  if (resetSuccess) {
+  if (resetPasswordMutation.isSuccess) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
@@ -120,7 +103,7 @@ function ResetPasswordComponent() {
                         type="email"
                         placeholder="name@example.com"
                         {...field}
-                        disabled={isLoading}
+                        disabled={resetPasswordMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -138,7 +121,7 @@ function ResetPasswordComponent() {
                         type="text"
                         placeholder="Enter the code from your email"
                         {...field}
-                        disabled={isLoading}
+                        disabled={resetPasswordMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -156,7 +139,7 @@ function ResetPasswordComponent() {
                         type="password"
                         placeholder="Enter your new password"
                         {...field}
-                        disabled={isLoading}
+                        disabled={resetPasswordMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -174,20 +157,20 @@ function ResetPasswordComponent() {
                         type="password"
                         placeholder="Confirm your new password"
                         {...field}
-                        disabled={isLoading}
+                        disabled={resetPasswordMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {error && (
+              {resetPasswordMutation.error && (
                 <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-                  {error}
+                  {resetPasswordMutation.error.message}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Resetting password...' : 'Reset password'}
+              <Button type="submit" className="w-full" disabled={resetPasswordMutation.isPending}>
+                {resetPasswordMutation.isPending ? 'Resetting password...' : 'Reset password'}
               </Button>
             </form>
           </Form>
