@@ -1,6 +1,9 @@
 using learntree.application.DTOs.Authentication;
 using learntree.application.Interfaces;
+using learntree.infrastructure;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace learntree.api.Controllers;
@@ -9,15 +12,18 @@ namespace learntree.api.Controllers;
 [Route("api/[controller]")]
 public class AuthenticationController : ControllerBase
 {
-    private readonly IAuthenticationService _authenticationService;
+    private readonly learntree.application.Interfaces.IAuthenticationService _authenticationService;
     private readonly ILogger<AuthenticationController> _logger;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
     public AuthenticationController(
-        IAuthenticationService authenticationService,
-        ILogger<AuthenticationController> logger)
+        learntree.application.Interfaces.IAuthenticationService authenticationService,
+        ILogger<AuthenticationController> logger,
+        SignInManager<ApplicationUser> signInManager)
     {
         _authenticationService = authenticationService;
         _logger = logger;
+        _signInManager = signInManager;
     }
 
     /// <summary>
@@ -171,5 +177,98 @@ public class AuthenticationController : ControllerBase
         }
 
         return Ok(userInfo);
+    }
+
+    /// <summary>
+    /// Initiate external login (Google, etc.)
+    /// </summary>
+    [HttpGet("external-login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExternalLogin([FromQuery] string provider, [FromQuery] string? returnUrl, CancellationToken cancellationToken)
+    {
+        var request = new ExternalLoginRequest
+        {
+            Provider = provider,
+            ReturnUrl = returnUrl
+        };
+
+        var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Authentication", new { returnUrl }, Request.Scheme);
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+
+        return Challenge(properties, provider);
+    }
+
+    /// <summary>
+    /// Handle external login callback
+    /// </summary>
+    [HttpGet("external-login-callback")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExternalLoginCallback([FromQuery] string? returnUrl, [FromQuery] string? remoteError, CancellationToken cancellationToken)
+    {
+        var frontendUrl = "http://localhost:3000";
+
+        try
+        {
+            var request = new ExternalLoginCallbackRequest
+            {
+                ReturnUrl = returnUrl,
+                RemoteError = remoteError
+            };
+
+            var response = await _authenticationService.HandleExternalLoginCallbackAsync(request, cancellationToken);
+
+            if (response.RequiresAccountLinking)
+            {
+                // Redirect to frontend with account linking info
+                var linkingUrl = $"{frontendUrl}/external-login-callback?requiresLinking=true&email={Uri.EscapeDataString(response.Email ?? "")}&provider={Uri.EscapeDataString(response.Provider ?? "")}";
+                return Redirect(linkingUrl);
+            }
+
+            // Successful login, redirect to return URL or dashboard
+            var successUrl = !string.IsNullOrEmpty(returnUrl)
+                ? returnUrl
+                : $"{frontendUrl}/dashboard";
+
+            return Redirect(successUrl);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during external login callback");
+            var errorUrl = $"{frontendUrl}/login?error={Uri.EscapeDataString(ex.Message)}";
+            return Redirect(errorUrl);
+        }
+    }
+
+    /// <summary>
+    /// Link external login to existing account
+    /// </summary>
+    [HttpPost("link-external-login")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> LinkExternalLogin([FromBody] LinkExternalLoginRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _authenticationService.LinkExternalLoginAsync(request, cancellationToken);
+
+            if (!result)
+            {
+                return BadRequest(new { message = "Failed to link external login" });
+            }
+
+            return Ok(new { message = "External login linked successfully" });
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex, "Unauthorized attempt to link external login for {Email}", request.Email);
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error linking external login");
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

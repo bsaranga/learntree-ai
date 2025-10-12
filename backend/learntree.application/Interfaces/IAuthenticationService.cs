@@ -43,4 +43,19 @@ public interface IAuthenticationService
     /// Gets information about the currently authenticated user
     /// </summary>
     Task<UserInfoResponse?> GetUserInfoAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Initiates external login (Google, etc.)
+    /// </summary>
+    Task<string> InitiateExternalLoginAsync(ExternalLoginRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Handles callback from external login provider and creates session or returns account linking info
+    /// </summary>
+    Task<ExternalLoginResponse> HandleExternalLoginCallbackAsync(ExternalLoginCallbackRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Links an external login to an existing user account after password verification
+    /// </summary>
+    Task<bool> LinkExternalLoginAsync(LinkExternalLoginRequest request, CancellationToken cancellationToken = default);
 }

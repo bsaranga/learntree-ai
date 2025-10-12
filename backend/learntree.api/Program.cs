@@ -65,7 +65,7 @@ public class Program
         .AddSignInManager<SignInManager<ApplicationUser>>()
         .AddDefaultTokenProviders();
 
-        // Configure cookie-based authentication
+        // Configure cookie-based authentication with Google OAuth
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddCookie(IdentityConstants.ApplicationScheme, options =>
             {
@@ -89,6 +89,23 @@ public class Program
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
+            })
+            .AddGoogle(options =>
+            {
+                options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? throw new InvalidOperationException("Google ClientId not configured");
+                options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? throw new InvalidOperationException("Google ClientSecret not configured");
+                options.CallbackPath = "/signin-google";
+                options.SaveTokens = true;
+
+                // Request email and profile scopes
+                options.Scope.Add("email");
+                options.Scope.Add("profile");
+
+                // Configure correlation cookie for OAuth state
+                options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+                options.CorrelationCookie.SecurePolicy = builder.Environment.IsDevelopment()
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always;
             });
 
         builder.Services.AddAuthorization();
