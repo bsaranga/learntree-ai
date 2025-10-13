@@ -217,16 +217,9 @@ public class AuthenticationController : ControllerBase
 
             var response = await _authenticationService.HandleExternalLoginCallbackAsync(request, cancellationToken);
 
-            if (response.RequiresAccountLinking)
-            {
-                // Redirect to frontend with account linking info
-                var linkingUrl = $"{frontendUrl}/external-login-callback?requiresLinking=true&email={Uri.EscapeDataString(response.Email ?? "")}&provider={Uri.EscapeDataString(response.Provider ?? "")}";
-                return Redirect(linkingUrl);
-            }
-
             // Successful login, redirect to return URL or dashboard
             var successUrl = !string.IsNullOrEmpty(returnUrl)
-                ? returnUrl
+                ? $"{frontendUrl}{returnUrl}"
                 : $"{frontendUrl}/dashboard";
 
             return Redirect(successUrl);
@@ -239,36 +232,4 @@ public class AuthenticationController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Link external login to existing account
-    /// </summary>
-    [HttpPost("link-external-login")]
-    [AllowAnonymous]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> LinkExternalLogin([FromBody] LinkExternalLoginRequest request, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var result = await _authenticationService.LinkExternalLoginAsync(request, cancellationToken);
-
-            if (!result)
-            {
-                return BadRequest(new { message = "Failed to link external login" });
-            }
-
-            return Ok(new { message = "External login linked successfully" });
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            _logger.LogWarning(ex, "Unauthorized attempt to link external login for {Email}", request.Email);
-            return Unauthorized(new { message = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error linking external login");
-            return BadRequest(new { message = ex.Message });
-        }
-    }
 }

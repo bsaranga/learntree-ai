@@ -209,8 +209,7 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
             // User already has this external login linked, sign them in
             return new ExternalLoginResponse
             {
-                Message = "Logged in successfully with " + info.LoginProvider,
-                RequiresAccountLinking = false
+                Message = "Logged in successfully with " + info.LoginProvider
             };
         }
 
@@ -227,13 +226,20 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
         if (user != null)
         {
             // User exists with this email but doesn't have this external login linked
-            // Return response indicating account linking is required
+            // Automatically link the external login to the existing account
+            var addLoginResult = await _userManager.AddLoginAsync(user, info);
+            if (!addLoginResult.Succeeded)
+            {
+                var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to link external login: {errors}");
+            }
+
+            // Sign in the user
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
             return new ExternalLoginResponse
             {
-                Message = "Account linking required",
-                RequiresAccountLinking = true,
-                Email = email,
-                Provider = info.LoginProvider
+                Message = "External login linked and logged in successfully with " + info.LoginProvider
             };
         }
 
@@ -252,10 +258,10 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
             throw new InvalidOperationException($"Failed to create user: {errors}");
         }
 
-        var addLoginResult = await _userManager.AddLoginAsync(user, info);
-        if (!addLoginResult.Succeeded)
+        var addLoginResult2 = await _userManager.AddLoginAsync(user, info);
+        if (!addLoginResult2.Succeeded)
         {
-            var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
+            var errors = string.Join(", ", addLoginResult2.Errors.Select(e => e.Description));
             throw new InvalidOperationException($"Failed to add external login: {errors}");
         }
 
@@ -264,45 +270,8 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
 
         return new ExternalLoginResponse
         {
-            Message = "Account created and logged in successfully with " + info.LoginProvider,
-            RequiresAccountLinking = false
+            Message = "Account created and logged in successfully with " + info.LoginProvider
         };
     }
 
-    public async Task<bool> LinkExternalLoginAsync(LinkExternalLoginRequest request, CancellationToken cancellationToken = default)
-    {
-        // Find user by email
-        var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user == null)
-        {
-            throw new UnauthorizedAccessException("Invalid email or password");
-        }
-
-        // Verify password
-        var passwordValid = await _userManager.CheckPasswordAsync(user, request.Password);
-        if (!passwordValid)
-        {
-            throw new UnauthorizedAccessException("Invalid email or password");
-        }
-
-        // Get external login info from the current sign-in attempt
-        var info = await _signInManager.GetExternalLoginInfoAsync();
-        if (info == null || info.LoginProvider != request.Provider)
-        {
-            throw new InvalidOperationException("External login information not found. Please try logging in with " + request.Provider + " again.");
-        }
-
-        // Link the external login to the user
-        var result = await _userManager.AddLoginAsync(user, info);
-        if (!result.Succeeded)
-        {
-            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"Failed to link external login: {errors}");
-        }
-
-        // Sign in the user
-        await _signInManager.SignInAsync(user, isPersistent: false);
-
-        return true;
-    }
 }

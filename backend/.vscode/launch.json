@@ -14,7 +14,13 @@
             "args": [],
             "cwd": "${workspaceFolder}/learntree.api",
             "stopAtEntry": false,
-            "launchSettingsProfile": "development"
+            "launchSettingsProfile": "development",
+            "justMyCode": true,
+            "symbolOptions": {
+                "searchPaths": [],
+                "searchMicrosoftSymbolServer": true,
+                "searchNuGetOrgSymbolServer": true
+            }
         },
         {
             "name": ".NET Core Attach",

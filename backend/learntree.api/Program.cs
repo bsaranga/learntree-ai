@@ -66,15 +66,16 @@ public class Program
         .AddDefaultTokenProviders();
 
         // Configure cookie-based authentication with Google OAuth
+        var isDevelopment = builder.Environment.IsDevelopment();
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddCookie(IdentityConstants.ApplicationScheme, options =>
             {
                 options.Cookie.Name = "LearnTree.Auth";
                 options.Cookie.HttpOnly = true;
-                // Use SameAsRequest in development to allow HTTP, Always in production
-                options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-                // Use Lax in development (same-site), None in production (cross-site with Secure)
+                options.Cookie.IsEssential = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.None;
                 options.Cookie.SameSite = SameSiteMode.None;
+                options.Cookie.Path = "/";
                 options.ExpireTimeSpan = TimeSpan.FromHours(1);
                 options.SlidingExpiration = true;
 
@@ -90,22 +91,40 @@ public class Program
                     return Task.CompletedTask;
                 };
             })
+            .AddCookie(IdentityConstants.ExternalScheme, options =>
+            {
+                options.Cookie.Name = "LearnTree.External";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.Path = "/";
+                // External cookie expires after 15 minutes - just long enough for the OAuth callback
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+            })
             .AddGoogle(options =>
             {
                 options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? throw new InvalidOperationException("Google ClientId not configured");
                 options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? throw new InvalidOperationException("Google ClientSecret not configured");
-                options.CallbackPath = "/signin-google";
                 options.SaveTokens = true;
+
+                // Specify the sign-in scheme to use for storing external login info
+                options.SignInScheme = IdentityConstants.ExternalScheme;
 
                 // Request email and profile scopes
                 options.Scope.Add("email");
                 options.Scope.Add("profile");
 
-                // Configure correlation cookie for OAuth state
+                // Configure correlation cookie for OAuth state validation
+                // The correlation cookie stores the OAuth state parameter to prevent CSRF attacks
+                options.CorrelationCookie.Name = "LearnTree.Correlation";
+                options.CorrelationCookie.HttpOnly = true;
+                options.CorrelationCookie.IsEssential = true;
                 options.CorrelationCookie.SameSite = SameSiteMode.Lax;
-                options.CorrelationCookie.SecurePolicy = builder.Environment.IsDevelopment()
-                    ? CookieSecurePolicy.SameAsRequest
-                    : CookieSecurePolicy.Always;
+                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+
+                // Ensure the cookie path matches where the callback will be handled
+                options.CorrelationCookie.Path = "/";
             });
 
         builder.Services.AddAuthorization();

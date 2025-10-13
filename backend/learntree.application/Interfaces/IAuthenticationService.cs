@@ -50,12 +50,7 @@ public interface IAuthenticationService
     Task<string> InitiateExternalLoginAsync(ExternalLoginRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Handles callback from external login provider and creates session or returns account linking info
+    /// Handles callback from external login provider and automatically links or creates account
     /// </summary>
     Task<ExternalLoginResponse> HandleExternalLoginCallbackAsync(ExternalLoginCallbackRequest request, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Links an external login to an existing user account after password verification
-    /// </summary>
-    Task<bool> LinkExternalLoginAsync(LinkExternalLoginRequest request, CancellationToken cancellationToken = default);
 }
