@@ -205,7 +205,7 @@ public class AuthenticationController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> ExternalLoginCallback([FromQuery] string? returnUrl, [FromQuery] string? remoteError, CancellationToken cancellationToken)
     {
-        var frontendUrl = "http://localhost:3000";
+        var frontendUrl = "https://localhost:3000";
 
         try
         {

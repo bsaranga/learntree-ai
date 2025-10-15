@@ -28,7 +28,7 @@ public class Program
             options.AddDefaultPolicy(policy =>
             {
                 policy.WithOrigins(
-                    "http://localhost:3000"
+                    "https://localhost:3000"
                 )
                 .AllowCredentials()
                 .AllowAnyHeader()
@@ -73,7 +73,7 @@ public class Program
                 options.Cookie.Name = "LearnTree.Auth";
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.None;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 options.Cookie.SameSite = SameSiteMode.None;
                 options.Cookie.Path = "/";
                 options.ExpireTimeSpan = TimeSpan.FromHours(1);
