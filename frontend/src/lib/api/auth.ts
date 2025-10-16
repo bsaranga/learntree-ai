@@ -11,7 +11,6 @@ type LoginResponse = components['schemas']['LoginResponse']
 type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest']
 type ResetPasswordRequest = components['schemas']['ResetPasswordRequest']
 type ResendConfirmationEmailRequest = components['schemas']['ResendConfirmationEmailRequest']
-type RefreshTokenRequest = components['schemas']['RefreshTokenRequest']
 type RefreshTokenResponse = components['schemas']['RefreshTokenResponse']
 
 // Auth API mutations

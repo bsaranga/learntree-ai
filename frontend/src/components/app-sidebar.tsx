@@ -13,6 +13,7 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 import { ThemeSwitcher } from '@/components/ui/theme-switcher'
+import { ProfileMenu } from '@/components/app/profile-menu'
 
 const menuItems = [
   {
@@ -78,6 +79,9 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <ProfileMenu />
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <div className="flex items-center justify-center p-2">
               <ThemeSwitcher />
