@@ -408,6 +408,55 @@
           }
         }
       }
+    },
+    "/api/Authentication/refresh": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -453,6 +502,8 @@
       },
       "LoginResponse": {
         "required": [
+          "email",
+          "isEmailConfirmed",
           "message"
         ],
         "type": "object",
@@ -461,18 +512,12 @@
             "type": "string",
             "nullable": true
           },
-          "accessToken": {
+          "email": {
             "type": "string",
             "nullable": true
           },
-          "refreshToken": {
-            "type": "string",
-            "nullable": true
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
+          "isEmailConfirmed": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -503,6 +548,28 @@
           }
         },
         "additionalProperties": { }
+      },
+      "RefreshTokenResponse": {
+        "required": [
+          "email",
+          "isEmailConfirmed",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "isEmailConfirmed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "RegisterRequest": {
         "required": [

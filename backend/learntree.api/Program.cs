@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using learntree.infrastructure.Services.Email;
 using learntree.infrastructure.Services.Authentication;
 using learntree.application.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace learntree.api;
 
@@ -18,6 +21,7 @@ public class Program
         builder.Services.AddHttpClient<ResendClient>();
         builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
         builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+        builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         builder.Services.AddHttpContextAccessor();
 
         builder.Services.AddControllers();
@@ -49,7 +53,7 @@ public class Program
             });
         });
 
-        // Configure Identity for cookie-based authentication
+        // Configure Identity
         builder.Services.AddIdentityCore<ApplicationUser>(options =>
         {
             options.Password.RequireDigit = true;
@@ -62,70 +66,79 @@ public class Program
         })
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddSignInManager<SignInManager<ApplicationUser>>()
         .AddDefaultTokenProviders();
 
-        // Configure cookie-based authentication with Google OAuth
-        var isDevelopment = builder.Environment.IsDevelopment();
-        builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
-            .AddCookie(IdentityConstants.ApplicationScheme, options =>
-            {
-                options.Cookie.Name = "LearnTree.Auth";
-                options.Cookie.HttpOnly = true;
-                options.Cookie.IsEssential = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                options.Cookie.SameSite = SameSiteMode.None;
-                options.Cookie.Path = "/";
-                options.ExpireTimeSpan = TimeSpan.FromHours(1);
-                options.SlidingExpiration = true;
+        // Configure JWT authentication
+        var jwtSecret = builder.Configuration["Jwt:Secret"] ?? throw new InvalidOperationException("JWT Secret not configured");
+        var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "LearnTreeAPI";
+        var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "LearnTreeClient";
 
-                options.Events.OnRedirectToLogin = context =>
+        builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+                ValidateIssuer = true,
+                ValidIssuer = jwtIssuer,
+                ValidateAudience = true,
+                ValidAudience = jwtAudience,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero // No tolerance for expiration
+            };
+
+            // Read JWT from cookie instead of Authorization header
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
                 {
-                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    // Check if token is in cookie
+                    var accessToken = context.Request.Cookies["access_token"];
+                    if (!string.IsNullOrEmpty(accessToken))
+                    {
+                        context.Token = accessToken;
+                    }
                     return Task.CompletedTask;
-                };
+                }
+            };
+        })
+        .AddCookie(IdentityConstants.ExternalScheme, options =>
+        {
+            options.Cookie.Name = "LearnTree.External";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.Path = "/";
+            // External cookie expires after 15 minutes - just long enough for the OAuth callback
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+        })
+        .AddGoogle(options =>
+        {
+            options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? throw new InvalidOperationException("Google ClientId not configured");
+            options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? throw new InvalidOperationException("Google ClientSecret not configured");
+            options.SaveTokens = true;
 
-                options.Events.OnRedirectToAccessDenied = context =>
-                {
-                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    return Task.CompletedTask;
-                };
-            })
-            .AddCookie(IdentityConstants.ExternalScheme, options =>
-            {
-                options.Cookie.Name = "LearnTree.External";
-                options.Cookie.HttpOnly = true;
-                options.Cookie.IsEssential = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                options.Cookie.SameSite = SameSiteMode.Lax;
-                options.Cookie.Path = "/";
-                // External cookie expires after 15 minutes - just long enough for the OAuth callback
-                options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
-            })
-            .AddGoogle(options =>
-            {
-                options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? throw new InvalidOperationException("Google ClientId not configured");
-                options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? throw new InvalidOperationException("Google ClientSecret not configured");
-                options.SaveTokens = true;
+            // Specify the sign-in scheme to use for storing external login info
+            options.SignInScheme = IdentityConstants.ExternalScheme;
 
-                // Specify the sign-in scheme to use for storing external login info
-                options.SignInScheme = IdentityConstants.ExternalScheme;
+            // Request email and profile scopes
+            options.Scope.Add("email");
+            options.Scope.Add("profile");
 
-                // Request email and profile scopes
-                options.Scope.Add("email");
-                options.Scope.Add("profile");
-
-                // Configure correlation cookie for OAuth state validation
-                // The correlation cookie stores the OAuth state parameter to prevent CSRF attacks
-                options.CorrelationCookie.Name = "LearnTree.Correlation";
-                options.CorrelationCookie.HttpOnly = true;
-                options.CorrelationCookie.IsEssential = true;
-                options.CorrelationCookie.SameSite = SameSiteMode.Lax;
-                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-
-                // Ensure the cookie path matches where the callback will be handled
-                options.CorrelationCookie.Path = "/";
-            });
+            // Configure correlation cookie for OAuth state validation
+            options.CorrelationCookie.Name = "LearnTree.Correlation";
+            options.CorrelationCookie.HttpOnly = true;
+            options.CorrelationCookie.IsEssential = true;
+            options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+            options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.CorrelationCookie.Path = "/";
+        });
 
         builder.Services.AddAuthorization();
 

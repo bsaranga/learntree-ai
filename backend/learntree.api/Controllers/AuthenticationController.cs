@@ -1,6 +1,5 @@
 using learntree.application.DTOs.Authentication;
 using learntree.application.Interfaces;
-using learntree.infrastructure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,16 +13,13 @@ public class AuthenticationController : ControllerBase
 {
     private readonly learntree.application.Interfaces.IAuthenticationService _authenticationService;
     private readonly ILogger<AuthenticationController> _logger;
-    private readonly SignInManager<ApplicationUser> _signInManager;
 
     public AuthenticationController(
         learntree.application.Interfaces.IAuthenticationService authenticationService,
-        ILogger<AuthenticationController> logger,
-        SignInManager<ApplicationUser> signInManager)
+        ILogger<AuthenticationController> logger)
     {
         _authenticationService = authenticationService;
         _logger = logger;
-        _signInManager = signInManager;
     }
 
     /// <summary>
@@ -184,16 +180,14 @@ public class AuthenticationController : ControllerBase
     /// </summary>
     [HttpGet("external-login")]
     [AllowAnonymous]
-    public async Task<IActionResult> ExternalLogin([FromQuery] string provider, [FromQuery] string? returnUrl, CancellationToken cancellationToken)
+    public IActionResult ExternalLogin([FromQuery] string provider, [FromQuery] string? returnUrl)
     {
-        var request = new ExternalLoginRequest
-        {
-            Provider = provider,
-            ReturnUrl = returnUrl
-        };
-
         var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Authentication", new { returnUrl }, Request.Scheme);
-        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+        var properties = new AuthenticationProperties
+        {
+            RedirectUri = redirectUrl,
+            Items = { { "scheme", provider } }
+        };
 
         return Challenge(properties, provider);
     }
@@ -229,6 +223,33 @@ public class AuthenticationController : ControllerBase
             _logger.LogError(ex, "Error during external login callback");
             var errorUrl = $"{frontendUrl}/login?error={Uri.EscapeDataString(ex.Message)}";
             return Redirect(errorUrl);
+        }
+    }
+
+    /// <summary>
+    /// Refresh access token using refresh token from cookie
+    /// </summary>
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(RefreshTokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RefreshToken(CancellationToken cancellationToken)
+    {
+        try
+        {
+            // The refresh token is read from cookie by the service
+            var response = await _authenticationService.RefreshTokenAsync(new RefreshTokenRequest(), cancellationToken);
+            return Ok(response);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex, "Refresh token failed");
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during token refresh");
+            return BadRequest(new { message = ex.Message });
         }
     }
 

@@ -53,4 +53,9 @@ public interface IAuthenticationService
     /// Handles callback from external login provider and automatically links or creates account
     /// </summary>
     Task<ExternalLoginResponse> HandleExternalLoginCallbackAsync(ExternalLoginCallbackRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Refreshes the authentication cookie using a valid refresh token
+    /// </summary>
+    Task<RefreshTokenResponse> RefreshTokenAsync(RefreshTokenRequest request, CancellationToken cancellationToken = default);
 }

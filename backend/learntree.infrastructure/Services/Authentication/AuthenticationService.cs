@@ -1,28 +1,32 @@
 using learntree.application.DTOs.Authentication;
 using learntree.application.Interfaces;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace learntree.infrastructure.Services.Authentication;
 
 public class AuthenticationService : learntree.application.Interfaces.IAuthenticationService
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IEmailSender<ApplicationUser> _emailSender;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly ApplicationDbContext _dbContext;
+    private readonly IJwtTokenService _jwtTokenService;
 
     public AuthenticationService(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
         IEmailSender<ApplicationUser> emailSender,
-        IHttpContextAccessor httpContextAccessor)
+        IHttpContextAccessor httpContextAccessor,
+        ApplicationDbContext dbContext,
+        IJwtTokenService jwtTokenService)
     {
         _userManager = userManager;
-        _signInManager = signInManager;
         _emailSender = emailSender;
         _httpContextAccessor = httpContextAccessor;
+        _dbContext = dbContext;
+        _jwtTokenService = jwtTokenService;
     }
 
     public async Task<bool> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
@@ -56,31 +60,60 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
             throw new UnauthorizedAccessException("Invalid email or password");
         }
 
-        var result = await _signInManager.PasswordSignInAsync(
-            user,
-            request.Password,
-            isPersistent: false,
-            lockoutOnFailure: false);
-
-        if (!result.Succeeded)
+        // Verify password
+        var passwordValid = await _userManager.CheckPasswordAsync(user, request.Password);
+        if (!passwordValid)
         {
-            if (result.RequiresTwoFactor)
-            {
-                throw new InvalidOperationException("Two-factor authentication required");
-            }
-
             throw new UnauthorizedAccessException("Invalid email or password");
         }
 
+        // Get user roles
+        var roles = await _userManager.GetRolesAsync(user);
+
+        // Generate JWT access token
+        var accessToken = _jwtTokenService.GenerateAccessToken(user.Id, user.Email!, roles);
+
+        // Generate refresh token
+        var (refreshTokenEntity, refreshToken) = await CreateRefreshTokenAsync(user, cancellationToken);
+
+        // Set tokens as HTTP-only cookies
+        SetAuthCookies(accessToken, refreshToken, refreshTokenEntity.ExpiresAt);
+
         return new LoginResponse
         {
-            Message = "Logged in successfully"
+            Message = "Logged in successfully",
+            Email = user.Email!,
+            IsEmailConfirmed = user.EmailConfirmed
         };
     }
 
     public async Task LogoutAsync(CancellationToken cancellationToken = default)
     {
-        await _signInManager.SignOutAsync();
+        var httpContext = _httpContextAccessor.HttpContext;
+
+        if (httpContext?.User?.Identity?.IsAuthenticated == true)
+        {
+            var user = await _userManager.GetUserAsync(httpContext.User);
+
+            if (user != null)
+            {
+                // Revoke all active refresh tokens for this user
+                var activeTokens = await _dbContext.RefreshTokens
+                    .Where(rt => rt.UserId == user.Id && rt.RevokedAt == null)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var token in activeTokens)
+                {
+                    token.RevokedAt = DateTime.UtcNow;
+                    token.RevokedReason = "Logout";
+                }
+
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        // Clear auth cookies
+        ClearAuthCookies();
     }
 
     public async Task<bool> ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken = default)
@@ -172,16 +205,12 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
         };
     }
 
-    public async Task<string> InitiateExternalLoginAsync(ExternalLoginRequest request, CancellationToken cancellationToken = default)
+    public Task<string> InitiateExternalLoginAsync(ExternalLoginRequest request, CancellationToken cancellationToken = default)
     {
+        // External login is handled by the controller Challenge method
+        // This method is kept for interface compatibility
         var redirectUrl = request.ReturnUrl ?? "/";
-        var properties = _signInManager.ConfigureExternalAuthenticationProperties(request.Provider, redirectUrl);
-
-        // Store the return URL in properties so we can access it in the callback
-        properties.Items["ReturnUrl"] = redirectUrl;
-
-        // Return the challenge URL that will redirect to the external provider
-        return $"/api/Authentication/external-login-challenge?provider={request.Provider}&returnUrl={redirectUrl}";
+        return Task.FromResult($"/api/Authentication/external-login-challenge?provider={request.Provider}&returnUrl={redirectUrl}");
     }
 
     public async Task<ExternalLoginResponse> HandleExternalLoginCallbackAsync(ExternalLoginCallbackRequest request, CancellationToken cancellationToken = default)
@@ -191,87 +220,232 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
             throw new InvalidOperationException($"Error from external provider: {request.RemoteError}");
         }
 
-        var info = await _signInManager.GetExternalLoginInfoAsync();
-        if (info == null)
+        var httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext == null)
+        {
+            throw new InvalidOperationException("HTTP context not available");
+        }
+
+        // Get external login info from the authentication middleware
+        var info = await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions
+            .AuthenticateAsync(httpContext, IdentityConstants.ExternalScheme);
+
+        if (info?.Principal == null)
         {
             throw new InvalidOperationException("Error loading external login information");
         }
 
-        // Try to sign in with external login
-        var result = await _signInManager.ExternalLoginSignInAsync(
-            info.LoginProvider,
-            info.ProviderKey,
-            isPersistent: false,
-            bypassTwoFactor: true);
-
-        if (result.Succeeded)
-        {
-            // User already has this external login linked, sign them in
-            return new ExternalLoginResponse
-            {
-                Message = "Logged in successfully with " + info.LoginProvider
-            };
-        }
-
-        // External login not found, check if user exists with this email
         var email = info.Principal.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
-
         if (string.IsNullOrEmpty(email))
         {
             throw new InvalidOperationException("Email claim not received from external provider");
         }
 
-        var user = await _userManager.FindByEmailAsync(email);
+        var loginProvider = info.Properties?.Items[".AuthScheme"] ?? "Unknown";
+        var providerKey = info.Principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-        if (user != null)
+        if (string.IsNullOrEmpty(providerKey))
         {
-            // User exists with this email but doesn't have this external login linked
-            // Automatically link the external login to the existing account
-            var addLoginResult = await _userManager.AddLoginAsync(user, info);
-            if (!addLoginResult.Succeeded)
+            throw new InvalidOperationException("Provider key not found");
+        }
+
+        // Try to find user by external login
+        var user = await _userManager.FindByLoginAsync(loginProvider, providerKey);
+
+        if (user == null)
+        {
+            // Check if user exists with this email
+            user = await _userManager.FindByEmailAsync(email);
+
+            if (user != null)
             {
-                var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
-                throw new InvalidOperationException($"Failed to link external login: {errors}");
+                // Link external login to existing account
+                var addLoginResult = await _userManager.AddLoginAsync(user, new UserLoginInfo(loginProvider, providerKey, loginProvider));
+                if (!addLoginResult.Succeeded)
+                {
+                    var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to link external login: {errors}");
+                }
             }
-
-            // Sign in the user
-            await _signInManager.SignInAsync(user, isPersistent: false);
-
-            return new ExternalLoginResponse
+            else
             {
-                Message = "External login linked and logged in successfully with " + info.LoginProvider
-            };
+                // Create new user with external login
+                user = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    EmailConfirmed = true // External logins are considered verified
+                };
+
+                var createResult = await _userManager.CreateAsync(user);
+                if (!createResult.Succeeded)
+                {
+                    var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to create user: {errors}");
+                }
+
+                var addLoginResult = await _userManager.AddLoginAsync(user, new UserLoginInfo(loginProvider, providerKey, loginProvider));
+                if (!addLoginResult.Succeeded)
+                {
+                    var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to add external login: {errors}");
+                }
+            }
         }
 
-        // User doesn't exist, create new user with external login
-        user = new ApplicationUser
-        {
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true // External logins are considered verified
-        };
+        // Get user roles
+        var roles = await _userManager.GetRolesAsync(user);
 
-        var createResult = await _userManager.CreateAsync(user);
-        if (!createResult.Succeeded)
-        {
-            var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"Failed to create user: {errors}");
-        }
+        // Generate JWT access token
+        var accessToken = _jwtTokenService.GenerateAccessToken(user.Id, user.Email!, roles);
 
-        var addLoginResult2 = await _userManager.AddLoginAsync(user, info);
-        if (!addLoginResult2.Succeeded)
-        {
-            var errors = string.Join(", ", addLoginResult2.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"Failed to add external login: {errors}");
-        }
+        // Generate refresh token
+        var refreshTokenResult = await CreateRefreshTokenAsync(user, cancellationToken);
 
-        // Sign in the new user
-        await _signInManager.SignInAsync(user, isPersistent: false);
+        // Set tokens as HTTP-only cookies
+        SetAuthCookies(accessToken, refreshTokenResult.Token, refreshTokenResult.Entity.ExpiresAt);
 
         return new ExternalLoginResponse
         {
-            Message = "Account created and logged in successfully with " + info.LoginProvider
+            Message = "Logged in successfully with " + loginProvider,
+            Email = user.Email!,
+            IsEmailConfirmed = user.EmailConfirmed
         };
     }
 
+    public async Task<RefreshTokenResponse> RefreshTokenAsync(RefreshTokenRequest request, CancellationToken cancellationToken = default)
+    {
+        // Get refresh token from cookie instead of request body
+        var httpContext = _httpContextAccessor.HttpContext;
+        var refreshTokenFromCookie = httpContext?.Request.Cookies["refresh_token"];
+
+        if (string.IsNullOrEmpty(refreshTokenFromCookie))
+        {
+            throw new UnauthorizedAccessException("Refresh token not found");
+        }
+
+        // Hash the incoming token to compare with stored hash
+        var tokenHash = HashToken(refreshTokenFromCookie);
+
+        // Find the refresh token in the database
+        var refreshToken = await _dbContext.RefreshTokens
+            .Include(rt => rt.User)
+            .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
+
+        if (refreshToken == null)
+        {
+            throw new UnauthorizedAccessException("Invalid refresh token");
+        }
+
+        // Validate the token
+        if (!refreshToken.IsActive)
+        {
+            throw new UnauthorizedAccessException("Refresh token is no longer valid");
+        }
+
+        var user = refreshToken.User;
+
+        // Get user roles
+        var roles = await _userManager.GetRolesAsync(user);
+
+        // Generate new JWT access token
+        var accessToken = _jwtTokenService.GenerateAccessToken(user.Id, user.Email!, roles);
+
+        // Implement token rotation: revoke old token and create a new one
+        var (newRefreshTokenEntity, newRefreshToken) = await CreateRefreshTokenAsync(user, cancellationToken);
+
+        // Revoke the old token
+        refreshToken.RevokedAt = DateTime.UtcNow;
+        refreshToken.RevokedReason = "Replaced by new token";
+        refreshToken.ReplacedByTokenId = newRefreshTokenEntity.Id;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        // Set new tokens as HTTP-only cookies
+        SetAuthCookies(accessToken, newRefreshToken, newRefreshTokenEntity.ExpiresAt);
+
+        return new RefreshTokenResponse
+        {
+            Message = "Token refreshed successfully",
+            Email = user.Email!,
+            IsEmailConfirmed = user.EmailConfirmed
+        };
+    }
+
+    // Helper method to generate a refresh token
+    private async Task<(RefreshToken Entity, string Token)> CreateRefreshTokenAsync(ApplicationUser user, CancellationToken cancellationToken = default)
+    {
+        // Generate a cryptographically secure random token
+        var token = _jwtTokenService.GenerateRefreshToken();
+
+        // Hash the token before storing
+        var tokenHash = HashToken(token);
+
+        var refreshToken = new RefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            TokenHash = tokenHash,
+            CreatedAt = DateTime.UtcNow,
+            ExpiresAt = DateTime.UtcNow.AddDays(7), // Refresh token valid for 7 days
+        };
+
+        _dbContext.RefreshTokens.Add(refreshToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return (refreshToken, token);
+    }
+
+    // Helper method to hash tokens using SHA256
+    private static string HashToken(string token)
+    {
+        using var sha256 = SHA256.Create();
+        var tokenBytes = System.Text.Encoding.UTF8.GetBytes(token);
+        var hashBytes = sha256.ComputeHash(tokenBytes);
+        return Convert.ToBase64String(hashBytes);
+    }
+
+    // Helper method to set authentication cookies
+    private void SetAuthCookies(string accessToken, string refreshToken, DateTime refreshTokenExpiry)
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext == null) return;
+
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true, // Require HTTPS
+            SameSite = SameSiteMode.Strict,
+            Path = "/"
+        };
+
+        // Access token cookie (expires in 15 minutes)
+        httpContext.Response.Cookies.Append("access_token", accessToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/",
+            Expires = DateTimeOffset.UtcNow.AddMinutes(15)
+        });
+
+        // Refresh token cookie (expires in 7 days)
+        httpContext.Response.Cookies.Append("refresh_token", refreshToken, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/",
+            Expires = refreshTokenExpiry
+        });
+    }
+
+    // Helper method to clear authentication cookies
+    private void ClearAuthCookies()
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext == null) return;
+
+        httpContext.Response.Cookies.Delete("access_token");
+        httpContext.Response.Cookies.Delete("refresh_token");
+    }
 }

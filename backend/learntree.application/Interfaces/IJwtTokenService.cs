@@ -1,0 +1,19 @@
+namespace learntree.application.Interfaces;
+
+public interface IJwtTokenService
+{
+    /// <summary>
+    /// Generates a JWT access token for the specified user
+    /// </summary>
+    string GenerateAccessToken(string userId, string email, IList<string> roles);
+
+    /// <summary>
+    /// Generates a cryptographically secure refresh token
+    /// </summary>
+    string GenerateRefreshToken();
+
+    /// <summary>
+    /// Validates a JWT access token and returns the user ID if valid
+    /// </summary>
+    string? ValidateAccessToken(string token);
+}
