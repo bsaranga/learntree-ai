@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   // Set up automatic token refresh
-  useEffect(() => {
+  useEffect(() => {    
     // Check if we should refresh the token every minute
     const checkAndRefreshToken = async () => {
       if (user && tokenStorage.shouldRefreshToken()) {
@@ -59,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+// eslint-disable-next-line
 export function useAuth() {
   const context = useContext(AuthContext)
   if (context === undefined) {

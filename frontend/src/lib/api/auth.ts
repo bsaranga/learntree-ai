@@ -6,8 +6,8 @@ import type { components } from './types.gen'
 
 // Type aliases for cleaner code
 type RegisterRequest = components['schemas']['RegisterRequest']
+type ConfirmEmailRequest = components['schemas']['ConfirmEmailRequest']
 type LoginRequest = components['schemas']['LoginRequest']
-type LoginResponse = components['schemas']['LoginResponse']
 type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest']
 type ResetPasswordRequest = components['schemas']['ResetPasswordRequest']
 type ResendConfirmationEmailRequest = components['schemas']['ResendConfirmationEmailRequest']
@@ -40,7 +40,7 @@ export const useLogin = (redirectUrl?: string) => {
   return useMutation({
     mutationFn: (data: LoginRequest) =>
       apiClient.post('/api/Authentication/login', data),
-    onSuccess: (response: LoginResponse) => {
+    onSuccess: () => {
       // Mark as authenticated (tokens are stored as HttpOnly cookies by backend)
       tokenStorage.setAuthenticated(true)
       tokenStorage.setLastRefresh()
@@ -69,7 +69,7 @@ export const useLogout = () => {
       // Clear all queries
       queryClient.clear()
       // Navigate to login
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirect: location.href } })
     },
   })
 }
@@ -89,7 +89,7 @@ export const useResetPassword = () => {
       apiClient.post('/api/Authentication/reset-password', data),
     onSuccess: () => {
       // Navigate to login after successful reset
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirect: location.href } })
     },
   })
 }
@@ -98,11 +98,11 @@ export const useConfirmEmail = () => {
   const navigate = useNavigate()
 
   return useMutation({
-    mutationFn: (params: { userId: string; code: string; changedEmail?: string }) =>
-      apiClient.get('/api/Authentication/confirm-email', params),
+    mutationFn: (data: ConfirmEmailRequest) =>
+      apiClient.post('/api/Authentication/confirm-email', data),
     onSuccess: () => {
       // Navigate to login after successful confirmation
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirect: location.href } })
     },
   })
 }

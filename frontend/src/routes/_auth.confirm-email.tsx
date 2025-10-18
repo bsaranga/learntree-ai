@@ -156,7 +156,7 @@ function ConfirmEmailComponent() {
             <RefreshCw className={`mr-2 h-4 w-4 ${resendConfirmationMutation.isPending ? 'animate-spin' : ''}`} />
             {resendConfirmationMutation.isPending ? 'Sending...' : 'Resend code'}
           </Button>
-          <Link to="/login" className="w-full">
+          <Link to="/login" search={{ redirect: "" }} className="w-full">
             <Button variant="ghost" className="w-full">
               Back to login
             </Button>

@@ -2,11 +2,10 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/app-sidebar'
 import { Separator } from '@/components/ui/separator'
-import { useAuth } from '@/lib/auth-context'
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
-  beforeLoad: async ({ context, location }) => {
+  beforeLoad: async ({ location }) => {
     // Check if user is authenticated by calling the /api/Authentication/user-info endpoint
     const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:3001'
 

@@ -90,19 +90,12 @@ public class AuthenticationController : ControllerBase
     /// <summary>
     /// Confirm email address
     /// </summary>
-    [HttpGet("confirm-email")]
+    [HttpPost("confirm-email")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> ConfirmEmail([FromQuery] string userId, [FromQuery] string code, [FromQuery] string? changedEmail, CancellationToken cancellationToken)
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request, CancellationToken cancellationToken)
     {
-        var request = new ConfirmEmailRequest
-        {
-            UserId = userId,
-            Code = code,
-            ChangedEmail = changedEmail
-        };
-
         var result = await _authenticationService.ConfirmEmailAsync(request, cancellationToken);
 
         if (!result)
