@@ -18,6 +18,8 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        var withMigrate = Array.Exists(args, a => string.Equals(a, "--with-migrate", StringComparison.OrdinalIgnoreCase));
+
         builder.Services.AddHttpClient<ResendClient>();
         builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
         builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -109,7 +111,7 @@ public class Program
         })
         .AddCookie(IdentityConstants.ExternalScheme, options =>
         {
-            options.Cookie.Name = "LearnTree.External";
+            options.Cookie.Name = "external_auth";
             options.Cookie.HttpOnly = true;
             options.Cookie.IsEssential = true;
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
@@ -131,6 +133,18 @@ public class Program
             options.Scope.Add("email");
             options.Scope.Add("profile");
 
+            options.Events.OnCreatingTicket = context =>
+            {
+                var picture = context.User.GetProperty("picture").GetString();
+                
+                if (picture != null)
+                {
+                    context.Identity?.AddClaim(new System.Security.Claims.Claim("picture", picture));
+                }
+
+                return Task.CompletedTask;
+            };
+
             // Configure correlation cookie for OAuth state validation
             options.CorrelationCookie.Name = "LearnTree.Correlation";
             options.CorrelationCookie.HttpOnly = true;
@@ -144,18 +158,22 @@ public class Program
 
         var app = builder.Build();
 
-        using (var scope = app.Services.CreateScope())
+        if (withMigrate)
         {
-            try
+            app.Logger.LogInformation("Starting database migration as --with-migrate flag is set.");
+            using (var scope = app.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                dbContext.Database.Migrate();
+                try
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    dbContext.Database.Migrate();
 
-                app.Logger.LogInformation("Database migration completed successfully.");
-            }
-            catch (Exception ex)
-            {
-                app.Logger.LogError(ex, "An error occurred while migrating the database.");
+                    app.Logger.LogInformation("Database migration completed successfully.");
+                }
+                catch (Exception ex)
+                {
+                    app.Logger.LogError(ex, "An error occurred while migrating the database.");
+                }
             }
         }
 

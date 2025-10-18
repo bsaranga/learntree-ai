@@ -638,6 +638,10 @@
           },
           "isEmailConfirmed": {
             "type": "boolean"
+          },
+          "profilePictureUrl": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

@@ -201,7 +201,8 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
         return new UserInfoResponse
         {
             Email = user.Email ?? string.Empty,
-            IsEmailConfirmed = user.EmailConfirmed
+            IsEmailConfirmed = user.EmailConfirmed,
+            ProfilePictureUrl = user.ProfilePictureUrl
         };
     }
 
@@ -249,6 +250,9 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
             throw new InvalidOperationException("Provider key not found");
         }
 
+        // Extract profile picture URL from claims (Google provides this as "picture" claim)
+        var profilePictureUrl = info.Principal.FindFirst("picture")?.Value;
+
         // Try to find user by external login
         var user = await _userManager.FindByLoginAsync(loginProvider, providerKey);
 
@@ -259,6 +263,13 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
 
             if (user != null)
             {
+                // Update profile picture if available
+                if (!string.IsNullOrEmpty(profilePictureUrl))
+                {
+                    user.ProfilePictureUrl = profilePictureUrl;
+                    await _userManager.UpdateAsync(user);
+                }
+
                 // Link external login to existing account
                 var addLoginResult = await _userManager.AddLoginAsync(user, new UserLoginInfo(loginProvider, providerKey, loginProvider));
                 if (!addLoginResult.Succeeded)
@@ -274,7 +285,8 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
                 {
                     UserName = email,
                     Email = email,
-                    EmailConfirmed = true // External logins are considered verified
+                    EmailConfirmed = true, // External logins are considered verified
+                    ProfilePictureUrl = profilePictureUrl
                 };
 
                 var createResult = await _userManager.CreateAsync(user);
@@ -292,6 +304,15 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
                 }
             }
         }
+        else
+        {
+            // User already exists with external login, update profile picture if available
+            if (!string.IsNullOrEmpty(profilePictureUrl) && user.ProfilePictureUrl != profilePictureUrl)
+            {
+                user.ProfilePictureUrl = profilePictureUrl;
+                await _userManager.UpdateAsync(user);
+            }
+        }
 
         // Get user roles
         var roles = await _userManager.GetRolesAsync(user);
@@ -301,6 +322,9 @@ public class AuthenticationService : learntree.application.Interfaces.IAuthentic
 
         // Generate refresh token
         var refreshTokenResult = await CreateRefreshTokenAsync(user, cancellationToken);
+
+        // External cookie is no longer needed, delete it
+        httpContext.Response.Cookies.Delete("external_auth");
 
         // Set tokens as HTTP-only cookies
         SetAuthCookies(accessToken, refreshTokenResult.Token, refreshTokenResult.Entity.ExpiresAt);
