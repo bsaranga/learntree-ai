@@ -315,3 +315,5 @@ FodyWeavers.xsd
 
 # macOS
 .DS_Store
+
+.appsettings.json
