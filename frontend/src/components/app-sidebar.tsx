@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Home, Info, LayoutDashboard, Package } from 'lucide-react'
+import { ChevronDown, FileText, LayoutDashboard, MessageSquare, Plus } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -12,33 +13,47 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
-import { ThemeSwitcher } from '@/components/ui/theme-switcher'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { ProfileMenu } from '@/components/app/profile-menu'
+import { Button } from '@/components/ui/button'
+import { Separator } from './ui/separator'
 
-const menuItems = [
+// Temporary fake chat history data
+const chatHistory = [
   {
-    title: 'Home',
-    icon: Home,
-    to: '/',
+    id: 'chat-1',
+    title: 'Understanding React Hooks',
+    timestamp: '2 hours ago',
   },
   {
-    title: 'About',
-    icon: Info,
-    to: '/about',
+    id: 'chat-2',
+    title: 'TypeScript Best Practices',
+    timestamp: 'Yesterday',
   },
   {
-    title: 'Dashboard',
-    icon: LayoutDashboard,
-    to: '/dashboard',
+    id: 'chat-3',
+    title: 'Building REST APIs',
+    timestamp: '2 days ago',
   },
   {
-    title: 'Products',
-    icon: Package,
-    to: '/products',
+    id: 'chat-4',
+    title: 'Database Design Principles',
+    timestamp: '3 days ago',
+  },
+  {
+    id: 'chat-5',
+    title: 'Authentication with JWT',
+    timestamp: '1 week ago',
   },
 ]
 
 export function AppSidebar() {
+  const [isHistoryOpen, setIsHistoryOpen] = useState(true)
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -50,8 +65,8 @@ export function AppSidebar() {
                   <LayoutDashboard className="size-4" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">My App</span>
-                  <span className="text-xs text-muted-foreground">v1.0.0</span>
+                  <span className="font-semibold">LearnTree AI</span>
+                  <span className="text-xs text-muted-foreground">Concept Maps</span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -59,33 +74,70 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-          <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <div className='px-4'>
+              <Button className="w-full" asChild>
+                <Link to="/">
+                  <Plus className="mr-2 size-4">
+                  </Plus>
+                  <span>New Map</span>
+                </Link>
+              </Button>
+            </div>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        <Collapsible
+          open={isHistoryOpen}
+          onOpenChange={setIsHistoryOpen}
+          className="group/collapsible"
+        >
+          <SidebarGroup>
             <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <Link to={item.to}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Seeds">
+                  <Link to="/seeds">
+                    <FileText className="size-4" />
+                    <span>Seeds</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            <Separator className='my-2' />
+            <SidebarGroupLabel asChild>
+              <CollapsibleTrigger className="flex w-full items-center justify-between hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-md transition-colors">
+                <span>History</span>
+                <ChevronDown className="ml-auto size-4 transition-transform duration-200 group-data-[state=closed]/collapsible:rotate-180" />
+              </CollapsibleTrigger>
+            </SidebarGroupLabel>
+            <CollapsibleContent>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {chatHistory.map((chat) => (
+                    <SidebarMenuItem key={chat.id}>
+                      <SidebarMenuButton asChild tooltip={chat.title} className='py-6'>
+                        <Link to="/" search={{ chatId: chat.id }}>
+                          <MessageSquare className="size-4" />
+                          <div className="flex flex-col gap-0.5 leading-tight">
+                            <span className="truncate">{chat.title}</span>
+                            <span className="text-xs text-muted-foreground truncate">
+                              {chat.timestamp}
+                            </span>
+                          </div>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </CollapsibleContent>
+          </SidebarGroup>
+        </Collapsible>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
             <ProfileMenu />
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <div className="flex items-center justify-center p-2">
-              <ThemeSwitcher />
-            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
