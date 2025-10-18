@@ -1,7 +1,8 @@
+import conf from '@/config'
 import type { paths } from './types.gen'
 
 // API configuration
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:3001'
+const API_BASE_URL = conf.ApiBaseUrl
 
 // Type helpers for extracting request/response types
 type ApiPath = keyof paths

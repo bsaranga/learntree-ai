@@ -1,3 +1,4 @@
+import conf from '@/config'
 import { Button } from '@/components/ui/button'
 
 interface GoogleLoginButtonProps {
@@ -7,7 +8,7 @@ interface GoogleLoginButtonProps {
 
 export function GoogleLoginButton({ returnUrl }: GoogleLoginButtonProps) {
   const handleGoogleLogin = () => {
-    const apiUrl = import.meta.env.VITE_API_URL || 'https://localhost:3001'
+    const apiUrl = conf.ApiBaseUrl;
     const encodedReturnUrl = returnUrl ? `&returnUrl=${encodeURIComponent(returnUrl)}` : ''
     window.location.href = `${apiUrl}/api/Authentication/external-login?provider=Google${encodedReturnUrl}`
   }
