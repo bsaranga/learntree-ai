@@ -22,29 +22,29 @@ import { ProfileMenu } from '@/components/app/profile-menu'
 import { Separator } from './ui/separator'
 
 // Temporary fake chat history data
-const chatHistory = [
+const conceptMapHistory = [
   {
-    id: 'chat-1',
+    id: 'u9OjQmOfoo5ToKGeJuSY8lp4nODgEq3D',
     title: 'Understanding React Hooks',
     timestamp: '2 hours ago',
   },
   {
-    id: 'chat-2',
+    id: 'T3dxOH+i10gwU/gbN1GcT0PdqWaTrWVs',
     title: 'TypeScript Best Practices',
     timestamp: 'Yesterday',
   },
   {
-    id: 'chat-3',
+    id: '0FbYGqKaJwtdClxXULrf2CkADU//MG6B',
     title: 'Building REST APIs',
     timestamp: '2 days ago',
   },
   {
-    id: 'chat-4',
+    id: 'Mjb3phFwNE0os5fzH+PTX5bZRv1hVb9W',
     title: 'Database Design Principles',
     timestamp: '3 days ago',
   },
   {
-    id: 'chat-5',
+    id: 'VPewcAF5gfpOTzqZo8pWS9Hg6tOOGk53',
     title: 'Authentication with JWT',
     timestamp: '1 week ago',
   },
@@ -105,10 +105,10 @@ export function AppSidebar() {
             <CollapsibleContent>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {chatHistory.map((chat) => (
+                  {conceptMapHistory.map((chat) => (
                     <SidebarMenuItem key={chat.id}>
                       <SidebarMenuButton asChild tooltip={chat.title} className='py-6'>
-                        <Link to="/" search={{ chatId: chat.id }}>
+                        <Link to="/" search={{ cmapId: chat.id }}>
                           <MessageSquare className="size-4" />
                           <div className="flex flex-col gap-0.5 leading-tight">
                             <span className="truncate">{chat.title}</span>
