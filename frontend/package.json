@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "generate:api-types": "openapi-typescript ../backend/learntree.api/swagger.json -o src/lib/api/types.gen.ts"
+    "generate:api-types": "openapi-typescript ../backend/learntree.api/swagger.json -o src/lib/api/types.gen.ts",
+    "generate:llm-service-types": "openapi-typescript ../llm_service/swagger.json -o src/lib/llm-service/types.gen.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

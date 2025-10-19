@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 
 from app.core.config import settings
 from app.core.database import engine, Base
-from app.routes import health, llm
+from app.routes import health
 
 
 @asynccontextmanager
