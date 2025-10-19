@@ -9,6 +9,7 @@ using learntree.application.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using learntree.api.Proxy;
 
 namespace learntree.api;
 
@@ -156,6 +157,12 @@ public class Program
 
         builder.Services.AddAuthorization();
 
+        // Configure YARP Reverse Proxy
+        builder.Services
+            .AddReverseProxy()
+            .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
+            .AddTransforms<LlmRequestTransformer>();
+
         var app = builder.Build();
 
         if (withMigrate)
@@ -219,6 +226,9 @@ public class Program
 
         // Map our custom authentication controller
         app.MapControllers();
+
+        // Map YARP reverse proxy (this should be last)
+        app.MapReverseProxy();
 
         app.Run();
     }
