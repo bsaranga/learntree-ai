@@ -3,19 +3,78 @@ import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Users, Activity, DollarSign, TrendingUp, TrendingDown, FolderPlus, UserPlus, FileText } from 'lucide-react'
+import { Users, Activity, DollarSign, TrendingUp, TrendingDown, FolderPlus, UserPlus, FileText, HeartPulse, Database } from 'lucide-react'
+import { llmServiceClient, LLMServiceError } from '@/lib/llm-service/client'
+import { useToast } from '@/hooks/use-toast'
 
 export const Route = createFileRoute('/_app/dashboard')({
   component: DashboardComponent,
 })
 
 function DashboardComponent() {
+  const { toast } = useToast()
   const [stats] = useState([
     { label: 'Total Users', value: '1,234', change: '+12%', trending: 'up', icon: Users },
     { label: 'Active Sessions', value: '456', change: '+8%', trending: 'up', icon: Activity },
     { label: 'Revenue', value: '$12,345', change: '+23%', trending: 'up', icon: DollarSign },
     { label: 'Conversion Rate', value: '3.2%', change: '-2%', trending: 'down', icon: TrendingDown },
   ])
+  const [isTestingHealth, setIsTestingHealth] = useState(false)
+  const [isTestingDbHealth, setIsTestingDbHealth] = useState(false)
+
+  const handleHealthCheck = async () => {
+    setIsTestingHealth(true)
+    try {
+      const response = await llmServiceClient.get('/api/llm/health')
+      toast({
+        title: 'Health Check Success',
+        description: `LLM Service is healthy: ${JSON.stringify(response)}`,
+      })
+    } catch (error) {
+      if (error instanceof LLMServiceError) {
+        toast({
+          title: 'Health Check Failed',
+          description: `Status ${error.status}: ${error.message}`,
+          variant: 'destructive',
+        })
+      } else {
+        toast({
+          title: 'Health Check Failed',
+          description: 'An unexpected error occurred',
+          variant: 'destructive',
+        })
+      }
+    } finally {
+      setIsTestingHealth(false)
+    }
+  }
+
+  const handleDbHealthCheck = async () => {
+    setIsTestingDbHealth(true)
+    try {
+      const response = await llmServiceClient.get('/api/llm/health/db')
+      toast({
+        title: 'Database Health Check Success',
+        description: `Database is healthy: ${JSON.stringify(response)}`,
+      })
+    } catch (error) {
+      if (error instanceof LLMServiceError) {
+        toast({
+          title: 'Database Health Check Failed',
+          description: `Status ${error.status}: ${error.message}`,
+          variant: 'destructive',
+        })
+      } else {
+        toast({
+          title: 'Database Health Check Failed',
+          description: 'An unexpected error occurred',
+          variant: 'destructive',
+        })
+      }
+    } finally {
+      setIsTestingDbHealth(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -88,6 +147,24 @@ function DashboardComponent() {
                 <Button className="w-full justify-start" variant="outline">
                   <FileText className="mr-2 h-4 w-4" />
                   Generate Report
+                </Button>
+                <Button
+                  className="w-full justify-start"
+                  variant="outline"
+                  onClick={handleHealthCheck}
+                  disabled={isTestingHealth}
+                >
+                  <HeartPulse className="mr-2 h-4 w-4" />
+                  {isTestingHealth ? 'Testing...' : 'Test LLM Service Health'}
+                </Button>
+                <Button
+                  className="w-full justify-start"
+                  variant="outline"
+                  onClick={handleDbHealthCheck}
+                  disabled={isTestingDbHealth}
+                >
+                  <Database className="mr-2 h-4 w-4" />
+                  {isTestingDbHealth ? 'Testing...' : 'Test LLM Database Health'}
                 </Button>
               </div>
             </CardContent>

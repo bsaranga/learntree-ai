@@ -40,7 +40,7 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(health.router, prefix="/api", tags=["health"])
+app.include_router(health.router, prefix="/api/llm", tags=["health"])
 
 
 if __name__ == "__main__":
