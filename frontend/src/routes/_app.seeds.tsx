@@ -41,7 +41,7 @@ function SeedsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Seeds</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Knowledge Pods</h1>
           <p className="text-muted-foreground">
             Upload documents to use as knowledge sources for generating concept maps
           </p>

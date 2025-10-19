@@ -19,7 +19,6 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { ProfileMenu } from '@/components/app/profile-menu'
-import { Button } from '@/components/ui/button'
 import { Separator } from './ui/separator'
 
 // Temporary fake chat history data
@@ -74,19 +73,6 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <div className='px-4'>
-              <Button className="w-full" asChild>
-                <Link to="/">
-                  <Plus className="mr-2 size-4">
-                  </Plus>
-                  <span>New Map</span>
-                </Link>
-              </Button>
-            </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
         <Collapsible
           open={isHistoryOpen}
           onOpenChange={setIsHistoryOpen}
@@ -94,11 +80,17 @@ export function AppSidebar() {
         >
           <SidebarGroup>
             <SidebarMenu>
+              <SidebarMenuButton className='bg-[rgb(223,233,255)] hover:bg-[rgb(200,217,252)] dark:bg-[rgb(49,87,168)] dark:hover:bg-[rgb(74,113,198)]' asChild>
+                <Link to="/">
+                  <Plus/>
+                  <span>New Map</span>
+                </Link>
+              </SidebarMenuButton>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Seeds">
                   <Link to="/seeds">
                     <FileText className="size-4" />
-                    <span>Seeds</span>
+                    <span>Knowledge Pods</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
