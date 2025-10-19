@@ -1,0 +1,54 @@
+"""
+LearnTree AI - LLM Service
+FastAPI service for LLM operations
+"""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+
+from app.core.config import settings
+from app.core.database import engine, Base
+from app.routes import health, llm
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan events for startup and shutdown"""
+    # NOTE: We do NOT create tables here. All tables are managed by EF Core migrations
+    # in the ASP.NET Core backend. This service only reads/writes to existing tables.
+
+    yield
+
+    # Shutdown: Cleanup
+    await engine.dispose()
+
+
+app = FastAPI(
+    title="LearnTree LLM Service",
+    description="LLM operations service for LearnTree AI",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(health.router, prefix="/api", tags=["health"])
+app.include_router(llm.router, prefix="/api/llm", tags=["llm"])
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(
+        "main:app",
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=settings.DEBUG
+    )
