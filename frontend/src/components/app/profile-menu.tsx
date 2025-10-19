@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
-import { LogOut, User, Settings } from 'lucide-react'
+import { LogOut, Settings, Moon, Sun, Monitor, Check } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
+import { useTheme } from '@/components/theme-provider'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,12 +9,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenuButton } from '@/components/ui/sidebar'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export function ProfileMenu() {
   const { user, logout } = useAuth()
+  const { theme, setTheme } = useTheme()
 
   if (!user) {
     return null
@@ -32,6 +37,12 @@ export function ProfileMenu() {
 
   const initials = user.email ? getInitials(user.email) : 'U'
 
+  const themeOptions = [
+    { value: 'light' as const, label: 'Light', icon: Sun },
+    { value: 'dark' as const, label: 'Dark', icon: Moon },
+    { value: 'system' as const, label: 'System', icon: Monitor },
+  ]
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -41,7 +52,7 @@ export function ProfileMenu() {
         >
           <Avatar className="size-8 rounded-lg">
             {user.profilePictureUrl && (
-              <AvatarImage src={user.profilePictureUrl} alt={user.email} />
+              <AvatarImage src={user.profilePictureUrl} alt={user.email ?? "profile image"} />
             )}
             <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
           </Avatar>
@@ -74,12 +85,31 @@ export function ProfileMenu() {
             Account Settings
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/profile" className="cursor-pointer">
-            <User className="mr-2 size-4" />
-            Profile
-          </Link>
-        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Moon className="mr-2 size-4" />
+            Theme
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {themeOptions.map((option) => {
+              const Icon = option.icon
+              return (
+                <DropdownMenuItem
+                  key={option.value}
+                  onClick={() => setTheme(option.value)}
+                  className="cursor-pointer"
+                >
+                  <Icon className="mr-2 size-4" />
+                  {option.label}
+                  {theme === option.value && (
+                    <Check className="ml-auto size-4" />
+                  )}
+                </DropdownMenuItem>
+              )
+            })}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="cursor-pointer text-destructive focus:text-destructive"

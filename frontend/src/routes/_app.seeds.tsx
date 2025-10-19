@@ -3,6 +3,7 @@ import { Upload, FileText, Trash2 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
+import { PageHeader } from '@/components/app/page-header'
 
 export const Route = createFileRoute('/_app/seeds')({
   component: SeedsPage,
@@ -40,12 +41,7 @@ function SeedsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Knowledge Pods</h1>
-          <p className="text-muted-foreground">
-            Upload documents to use as knowledge sources for generating concept maps
-          </p>
-        </div>
+        <PageHeader title='Knowledge Pods' description='Upload documents to use as knowledge sources for generating concept maps'/>
         <Button>
           <Upload className="mr-2 size-4" />
           Upload Document
