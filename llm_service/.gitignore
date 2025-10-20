@@ -23,6 +23,10 @@ wheels/
 .installed.cfg
 *.egg
 
+# UV package manager
+.venv/
+uv.lock
+
 # Environment variables
 .env
 .env.local
