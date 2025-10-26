@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronDown, FileText, LayoutDashboard, MessageSquare, Plus } from 'lucide-react'
 import {
@@ -12,6 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar'
 import {
   Collapsible,
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/collapsible'
 import { ProfileMenu } from '@/components/app/profile-menu'
 import { Separator } from './ui/separator'
+import Logo from '@/assets/logo.png'
 
 // Temporary fake chat history data
 const conceptMapHistory = [
@@ -51,7 +53,9 @@ const conceptMapHistory = [
 ]
 
 export function AppSidebar() {
+  const { open } = useSidebar()
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
+  useEffect(() => (setIsHistoryOpen(open)), [open])
 
   return (
     <Sidebar collapsible="icon">
@@ -60,12 +64,11 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link to="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <LayoutDashboard className="size-4" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">LearnTree AI</span>
-                  <span className="text-xs text-muted-foreground">Concept Maps</span>
+                <div className="flex justify-center w-full">
+                  { open ?
+                    <img className='w-40' src={Logo} alt="LearnTree AI Logo" /> :
+                    <LayoutDashboard className="size-5" />
+                  }
                 </div>
               </Link>
             </SidebarMenuButton>
