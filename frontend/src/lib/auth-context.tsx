@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useUserInfo, useLogout, type UserInfoResponse } from './api'
 import { refreshAuthToken } from './api/auth'
 import { tokenStorage } from './token-storage'
@@ -16,6 +17,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const { data: user, isLoading, refetch } = useUserInfo()
   const logoutMutation = useLogout()
 
@@ -24,7 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   // Set up automatic token refresh
-  useEffect(() => {    
+  useEffect(() => {
     // Check if we should refresh the token every minute
     const checkAndRefreshToken = async () => {
       if (user && tokenStorage.shouldRefreshToken()) {
@@ -32,6 +34,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const success = await refreshAuthToken()
           if (success) {
             console.log('Token refreshed successfully')
+            // Invalidate user info cache after successful token refresh
+            // This ensures we get updated user data with the new token
+            queryClient.invalidateQueries({ queryKey: ['user', 'info'] })
           }
         } catch (error) {
           console.error('Failed to refresh token:', error)
@@ -46,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const intervalId = setInterval(checkAndRefreshToken, 60 * 1000)
 
     return () => clearInterval(intervalId)
-  }, [user])
+  }, [user, queryClient])
 
   const value = {
     user: user ?? null,

@@ -11,7 +11,11 @@ export const useUserInfo = () => {
     queryKey: ['user', 'info'],
     queryFn: () => apiClient.get('/api/Authentication/user-info'),
     retry: false, // Don't retry if user is not authenticated
-    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    staleTime: Infinity, // Data never goes stale automatically - only refetch on manual invalidation
+    gcTime: 30 * 60 * 1000, // Keep in cache for 30 minutes after last usage
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
+    refetchOnMount: false, // Don't refetch on component mount if data exists
+    refetchOnReconnect: false, // Don't refetch on network reconnection
   })
 }
 
