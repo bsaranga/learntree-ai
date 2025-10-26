@@ -52,7 +52,7 @@ export function ProfileMenu() {
         >
           <Avatar className="size-8 rounded-lg">
             {user.profilePictureUrl && (
-              <AvatarImage src={user.profilePictureUrl} alt={user.email ?? "profile image"} />
+              <AvatarImage referrerPolicy='no-referrer' src={user.profilePictureUrl} alt={user.email ?? "profile image"} />
             )}
             <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
           </Avatar>
