@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown, FileText, LayoutDashboard, MessageSquare, Plus } from 'lucide-react'
+import { generateUniqueId } from '@/lib/utils'
 import {
   Sidebar,
   SidebarContent,
@@ -54,8 +55,14 @@ const conceptMapHistory = [
 
 export function AppSidebar() {
   const { open } = useSidebar()
+  const navigate = useNavigate()
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
   useEffect(() => (setIsHistoryOpen(open)), [open])
+
+  const handleNewMap = () => {
+    const id = generateUniqueId()
+    navigate({ to: '/cmap', search: { id } })
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -83,11 +90,12 @@ export function AppSidebar() {
         >
           <SidebarGroup>
             <SidebarMenu>
-              <SidebarMenuButton className='bg-[rgb(223,233,255)] hover:bg-[rgb(200,217,252)] dark:bg-[rgb(49,87,168)] dark:hover:bg-[rgb(74,113,198)]' asChild>
-                <Link to="/">
-                  <Plus/>
-                  <span>New Map</span>
-                </Link>
+              <SidebarMenuButton
+                className='bg-[rgb(223,233,255)] hover:bg-[rgb(200,217,252)] dark:bg-[rgb(49,87,168)] dark:hover:bg-[rgb(74,113,198)]'
+                onClick={handleNewMap}
+              >
+                <Plus/>
+                <span>New Map</span>
               </SidebarMenuButton>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Seeds">
