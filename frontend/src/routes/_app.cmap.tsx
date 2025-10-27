@@ -14,14 +14,13 @@ export const Route = createFileRoute('/_app/cmap')({
 
 function CmapPage() {
   const { id } = Route.useSearch()
+  console.log('Concept Map ID:', id)
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Concept Map</h1>
-        <p className="text-sm text-muted-foreground">ID: {id}</p>
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="flex-1 min-h-0">
+        <GraphView />
       </div>
-      <GraphView />
     </div>
   )
 }

@@ -11,12 +11,12 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <>
+    <div className="h-full overflow-hidden">
       <AuthProvider>
         <Outlet />
       </AuthProvider>
       <Toaster />
       {devToolsEnabled && <TanStackRouterDevtools />}
-    </>
+    </div>
   )
 }
