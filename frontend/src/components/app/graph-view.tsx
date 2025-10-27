@@ -4,8 +4,7 @@ import {
   ResizableHandle,
 } from '@/components/ui/resizable'
 import { Chat } from './chat'
-import { Card, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { CmapTitleCard } from './cmap-title-card'
 
 export function GraphView() {
   return (
@@ -17,22 +16,10 @@ export function GraphView() {
       <ResizablePanel defaultSize={66.67} minSize={30}>
         <div className="relative flex items-center justify-center h-full bg-background">
           {/* Title Card - Absolute Position Top Left */}
-          <Card className="absolute top-4 left-4 bg-transparent border-0 shadow-none w-80 py-0">
-            <CardHeader className="px-1">
-              <CardTitle className="text-base">Understanding React Hooks</CardTitle>
-              <div className="flex flex-wrap gap-1.5">
-                <Badge variant="secondary" className="text-xs">
-                  React
-                </Badge>
-                <Badge variant="secondary" className="text-xs">
-                  JavaScript
-                </Badge>
-                <Badge variant="secondary" className="text-xs">
-                  Frontend
-                </Badge>
-              </div>
-            </CardHeader>
-          </Card>
+          <CmapTitleCard
+            title="Understanding React Hooks"
+            domains={['React', 'JavaScript', 'Frontend']}
+          />
 
           {/* Placeholder Content */}
           <div className="text-center text-muted-foreground">
