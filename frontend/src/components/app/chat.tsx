@@ -1,8 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { SendHorizontal } from 'lucide-react'
+import { SendHorizontal, PanelRightClose } from 'lucide-react'
 import { MessageBubble, type Message } from './message'
+
+interface ChatProps {
+  onCollapse?: () => void
+}
 
 // Mock conversation data
 const mockMessages: Message[] = [
@@ -44,7 +48,7 @@ const mockMessages: Message[] = [
   },
 ]
 
-export function Chat() {
+export function Chat({ onCollapse }: ChatProps) {
   const [message, setMessage] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -84,11 +88,23 @@ export function Chat() {
   return (
     <div className="flex flex-col h-full">
       {/* Chat Header */}
-      <div className="border-b px-4 py-3 flex-shrink-0">
-        <h3 className="font-semibold">Title Card Of The Active Node</h3>
-        <p className="text-xs text-muted-foreground">
-          When a node is clicked, its title will appear here.
-        </p>
+      <div className="border-b px-4 py-3 flex-shrink-0 flex items-start justify-between gap-2">
+        <div className="flex-1">
+          <h3 className="font-semibold">Title Card Of The Active Node</h3>
+          <p className="text-xs text-muted-foreground">
+            When a node is clicked, its title will appear here.
+          </p>
+        </div>
+        {onCollapse && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onCollapse}
+            className="flex-shrink-0"
+          >
+            <PanelRightClose className="size-4" />
+          </Button>
+        )}
       </div>
 
       {/* Messages Area */}
