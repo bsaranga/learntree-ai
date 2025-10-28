@@ -69,16 +69,12 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to="/">
-                <div className="flex justify-center w-full">
-                  { open ?
-                    <img className='w-40' src={Logo} alt="LearnTree AI Logo" /> :
-                    <LayoutDashboard className="size-5" />
-                  }
-                </div>
-              </Link>
-            </SidebarMenuButton>
+            <div className="flex justify-center w-full p-2">
+              { open ?
+                <img className='w-40' src={Logo} alt="LearnTree AI Logo" /> :
+                <LayoutDashboard className="size-5" />
+              }
+            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
