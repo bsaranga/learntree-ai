@@ -287,7 +287,7 @@ export function createConceptMap(containerId) {
   pattern.append('circle')
     .attr('cx', 10)
     .attr('cy', 10)
-    .attr('r', 1.5)
+    .attr('r', 0.8)
     .attr('fill', '#cbd5e1')
     .attr('opacity', 0.4);
 
@@ -309,14 +309,14 @@ export function createConceptMap(containerId) {
   const simulation = d3.forceSimulation(nodes)
     .force('link', d3.forceLink(links)
       .id(d => d.id)
-      .distance(d => 120 / d.strength)
-      .strength(0.7)
+      .distance(d => 150 / d.strength)
+      .strength(0.5)
     )
-    .force('charge', d3.forceManyBody().strength(-250))
+    .force('charge', d3.forceManyBody().strength(-400))
     .force('center', d3.forceCenter(width / 2, height / 2))
-    .force('collision', d3.forceCollide().radius(d => d.size + 20).strength(0.8))
-    .alphaDecay(0.03)
-    .velocityDecay(0.6);
+    .force('collision', d3.forceCollide().radius(d => d.size + 35).strength(0.9))
+    .alphaDecay(0.02)
+    .velocityDecay(0.5);
 
   // Create groups for links and nodes
   const linkGroup = svg.append('g')
@@ -383,7 +383,7 @@ export function createConceptMap(containerId) {
       .attr('text-anchor', 'middle')
       .attr('font-size', '12px')
       .attr('font-weight', '500')
-      .attr('fill', '#1e293b')
+      .attr('fill', '#ffffff')
       .style('pointer-events', 'none')
       .style('user-select', 'none')
       .attr('opacity', 0);
