@@ -32,3 +32,8 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Caption transition */
+#concept-map-caption {
+  transition: opacity 0.5s ease-in-out;
+}
