@@ -13,6 +13,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
 import {
@@ -23,6 +24,7 @@ import {
 import { ProfileMenu } from '@/components/app/profile-menu'
 import { Separator } from './ui/separator'
 import Logo from '@/assets/logo.png'
+import Glyph from './lt_glyph'
 
 // Temporary fake chat history data
 const conceptMapHistory = [
@@ -54,7 +56,7 @@ const conceptMapHistory = [
 ]
 
 export function AppSidebar() {
-  const { open } = useSidebar()
+  const { open, setOpen } = useSidebar()
   const navigate = useNavigate()
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
   useEffect(() => (setIsHistoryOpen(open)), [open])
@@ -69,10 +71,20 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="flex justify-center w-full p-2">
+            <div className="absolute top-[10.5px] left-[58.5px]">
+              <Glyph size={29} color="rgb(249, 78, 78)" />
+            </div>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <div className="flex justify-center w-full">
               { open ?
-                <img className='w-40' src={Logo} alt="LearnTree AI Logo" /> :
-                <LayoutDashboard className="size-5" />
+                (
+                  <>
+                    <img className='w-40' src={Logo} alt="LearnTree AI Logo" />
+                    <SidebarTrigger className="absolute right-0" />
+                  </>
+                ) :
+                <LayoutDashboard onClick={() => setOpen(!open)} className="size-5 hover:invisible" />
               }
             </div>
           </SidebarMenuItem>
