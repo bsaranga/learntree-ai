@@ -1,0 +1,51 @@
+name: Deploy to Linode
+
+on:
+  push:
+    branches: [ development ]  # or master, depending on your default branch
+  workflow_dispatch:  # Allows manual triggers
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'  # or your preferred version: 18, 20, etc.
+        cache: 'npm'
+        cache-dependency-path: landing_page/package-lock.json
+    
+    - name: Install dependencies
+      run: |
+        cd landing_page
+        npm ci  # Use 'npm ci' instead of 'npm install' for CI environments
+    
+    - name: Build project
+      run: |
+        cd landing_page
+        npm run build
+    
+    - name: Deploy to Linode
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.LINODE_HOST }}
+        username: ${{ secrets.LINODE_USER }}
+        key: ${{ secrets.LINODE_SSH_KEY }}
+        source: "landing_page/dist/*"
+        target: ${{ secrets.DEPLOY_PATH }}
+        strip_components: 2  # Removes 'landing_page/dist/' from the path
+        rm: true  # Remove old files before uploading
+    
+    - name: Restart Nginx
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.LINODE_HOST }}
+        username: ${{ secrets.LINODE_USER }}
+        key: ${{ secrets.LINODE_SSH_KEY }}
+        script: |
+          sudo systemctl reload nginx
