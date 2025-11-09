@@ -263,7 +263,7 @@ export function createConceptMap(containerId) {
   function getNodeColor(node, degrees) {
     const degree = degrees[node.id] || 0;
     // Hub nodes (3+ connections) = indigo, Leaf nodes (1-2 connections) = emerald
-    return degree >= 3 ? '#6366f1' : '#10b981';
+    return degree >= 3 ? '#f35c89ff' : '#245dacff';
   }
 
   // Create SVG
