@@ -36,6 +36,7 @@ jobs:
         host: ${{ secrets.LINODE_HOST }}
         username: ${{ secrets.LINODE_USER }}
         key: ${{ secrets.LINODE_SSH_KEY }}
+        passphrase: ${{ secrets.LINODE_SSH_PASSPHRASE }}
         source: "landing_page/dist/*"
         target: ${{ secrets.DEPLOY_PATH }}
         strip_components: 2  # Removes 'landing_page/dist/' from the path
@@ -47,5 +48,6 @@ jobs:
         host: ${{ secrets.LINODE_HOST }}
         username: ${{ secrets.LINODE_USER }}
         key: ${{ secrets.LINODE_SSH_KEY }}
+        passphrase: ${{ secrets.LINODE_SSH_PASSPHRASE }}
         script: |
           sudo systemctl reload nginx
