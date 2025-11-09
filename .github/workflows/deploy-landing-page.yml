@@ -3,6 +3,8 @@ name: Deploy to Linode
 on:
   push:
     branches: [ development ]  # or master, depending on your default branch
+    paths:
+      - 'landing_page/**'
   workflow_dispatch:  # Allows manual triggers
 
 jobs:
