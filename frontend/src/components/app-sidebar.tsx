@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown, FileText, LayoutDashboard, MessageSquare, Plus } from 'lucide-react'
+import { ChevronDown, FileText, MessageSquare, Plus } from 'lucide-react'
 import { generateUniqueId } from '@/lib/utils'
 import {
   Sidebar,
@@ -71,11 +71,6 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="absolute top-[10.5px] left-[58.5px]">
-              <Glyph size={29} color="rgb(249, 78, 78)" />
-            </div>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
             <div className="flex justify-center w-full">
               { open ?
                 (
@@ -84,7 +79,9 @@ export function AppSidebar() {
                     <SidebarTrigger className="absolute right-0" />
                   </>
                 ) :
-                <LayoutDashboard onClick={() => setOpen(!open)} className="size-5 hover:invisible" />
+                <div onClick={() => setOpen(!open)} className='p-2'>
+                  <Glyph size={26} color="rgb(249, 78, 78)" hoverColor='rgb(255, 115, 115)' />
+                </div>
               }
             </div>
           </SidebarMenuItem>
