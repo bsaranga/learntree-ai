@@ -7,6 +7,7 @@ from application.dtos.cmap import CmapInitDTO, PromptDTO
 from application.factories.client_registry import get_client_registry
 from application.repositories.audit_log_repository import AuditLogRepository
 from application.repositories.concept_map_metadata_repository import ConceptMapMetadataRepository
+from core.entities.conceptmapmetadata import ConceptMapMetadata
 from presentation.utils.headers import CommonHeaders
 from baml_client.async_client import b
 
@@ -35,7 +36,7 @@ async def initialize_concept_map(
         })
 
         if not prevalidation_result.valid:
-            return CmapInit(valid=False, reason=prevalidation_result.reason)
+            return CmapInitDTO(valid=False, reason=prevalidation_result.reason)
         else:
             cmap_metadata = await b.ExtractConceptMapMetadata(payload.prompt, baml_options={
                 "client_registry": cr,

@@ -1,0 +1,50 @@
+"""
+Configuration management for the LLM service
+Uses pydantic-settings for environment variable management
+"""
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import List
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables"""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True
+    )
+
+    # Application settings
+    APP_NAME: str = "LearnTree LLM Service"
+    DEBUG: bool = True
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
+
+    # Database settings - Uses the same database as ASP.NET Core backend
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = "postgres"
+    POSTGRES_DB: str = "learntree"  # Same database as EF Core
+
+    # CORS settings
+    CORS_ORIGINS: List[str] = [
+        "http://localhost:3001",
+        "https://localhost:3001"
+    ]
+
+    # LLM settings (placeholder for future use)
+    OPENAI_API_KEY: str = ""
+    ANTHROPIC_API_KEY: str = ""
+
+    @property
+    def DATABASE_URL(self) -> str:
+        """Construct async PostgreSQL database URL"""
+        return (
+            f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        )
+
+
+settings = Settings()

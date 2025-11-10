@@ -1,0 +1,16 @@
+[project]
+name = "llm-service"
+version = "1.0.0"
+description = "LLM operations service for LearnTree AI"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.119.0",
+    "uvicorn[standard]==0.38.0",
+    "sqlalchemy[asyncio]==2.0.40",
+    "asyncpg==0.30.0",
+    "pydantic==2.12.3",
+    "pydantic-settings==2.11.0",
+    "python-dotenv==1.1.1",
+    "sqlacodegen==3.1.1",
+    "psycopg2-binary==2.9.11",
+]
