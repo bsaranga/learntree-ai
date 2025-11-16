@@ -24,11 +24,6 @@ const preview: Preview = {
     },
   },
   decorators: [
-    (Story) => (
-      <div className='border border-slate-200'>
-        <Story />
-      </div>
-    ),
     withThemeByClassName<ReactRenderer>({
       themes: {
         light: '',
