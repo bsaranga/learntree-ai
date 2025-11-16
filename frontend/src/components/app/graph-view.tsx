@@ -4,10 +4,8 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from '@/components/ui/resizable'
-import { Button } from '@/components/ui/button'
-import { MessageSquare } from 'lucide-react'
 import { Chat } from './chat'
-import { CmapTitleCard } from './cmap-title-card'
+import { Graph } from './graph'
 
 export function GraphView() {
   const [isChatCollapsed, setIsChatCollapsed] = useState(false)
@@ -19,31 +17,12 @@ export function GraphView() {
     >
       {/* Graph View Panel - Left Side */}
       <ResizablePanel defaultSize={isChatCollapsed ? 100 : 66.67} minSize={30}>
-        <div className="relative flex items-center justify-center h-full bg-background">
-          {/* Title Card - Absolute Position Top Left */}
-          <CmapTitleCard
-            title="Understanding React Hooks"
-            domains={['React', 'JavaScript', 'Frontend']}
-          />
-
-          {/* Placeholder Content */}
-          <div className="text-center text-muted-foreground">
-            <h2 className="text-2xl font-semibold mb-2">Graph View</h2>
-            <p className="text-sm">Interactive concept map visualization will appear here</p>
-          </div>
-
-          {/* Expand Chat Button - Shows when chat is collapsed */}
-          {isChatCollapsed && (
-            <Button
-              variant="outline"
-              size="icon"
-              className="absolute top-4 right-4 z-10"
-              onClick={() => setIsChatCollapsed(false)}
-            >
-              <MessageSquare className="size-4" />
-            </Button>
-          )}
-        </div>
+        <Graph
+          title="Understanding React Hooks"
+          domains={['React', 'JavaScript', 'Frontend']}
+          isChatCollapsed={isChatCollapsed}
+          onExpandChat={() => setIsChatCollapsed(false)}
+        />
       </ResizablePanel>
 
       {/* Resizable Handle - Only show when chat is not collapsed */}
