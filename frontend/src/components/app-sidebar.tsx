@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown, FileText, MessageSquare, Plus } from 'lucide-react'
-import { generateUniqueId } from '@/lib/utils'
+import { ChevronDown, Dot, FileText, Plus } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -62,8 +61,7 @@ export function AppSidebar() {
   useEffect(() => (setIsHistoryOpen(open)), [open])
 
   const handleNewMap = () => {
-    const id = generateUniqueId()
-    navigate({ to: '/cmap', search: { id } })
+    navigate({ to: '/' })
   }
 
   return (
@@ -125,7 +123,7 @@ export function AppSidebar() {
                     <SidebarMenuItem key={chat.id}>
                       <SidebarMenuButton asChild tooltip={chat.title} className='py-6'>
                         <Link to="/" search={{ cmapId: chat.id }}>
-                          <MessageSquare className="size-4" />
+                          <Dot className="size-4" />
                           <div className="flex flex-col gap-0.5 leading-tight">
                             <span className="truncate">{chat.title}</span>
                             <span className="text-xs text-muted-foreground truncate">
