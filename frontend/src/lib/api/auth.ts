@@ -69,7 +69,7 @@ export const useLogout = () => {
       // Clear all queries
       queryClient.clear()
       // Navigate to login without redirect parameter
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirect: location.pathname }})
     },
   })
 }
@@ -89,7 +89,7 @@ export const useResetPassword = () => {
       apiClient.post('/api/Authentication/reset-password', data),
     onSuccess: () => {
       // Navigate to login after successful reset
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirect: location.pathname }})
     },
   })
 }
@@ -102,7 +102,7 @@ export const useConfirmEmail = () => {
       apiClient.post('/api/Authentication/confirm-email', data),
     onSuccess: () => {
       // Navigate to login after successful confirmation
-      navigate({ to: '/login' })
+      navigate({ to: '/login', search: { redirect: location.pathname }})
     },
   })
 }
