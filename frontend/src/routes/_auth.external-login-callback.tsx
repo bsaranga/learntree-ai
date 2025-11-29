@@ -19,8 +19,8 @@ function ExternalLoginCallback() {
     // If there's no error, the backend successfully authenticated and redirected
     // This page is only shown if there's an error
     if (!error) {
-      // Redirect to dashboard if no error (shouldn't normally reach here)
-      navigate({ to: '/dashboard' })
+      // Redirect to home page if no error (shouldn't normally reach here)
+      navigate({ to: '/' })
     }
   }, [error, navigate])
 
@@ -37,7 +37,7 @@ function ExternalLoginCallback() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
             <Button
-              onClick={() => navigate({ to: '/login', search: { redirect: undefined } })}
+              onClick={() => navigate({ to: '/login' })}
               className="w-full"
             >
               Back to Login

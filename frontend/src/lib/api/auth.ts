@@ -47,11 +47,11 @@ export const useLogin = (redirectUrl?: string) => {
 
       // Invalidate any user-related queries
       queryClient.invalidateQueries({ queryKey: ['user'] })
-      // Navigate to redirect URL or dashboard
+      // Navigate to redirect URL or home page
       if (redirectUrl) {
         window.location.href = redirectUrl
       } else {
-        navigate({ to: '/dashboard' })
+        navigate({ to: '/' })
       }
     },
   })
@@ -68,8 +68,8 @@ export const useLogout = () => {
       tokenStorage.clearTokens()
       // Clear all queries
       queryClient.clear()
-      // Navigate to login
-      navigate({ to: '/login', search: { redirect: location.href } })
+      // Navigate to login without redirect parameter
+      navigate({ to: '/login' })
     },
   })
 }
@@ -89,7 +89,7 @@ export const useResetPassword = () => {
       apiClient.post('/api/Authentication/reset-password', data),
     onSuccess: () => {
       // Navigate to login after successful reset
-      navigate({ to: '/login', search: { redirect: location.href } })
+      navigate({ to: '/login' })
     },
   })
 }
@@ -102,7 +102,7 @@ export const useConfirmEmail = () => {
       apiClient.post('/api/Authentication/confirm-email', data),
     onSuccess: () => {
       // Navigate to login after successful confirmation
-      navigate({ to: '/login', search: { redirect: location.href } })
+      navigate({ to: '/login' })
     },
   })
 }
