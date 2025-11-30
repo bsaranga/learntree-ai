@@ -86,6 +86,7 @@ const examplePrompts: ExamplePrompt[] = [
 ]
 
 export function ExamplePrompts({ onPromptSelect, disabled = false }: ExamplePromptsProps) {
+  const SCROLL_RATE = 0.25 // pixels per frame
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -118,8 +119,7 @@ export function ExamplePrompts({ onPromptSelect, disabled = false }: ExampleProm
 
     const autoScroll = () => {
       if (container) {
-        // Scroll by 0.5 pixels per frame for smooth movement
-        container.scrollLeft += 0.5
+        container.scrollLeft += SCROLL_RATE
       }
       animationFrameId = requestAnimationFrame(autoScroll)
     }
