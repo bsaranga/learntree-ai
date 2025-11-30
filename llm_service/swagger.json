@@ -108,10 +108,18 @@
       "GuardrailResponse": {
         "properties": {
           "status": {
-            "$ref": "#/components/schemas/ValidationStatus"
+            "type": "boolean",
+            "title": "Status"
           },
           "message": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Message"
           },
           "violation_type": {
@@ -128,8 +136,7 @@
         },
         "type": "object",
         "required": [
-          "status",
-          "message"
+          "status"
         ],
         "title": "GuardrailResponse",
         "description": "Response schema for prompt validation"
@@ -179,15 +186,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "ValidationStatus": {
-        "type": "string",
-        "enum": [
-          "valid",
-          "invalid"
-        ],
-        "title": "ValidationStatus",
-        "description": "Status of prompt validation"
       }
     }
   }

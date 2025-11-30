@@ -1,19 +1,18 @@
 class PromptValidation {
-  valid bool
-  reason string? @description("Only write a reason if the prompt is invalid. Keep it short.")
+  is_valid bool
+  violation_type string? @description("A short code representing the type of violation, pick one from the following ['conceptual_inquiry', 'form_of_intent', 'linguistic_validity', 'security_boundaries', 'relevance']")
 }
 
 function Prevalidate(user_prompt: string) -> PromptValidation {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
-        You are a prompt validator for a concept map generation system called LearnTree.
+        You are a prompt validating guardrail for a concept map generation system.
     
         {{_.role("user")}}
         Analyze the following user prompt and determine if it is suitable for generating a meaningful concept map.
         
-        Prompt: 
-        {{ user_prompt }}
+        Prompt: `{{ user_prompt }}`
 
         Validation Critieria:
         1. **Conceptual Inquiry**: The prompt should express a desire to explore, understand, or clarify relationships between ideas, topics, or concepts—especially within a particular domain or field.

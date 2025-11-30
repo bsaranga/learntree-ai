@@ -19,8 +19,5 @@ type_map = {
     "types.PromptValidation": types.PromptValidation,
     "stream_types.PromptValidation": stream_types.PromptValidation,
 
-    "types.Resume": types.Resume,
-    "stream_types.Resume": stream_types.Resume,
-
 
 }

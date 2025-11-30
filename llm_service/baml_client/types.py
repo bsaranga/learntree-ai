@@ -41,18 +41,12 @@ def all_succeeded(checks: typing.Dict[CheckName, Check]) -> bool:
 # #########################################################################
 
 # #########################################################################
-# Generated classes (2)
+# Generated classes (1)
 # #########################################################################
 
 class PromptValidation(BaseModel):
-    valid: bool
-    reason: typing.Optional[str] = None
-
-class Resume(BaseModel):
-    name: str
-    email: str
-    experience: typing.List[str]
-    skills: typing.List[str]
+    is_valid: bool
+    violation_type: typing.Optional[str] = None
 
 # #########################################################################
 # Generated type aliases (0)

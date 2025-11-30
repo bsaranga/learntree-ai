@@ -20,7 +20,7 @@ export function ConceptMapInitiator() {
 
     validateMutation.mutate(prompt.trim(), {
       onSuccess: (validationResult) => {
-        if (validationResult.status === 'invalid') {
+        if (!validationResult.status) {
           // Show toast with validation error
           toast({
             variant: 'destructive',

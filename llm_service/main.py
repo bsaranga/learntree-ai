@@ -5,11 +5,12 @@ FastAPI service for LLM operations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-
+from dotenv import load_dotenv
 from app.core.config import settings
-from app.core.database import engine, Base
+from app.core.database import engine
 from app.routes import health, guardrail
 
+load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

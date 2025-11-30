@@ -3,7 +3,7 @@ Guard-rail router for input validation.
 Validates prompts for nonsensical, obscene, command-like, or jailbreaking text.
 """
 from fastapi import APIRouter, HTTPException
-from app.services.models.guardrail import GuardrailRequest, GuardrailResponse, ValidationStatus
+from app.services.models.guardrail import GuardrailRequest, GuardrailResponse
 from app.services.guardrail_service import GuardrailService
 
 router = APIRouter()
@@ -28,12 +28,11 @@ async def validate_prompt(request: GuardrailRequest) -> GuardrailResponse:
 
     if result.is_valid:
         return GuardrailResponse(
-            status=ValidationStatus.VALID,
-            message=result.message
+            status=True
         )
     else:
         return GuardrailResponse(
-            status=ValidationStatus.INVALID,
-            message=result.message,
+            status=False,
+            message=guardrail_service.get_validation_message(result.violation_type),
             violation_type=result.violation_type
         )

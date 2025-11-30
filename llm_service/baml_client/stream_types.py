@@ -23,18 +23,12 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (2)
+# Generated classes (1)
 # #########################################################################
 
 class PromptValidation(BaseModel):
-    valid: typing.Optional[bool] = None
-    reason: typing.Optional[str] = None
-
-class Resume(BaseModel):
-    name: typing.Optional[str] = None
-    email: typing.Optional[str] = None
-    experience: typing.List[str]
-    skills: typing.List[str]
+    is_valid: typing.Optional[bool] = None
+    violation_type: typing.Optional[str] = None
 
 # #########################################################################
 # Generated type aliases (0)

@@ -22,11 +22,11 @@ class Settings(BaseSettings):
     PORT: int = 8000
 
     # Database settings - Uses the same database as ASP.NET Core backend
-    POSTGRES_HOST: str = "localhost"
-    POSTGRES_PORT: int = 5432
-    POSTGRES_USER: str = "postgres"
-    POSTGRES_PASSWORD: str = "postgres"
-    POSTGRES_DB: str = "learntree"  # Same database as EF Core
+    POSTGRES_HOST: str = ""
+    POSTGRES_PORT: int = 0
+    POSTGRES_USER: str = ""
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DB: str = ""
 
     # CORS settings
     CORS_ORIGINS: List[str] = [
@@ -41,6 +41,7 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> str:
+        
         """Construct async PostgreSQL database URL"""
         return (
             f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"

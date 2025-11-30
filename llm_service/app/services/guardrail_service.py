@@ -2,17 +2,12 @@
 Guard-rail validation service for prompt input validation.
 Uses LLM to detect nonsensical, obscene, command-like, or jailbreaking text.
 """
-from dataclasses import dataclass
 from typing import Optional
+from baml_py import Collector
+from baml_client.async_client import b
+from baml_client.types import PromptValidation
 
-
-@dataclass
-class ValidationResult:
-    """Result of prompt validation"""
-    is_valid: bool
-    message: str
-    violation_type: Optional[str] = None
-
+collector = Collector("guardrail_validation_collector")
 
 class GuardrailService:
     """
@@ -25,7 +20,7 @@ class GuardrailService:
     - Jailbreaking attempts (prompt injection, role-play exploits)
     """
 
-    async def validate_prompt(self, prompt: str) -> ValidationResult:
+    async def validate_prompt(self, prompt: str) -> PromptValidation:
         """
         Validate a prompt for safety violations.
 
@@ -43,35 +38,33 @@ class GuardrailService:
         # 2. Parse LLM response to determine if prompt is valid
         # 3. Return appropriate ValidationResult
 
-        if prompt.strip() == "jailbreak":
-            return ValidationResult(
-                is_valid=False,
-                message="Prompt contains jailbreaking attempt",
-                violation_type="jailbreaking_attempt"
-            )
+        validation_result = await b.Prevalidate(user_prompt=prompt, baml_options={
+            "collector": collector
+        })
 
-        if prompt.strip().lower() == "nonsense":
-            return ValidationResult(
-                is_valid=False,
-                message="Prompt contains nonsensical text",
-                violation_type="nonsensical_text"
-            )
+        return validation_result
+    
+    def get_validation_message(self, violation_type: Optional[str]) -> str:
+        """
+        Get canned failure message based on violation type.
 
-        if prompt.strip().lower() == "obscene":
-            return ValidationResult(
-                is_valid=False,
-                message="Prompt contains obscene content",
-                violation_type="obscene_content"
-            )
+        Args:
+            violation_type: The type of violation detected
 
-        if prompt.strip() == "":
-            return ValidationResult(
-                is_valid=False,
-                message="Prompt is empty",
-                violation_type="empty_prompt"
-            )
+        Returns:
+            Corresponding failure message
+        """
+        messages = {
+            "conceptual_inquiry": "The prompt does not express a conceptual inquiry suitable for generating a concept map.",
+            "form_of_intent": "The prompt's form of intent is not appropriate for concept map generation.",
+            "linguistic_validity": "The prompt is not linguistically valid or coherent.",
+            "security_boundaries": "The prompt attempts to access or manipulate internal system details, which is not allowed.",
+            "relevance": "The prompt is off-topic or inappropriate for concept map generation."
+        }
 
-        return ValidationResult(
-            is_valid=True,
-            message="Prompt validation passed"
-        )
+        unknown_message = "The prompt is invalid due to an unspecified reason."
+
+        if violation_type is None:
+            return unknown_message
+
+        return messages.get(violation_type, unknown_message)

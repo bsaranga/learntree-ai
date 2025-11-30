@@ -1,13 +1,6 @@
 """Schemas for input guard-rail validation"""
 from pydantic import BaseModel
-from enum import Enum
 from typing import Optional
-
-
-class ValidationStatus(str, Enum):
-    """Status of prompt validation"""
-    VALID = "valid"
-    INVALID = "invalid"
 
 
 class GuardrailRequest(BaseModel):
@@ -17,6 +10,6 @@ class GuardrailRequest(BaseModel):
 
 class GuardrailResponse(BaseModel):
     """Response schema for prompt validation"""
-    status: ValidationStatus
-    message: str
+    status: bool
+    message: Optional[str] = None
     violation_type: Optional[str] = None
