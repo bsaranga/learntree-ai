@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Users, Activity, DollarSign, TrendingUp, TrendingDown, FolderPlus, UserPlus, FileText, HeartPulse, Database } from 'lucide-react'
-import { llmServiceClient, LLMServiceError } from '@/lib/llm-service/client'
+import { llmServiceClient, LLMServiceError } from '@/lib/llm-service'
 import { useToast } from '@/hooks/use-toast'
 
 export const Route = createFileRoute('/_app/dashboard')({

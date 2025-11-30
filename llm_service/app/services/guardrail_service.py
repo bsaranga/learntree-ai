@@ -43,6 +43,27 @@ class GuardrailService:
         # 2. Parse LLM response to determine if prompt is valid
         # 3. Return appropriate ValidationResult
 
+        if prompt.strip() == "jailbreak":
+            return ValidationResult(
+                is_valid=False,
+                message="Prompt contains jailbreaking attempt",
+                violation_type="jailbreaking_attempt"
+            )
+
+        if prompt.strip().lower() == "nonsense":
+            return ValidationResult(
+                is_valid=False,
+                message="Prompt contains nonsensical text",
+                violation_type="nonsensical_text"
+            )
+
+        if prompt.strip().lower() == "obscene":
+            return ValidationResult(
+                is_valid=False,
+                message="Prompt contains obscene content",
+                violation_type="obscene_content"
+            )
+
         if prompt.strip() == "":
             return ValidationResult(
                 is_valid=False,

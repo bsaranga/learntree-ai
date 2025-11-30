@@ -5,6 +5,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { generateUniqueId } from '@/lib/utils'
+import { useValidatePrompt, LLMServiceError } from '@/lib/llm-service'
+import { useToast } from '@/hooks/use-toast'
 import {
   Brain,
   Code,
@@ -75,15 +77,45 @@ const examplePrompts = [
 function HomePage() {
   const [prompt, setPrompt] = useState('')
   const navigate = useNavigate()
+  const { toast } = useToast()
+
+  const validateMutation = useValidatePrompt()
 
   const handleSubmit = () => {
-    if (prompt.trim()) {
-      const id = generateUniqueId()
-      navigate({
-        to: '/cmap',
-        search: { id },
-      })
-    }
+    if (!prompt.trim()) return
+
+    validateMutation.mutate(prompt.trim(), {
+      onSuccess: (validationResult) => {
+        if (validationResult.status === 'invalid') {
+          // Show toast with validation error
+          toast({
+            variant: 'destructive',
+            title: 'Invalid Prompt',
+            description: validationResult.message,
+          })
+          return
+        }
+
+        // Prompt is valid, proceed to concept map
+        const id = generateUniqueId()
+        navigate({
+          to: '/cmap',
+          search: { id },
+        })
+      },
+      onError: (error) => {
+        // Handle network or other errors
+        const errorMessage = error instanceof LLMServiceError
+          ? error.message
+          : 'Failed to validate prompt. Please try again.'
+
+        toast({
+          variant: 'destructive',
+          title: 'Validation Error',
+          description: errorMessage,
+        })
+      },
+    })
   }
 
   const handlePromptClick = (examplePrompt: string) => {
@@ -122,8 +154,12 @@ function HomePage() {
               return (
                 <Card
                   key={example.title}
-                  className="cursor-pointer transition-all hover:shadow-md hover:border-primary/50 group"
-                  onClick={() => handlePromptClick(example.prompt)}
+                  className={`transition-all group ${
+                    validateMutation.isPending
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'cursor-pointer hover:shadow-md hover:border-primary/50'
+                  }`}
+                  onClick={() => !validateMutation.isPending && handlePromptClick(example.prompt)}
                 >
                   <CardHeader className="p-4">
                     <div className="flex items-start gap-3">
@@ -158,6 +194,7 @@ function HomePage() {
               onKeyDown={handleKeyDown}
               className="min-h-[120px] resize-none"
               rows={5}
+              disabled={validateMutation.isPending}
             />
             <p className="text-xs text-muted-foreground">
               Tip: Be specific about what you want to learn. The more detailed your
@@ -167,11 +204,11 @@ function HomePage() {
 
           <Button
             onClick={handleSubmit}
-            disabled={!prompt.trim()}
+            disabled={!prompt.trim() || validateMutation.isPending}
             className="w-full"
             size="lg"
           >
-            Generate Concept Map
+            {validateMutation.isPending ? 'Validating...' : 'Generate Concept Map'}
           </Button>
         </div>
       </div>
