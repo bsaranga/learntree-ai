@@ -1,4 +1,5 @@
 import conf from '@/config'
+import { generateCorrelationId, CORRELATION_ID_HEADER } from '@/lib/correlation-id'
 import type { paths } from './types.gen'
 
 // API configuration
@@ -64,6 +65,7 @@ async function apiRequest<T>(
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      [CORRELATION_ID_HEADER]: generateCorrelationId(),
       ...options.headers,
     },
     credentials: 'include', // Include cookies for authentication

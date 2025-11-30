@@ -1,8 +1,6 @@
 using learntree.application.DTOs.Authentication;
-using learntree.application.Interfaces;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace learntree.api.Controllers;

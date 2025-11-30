@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using learntree.api.Proxy;
+using learntree.api.Middleware;
 
 namespace learntree.api;
 
@@ -198,6 +199,9 @@ public class Program
         }
 
         app.UseCors();
+
+        // Add correlation ID middleware early in pipeline
+        app.UseCorrelationId();
 
         // Add request logging middleware for debugging
         app.Use(async (context, next) =>

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using learntree.api.Middleware;
 using Yarp.ReverseProxy.Transforms;
 using Yarp.ReverseProxy.Transforms.Builder;
 
@@ -34,11 +35,14 @@ public class LlmRequestTransformer : ITransformProvider
         {
             var httpContext = transformContext.HttpContext;
 
+            var correlationId = httpContext.GetCorrelationId();
+
             _logger.LogInformation(
-                "Intercepting LLM request: {Method} {Path} from user {UserId}",
+                "Intercepting LLM request: {Method} {Path} from user {UserId} [CorrelationId: {CorrelationId}]",
                 httpContext.Request.Method,
                 httpContext.Request.Path,
-                httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous"
+                httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
+                correlationId ?? "none"
             );
 
             // Add custom headers if needed
@@ -54,6 +58,12 @@ public class LlmRequestTransformer : ITransformProvider
             if (!string.IsNullOrEmpty(email))
             {
                 transformContext.ProxyRequest.Headers.Add("X-User-Email", email);
+            }
+
+            // Add correlation ID header for request tracing
+            if (!string.IsNullOrEmpty(correlationId))
+            {
+                transformContext.ProxyRequest.Headers.Add("X-Correlation-Id", correlationId);
             }
 
             // Log request body for debugging (be careful with large payloads in production)

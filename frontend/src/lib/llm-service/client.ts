@@ -1,5 +1,6 @@
 import conf from '@/config'
 import type { paths } from './types.gen'
+import { CORRELATION_ID_HEADER, generateCorrelationId } from '../correlation-id'
 
 // LLM Service API configuration
 const LLM_SERVICE_BASE_URL = conf.ApiBaseUrl
@@ -50,6 +51,7 @@ async function llmServiceRequest<T>(
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      [CORRELATION_ID_HEADER]: generateCorrelationId(),
       ...options.headers,
     },
     credentials: 'include',
