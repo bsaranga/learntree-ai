@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -88,9 +88,57 @@ const examplePrompts: ExamplePrompt[] = [
 export function ExamplePrompts({ onPromptSelect, disabled = false }: ExamplePromptsProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [isPaused, setIsPaused] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
+  const pauseTimeoutRef = useRef<number | null>(null)
+  const lastWrapTime = useRef<number>(0)
 
   // Duplicate the items to create seamless infinite scroll
   const duplicatedPrompts = [...examplePrompts, ...examplePrompts]
+
+  // Set initial scroll position to prevent seeing the jump on first wrap
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current
+      // Wait for layout to complete
+      setTimeout(() => {
+        // Start in the middle of the first set to have room in both directions
+        const singleSetWidth = container.scrollWidth / 2
+        container.scrollLeft = singleSetWidth / 2
+      }, 0)
+    }
+  }, [])
+
+  // Auto-scroll effect using JavaScript instead of CSS animation
+  useEffect(() => {
+    const shouldPause = isPaused || isHovered
+    if (!scrollContainerRef.current || shouldPause) return
+
+    const container = scrollContainerRef.current
+    let animationFrameId: number
+
+    const autoScroll = () => {
+      if (container) {
+        // Scroll by 0.5 pixels per frame for smooth movement
+        container.scrollLeft += 0.5
+      }
+      animationFrameId = requestAnimationFrame(autoScroll)
+    }
+
+    animationFrameId = requestAnimationFrame(autoScroll)
+
+    return () => {
+      cancelAnimationFrame(animationFrameId)
+    }
+  }, [isPaused, isHovered])
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (pauseTimeoutRef.current) {
+        clearTimeout(pauseTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
@@ -106,9 +154,58 @@ export function ExamplePrompts({ onPromptSelect, disabled = false }: ExampleProm
         behavior: 'smooth',
       })
 
+      // Clear any existing timeout
+      if (pauseTimeoutRef.current) {
+        clearTimeout(pauseTimeoutRef.current)
+      }
+
       // Pause animation temporarily when manually scrolling
       setIsPaused(true)
-      setTimeout(() => setIsPaused(false), 2000)
+      pauseTimeoutRef.current = setTimeout(() => {
+        setIsPaused(false)
+        pauseTimeoutRef.current = null
+      }, 2000)
+    }
+  }
+
+  const handleMouseEnter = () => {
+    setIsHovered(true)
+  }
+
+  const handleMouseLeave = () => {
+    setIsHovered(false)
+  }
+
+  // Handle infinite scroll wrapping
+  const handleScroll = () => {
+    if (!scrollContainerRef.current) return
+
+    const container = scrollContainerRef.current
+    const scrollLeft = container.scrollLeft
+    const scrollWidth = container.scrollWidth
+    const now = Date.now()
+
+    // Debounce wrapping to prevent rapid consecutive wraps
+    // Only wrap if at least 100ms has passed since last wrap
+    if (now - lastWrapTime.current < 100) {
+      return
+    }
+
+    // Calculate the width of one set of items (half the total since we duplicated)
+    const singleSetWidth = scrollWidth / 2
+
+    // Small threshold to prevent immediate re-triggering
+    const threshold = 10
+
+    // If scrolled past the midpoint (end of first set), wrap back to start
+    if (scrollLeft >= singleSetWidth + threshold) {
+      container.scrollLeft = scrollLeft - singleSetWidth
+      lastWrapTime.current = now
+    }
+    // If scrolled before the start, wrap to the end of first set
+    else if (scrollLeft <= threshold) {
+      container.scrollLeft = scrollLeft + singleSetWidth
+      lastWrapTime.current = now
     }
   }
 
@@ -148,9 +245,10 @@ export function ExamplePrompts({ onPromptSelect, disabled = false }: ExampleProm
           {/* Scrolling container */}
           <div
             ref={scrollContainerRef}
-            className={`flex overflow-x-scroll scrollbar-hide ${
-              isPaused ? '' : 'animate-scroll'
-            } hover:[animation-play-state:paused]`}
+            onScroll={handleScroll}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            className="flex overflow-x-scroll scrollbar-hide"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {duplicatedPrompts.map((example, index) => {
