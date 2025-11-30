@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 
 from app.core.config import settings
 from app.core.database import engine, Base
-from app.routes import health
+from app.routes import health, guardrail
 
 
 @asynccontextmanager
@@ -40,8 +40,10 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(health.router, prefix="/api/llm", tags=["health"])
+global_prefix = "/api/llm"
 
+app.include_router(health.router, prefix=global_prefix, tags=["health"])
+app.include_router(guardrail.router, prefix=f"{global_prefix}/guardrail", tags=["guardrail"])
 
 if __name__ == "__main__":
     import uvicorn
