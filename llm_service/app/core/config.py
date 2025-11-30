@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     # LLM settings (placeholder for future use)
     OPENAI_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
+    TOGETHER_API_KEY: str = ""
 
     @property
     def DATABASE_URL(self) -> str:
