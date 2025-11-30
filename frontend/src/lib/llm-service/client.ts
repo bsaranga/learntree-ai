@@ -52,6 +52,7 @@ async function llmServiceRequest<T>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+    credentials: 'include',
   }
 
   try {

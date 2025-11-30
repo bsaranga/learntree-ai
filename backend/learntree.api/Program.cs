@@ -228,7 +228,8 @@ public class Program
         app.MapControllers();
 
         // Map YARP reverse proxy (this should be last)
-        app.MapReverseProxy();
+        // Requires authentication for all proxied requests
+        app.MapReverseProxy().RequireAuthorization();
 
         app.Run();
     }
