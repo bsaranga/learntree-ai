@@ -10,9 +10,222 @@ managed by EF Core migrations. To update these models:
 2. Run: python generate_models.py
 
 Any manual changes will be overwritten!
-
-NOTE: This is a placeholder file. Run `python generate_models.py` to generate
-the actual models from your database.
 """
 
-# This file will be populated when you run: python generate_models.py
+from typing import Optional
+import datetime
+import decimal
+import uuid
+
+from sqlalchemy import Boolean, Column, DateTime, ForeignKeyConstraint, Identity, Index, Integer, Numeric, PrimaryKeyConstraint, String, Table, Text, Uuid
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+class Base(DeclarativeBase):
+    pass
+
+
+class AspNetRoles(Base):
+    __tablename__ = 'AspNetRoles'
+    __table_args__ = (
+        PrimaryKeyConstraint('Id', name='PK_AspNetRoles'),
+        Index('RoleNameIndex', 'NormalizedName', unique=True)
+    )
+
+    Id: Mapped[str] = mapped_column(Text, primary_key=True)
+    Name: Mapped[Optional[str]] = mapped_column(String(256))
+    NormalizedName: Mapped[Optional[str]] = mapped_column(String(256))
+    ConcurrencyStamp: Mapped[Optional[str]] = mapped_column(Text)
+
+    AspNetUsers: Mapped[list['AspNetUsers']] = relationship('AspNetUsers', secondary='AspNetUserRoles', back_populates='AspNetRoles_')
+    AspNetRoleClaims: Mapped[list['AspNetRoleClaims']] = relationship('AspNetRoleClaims', back_populates='AspNetRoles_')
+
+
+class AspNetUsers(Base):
+    __tablename__ = 'AspNetUsers'
+    __table_args__ = (
+        PrimaryKeyConstraint('Id', name='PK_AspNetUsers'),
+        Index('EmailIndex', 'NormalizedEmail'),
+        Index('UserNameIndex', 'NormalizedUserName', unique=True)
+    )
+
+    Id: Mapped[str] = mapped_column(Text, primary_key=True)
+    EmailConfirmed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    PhoneNumberConfirmed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    TwoFactorEnabled: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    LockoutEnabled: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    AccessFailedCount: Mapped[int] = mapped_column(Integer, nullable=False)
+    UserName: Mapped[Optional[str]] = mapped_column(String(256))
+    NormalizedUserName: Mapped[Optional[str]] = mapped_column(String(256))
+    Email: Mapped[Optional[str]] = mapped_column(String(256))
+    NormalizedEmail: Mapped[Optional[str]] = mapped_column(String(256))
+    PasswordHash: Mapped[Optional[str]] = mapped_column(Text)
+    SecurityStamp: Mapped[Optional[str]] = mapped_column(Text)
+    ConcurrencyStamp: Mapped[Optional[str]] = mapped_column(Text)
+    PhoneNumber: Mapped[Optional[str]] = mapped_column(Text)
+    LockoutEnd: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
+    ProfilePictureUrl: Mapped[Optional[str]] = mapped_column(Text)
+
+    AspNetRoles_: Mapped[list['AspNetRoles']] = relationship('AspNetRoles', secondary='AspNetUserRoles', back_populates='AspNetUsers')
+    AspNetUserClaims: Mapped[list['AspNetUserClaims']] = relationship('AspNetUserClaims', back_populates='AspNetUsers_')
+    AspNetUserLogins: Mapped[list['AspNetUserLogins']] = relationship('AspNetUserLogins', back_populates='AspNetUsers_')
+    AspNetUserTokens: Mapped[list['AspNetUserTokens']] = relationship('AspNetUserTokens', back_populates='AspNetUsers_')
+    ConceptMaps: Mapped[list['ConceptMaps']] = relationship('ConceptMaps', back_populates='AspNetUsers_')
+    LLMAuditLogs: Mapped[list['LLMAuditLogs']] = relationship('LLMAuditLogs', back_populates='AspNetUsers_')
+    RefreshTokens: Mapped[list['RefreshTokens']] = relationship('RefreshTokens', back_populates='AspNetUsers_')
+
+
+class EFMigrationsHistory(Base):
+    __tablename__ = '__EFMigrationsHistory'
+    __table_args__ = (
+        PrimaryKeyConstraint('MigrationId', name='PK___EFMigrationsHistory'),
+    )
+
+    MigrationId: Mapped[str] = mapped_column(String(150), primary_key=True)
+    ProductVersion: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class AspNetRoleClaims(Base):
+    __tablename__ = 'AspNetRoleClaims'
+    __table_args__ = (
+        ForeignKeyConstraint(['RoleId'], ['AspNetRoles.Id'], ondelete='CASCADE', name='FK_AspNetRoleClaims_AspNetRoles_RoleId'),
+        PrimaryKeyConstraint('Id', name='PK_AspNetRoleClaims'),
+        Index('IX_AspNetRoleClaims_RoleId', 'RoleId')
+    )
+
+    Id: Mapped[int] = mapped_column(Integer, Identity(start=1, increment=1, minvalue=1, maxvalue=2147483647, cycle=False, cache=1), primary_key=True)
+    RoleId: Mapped[str] = mapped_column(Text, nullable=False)
+    ClaimType: Mapped[Optional[str]] = mapped_column(Text)
+    ClaimValue: Mapped[Optional[str]] = mapped_column(Text)
+
+    AspNetRoles_: Mapped['AspNetRoles'] = relationship('AspNetRoles', back_populates='AspNetRoleClaims')
+
+
+class AspNetUserClaims(Base):
+    __tablename__ = 'AspNetUserClaims'
+    __table_args__ = (
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_AspNetUserClaims_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('Id', name='PK_AspNetUserClaims'),
+        Index('IX_AspNetUserClaims_UserId', 'UserId')
+    )
+
+    Id: Mapped[int] = mapped_column(Integer, Identity(start=1, increment=1, minvalue=1, maxvalue=2147483647, cycle=False, cache=1), primary_key=True)
+    UserId: Mapped[str] = mapped_column(Text, nullable=False)
+    ClaimType: Mapped[Optional[str]] = mapped_column(Text)
+    ClaimValue: Mapped[Optional[str]] = mapped_column(Text)
+
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='AspNetUserClaims')
+
+
+class AspNetUserLogins(Base):
+    __tablename__ = 'AspNetUserLogins'
+    __table_args__ = (
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_AspNetUserLogins_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('LoginProvider', 'ProviderKey', name='PK_AspNetUserLogins'),
+        Index('IX_AspNetUserLogins_UserId', 'UserId')
+    )
+
+    LoginProvider: Mapped[str] = mapped_column(Text, primary_key=True)
+    ProviderKey: Mapped[str] = mapped_column(Text, primary_key=True)
+    UserId: Mapped[str] = mapped_column(Text, nullable=False)
+    ProviderDisplayName: Mapped[Optional[str]] = mapped_column(Text)
+
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='AspNetUserLogins')
+
+
+t_AspNetUserRoles = Table(
+    'AspNetUserRoles', Base.metadata,
+    Column('UserId', Text, primary_key=True),
+    Column('RoleId', Text, primary_key=True),
+    ForeignKeyConstraint(['RoleId'], ['AspNetRoles.Id'], ondelete='CASCADE', name='FK_AspNetUserRoles_AspNetRoles_RoleId'),
+    ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_AspNetUserRoles_AspNetUsers_UserId'),
+    PrimaryKeyConstraint('UserId', 'RoleId', name='PK_AspNetUserRoles'),
+    Index('IX_AspNetUserRoles_RoleId', 'RoleId')
+)
+
+
+class AspNetUserTokens(Base):
+    __tablename__ = 'AspNetUserTokens'
+    __table_args__ = (
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_AspNetUserTokens_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('UserId', 'LoginProvider', 'Name', name='PK_AspNetUserTokens')
+    )
+
+    UserId: Mapped[str] = mapped_column(Text, primary_key=True)
+    LoginProvider: Mapped[str] = mapped_column(Text, primary_key=True)
+    Name: Mapped[str] = mapped_column(Text, primary_key=True)
+    Value: Mapped[Optional[str]] = mapped_column(Text)
+
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='AspNetUserTokens')
+
+
+class ConceptMaps(Base):
+    __tablename__ = 'ConceptMaps'
+    __table_args__ = (
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_ConceptMaps_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('Id', name='PK_ConceptMaps'),
+        Index('IX_ConceptMaps_CreatedAt', 'CreatedAt'),
+        Index('IX_ConceptMaps_UserId', 'UserId')
+    )
+
+    Id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    Name: Mapped[str] = mapped_column(String(256), nullable=False)
+    Metadata: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    UserId: Mapped[str] = mapped_column(Text, nullable=False)
+    CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    UpdatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='ConceptMaps')
+
+
+class LLMAuditLogs(Base):
+    __tablename__ = 'LLMAuditLogs'
+    __table_args__ = (
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_LLMAuditLogs_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('Id', name='PK_LLMAuditLogs'),
+        Index('IX_LLMAuditLogs_CorrelationId', 'CorrelationId'),
+        Index('IX_LLMAuditLogs_Endpoint', 'Endpoint'),
+        Index('IX_LLMAuditLogs_RequestedAt', 'RequestedAt'),
+        Index('IX_LLMAuditLogs_UserId', 'UserId')
+    )
+
+    Id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    UserId: Mapped[str] = mapped_column(Text, nullable=False)
+    Endpoint: Mapped[str] = mapped_column(String(512), nullable=False)
+    HttpMethod: Mapped[str] = mapped_column(String(10), nullable=False)
+    InputTokens: Mapped[int] = mapped_column(Integer, nullable=False)
+    OutputTokens: Mapped[int] = mapped_column(Integer, nullable=False)
+    Cost: Mapped[decimal.Decimal] = mapped_column(Numeric(18, 8), nullable=False)
+    DurationMs: Mapped[int] = mapped_column(Integer, nullable=False)
+    StatusCode: Mapped[int] = mapped_column(Integer, nullable=False)
+    RequestedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    Model: Mapped[Optional[str]] = mapped_column(String(100))
+    ErrorMessage: Mapped[Optional[str]] = mapped_column(String(2000))
+    IpAddress: Mapped[Optional[str]] = mapped_column(String(45))
+    UserAgent: Mapped[Optional[str]] = mapped_column(String(512))
+    CorrelationId: Mapped[Optional[str]] = mapped_column(String(64))
+    CompletedAt: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
+
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='LLMAuditLogs')
+
+
+class RefreshTokens(Base):
+    __tablename__ = 'RefreshTokens'
+    __table_args__ = (
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_RefreshTokens_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('Id', name='PK_RefreshTokens'),
+        Index('IX_RefreshTokens_ExpiresAt', 'ExpiresAt'),
+        Index('IX_RefreshTokens_TokenHash', 'TokenHash', unique=True),
+        Index('IX_RefreshTokens_UserId', 'UserId')
+    )
+
+    Id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    UserId: Mapped[str] = mapped_column(Text, nullable=False)
+    TokenHash: Mapped[str] = mapped_column(String(256), nullable=False)
+    CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    ExpiresAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    RevokedAt: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
+    RevokedReason: Mapped[Optional[str]] = mapped_column(Text)
+    ReplacedByTokenId: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid)
+
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='RefreshTokens')

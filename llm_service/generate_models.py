@@ -33,13 +33,13 @@ def generate_models():
 
     # Run sqlacodegen
     # Options:
-    # --generator sqlalchemy: Use SQLAlchemy 2.0 style
+    # --generator declarative: Use SQLAlchemy 2.0 declarative style
     # --outfile: Output file path
     try:
         result = subprocess.run(
             [
                 "sqlacodegen",
-                "--generator", "sqlalchemy",
+                "--generator", "declarative",
                 "--outfile", str(output_file),
                 db_url
             ],
