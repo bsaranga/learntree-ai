@@ -16,6 +16,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ConceptMap> ConceptMaps { get; set; }
 
+    public DbSet<ModelPricing> ModelPricings { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -117,6 +119,51 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Metadata)
                 .HasColumnType("jsonb")
                 .IsRequired();
+        });
+
+        // Configure ModelPricing entity
+        builder.Entity<ModelPricing>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasIndex(e => e.ModelName);
+            entity.HasIndex(e => e.ModelProvider);
+            entity.HasIndex(e => new { e.ModelName, e.ModelProvider }).IsUnique();
+
+            entity.Property(e => e.Id)
+                .IsRequired()
+                .HasMaxLength(36);
+
+            entity.Property(e => e.ModelName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.ModelProvider)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.InputPricePerMillionTokens)
+                .HasColumnType("decimal(18,6)")
+                .IsRequired();
+
+            entity.Property(e => e.OutputPricePerMillionTokens)
+                .HasColumnType("decimal(18,6)")
+                .IsRequired();
+
+            entity.Property(e => e.InputBatchPricePerMillionTokens)
+                .HasColumnType("decimal(18,6)");
+
+            entity.Property(e => e.OutputBatchPricePerMillionTokens)
+                .HasColumnType("decimal(18,6)");
+
+            entity.Property(e => e.Enabled)
+                .IsRequired()
+                .HasDefaultValue(true);
+
+            entity.HasIndex(e => e.Enabled);
+
+            entity.Property(e => e.SourceFileHash)
+                .HasMaxLength(64);
         });
     }
 

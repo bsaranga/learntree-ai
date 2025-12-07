@@ -25,4 +25,10 @@
     <ProjectReference Include="../learntree.domain/learntree.domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Data\model-pricing.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

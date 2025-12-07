@@ -11,12 +11,13 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using learntree.api.Proxy;
 using learntree.api.Middleware;
+using learntree.infrastructure.Services.Seeding;
 
 namespace learntree.api;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,7 @@ public class Program
         builder.Services.AddHttpClient<ResendClient>();
         builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
         builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+        builder.Services.AddScoped<ModelPricingSeeder>();
         builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         builder.Services.AddHttpContextAccessor();
 
@@ -182,6 +184,20 @@ public class Program
                 {
                     app.Logger.LogError(ex, "An error occurred while migrating the database.");
                 }
+            }
+        }
+
+        // Seed model pricing data from JSON file
+        using (var scope = app.Services.CreateScope())
+        {
+            try
+            {
+                var seeder = scope.ServiceProvider.GetRequiredService<ModelPricingSeeder>();
+                await seeder.SeedAsync();
+            }
+            catch (Exception ex)
+            {
+                app.Logger.LogError(ex, "An error occurred while seeding model pricing data.");
             }
         }
 
