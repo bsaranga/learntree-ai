@@ -8,10 +8,10 @@ export function cn(...inputs: ClassValue[]) {
 /**
  * Generates a cryptographically strong unique alphanumeric ID
  * Uses Web Crypto API for secure random generation
- * @param length - Number of bytes to generate (default: 24, resulting in ~32 character string)
- * @returns Base64url-encoded string
+ * @param length - Number of bytes to generate (default: 16, ~128 bits entropy similar to UUID v4)
+ * @returns Base64url-encoded string (~22 characters)
  */
-export function generateUniqueId(length: number = 24): string {
+export function generateUniqueId(length: number = 16): string {
   const bytes = new Uint8Array(length)
   crypto.getRandomValues(bytes)
 
