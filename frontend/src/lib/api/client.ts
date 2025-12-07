@@ -1,5 +1,12 @@
 import conf from '@/config'
 import { generateCorrelationId, CORRELATION_ID_HEADER } from '@/lib/correlation-id'
+import {
+  subscribeTokenRefresh,
+  onTokenRefreshed,
+  getIsRefreshing,
+  setIsRefreshing,
+  refreshToken,
+} from '@/lib/token-refresh'
 import type { paths } from './types.gen'
 
 // API configuration
@@ -41,19 +48,6 @@ export class ApiError extends Error {
   }
 }
 
-// Track if we're currently refreshing to prevent multiple refresh attempts
-let isRefreshing = false
-let refreshSubscribers: ((token: boolean) => void)[] = []
-
-function subscribeTokenRefresh(callback: (token: boolean) => void) {
-  refreshSubscribers.push(callback)
-}
-
-function onTokenRefreshed(success: boolean) {
-  refreshSubscribers.forEach((callback) => callback(success))
-  refreshSubscribers = []
-}
-
 async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -76,7 +70,7 @@ async function apiRequest<T>(
 
     // Handle 401 errors with automatic token refresh
     if (response.status === 401 && !isRetry && !endpoint.includes('/refresh')) {
-      if (isRefreshing) {
+      if (getIsRefreshing()) {
         // Wait for the current refresh to complete
         return new Promise((resolve, reject) => {
           subscribeTokenRefresh((success) => {
@@ -91,14 +85,12 @@ async function apiRequest<T>(
       }
 
       // Start token refresh
-      isRefreshing = true
+      setIsRefreshing(true)
 
       try {
-        // Dynamically import to avoid circular dependency
-        const { refreshAuthToken } = await import('./auth')
-        const refreshSuccess = await refreshAuthToken()
+        const refreshSuccess = await refreshToken()
 
-        isRefreshing = false
+        setIsRefreshing(false)
         onTokenRefreshed(refreshSuccess)
 
         if (refreshSuccess) {
@@ -109,7 +101,7 @@ async function apiRequest<T>(
         throw new ApiError('Session expired, please login again', 401)
       } catch (refreshError) {
         console.error('Token refresh failed:', refreshError)
-        isRefreshing = false
+        setIsRefreshing(false)
         onTokenRefreshed(false)
         throw new ApiError('Session expired, please login again', 401)
       }

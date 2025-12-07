@@ -1,6 +1,13 @@
 import conf from '@/config'
 import type { paths } from './types.gen'
 import { CORRELATION_ID_HEADER, generateCorrelationId } from '../correlation-id'
+import {
+  subscribeTokenRefresh,
+  onTokenRefreshed,
+  getIsRefreshing,
+  setIsRefreshing,
+  refreshToken,
+} from '@/lib/token-refresh'
 
 // LLM Service API configuration
 const LLM_SERVICE_BASE_URL = conf.ApiBaseUrl
@@ -43,7 +50,8 @@ export class LLMServiceError extends Error {
 
 async function llmServiceRequest<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  isRetry = false
 ): Promise<T> {
   const url = `${LLM_SERVICE_BASE_URL}${endpoint}`
 
@@ -59,6 +67,45 @@ async function llmServiceRequest<T>(
 
   try {
     const response = await fetch(url, config)
+
+    // Handle 401 errors with automatic token refresh
+    if (response.status === 401 && !isRetry && !endpoint.includes('/refresh')) {
+      if (getIsRefreshing()) {
+        // Wait for the current refresh to complete
+        return new Promise((resolve, reject) => {
+          subscribeTokenRefresh((success) => {
+            if (success) {
+              // Retry the original request
+              llmServiceRequest<T>(endpoint, options, true).then(resolve).catch(reject)
+            } else {
+              reject(new LLMServiceError('Authentication failed', 401))
+            }
+          })
+        })
+      }
+
+      // Start token refresh
+      setIsRefreshing(true)
+
+      try {
+        const refreshSuccess = await refreshToken()
+
+        setIsRefreshing(false)
+        onTokenRefreshed(refreshSuccess)
+
+        if (refreshSuccess) {
+          // Retry the original request with the new token
+          return llmServiceRequest<T>(endpoint, options, true)
+        }
+
+        throw new LLMServiceError('Session expired, please login again', 401)
+      } catch (refreshError) {
+        console.error('Token refresh failed:', refreshError)
+        setIsRefreshing(false)
+        onTokenRefreshed(false)
+        throw new LLMServiceError('Session expired, please login again', 401)
+      }
+    }
 
     if (!response.ok) {
       const contentType = response.headers.get('content-type')
