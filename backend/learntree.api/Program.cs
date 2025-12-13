@@ -1,4 +1,3 @@
-
 using Resend;
 using learntree.infrastructure;
 using Microsoft.AspNetCore.Identity;
@@ -187,9 +186,9 @@ public class Program
             }
         }
 
-        // Seed model pricing data from JSON file
-        using (var scope = app.Services.CreateScope())
+        _ = Task.Run(async () =>
         {
+            using var scope = app.Services.CreateScope();
             try
             {
                 var seeder = scope.ServiceProvider.GetRequiredService<ModelPricingSeeder>();
@@ -199,7 +198,7 @@ public class Program
             {
                 app.Logger.LogError(ex, "An error occurred while seeding model pricing data.");
             }
-        }
+        });
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())

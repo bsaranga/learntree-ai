@@ -124,15 +124,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         // Configure ModelPricing entity
         builder.Entity<ModelPricing>(entity =>
         {
-            entity.HasKey(e => e.Id);
-
-            entity.HasIndex(e => e.ModelName);
-            entity.HasIndex(e => e.ModelProvider);
-            entity.HasIndex(e => new { e.ModelName, e.ModelProvider }).IsUnique();
-
-            entity.Property(e => e.Id)
-                .IsRequired()
-                .HasMaxLength(36);
+            entity.HasKey(e => e.ModelName);
 
             entity.Property(e => e.ModelName)
                 .IsRequired()
@@ -141,6 +133,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.ModelProvider)
                 .IsRequired()
                 .HasMaxLength(100);
+
+            entity.HasIndex(e => e.ModelProvider);
 
             entity.Property(e => e.InputPricePerMillionTokens)
                 .HasColumnType("decimal(18,6)")
@@ -161,9 +155,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasDefaultValue(true);
 
             entity.HasIndex(e => e.Enabled);
-
-            entity.Property(e => e.SourceFileHash)
-                .HasMaxLength(64);
         });
     }
 

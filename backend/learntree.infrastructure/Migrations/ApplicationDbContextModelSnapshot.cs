@@ -191,9 +191,9 @@ namespace learntree.infrastructure.Migrations
 
             modelBuilder.Entity("learntree.domain.ModelPricing", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasMaxLength(36)
-                        .HasColumnType("character varying(36)");
+                    b.Property<string>("ModelName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -209,11 +209,6 @@ namespace learntree.infrastructure.Migrations
                     b.Property<decimal>("InputPricePerMillionTokens")
                         .HasColumnType("decimal(18,6)");
 
-                    b.Property<string>("ModelName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<string>("ModelProvider")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -225,23 +220,14 @@ namespace learntree.infrastructure.Migrations
                     b.Property<decimal>("OutputPricePerMillionTokens")
                         .HasColumnType("decimal(18,6)");
 
-                    b.Property<string>("SourceFileHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id");
+                    b.HasKey("ModelName");
 
                     b.HasIndex("Enabled");
 
-                    b.HasIndex("ModelName");
-
                     b.HasIndex("ModelProvider");
-
-                    b.HasIndex("ModelName", "ModelProvider")
-                        .IsUnique();
 
                     b.ToTable("ModelPricings");
                 });

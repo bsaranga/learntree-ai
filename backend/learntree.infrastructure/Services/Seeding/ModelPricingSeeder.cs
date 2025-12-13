@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using learntree.domain;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +7,7 @@ namespace learntree.infrastructure.Services.Seeding;
 
 /// <summary>
 /// Seeds the ModelPricing table from a JSON file on application startup.
-/// Uses SHA256 hashing to detect changes and avoid unnecessary database updates.
+/// Compares pricing values and updates only when they differ.
 /// </summary>
 public class ModelPricingSeeder
 {
@@ -24,7 +22,7 @@ public class ModelPricingSeeder
 
     /// <summary>
     /// Seeds the ModelPricing table from the specified JSON file.
-    /// Only updates if the file hash has changed since the last seed.
+    /// ModelName is unique - updates pricing columns and provider if changed.
     /// </summary>
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
@@ -37,53 +35,86 @@ public class ModelPricingSeeder
         }
 
         var jsonContent = await File.ReadAllTextAsync(jsonFilePath, cancellationToken);
-        var currentHash = ComputeSha256Hash(jsonContent);
 
-        // Check if any existing record has the same hash (meaning file hasn't changed)
-        var existingHash = await _dbContext.ModelPricings
-            .Select(mp => mp.SourceFileHash)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (existingHash == currentHash)
-        {
-            _logger.LogInformation("Model pricing JSON file unchanged (hash: {Hash}). Skipping seeding.", currentHash[..8]);
-            return;
-        }
-
-        _logger.LogInformation("Model pricing JSON file changed. Seeding database...");
-
-        var pricingData = JsonSerializer.Deserialize<List<ModelPricingJsonEntry>>(jsonContent, new JsonSerializerOptions
+        var pricingFromJson = JsonSerializer.Deserialize<List<ModelPricing>>(jsonContent, new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         });
 
-        if (pricingData == null || pricingData.Count == 0)
+        if (pricingFromJson == null || pricingFromJson.Count == 0)
         {
             _logger.LogWarning("Model pricing JSON file is empty or invalid. Skipping seeding.");
             return;
         }
 
-        // Clear existing data and insert fresh data
-        await _dbContext.ModelPricings.ExecuteDeleteAsync(cancellationToken);
+        _logger.LogInformation("Syncing model pricing from JSON file...");
 
-        var modelPricings = pricingData.Select(entry => new ModelPricing
+        // Load all existing records into memory
+        var existingRecords = await _dbContext.ModelPricings.ToListAsync(cancellationToken);
+        var existingByModelName = existingRecords.ToDictionary(mp => mp.ModelName, mp => mp);
+
+        var jsonModelNames = new HashSet<string>();
+        var addedCount = 0;
+        var updatedCount = 0;
+
+        foreach (var entry in pricingFromJson)
         {
-            Id = Guid.NewGuid().ToString(),
-            ModelName = entry.ModelName,
-            ModelProvider = entry.ModelProvider,
-            InputPricePerMillionTokens = entry.InputPricePerMillionTokens,
-            OutputPricePerMillionTokens = entry.OutputPricePerMillionTokens,
-            InputBatchPricePerMillionTokens = entry.InputBatchPricePerMillionTokens,
-            OutputBatchPricePerMillionTokens = entry.OutputBatchPricePerMillionTokens,
-            Enabled = entry.Enabled,
-            SourceFileHash = currentHash
-        }).ToList();
+            jsonModelNames.Add(entry.ModelName);
 
-        await _dbContext.ModelPricings.AddRangeAsync(modelPricings, cancellationToken);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+            if (existingByModelName.TryGetValue(entry.ModelName, out var existing))
+            {
+                // Check if pricing columns or provider changed
+                var hasChanges = existing.ModelProvider != entry.ModelProvider ||
+                                 existing.InputPricePerMillionTokens != entry.InputPricePerMillionTokens ||
+                                 existing.OutputPricePerMillionTokens != entry.OutputPricePerMillionTokens ||
+                                 existing.InputBatchPricePerMillionTokens != entry.InputBatchPricePerMillionTokens ||
+                                 existing.OutputBatchPricePerMillionTokens != entry.OutputBatchPricePerMillionTokens ||
+                                 existing.Enabled != entry.Enabled;
 
-        _logger.LogInformation("Successfully seeded {Count} model pricing records with hash {Hash}.",
-            modelPricings.Count, currentHash[..8]);
+                if (hasChanges)
+                {
+                    existing.ModelProvider = entry.ModelProvider;
+                    existing.InputPricePerMillionTokens = entry.InputPricePerMillionTokens;
+                    existing.OutputPricePerMillionTokens = entry.OutputPricePerMillionTokens;
+                    existing.InputBatchPricePerMillionTokens = entry.InputBatchPricePerMillionTokens;
+                    existing.OutputBatchPricePerMillionTokens = entry.OutputBatchPricePerMillionTokens;
+                    existing.Enabled = entry.Enabled;
+                    updatedCount++;
+                    _logger.LogDebug("Updated pricing for {Provider}/{Model}", entry.ModelProvider, entry.ModelName);
+                }
+            }
+            else
+            {
+                // Add new record - CreatedAt and UpdatedAt will be set by DbContext on save
+                _dbContext.ModelPricings.Add(entry);
+                addedCount++;
+                _logger.LogDebug("Added pricing for {Provider}/{Model}", entry.ModelProvider, entry.ModelName);
+            }
+        }
+
+        // Remove records that are no longer in the JSON file
+        var removedCount = 0;
+        foreach (var existing in existingRecords)
+        {
+            if (!jsonModelNames.Contains(existing.ModelName))
+            {
+                _dbContext.ModelPricings.Remove(existing);
+                removedCount++;
+                _logger.LogDebug("Removed pricing for {Provider}/{Model}", existing.ModelProvider, existing.ModelName);
+            }
+        }
+
+        if (addedCount > 0 || updatedCount > 0 || removedCount > 0)
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            _logger.LogInformation(
+                "Model pricing sync complete. Added: {Added}, Updated: {Updated}, Removed: {Removed}, Total: {Total}",
+                addedCount, updatedCount, removedCount, pricingFromJson.Count);
+        }
+        else
+        {
+            _logger.LogInformation("Model pricing is up to date. No changes needed.");
+        }
     }
 
     private static string GetJsonFilePath()
@@ -93,25 +124,5 @@ public class ModelPricingSeeder
         var assemblyDirectory = Path.GetDirectoryName(assemblyLocation)!;
 
         return Path.Combine(assemblyDirectory, "Data", "model-pricing.json");
-    }
-
-    private static string ComputeSha256Hash(string content)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
-        return Convert.ToHexString(bytes).ToLowerInvariant();
-    }
-
-    /// <summary>
-    /// DTO for deserializing JSON entries.
-    /// </summary>
-    private class ModelPricingJsonEntry
-    {
-        public string ModelName { get; set; } = null!;
-        public string ModelProvider { get; set; } = null!;
-        public decimal InputPricePerMillionTokens { get; set; }
-        public decimal OutputPricePerMillionTokens { get; set; }
-        public decimal? InputBatchPricePerMillionTokens { get; set; }
-        public decimal? OutputBatchPricePerMillionTokens { get; set; }
-        public bool Enabled { get; set; } = true;
     }
 }

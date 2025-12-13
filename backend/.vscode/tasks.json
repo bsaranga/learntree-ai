@@ -7,6 +7,11 @@
             "label": "clean",
             "type": "shell",
             "command": "${workspaceFolder}/clean.sh"
+        },
+        {
+            "label": "build",
+            "type": "shell",
+            "command": "dotnet build"
         }
     ]
 }

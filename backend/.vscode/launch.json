@@ -8,7 +8,7 @@
             "name": ".NET Core Launch (API)",
             "type": "coreclr",
             "request": "launch",
-            "preLaunchTask": "dotnet: build",
+            "preLaunchTask": "build",
             // If you have changed target frameworks, make sure to update the program path.
             "program": "${workspaceFolder}/learntree.api/bin/Debug/net9.0/learntree.api.dll",
             "args": [],

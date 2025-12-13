@@ -2,91 +2,10 @@
   {
     "modelName": "gpt-4o",
     "modelProvider": "OpenAI",
-    "inputPricePerMillionTokens": 2.50,
-    "outputPricePerMillionTokens": 10.00,
-    "inputBatchPricePerMillionTokens": 1.25,
-    "outputBatchPricePerMillionTokens": 5.00,
-    "enabled": true
-  },
-  {
-    "modelName": "gpt-4o-mini",
-    "modelProvider": "OpenAI",
-    "inputPricePerMillionTokens": 0.15,
-    "outputPricePerMillionTokens": 0.60,
-    "inputBatchPricePerMillionTokens": 0.075,
-    "outputBatchPricePerMillionTokens": 0.30,
-    "enabled": true
-  },
-  {
-    "modelName": "gpt-4-turbo",
-    "modelProvider": "OpenAI",
-    "inputPricePerMillionTokens": 10.00,
-    "outputPricePerMillionTokens": 30.00,
-    "inputBatchPricePerMillionTokens": null,
-    "outputBatchPricePerMillionTokens": null,
-    "enabled": true
-  },
-  {
-    "modelName": "gpt-3.5-turbo",
-    "modelProvider": "OpenAI",
-    "inputPricePerMillionTokens": 5.00,
-    "outputPricePerMillionTokens": 5.00,
-    "inputBatchPricePerMillionTokens": null,
-    "outputBatchPricePerMillionTokens": null,
-    "enabled": true
-  },
-  {
-    "modelName": "claude-3-5-sonnet-20241022",
-    "modelProvider": "Anthropic",
-    "inputPricePerMillionTokens": 3.00,
-    "outputPricePerMillionTokens": 15.00,
-    "inputBatchPricePerMillionTokens": 1.50,
-    "outputBatchPricePerMillionTokens": 7.50,
-    "enabled": true
-  },
-  {
-    "modelName": "claude-3-5-haiku-20241022",
-    "modelProvider": "Anthropic",
-    "inputPricePerMillionTokens": 0.80,
-    "outputPricePerMillionTokens": 4.00,
-    "inputBatchPricePerMillionTokens": 0.40,
-    "outputBatchPricePerMillionTokens": 2.00,
-    "enabled": true
-  },
-  {
-    "modelName": "claude-3-opus-20240229",
-    "modelProvider": "Anthropic",
-    "inputPricePerMillionTokens": 15.00,
-    "outputPricePerMillionTokens": 75.00,
-    "inputBatchPricePerMillionTokens": 7.50,
-    "outputBatchPricePerMillionTokens": 37.50,
-    "enabled": true
-  },
-  {
-    "modelName": "gemini-1.5-pro",
-    "modelProvider": "Google",
-    "inputPricePerMillionTokens": 1.25,
-    "outputPricePerMillionTokens": 5.00,
-    "inputBatchPricePerMillionTokens": null,
-    "outputBatchPricePerMillionTokens": null,
-    "enabled": true
-  },
-  {
-    "modelName": "gemini-1.5-flash",
-    "modelProvider": "Google",
-    "inputPricePerMillionTokens": 0.075,
-    "outputPricePerMillionTokens": 0.30,
-    "inputBatchPricePerMillionTokens": null,
-    "outputBatchPricePerMillionTokens": null,
-    "enabled": true
-  },
-  {
-    "modelName": "gemini-2.0-flash-exp",
-    "modelProvider": "Google",
-    "inputPricePerMillionTokens": 0.00,
-    "outputPricePerMillionTokens": 0.00,
-    "inputBatchPricePerMillionTokens": null,
-    "outputBatchPricePerMillionTokens": null,
+    "inputPricePerMillionTokens": 0.03,
+    "outputPricePerMillionTokens": 0.06,
+    "inputBatchPricePerMillionTokens": 0.015,
+    "outputBatchPricePerMillionTokens": 0.03,
     "enabled": true
   }
 ]

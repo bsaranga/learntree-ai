@@ -5,18 +5,13 @@ namespace learntree.domain;
 
 /// <summary>
 /// Represents pricing information for an LLM model.
+/// Uses ModelName + ModelProvider as composite primary key.
 /// </summary>
 public class ModelPricing : IAuditableEntity
 {
     /// <summary>
-    /// Unique identifier (UUIDv4) for the pricing record.
-    /// </summary>
-    [Key]
-    [MaxLength(36)]
-    public string Id { get; set; } = null!;
-
-    /// <summary>
     /// Name of the model (e.g., "gpt-4", "claude-3-opus").
+    /// Part of composite primary key.
     /// </summary>
     [Required]
     [MaxLength(100)]
@@ -24,6 +19,7 @@ public class ModelPricing : IAuditableEntity
 
     /// <summary>
     /// Provider of the model (e.g., "OpenAI", "Anthropic").
+    /// Part of composite primary key.
     /// </summary>
     [Required]
     [MaxLength(100)]
@@ -70,11 +66,4 @@ public class ModelPricing : IAuditableEntity
     /// Timestamp when the pricing record was last updated (auto-populated).
     /// </summary>
     public DateTime UpdatedAt { get; set; }
-
-    /// <summary>
-    /// SHA256 hash of the source JSON file used to seed this record.
-    /// Used to detect changes and avoid unnecessary updates.
-    /// </summary>
-    [MaxLength(64)]
-    public string? SourceFileHash { get; set; }
 }
