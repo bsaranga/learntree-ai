@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.core.database import engine
 from app.core.exception_handlers import register_exception_handlers
 from app.routes import health, guardrail
+from fastapi_bgtasks_dashboard import mount_bg_tasks_dashboard
 
 load_dotenv()
 
@@ -42,6 +43,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+mount_bg_tasks_dashboard(app)
 
 # CORS middleware
 app.add_middleware(
