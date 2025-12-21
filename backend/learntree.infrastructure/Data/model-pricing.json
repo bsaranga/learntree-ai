@@ -1,11 +1,11 @@
 [
   {
-    "modelName": "gpt-4o",
-    "modelProvider": "OpenAI",
-    "inputPricePerMillionTokens": 0.03,
-    "outputPricePerMillionTokens": 0.06,
-    "inputBatchPricePerMillionTokens": 0.015,
-    "outputBatchPricePerMillionTokens": 0.03,
+    "modelName": "openai/gpt-oss-20b",
+    "modelProvider": "TogetherAI",
+    "inputPricePerMillionTokens": 0.05,
+    "outputPricePerMillionTokens": 0.20,
+    "inputBatchPricePerMillionTokens": 0,
+    "outputBatchPricePerMillionTokens": 0,
     "enabled": true
   }
 ]
