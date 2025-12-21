@@ -17,7 +17,7 @@ import datetime
 import decimal
 import uuid
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKeyConstraint, Identity, Index, Integer, Numeric, PrimaryKeyConstraint, String, Table, Text, Uuid
+from sqlalchemy import Boolean, Column, DateTime, ForeignKeyConstraint, Identity, Index, Integer, Numeric, PrimaryKeyConstraint, String, Table, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -73,6 +73,27 @@ class AspNetUsers(Base):
     ConceptMaps: Mapped[list['ConceptMaps']] = relationship('ConceptMaps', back_populates='AspNetUsers_')
     LLMAuditLogs: Mapped[list['LLMAuditLogs']] = relationship('LLMAuditLogs', back_populates='AspNetUsers_')
     RefreshTokens: Mapped[list['RefreshTokens']] = relationship('RefreshTokens', back_populates='AspNetUsers_')
+
+
+class ModelPricings(Base):
+    __tablename__ = 'ModelPricings'
+    __table_args__ = (
+        PrimaryKeyConstraint('ModelName', name='PK_ModelPricings'),
+        Index('IX_ModelPricings_Enabled', 'Enabled'),
+        Index('IX_ModelPricings_ModelProvider', 'ModelProvider')
+    )
+
+    ModelName: Mapped[str] = mapped_column(String(100), primary_key=True)
+    ModelProvider: Mapped[str] = mapped_column(String(100), nullable=False)
+    InputPricePerMillionTokens: Mapped[decimal.Decimal] = mapped_column(Numeric(18, 6), nullable=False)
+    OutputPricePerMillionTokens: Mapped[decimal.Decimal] = mapped_column(Numeric(18, 6), nullable=False)
+    Enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text('true'))
+    CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    UpdatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    InputBatchPricePerMillionTokens: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(18, 6))
+    OutputBatchPricePerMillionTokens: Mapped[Optional[decimal.Decimal]] = mapped_column(Numeric(18, 6))
+
+    LLMAuditLogs: Mapped[list['LLMAuditLogs']] = relationship('LLMAuditLogs', back_populates='ModelPricings_')
 
 
 class EFMigrationsHistory(Base):
@@ -181,11 +202,12 @@ class ConceptMaps(Base):
 class LLMAuditLogs(Base):
     __tablename__ = 'LLMAuditLogs'
     __table_args__ = (
+        ForeignKeyConstraint(['Model'], ['ModelPricings.ModelName'], ondelete='SET NULL', name='FK_LLMAuditLogs_ModelPricings_Model'),
         ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_LLMAuditLogs_AspNetUsers_UserId'),
         PrimaryKeyConstraint('Id', name='PK_LLMAuditLogs'),
         Index('IX_LLMAuditLogs_CorrelationId', 'CorrelationId'),
         Index('IX_LLMAuditLogs_Endpoint', 'Endpoint'),
-        Index('IX_LLMAuditLogs_RequestedAt', 'RequestedAt'),
+        Index('IX_LLMAuditLogs_Model', 'Model'),
         Index('IX_LLMAuditLogs_UserId', 'UserId')
     )
 
@@ -196,16 +218,12 @@ class LLMAuditLogs(Base):
     InputTokens: Mapped[int] = mapped_column(Integer, nullable=False)
     OutputTokens: Mapped[int] = mapped_column(Integer, nullable=False)
     Cost: Mapped[decimal.Decimal] = mapped_column(Numeric(18, 8), nullable=False)
-    DurationMs: Mapped[int] = mapped_column(Integer, nullable=False)
-    StatusCode: Mapped[int] = mapped_column(Integer, nullable=False)
-    RequestedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
     Model: Mapped[Optional[str]] = mapped_column(String(100))
-    ErrorMessage: Mapped[Optional[str]] = mapped_column(String(2000))
     IpAddress: Mapped[Optional[str]] = mapped_column(String(45))
     UserAgent: Mapped[Optional[str]] = mapped_column(String(512))
     CorrelationId: Mapped[Optional[str]] = mapped_column(String(64))
-    CompletedAt: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
 
+    ModelPricings_: Mapped[Optional['ModelPricings']] = relationship('ModelPricings', back_populates='LLMAuditLogs')
     AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='LLMAuditLogs')
 
 

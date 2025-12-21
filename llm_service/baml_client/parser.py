@@ -27,8 +27,8 @@ class LlmResponseParser:
     def Prevalidate(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.PromptValidation:
-        result = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="request")
-        return typing.cast(types.PromptValidation, result)
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="request")
+        return typing.cast(types.PromptValidation, __result__)
 
     
 
@@ -41,7 +41,7 @@ class LlmStreamParser:
     def Prevalidate(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.PromptValidation:
-        result = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PromptValidation, result)
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.PromptValidation, __result__)
 
     

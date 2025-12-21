@@ -90,21 +90,21 @@ class BamlSyncClient:
     @property
     def parse_stream(self):
       return self.__llm_stream_parser
-    
+
     def Prevalidate(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> types.PromptValidation:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
-            stream = self.stream.Prevalidate(user_prompt=user_prompt,
+            __stream__ = self.stream.Prevalidate(user_prompt=user_prompt,
                 baml_options=baml_options)
-            return stream.get_final_response()
+            return __stream__.get_final_response()
         else:
             # Original non-streaming code
-            result = self.__options.merge_options(baml_options).call_function_sync(function_name="Prevalidate", args={
+            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="Prevalidate", args={
                 "user_prompt": user_prompt,
             })
-            return typing.cast(types.PromptValidation, result.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.PromptValidation, __result__.cast_to(types, types, stream_types, False, __runtime__))
     
 
 
@@ -117,14 +117,14 @@ class BamlStreamClient:
     def Prevalidate(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlSyncStream[stream_types.PromptValidation, types.PromptValidation]:
-        ctx, result = self.__options.merge_options(baml_options).create_sync_stream(function_name="Prevalidate", args={
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="Prevalidate", args={
             "user_prompt": user_prompt,
         })
         return baml_py.BamlSyncStream[stream_types.PromptValidation, types.PromptValidation](
-          result,
+          __result__,
           lambda x: typing.cast(stream_types.PromptValidation, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.PromptValidation, x.cast_to(types, types, stream_types, False, __runtime__)),
-          ctx,
+          __ctx__,
         )
     
 
@@ -137,10 +137,10 @@ class BamlHttpRequestClient:
     def Prevalidate(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        result = self.__options.merge_options(baml_options).create_http_request_sync(function_name="Prevalidate", args={
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="Prevalidate", args={
             "user_prompt": user_prompt,
         }, mode="request")
-        return result
+        return __result__
     
 
 class BamlHttpStreamRequestClient:
@@ -152,10 +152,10 @@ class BamlHttpStreamRequestClient:
     def Prevalidate(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        result = self.__options.merge_options(baml_options).create_http_request_sync(function_name="Prevalidate", args={
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="Prevalidate", args={
             "user_prompt": user_prompt,
         }, mode="stream")
-        return result
+        return __result__
     
 
 b = BamlSyncClient(DoNotUseDirectlyCallManager({}))

@@ -2,12 +2,11 @@
 Guard-rail validation service for prompt input validation.
 Uses LLM to detect nonsensical, obscene, command-like, or jailbreaking text.
 """
-from typing import Optional
-from baml_py import Collector
+from typing import Optional, Tuple
+from baml_py import Collector, Usage
 from baml_client.async_client import b
 from baml_client.types import PromptValidation
 
-collector = Collector("guardrail_validation_collector")
 
 class GuardrailService:
     """
@@ -20,7 +19,10 @@ class GuardrailService:
     - Jailbreaking attempts (prompt injection, role-play exploits)
     """
 
-    async def validate_prompt(self, prompt: str) -> PromptValidation:
+    def __init__(self):
+        self.collector = Collector("guardrail_validation_collector")
+
+    async def validate_prompt(self, prompt: str) -> Tuple[PromptValidation, Usage]:
         """
         Validate a prompt for safety violations.
 
@@ -28,21 +30,17 @@ class GuardrailService:
             prompt: The user prompt to validate
 
         Returns:
-            ValidationResult with is_valid flag, message, and optional violation_type
+            Tuple of (PromptValidation, Usage) where:
+            - PromptValidation has is_valid flag and optional violation_type
+            - Usage contains input_tokens and output_tokens from the LLM call
         """
-        # TODO: Implement actual LLM-based validation
-        # For now, this is a dummy implementation that always returns valid
-
-        # Placeholder for LLM validation logic:
-        # 1. Send prompt to LLM with system prompt for classification
-        # 2. Parse LLM response to determine if prompt is valid
-        # 3. Return appropriate ValidationResult
+        self.collector.clear()
 
         validation_result = await b.Prevalidate(user_prompt=prompt, baml_options={
-            "collector": collector
+            "collector": self.collector
         })
 
-        return validation_result
+        return validation_result, self.collector.usage
     
     def get_validation_message(self, violation_type: Optional[str]) -> str:
         """
