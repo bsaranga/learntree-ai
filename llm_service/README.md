@@ -27,32 +27,92 @@ This ensures both services stay in sync with the same database schema.
 
 ## Setup
 
-1. Create a virtual environment:
+### Prerequisites
+
+- Python 3.10+
+- [UV](https://docs.astral.sh/uv/) - Fast Python package installer
+
+**Installing UV:**
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# macOS/Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Or with Homebrew
+brew install uv
 ```
 
-2. Install dependencies:
+### 1. Create Virtual Environment
+
 ```bash
-pip install -r requirements.txt
+cd llm_service
+uv venv
 ```
 
-3. Configure environment variables:
+### 2. Activate Virtual Environment
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+
+# Windows
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
+uv pip install -r pyproject.toml
+```
+
+## Managing Dependencies
+
+Dependencies are defined in `pyproject.toml` under the `dependencies` array.
+
+### Adding a New Package
+
+1. Add the package to `pyproject.toml`:
+```toml
+dependencies = [
+    "fastapi==0.119.0",
+    "new-package==1.0.0",  # Add with pinned version
+]
+```
+
+2. Install updated dependencies:
+```bash
+uv pip install -r pyproject.toml
+```
+
+### Upgrading a Package
+
+1. Update the version in `pyproject.toml`
+2. Run `uv pip install -r pyproject.toml`
+
+### Useful UV Commands
+
+```bash
+uv pip list              # List installed packages
+uv pip show <package>    # Show package details
+uv pip freeze            # Output installed packages in requirements format
+```
+
+### 4. Configure Environment Variables
 ```bash
 cp .env.example .env
 # Edit .env with your PostgreSQL credentials
 # IMPORTANT: Use the SAME database as your ASP.NET Core backend (default: learntree)
 ```
 
-4. Generate SQLAlchemy models from the database:
+### 5. Generate SQLAlchemy Models
+
 ```bash
 python generate_models.py
 ```
 
-This will create `app/models/generated.py` with Python models matching your EF Core entities.
+This creates `app/models/generated.py` with Python models matching your EF Core entities.
 
-5. Run the service:
+### 6. Run the Service
+
 ```bash
 python main.py
 ```
@@ -117,21 +177,21 @@ Requests from the frontend should go through: `https://localhost:3000` → `http
 
 ### Quick Start
 
-**Prerequisites**: Python 3.10+, PostgreSQL 14+, .NET 9.0 SDK, Node.js 18+
+**Prerequisites**: Python 3.10+, UV, PostgreSQL 14+, .NET 9.0 SDK, Node.js 18+
 
 ⚠️ The LLM service shares the SAME database (`learntree`) as the ASP.NET Core backend. Database schema is managed exclusively by EF Core migrations.
 
 **Setup Steps**:
 1. Ensure `learntree` database exists (created by backend on first run)
-2. Configure FastAPI: `cd llm_service && python -m venv venv && source venv/bin/activate`
-3. Install dependencies: `pip install -r requirements.txt`
+2. Create virtual environment: `cd llm_service && uv venv && source .venv/bin/activate`
+3. Install dependencies: `uv pip install -r pyproject.toml`
 4. Configure `.env` with database credentials (must match backend)
 5. Generate Python models: `python generate_models.py`
 6. Start service: `python main.py` (runs on port 8000)
 7. Verify integration: `curl http://localhost:8000/api/health`
 
 **Running All Services**:
-- FastAPI: `cd llm_service && source venv/bin/activate && python main.py`
+- FastAPI: `cd llm_service && source .venv/bin/activate && python main.py`
 - ASP.NET Core: `cd backend/learntree.api && dotnet run`
 - Frontend: `cd frontend && npm run dev`
 
@@ -265,7 +325,7 @@ context.AddRequestTransform(async transformContext => {
 ```bash
 # Apply migrations and generate models
 cd backend && dotnet ef database update --project learntree.infrastructure --startup-project learntree.api
-cd ../llm_service && source venv/bin/activate && python generate_models.py
+cd ../llm_service && source .venv/bin/activate && python generate_models.py
 python main.py
 ```
 
