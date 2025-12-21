@@ -305,9 +305,6 @@ namespace learntree.infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("CorrelationId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
@@ -315,17 +312,10 @@ namespace learntree.infrastructure.Migrations
                     b.Property<decimal>("Cost")
                         .HasColumnType("decimal(18,8)");
 
-                    b.Property<int>("DurationMs")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Endpoint")
                         .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
-
-                    b.Property<string>("ErrorMessage")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
 
                     b.Property<string>("HttpMethod")
                         .IsRequired()
@@ -346,12 +336,6 @@ namespace learntree.infrastructure.Migrations
                     b.Property<int>("OutputTokens")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("RequestedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("StatusCode")
-                        .HasColumnType("integer");
-
                     b.Property<string>("UserAgent")
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
@@ -366,7 +350,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("Endpoint");
 
-                    b.HasIndex("RequestedAt");
+                    b.HasIndex("Model");
 
                     b.HasIndex("UserId");
 
@@ -479,11 +463,18 @@ namespace learntree.infrastructure.Migrations
 
             modelBuilder.Entity("learntree.infrastructure.LLMAuditLog", b =>
                 {
+                    b.HasOne("learntree.domain.ModelPricing", "ModelPricing")
+                        .WithMany()
+                        .HasForeignKey("Model")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("learntree.infrastructure.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ModelPricing");
 
                     b.Navigation("User");
                 });

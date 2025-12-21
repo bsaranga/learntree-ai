@@ -50,7 +50,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(e => e.Id);
 
             entity.HasIndex(e => e.UserId);
-            entity.HasIndex(e => e.RequestedAt);
             entity.HasIndex(e => e.Endpoint);
             entity.HasIndex(e => e.CorrelationId);
 
@@ -73,11 +72,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Model)
                 .HasMaxLength(100);
 
+            entity.HasOne(e => e.ModelPricing)
+                .WithMany()
+                .HasForeignKey(e => e.Model)
+                .HasPrincipalKey(p => p.ModelName)
+                .OnDelete(DeleteBehavior.SetNull);
+
             entity.Property(e => e.Cost)
                 .HasColumnType("decimal(18,8)");
-
-            entity.Property(e => e.ErrorMessage)
-                .HasMaxLength(2000);
 
             entity.Property(e => e.IpAddress)
                 .HasMaxLength(45);
@@ -89,7 +91,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasMaxLength(64);
 
             entity.Ignore(e => e.TotalTokens);
-            entity.Ignore(e => e.IsSuccess);
         });
 
         // Configure ConceptMap entity

@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using learntree.domain;
 
 namespace learntree.infrastructure;
 
@@ -36,6 +37,12 @@ public class LLMAuditLog
     public string? Model { get; set; }
 
     /// <summary>
+    /// Navigation property to the ModelPricing entity
+    /// </summary>
+    [ForeignKey(nameof(Model))]
+    public ModelPricing? ModelPricing { get; set; }
+
+    /// <summary>
     /// Number of input tokens consumed
     /// </summary>
     public int InputTokens { get; set; }
@@ -58,28 +65,6 @@ public class LLMAuditLog
     public decimal Cost { get; set; }
 
     /// <summary>
-    /// Request duration in milliseconds
-    /// </summary>
-    public int DurationMs { get; set; }
-
-    /// <summary>
-    /// HTTP status code of the response
-    /// </summary>
-    public int StatusCode { get; set; }
-
-    /// <summary>
-    /// Whether the request was successful
-    /// </summary>
-    [NotMapped]
-    public bool IsSuccess => StatusCode >= 200 && StatusCode < 300;
-
-    /// <summary>
-    /// Error message if the request failed
-    /// </summary>
-    [MaxLength(2000)]
-    public string? ErrorMessage { get; set; }
-
-    /// <summary>
     /// Client IP address
     /// </summary>
     [MaxLength(45)]
@@ -96,14 +81,4 @@ public class LLMAuditLog
     /// </summary>
     [MaxLength(64)]
     public string? CorrelationId { get; set; }
-
-    /// <summary>
-    /// When the request was initiated
-    /// </summary>
-    public DateTime RequestedAt { get; set; }
-
-    /// <summary>
-    /// When the response was received
-    /// </summary>
-    public DateTime? CompletedAt { get; set; }
 }
