@@ -28,11 +28,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifespan events for startup and shutdown"""
-    # NOTE: We do NOT create tables here. All tables are managed by EF Core migrations
-    # in the ASP.NET Core backend. This service only reads/writes to existing tables.
-
+    # Startup: Initialize resources
     yield
-
     # Shutdown: Cleanup
     await engine.dispose()
 

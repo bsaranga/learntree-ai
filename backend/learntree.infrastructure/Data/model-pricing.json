@@ -7,5 +7,95 @@
     "inputBatchPricePerMillionTokens": 0,
     "outputBatchPricePerMillionTokens": 0,
     "enabled": true
+  },
+  {
+    "modelName": "gpt-5.2",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 1.75,
+    "outputPricePerMillionTokens": 14.00,
+    "inputBatchPricePerMillionTokens": 0.875,
+    "outputBatchPricePerMillionTokens": 7.00,
+    "enabled": true
+  },
+  {
+    "modelName": "gpt-5.1",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 1.25,
+    "outputPricePerMillionTokens": 10.00,
+    "inputBatchPricePerMillionTokens": 0.625,
+    "outputBatchPricePerMillionTokens": 5.00,
+    "enabled": true
+  },
+  {
+    "modelName": "gpt-5",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 1.25,
+    "outputPricePerMillionTokens": 10.00,
+    "inputBatchPricePerMillionTokens": 0.625,
+    "outputBatchPricePerMillionTokens": 5.00,
+    "enabled": true
+  },
+  {
+    "modelName": "gpt-5-mini",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 0.25,
+    "outputPricePerMillionTokens": 2.00,
+    "inputBatchPricePerMillionTokens": 0.125,
+    "outputBatchPricePerMillionTokens": 1.00,
+    "enabled": true
+  },
+  {
+    "modelName": "gpt-5-nano",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 0.05,
+    "outputPricePerMillionTokens": 0.40,
+    "inputBatchPricePerMillionTokens": 0.025,
+    "outputBatchPricePerMillionTokens": 0.20,
+    "enabled": true
+  },
+  {
+    "modelName": "gpt-4.1",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 2.00,
+    "outputPricePerMillionTokens": 8.00,
+    "inputBatchPricePerMillionTokens": 1.00,
+    "outputBatchPricePerMillionTokens": 4.00,
+    "enabled": true
+  },
+  {
+    "modelName": "gpt-4.1-mini",
+    "modelProvider": "OpenAI",
+    "inputPricePerMillionTokens": 0.40,
+    "outputPricePerMillionTokens": 1.60,
+    "inputBatchPricePerMillionTokens": 0.20,
+    "outputBatchPricePerMillionTokens": 0.80,
+    "enabled": true
+  },
+  {
+    "modelName": "moonshotai/Kimi-K2-Thinking",
+    "modelProvider": "TogetherAI",
+    "inputPricePerMillionTokens": 1.20,
+    "outputPricePerMillionTokens": 4.00,
+    "inputBatchPricePerMillionTokens": 0,
+    "outputBatchPricePerMillionTokens": 0,
+    "enabled": true
+  },
+  {
+    "modelName": "moonshotai/Kimi-K2-Instruct-0905",
+    "modelProvider": "TogetherAI",
+    "inputPricePerMillionTokens": 1.00,
+    "outputPricePerMillionTokens": 3.00,
+    "inputBatchPricePerMillionTokens": 0,
+    "outputBatchPricePerMillionTokens": 0,
+    "enabled": true
+  },
+  {
+    "modelName": "Qwen/Qwen3-VL-32B-Instruct",
+    "modelProvider": "TogetherAI",
+    "inputPricePerMillionTokens": 0.50,
+    "outputPricePerMillionTokens": 1.50,
+    "inputBatchPricePerMillionTokens": 0,
+    "outputBatchPricePerMillionTokens": 0,
+    "enabled": true
   }
 ]
