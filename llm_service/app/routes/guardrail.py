@@ -2,8 +2,6 @@
 Guard-rail router for input validation.
 Validates prompts for nonsensical, obscene, command-like, or jailbreaking text.
 """
-import asyncio
-
 from fastapi import APIRouter, Depends, BackgroundTasks
 
 from app.core.dependencies import (
@@ -23,7 +21,7 @@ from app.services.model_pricing_service import ModelPricingService
 router = APIRouter()
 
 
-def llm_audit_log(
+async def llm_audit_log(
     pricing_service: ModelPricingService,
     audit_service: LLMAuditLogService,
     request_ctx: RequestContext,
@@ -32,28 +30,24 @@ def llm_audit_log(
     output_tokens: int,
 ) -> None:
     """Background task to calculate cost and log audit entry."""
+    cost = await pricing_service.calculate_cost(
+        model_name=model_name,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+    )
 
-    async def _async_log() -> None:
-        cost = await pricing_service.calculate_cost(
-            model_name=model_name,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-        )
-
-        await audit_service.log_request(
-            user_id=request_ctx.user_id,
-            endpoint=request_ctx.endpoint,
-            http_method=request_ctx.http_method,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            cost=cost,
-            model=model_name,
-            ip_address=request_ctx.ip_address,
-            user_agent=request_ctx.user_agent,
-            correlation_id=request_ctx.correlation_id,
-        )
-
-    asyncio.run(_async_log())
+    await audit_service.log_request(
+        user_id=request_ctx.user_id,
+        endpoint=request_ctx.endpoint,
+        http_method=request_ctx.http_method,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        cost=cost,
+        model=model_name,
+        ip_address=request_ctx.ip_address,
+        user_agent=request_ctx.user_agent,
+        correlation_id=request_ctx.correlation_id,
+    )
 
 @router.post("/validate", response_model=GuardrailResponse)
 async def validate_prompt(
