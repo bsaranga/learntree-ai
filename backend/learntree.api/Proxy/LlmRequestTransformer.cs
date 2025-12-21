@@ -60,12 +60,6 @@ public class LlmRequestTransformer : ITransformProvider
                 transformContext.ProxyRequest.Headers.Add("X-User-Email", email);
             }
 
-            // Add correlation ID header for request tracing
-            if (!string.IsNullOrEmpty(correlationId))
-            {
-                transformContext.ProxyRequest.Headers.Add("X-Correlation-Id", correlationId);
-            }
-
             // Log request body for debugging (be careful with large payloads in production)
             if (httpContext.Request.ContentLength > 0 && httpContext.Request.ContentLength < 10000)
             {
