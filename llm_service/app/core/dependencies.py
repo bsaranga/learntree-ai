@@ -13,6 +13,8 @@ from app.core.request_context import (
 from app.services.llm_audit_log_service import LLMAuditLogService
 from app.services.guardrail_service import GuardrailService
 from app.services.model_pricing_service import ModelPricingService
+from app.services.system_models_service import SystemModelsService
+from app.services.application_models_service import ApplicationModelsService
 
 # Re-export request context utilities for convenience
 __all__ = [
@@ -20,6 +22,8 @@ __all__ = [
     "get_llm_audit_log_service",
     "get_guardrail_service",
     "get_model_pricing_service",
+    "get_system_models_service",
+    "get_application_models_service",
     "get_request_context",
     "RequestContext",
     "extract_request_context",
@@ -76,3 +80,36 @@ async def get_model_pricing_service(
             cost = await pricing_service.calculate_cost("model-name", 100, 50)
     """
     return ModelPricingService(db)
+
+
+def get_system_models_service() -> SystemModelsService:
+    """
+    FastAPI dependency for SystemModelsService.
+
+    Usage in routes:
+        from app.core.dependencies import get_system_models_service
+
+        @router.post("/endpoint")
+        async def endpoint(
+            system_models: SystemModelsService = Depends(get_system_models_service)
+        ):
+            model = system_models.get_guardrail_model()
+    """
+    return SystemModelsService()
+
+
+def get_application_models_service() -> ApplicationModelsService:
+    """
+    FastAPI dependency for ApplicationModelsService.
+
+    Usage in routes:
+        from app.core.dependencies import get_application_models_service
+
+        @router.post("/endpoint")
+        async def endpoint(
+            app_models: ApplicationModelsService = Depends(get_application_models_service)
+        ):
+            # Use app_models methods when implemented
+            pass
+    """
+    return ApplicationModelsService()
