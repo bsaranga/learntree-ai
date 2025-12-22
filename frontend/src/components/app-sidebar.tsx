@@ -24,40 +24,32 @@ import { ProfileMenu } from '@/components/app/profile-menu'
 import { Separator } from './ui/separator'
 import Logo from '@/assets/logo.png'
 import Glyph from './lt_glyph'
+import { useConceptMapHistory } from '@/lib/api/concept-map'
 
-// Temporary fake chat history data
-const conceptMapHistory = [
-  {
-    id: 'u9OjQmOfoo5ToKGeJuSY8lp4nODgEq3D',
-    title: 'Understanding React Hooks',
-    timestamp: '2 hours ago',
-  },
-  {
-    id: 'T3dxOH+i10gwU/gbN1GcT0PdqWaTrWVs',
-    title: 'TypeScript Best Practices',
-    timestamp: 'Yesterday',
-  },
-  {
-    id: '0FbYGqKaJwtdClxXULrf2CkADU//MG6B',
-    title: 'Building REST APIs',
-    timestamp: '2 days ago',
-  },
-  {
-    id: 'Mjb3phFwNE0os5fzH+PTX5bZRv1hVb9W',
-    title: 'Database Design Principles',
-    timestamp: '3 days ago',
-  },
-  {
-    id: 'VPewcAF5gfpOTzqZo8pWS9Hg6tOOGk53',
-    title: 'Authentication with JWT',
-    timestamp: '1 week ago',
-  },
-]
+function formatRelativeTime(dateString: string): string {
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffSeconds = Math.floor(diffMs / 1000)
+  const diffMinutes = Math.floor(diffSeconds / 60)
+  const diffHours = Math.floor(diffMinutes / 60)
+  const diffDays = Math.floor(diffHours / 24)
+  const diffWeeks = Math.floor(diffDays / 7)
+
+  if (diffMinutes < 1) return 'Just now'
+  if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays < 7) return `${diffDays} days ago`
+  if (diffWeeks === 1) return '1 week ago'
+  return `${diffWeeks} weeks ago`
+}
 
 export function AppSidebar() {
   const { open, setOpen } = useSidebar()
   const navigate = useNavigate()
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
+  const { data: conceptMaps, isLoading } = useConceptMapHistory()
   useEffect(() => (setIsHistoryOpen(open)), [open])
 
   const handleNewMap = () => {
@@ -119,21 +111,31 @@ export function AppSidebar() {
             <CollapsibleContent>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {conceptMapHistory.map((chat) => (
-                    <SidebarMenuItem key={chat.id}>
-                      <SidebarMenuButton asChild tooltip={chat.title} className='py-6'>
-                        <Link to="/" search={{ cmapId: chat.id }}>
-                          <Dot className="size-4" />
-                          <div className="flex flex-col gap-0.5 leading-tight">
-                            <span className="truncate">{chat.title}</span>
-                            <span className="text-xs text-muted-foreground truncate">
-                              {chat.timestamp}
-                            </span>
-                          </div>
-                        </Link>
-                      </SidebarMenuButton>
+                  {isLoading ? (
+                    <SidebarMenuItem>
+                      <span className="text-xs text-muted-foreground px-2 py-1">Loading...</span>
                     </SidebarMenuItem>
-                  ))}
+                  ) : conceptMaps && conceptMaps.length > 0 ? (
+                    conceptMaps.map((cmap) => (
+                      <SidebarMenuItem key={cmap.id}>
+                        <SidebarMenuButton asChild tooltip={cmap.name ?? ''} className='py-6'>
+                          <Link to="/" search={{ cmapId: cmap.id ?? '' }}>
+                            <Dot className="size-4" />
+                            <div className="flex flex-col gap-0.5 leading-tight">
+                              <span className="truncate">{cmap.name}</span>
+                              <span className="text-xs text-muted-foreground truncate">
+                                {formatRelativeTime(cmap.createdAt)}
+                              </span>
+                            </div>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))
+                  ) : (
+                    <SidebarMenuItem>
+                      <span className="text-xs text-muted-foreground px-2 py-1">No concept maps yet</span>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </CollapsibleContent>
