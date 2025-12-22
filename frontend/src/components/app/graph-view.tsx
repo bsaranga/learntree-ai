@@ -7,7 +7,12 @@ import {
 import { Chat } from './chat'
 import { Graph } from './graph'
 
-export function GraphView() {
+interface GraphViewProps {
+  title: string
+  domains: string[]
+}
+
+export function GraphView({ title, domains }: GraphViewProps) {
   const [isChatCollapsed, setIsChatCollapsed] = useState(false)
 
   return (
@@ -18,8 +23,8 @@ export function GraphView() {
       {/* Graph View Panel - Left Side */}
       <ResizablePanel defaultSize={isChatCollapsed ? 100 : 66.67} minSize={30}>
         <Graph
-          title="Understanding React Hooks"
-          domains={['React', 'JavaScript', 'Frontend']}
+          title={title}
+          domains={domains}
           isChatCollapsed={isChatCollapsed}
           onExpandChat={() => setIsChatCollapsed(false)}
         />

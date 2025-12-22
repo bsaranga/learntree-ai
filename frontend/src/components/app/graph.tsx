@@ -3,15 +3,15 @@ import { MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from './cmap-title-card'
 
 interface GraphProps {
-  title?: string
-  domains?: string[]
+  title: string
+  domains: string[]
   isChatCollapsed?: boolean
   onExpandChat?: () => void
 }
 
 export function Graph({
-  title = 'Understanding React Hooks',
-  domains = ['React', 'JavaScript', 'Frontend'],
+  title,
+  domains,
   isChatCollapsed = false,
   onExpandChat,
 }: GraphProps) {

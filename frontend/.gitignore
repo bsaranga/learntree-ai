@@ -15,10 +15,6 @@ dist-ssr
 # TanStack Router
 routeTree.gen.ts
 
-# Auto-generated API types
-src/lib/api/types.gen.ts
-src/lib/llm-service/types.gen.ts
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

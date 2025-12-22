@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { generateUniqueId } from '@/lib/utils'
-import { useValidatePrompt, LLMServiceError } from '@/lib/llm-service'
+import { useValidatePrompt, useCreateConceptMap, LLMServiceError } from '@/lib/llm-service'
 import { useToast } from '@/hooks/use-toast'
 import { ExamplePrompts } from './example-prompts'
 
@@ -14,6 +14,7 @@ export function ConceptMapInitiator() {
   const { toast } = useToast()
 
   const validateMutation = useValidatePrompt()
+  const createConceptMapMutation = useCreateConceptMap()
 
   const handleSubmit = () => {
     if (!prompt.trim()) return
@@ -30,12 +31,36 @@ export function ConceptMapInitiator() {
           return
         }
 
-        // Prompt is valid, proceed to concept map
-        const id = generateUniqueId()
-        navigate({
-          to: '/cmap',
-          search: { id },
-        })
+        // Prompt is valid, create concept map
+        const conceptMapId = generateUniqueId()
+
+        createConceptMapMutation.mutate(
+          {
+            concept_map_id: conceptMapId,
+            user_prompt: prompt.trim(),
+          },
+          {
+            onSuccess: () => {
+              // Navigate to concept map view
+              navigate({
+                to: '/cmap',
+                search: { id: conceptMapId },
+              })
+            },
+            onError: (error) => {
+              const errorMessage =
+                error instanceof LLMServiceError
+                  ? error.message
+                  : 'Failed to create concept map. Please try again.'
+
+              toast({
+                variant: 'destructive',
+                title: 'Creation Error',
+                description: errorMessage,
+              })
+            },
+          }
+        )
       },
       onError: (error) => {
         // Handle network or other errors
@@ -80,7 +105,7 @@ export function ConceptMapInitiator() {
       {/* Example Prompts Section */}
       <ExamplePrompts
         onPromptSelect={handlePromptClick}
-        disabled={validateMutation.isPending}
+        disabled={validateMutation.isPending || createConceptMapMutation.isPending}
       />
 
       {/* Custom Prompt Section */}
@@ -95,7 +120,7 @@ export function ConceptMapInitiator() {
             onKeyDown={handleKeyDown}
             className="min-h-[120px] resize-none"
             rows={5}
-            disabled={validateMutation.isPending}
+            disabled={validateMutation.isPending || createConceptMapMutation.isPending}
           />
           <p className="text-xs text-muted-foreground">
             Tip: Be specific about what you want to learn. The more detailed your
@@ -105,11 +130,15 @@ export function ConceptMapInitiator() {
 
         <Button
           onClick={handleSubmit}
-          disabled={!prompt.trim() || validateMutation.isPending}
+          disabled={!prompt.trim() || validateMutation.isPending || createConceptMapMutation.isPending}
           className="w-full"
           size="lg"
         >
-          {validateMutation.isPending ? 'Validating...' : 'Generate Concept Map'}
+          {validateMutation.isPending
+            ? 'Validating...'
+            : createConceptMapMutation.isPending
+              ? 'Creating...'
+              : 'Generate Concept Map'}
         </Button>
       </div>
     </div>
