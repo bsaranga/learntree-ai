@@ -11,6 +11,7 @@ using System.Text;
 using learntree.api.Proxy;
 using learntree.api.Middleware;
 using learntree.infrastructure.Services.Seeding;
+using learntree.infrastructure.Services;
 
 namespace learntree.api;
 
@@ -25,6 +26,7 @@ public class Program
         builder.Services.AddHttpClient<ResendClient>();
         builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
         builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+        builder.Services.AddScoped<IConceptMapService, ConceptMapService>();
         builder.Services.AddScoped<ModelPricingSeeder>();
         builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         builder.Services.AddHttpContextAccessor();

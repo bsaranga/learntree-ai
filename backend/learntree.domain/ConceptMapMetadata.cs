@@ -6,33 +6,12 @@ namespace learntree.domain;
 public class ConceptMapMetadata
 {
     /// <summary>
-    /// Domain tags categorizing the concept map (at least 1 required).
+    /// The user's original prompt used to generate the concept map.
     /// </summary>
-    public required List<string> Domains { get; set; }
+    public required string UserPrompt { get; set; }
 
     /// <summary>
-    /// Auto-generated description of the concept map.
+    /// Tags categorizing the fields/domains of the concept map.
     /// </summary>
-    public required string Description { get; set; }
-
-    /// <summary>
-    /// Size metrics for the concept map.
-    /// </summary>
-    public required ConceptMapSize Size { get; set; }
-}
-
-/// <summary>
-/// Size metrics for a concept map.
-/// </summary>
-public class ConceptMapSize
-{
-    /// <summary>
-    /// Number of nodes in the concept map.
-    /// </summary>
-    public int NodeCount { get; set; }
-
-    /// <summary>
-    /// Number of edges in the concept map.
-    /// </summary>
-    public int EdgeCount { get; set; }
+    public required List<string> FieldTags { get; set; }
 }
