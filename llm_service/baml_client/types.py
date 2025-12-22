@@ -41,8 +41,12 @@ def all_succeeded(checks: typing.Dict[CheckName, Check]) -> bool:
 # #########################################################################
 
 # #########################################################################
-# Generated classes (1)
+# Generated classes (2)
 # #########################################################################
+
+class ConceptMapMetadata(BaseModel):
+    concept_map_title: typing.Optional[str] = None
+    field_tags: typing.List[str]
 
 class PromptValidation(BaseModel):
     is_valid: bool

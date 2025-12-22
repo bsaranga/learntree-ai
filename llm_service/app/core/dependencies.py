@@ -15,6 +15,7 @@ from app.services.guardrail_service import GuardrailService
 from app.services.model_pricing_service import ModelPricingService
 from app.services.system_models_service import SystemModelsService
 from app.services.application_models_service import ApplicationModelsService
+from app.services.concept_map_service import ConceptMapService
 
 # Re-export request context utilities for convenience
 __all__ = [
@@ -24,6 +25,7 @@ __all__ = [
     "get_model_pricing_service",
     "get_system_models_service",
     "get_application_models_service",
+    "get_concept_map_service",
     "get_request_context",
     "RequestContext",
     "extract_request_context",
@@ -113,3 +115,22 @@ def get_application_models_service() -> ApplicationModelsService:
             pass
     """
     return ApplicationModelsService()
+
+
+async def get_concept_map_service(
+    db: AsyncSession = Depends(get_db),
+) -> ConceptMapService:
+    """
+    FastAPI dependency for ConceptMapService.
+
+    Usage in routes:
+        from app.core.dependencies import get_concept_map_service
+
+        @router.post("/create")
+        async def create_concept_map(
+            concept_map_service: ConceptMapService = Depends(get_concept_map_service)
+        ):
+            metadata, usage = await concept_map_service.extract_metadata(...)
+            concept_map = await concept_map_service.create_concept_map(...)
+    """
+    return ConceptMapService(db)

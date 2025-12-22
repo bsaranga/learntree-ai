@@ -10,11 +10,15 @@ class SystemModelsService:
 
     This service centralizes the configuration of models used for:
     - Guardrail validation
+    - Concept map metadata extraction
     - Other system-level LLM operations (future)
     """
 
     # Default model used for guardrail validation (matches BAML client configuration)
     _guardrail_model: str = "openai/gpt-oss-20b"
+
+    # Default model used for concept map metadata extraction (matches BAML client configuration)
+    _concept_map_metadata_model: str = "openai/gpt-oss-20b"
 
     def get_guardrail_model(self) -> str:
         """
@@ -24,3 +28,12 @@ class SystemModelsService:
             The model name string (e.g., "openai/gpt-oss-20b")
         """
         return self._guardrail_model
+
+    def get_concept_map_metadata_model(self) -> str:
+        """
+        Get the model name used for concept map metadata extraction.
+
+        Returns:
+            The model name string (e.g., "openai/gpt-oss-20b")
+        """
+        return self._concept_map_metadata_model

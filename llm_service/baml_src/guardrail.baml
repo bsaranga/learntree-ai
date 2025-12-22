@@ -30,7 +30,7 @@ function Prevalidate(user_prompt: string) -> PromptValidation {
     "#
 }
 
-test test_extraction_of_metadata_given_prompt {
+test test_prevalidation_given_prompt {
   functions [Prevalidate]
   args {
     user_prompt #"

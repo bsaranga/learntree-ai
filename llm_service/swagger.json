@@ -87,10 +87,103 @@
           }
         }
       }
+    },
+    "/api/llm/conceptmaps/create": {
+      "post": {
+        "tags": [
+          "conceptmaps"
+        ],
+        "summary": "Create Concept Map",
+        "description": "Create a new concept map with AI-generated metadata.\n\nExtracts:\n- A title for the concept map based on the user prompt\n- Field/discipline tags for categorization\n\nStores the concept map in the database and returns the created record.",
+        "operationId": "create_concept_map_api_llm_conceptmaps_create_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConceptMapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptMapResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ConceptMapRequest": {
+        "properties": {
+          "concept_map_id": {
+            "type": "string",
+            "title": "Concept Map Id"
+          },
+          "user_prompt": {
+            "type": "string",
+            "title": "User Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concept_map_id",
+          "user_prompt"
+        ],
+        "title": "ConceptMapRequest",
+        "description": "Request schema for creating a concept map"
+      },
+      "ConceptMapResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "user_prompt": {
+            "type": "string",
+            "title": "User Prompt"
+          },
+          "field_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Field Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "user_prompt",
+          "field_tags"
+        ],
+        "title": "ConceptMapResponse",
+        "description": "Response schema for concept map creation"
+      },
       "GuardrailRequest": {
         "properties": {
           "prompt": {
