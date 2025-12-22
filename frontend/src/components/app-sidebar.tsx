@@ -25,25 +25,7 @@ import { Separator } from './ui/separator'
 import Logo from '@/assets/logo.png'
 import Glyph from './lt_glyph'
 import { useConceptMapHistory } from '@/lib/api/concept-map'
-
-function formatRelativeTime(dateString: string): string {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffSeconds = Math.floor(diffMs / 1000)
-  const diffMinutes = Math.floor(diffSeconds / 60)
-  const diffHours = Math.floor(diffMinutes / 60)
-  const diffDays = Math.floor(diffHours / 24)
-  const diffWeeks = Math.floor(diffDays / 7)
-
-  if (diffMinutes < 1) return 'Just now'
-  if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`
-  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7) return `${diffDays} days ago`
-  if (diffWeeks === 1) return '1 week ago'
-  return `${diffWeeks} weeks ago`
-}
+import { formatRelativeTime } from '@/lib/utils'
 
 export function AppSidebar() {
   const { open, setOpen } = useSidebar()
