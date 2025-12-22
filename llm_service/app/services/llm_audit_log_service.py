@@ -8,7 +8,9 @@ from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.request_context import RequestContext
 from app.models.generated import LLMAuditLogs
+from app.services.model_pricing_service import ModelPricingService
 
 
 class LLMAuditLogService:
@@ -22,8 +24,15 @@ class LLMAuditLogService:
     - User and correlation information
     """
 
-    def __init__(self, session: AsyncSession):
+    def __init__(
+        self,
+        session: AsyncSession,
+        pricing_service: ModelPricingService,
+        request_ctx: RequestContext,
+    ):
         self.session = session
+        self.pricing_service = pricing_service
+        self.request_ctx = request_ctx
 
     async def create_audit_log(
         self,
@@ -107,21 +116,49 @@ class LLMAuditLogService:
             correlation_id=correlation_id,
         )
 
+    async def llm_audit_log(
+        self,
+        model_name: str,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> None:
+        """
+        Calculate cost and log audit entry using injected dependencies.
 
-def get_llm_audit_log_service(session: AsyncSession) -> LLMAuditLogService:
-    """
-    Factory function for creating LLMAuditLogService instances.
+        This method uses the pricing_service and request_ctx injected via the constructor.
 
-    Usage in FastAPI routes:
-        @router.post("/some-endpoint")
-        async def some_endpoint(
-            db: AsyncSession = Depends(get_db),
-            audit_service: LLMAuditLogService = Depends(lambda db=Depends(get_db): get_llm_audit_log_service(db))
-        ):
-            ...
+        Usage in routes:
+            @router.post("/endpoint")
+            async def endpoint(
+                audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service)
+            ):
+                # ... do LLM call ...
+                await audit_service.llm_audit_log(
+                    model_name="gpt-4",
+                    input_tokens=100,
+                    output_tokens=50,
+                )
 
-    Or simpler with a dedicated dependency:
-        async def get_audit_service(db: AsyncSession = Depends(get_db)) -> LLMAuditLogService:
-            return get_llm_audit_log_service(db)
-    """
-    return LLMAuditLogService(session)
+        Args:
+            model_name: The LLM model name used
+            input_tokens: Number of input tokens consumed
+            output_tokens: Number of output tokens generated
+        """
+        cost = await self.pricing_service.calculate_cost(
+            model_name=model_name,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+        )
+
+        await self.log_request(
+            user_id=self.request_ctx.user_id,
+            endpoint=self.request_ctx.endpoint,
+            http_method=self.request_ctx.http_method,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cost=cost,
+            model=model_name,
+            ip_address=self.request_ctx.ip_address,
+            user_agent=self.request_ctx.user_agent,
+            correlation_id=self.request_ctx.correlation_id,
+        )

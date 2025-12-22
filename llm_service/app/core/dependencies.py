@@ -32,40 +32,6 @@ __all__ = [
 ]
 
 
-async def get_llm_audit_log_service(
-    db: AsyncSession = Depends(get_db),
-) -> LLMAuditLogService:
-    """
-    FastAPI dependency for LLMAuditLogService.
-
-    Usage in routes:
-        from app.core.dependencies import get_llm_audit_log_service
-
-        @router.post("/endpoint")
-        async def endpoint(
-            audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service)
-        ):
-            await audit_service.log_successful_request(...)
-    """
-    return LLMAuditLogService(db)
-
-
-async def get_guardrail_service() -> GuardrailService:
-    """
-    FastAPI dependency for GuardrailService.
-
-    Usage in routes:
-        from app.core.dependencies import get_guardrail_service
-
-        @router.post("/validate")
-        async def validate(
-            guardrail_service: GuardrailService = Depends(get_guardrail_service)
-        ):
-            result, usage = await guardrail_service.validate_prompt(...)
-    """
-    return GuardrailService()
-
-
 async def get_model_pricing_service(
     db: AsyncSession = Depends(get_db),
 ) -> ModelPricingService:
@@ -82,6 +48,46 @@ async def get_model_pricing_service(
             cost = await pricing_service.calculate_cost("model-name", 100, 50)
     """
     return ModelPricingService(db)
+
+
+async def get_llm_audit_log_service(
+    db: AsyncSession = Depends(get_db),
+    pricing_service: ModelPricingService = Depends(get_model_pricing_service),
+    request_ctx: RequestContext = Depends(get_request_context),
+) -> LLMAuditLogService:
+    """
+    FastAPI dependency for LLMAuditLogService.
+
+    Usage in routes:
+        from app.core.dependencies import get_llm_audit_log_service
+
+        @router.post("/endpoint")
+        async def endpoint(
+            audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service)
+        ):
+            await audit_service.llm_audit_log(
+                model_name="gpt-4",
+                input_tokens=100,
+                output_tokens=50,
+            )
+    """
+    return LLMAuditLogService(db, pricing_service, request_ctx)
+
+
+async def get_guardrail_service() -> GuardrailService:
+    """
+    FastAPI dependency for GuardrailService.
+
+    Usage in routes:
+        from app.core.dependencies import get_guardrail_service
+
+        @router.post("/validate")
+        async def validate(
+            guardrail_service: GuardrailService = Depends(get_guardrail_service)
+        ):
+            result, usage = await guardrail_service.validate_prompt(...)
+    """
+    return GuardrailService()
 
 
 def get_system_models_service() -> SystemModelsService:
