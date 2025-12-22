@@ -1,3 +1,4 @@
+using Npgsql;
 using Resend;
 using learntree.infrastructure;
 using Microsoft.AspNetCore.Identity;
@@ -51,10 +52,15 @@ public class Program
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
-        // Configure Database
+        // Configure Database with Npgsql JSON support
+        var connectionString = builder.Configuration.GetConnectionString("LearnTreeDb");
+        var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
+        dataSourceBuilder.EnableDynamicJson();
+        var dataSource = dataSourceBuilder.Build();
+
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
         {
-            options.UseNpgsql(builder.Configuration.GetConnectionString("LearnTreeDb"), b =>
+            options.UseNpgsql(dataSource, b =>
             {
                 b.MigrationsAssembly("learntree.infrastructure");
             });
