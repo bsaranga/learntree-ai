@@ -101,7 +101,7 @@ export function AppSidebar() {
                     conceptMaps.map((cmap) => (
                       <SidebarMenuItem key={cmap.id}>
                         <SidebarMenuButton asChild tooltip={cmap.name ?? ''} className='py-6'>
-                          <Link to="/" search={{ cmapId: cmap.id ?? '' }}>
+                          <Link to="/cmap" search={{ id: cmap.id ?? '' }}>
                             <Dot className="size-4" />
                             <div className="flex flex-col gap-0.5 leading-tight">
                               <span className="truncate">{cmap.name}</span>

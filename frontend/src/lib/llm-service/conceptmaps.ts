@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { llmServiceClient } from './client'
+import { apiClient } from '@/lib/api/client'
 import type { components } from './types.gen'
 
 // Type aliases
@@ -44,19 +45,22 @@ export function useCreateConceptMap() {
 }
 
 /**
- * React Query hook for retrieving a cached concept map by ID.
- * This retrieves data that was cached when the concept map was created.
+ * React Query hook for retrieving a concept map by ID.
+ * First checks cache (populated when creating), then fetches from API.
  */
 export function useConceptMap(id: string): ReturnType<typeof useQuery<ConceptMapResponse>> {
   return useQuery({
     queryKey: conceptMapKeys.detail(id),
-    queryFn: () => {
-      // This should never be called since data is set via setQueryData
-      // But we need a queryFn for useQuery
-      throw new Error(`Concept map ${id} not found in cache`)
+    queryFn: async () => {
+      const response = await apiClient.get(`/api/ConceptMap/${id}` as '/api/ConceptMap/{id}')
+      return {
+        id: response.id ?? '',
+        name: response.name ?? '',
+        user_prompt: response.user_prompt ?? '',
+        field_tags: response.field_tags ?? [],
+      }
     },
-    // Don't refetch - data comes from cache only
-    staleTime: Infinity,
+    staleTime: 5 * 60 * 1000,
     retry: false,
   })
 }
