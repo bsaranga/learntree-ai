@@ -695,8 +695,8 @@ export interface components {
         ConceptMapResponse: {
             id: string | null;
             name: string | null;
-            userPrompt: string | null;
-            fieldTags: string[] | null;
+            user_prompt: string | null;
+            field_tags: string[] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */

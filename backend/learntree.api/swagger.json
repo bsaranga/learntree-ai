@@ -753,11 +753,11 @@
       "ConceptMapResponse": {
         "required": [
           "createdAt",
-          "fieldTags",
+          "field_tags",
           "id",
           "name",
           "updatedAt",
-          "userPrompt"
+          "user_prompt"
         ],
         "type": "object",
         "properties": {
@@ -769,11 +769,11 @@
             "type": "string",
             "nullable": true
           },
-          "userPrompt": {
+          "user_prompt": {
             "type": "string",
             "nullable": true
           },
-          "fieldTags": {
+          "field_tags": {
             "type": "array",
             "items": {
               "type": "string"
