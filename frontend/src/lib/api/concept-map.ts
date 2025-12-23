@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from './client'
 import type { components } from './types.gen'
 
@@ -15,6 +15,18 @@ export const useConceptMapHistory = () => {
     refetchOnWindowFocus: false,
     refetchOnMount: true,
     refetchOnReconnect: false,
+  })
+}
+
+// Concept map mutations
+export const useDeleteConceptMap = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => apiClient.delete(`/api/ConceptMap/${id}` as '/api/ConceptMap/{id}'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['concept-maps'] })
+    },
   })
 }
 

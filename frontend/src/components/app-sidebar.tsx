@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronDown, Dot, FileText, Plus } from 'lucide-react'
+import { ChevronDown, FileText, Plus, Trash2 } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -24,7 +24,7 @@ import { ProfileMenu } from '@/components/app/profile-menu'
 import { Separator } from './ui/separator'
 import Logo from '@/assets/logo.png'
 import Glyph from './lt_glyph'
-import { useConceptMapHistory } from '@/lib/api/concept-map'
+import { useConceptMapHistory, useDeleteConceptMap } from '@/lib/api/concept-map'
 import { formatRelativeTime } from '@/lib/utils'
 
 export function AppSidebar() {
@@ -32,7 +32,14 @@ export function AppSidebar() {
   const navigate = useNavigate()
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
   const { data: conceptMaps, isLoading } = useConceptMapHistory()
+  const deleteConceptMap = useDeleteConceptMap()
   useEffect(() => (setIsHistoryOpen(open)), [open])
+
+  const handleDelete = (e: React.MouseEvent, id: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    deleteConceptMap.mutate(id)
+  }
 
   const handleNewMap = () => {
     navigate({ to: '/' })
@@ -99,16 +106,22 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                   ) : conceptMaps && conceptMaps.length > 0 ? (
                     conceptMaps.map((cmap) => (
-                      <SidebarMenuItem key={cmap.id}>
+                      <SidebarMenuItem key={cmap.id} className="group/item">
                         <SidebarMenuButton asChild tooltip={cmap.name ?? ''} className='py-6'>
                           <Link to="/cmap" search={{ id: cmap.id ?? '' }}>
-                            <Dot className="size-4" />
-                            <div className="flex flex-col gap-0.5 leading-tight">
+                            <div className="flex flex-col gap-0.5 leading-tight flex-1 min-w-0">
                               <span className="truncate">{cmap.name}</span>
                               <span className="text-xs text-muted-foreground truncate">
                                 {formatRelativeTime(cmap.createdAt)}
                               </span>
                             </div>
+                            <button
+                              onClick={(e) => handleDelete(e, cmap.id ?? '')}
+                              className="opacity-0 group-hover/item:opacity-100 p-1 hover:bg-destructive/10 rounded transition-opacity"
+                              aria-label="Delete concept map"
+                            >
+                              <Trash2 className="size-4 text-destructive" />
+                            </button>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
