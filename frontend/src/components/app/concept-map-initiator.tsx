@@ -45,7 +45,7 @@ export function ConceptMapInitiator() {
               navigate({
                 to: '/cmap',
                 search: { id: conceptMapId },
-              })
+              });
             },
             onError: (error) => {
               const errorMessage =

@@ -39,7 +39,8 @@ export function useCreateConceptMap() {
     mutationFn: createConceptMap,
     onSuccess: (data) => {
       // Cache the created concept map for later retrieval
-      queryClient.setQueryData(conceptMapKeys.detail(data.id), data)
+      queryClient.setQueryData(conceptMapKeys.detail(data.id), data);
+      queryClient.invalidateQueries({ queryKey: ['concept-maps'] })
     },
   })
 }
