@@ -32,33 +32,9 @@ services:
     depends_on:
       - postgres
 
-  neo4j:
-    image: neo4j:latest
-    container_name: neo4j_graph
-    restart: unless-stopped
-    environment:
-      # Set initial password (username stays "neo4j")
-      - NEO4J_AUTH=neo4j/5un5hineDaisy
-      # Optional: adjust memory settings if needed
-      # - NEO4J_dbms_memory_heap_initial_size=512m
-      # - NEO4J_dbms_memory_heap_max_size=1g
-    ports:
-      # Expose Neo4j Browser (HTTP) and Bolt protocol
-      - "7474:7474"
-      - "7687:7687"
-    volumes:
-      - neo4j_data:/data
-      - neo4j_logs:/logs
-      - neo4j_import:/var/lib/neo4j/import
-    networks:
-      - backend_network
-
 volumes:
   postgres_data:
   pgadmin_data:
-  neo4j_data:
-  neo4j_logs:
-  neo4j_import:
 
 networks:
   backend_network:
