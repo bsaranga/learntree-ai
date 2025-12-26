@@ -155,84 +155,7 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMap", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasMaxLength(36)
-                        .HasColumnType("character varying(36)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<ConceptMapMetadata>("Metadata")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CreatedAt");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("ConceptMaps");
-                });
-
-            modelBuilder.Entity("learntree.domain.ModelPricing", b =>
-                {
-                    b.Property<string>("ModelName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("Enabled")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
-
-                    b.Property<decimal?>("InputBatchPricePerMillionTokens")
-                        .HasColumnType("decimal(18,6)");
-
-                    b.Property<decimal>("InputPricePerMillionTokens")
-                        .HasColumnType("decimal(18,6)");
-
-                    b.Property<string>("ModelProvider")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<decimal?>("OutputBatchPricePerMillionTokens")
-                        .HasColumnType("decimal(18,6)");
-
-                    b.Property<decimal>("OutputPricePerMillionTokens")
-                        .HasColumnType("decimal(18,6)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("ModelName");
-
-                    b.HasIndex("Enabled");
-
-                    b.HasIndex("ModelProvider");
-
-                    b.ToTable("ModelPricings");
-                });
-
-            modelBuilder.Entity("learntree.infrastructure.ApplicationUser", b =>
+            modelBuilder.Entity("learntree.domain.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -299,7 +222,127 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.infrastructure.LLMAuditLog", b =>
+            modelBuilder.Entity("learntree.domain.ConceptMap", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<ConceptMapMetadata>("Metadata")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ConceptMaps");
+                });
+
+            modelBuilder.Entity("learntree.domain.ConceptMapSubGraph", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConceptMapId")
+                        .IsRequired()
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GraphData")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("IsFull")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConceptMapId");
+
+                    b.ToTable("ConceptMapSubGraph");
+                });
+
+            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphEdgeIndex", b =>
+                {
+                    b.Property<string>("EdgeId")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SubgraphId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EdgeData")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EdgeDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("EdgeId", "SubgraphId");
+
+                    b.HasIndex("SubgraphId");
+
+                    b.ToTable("ConceptMapSubGraphEdgeIndex");
+                });
+
+            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphNodeIndex", b =>
+                {
+                    b.Property<string>("NodeId")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SubgraphId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NodeData")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("NodeId", "SubgraphId");
+
+                    b.HasIndex("SubgraphId");
+
+                    b.ToTable("ConceptMapSubGraphNodeIndex");
+                });
+
+            modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -357,7 +400,50 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("LLMAuditLogs");
                 });
 
-            modelBuilder.Entity("learntree.infrastructure.RefreshToken", b =>
+            modelBuilder.Entity("learntree.domain.ModelPricing", b =>
+                {
+                    b.Property<string>("ModelName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Enabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal?>("InputBatchPricePerMillionTokens")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("InputPricePerMillionTokens")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<string>("ModelProvider")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("OutputBatchPricePerMillionTokens")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("OutputPricePerMillionTokens")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ModelName");
+
+                    b.HasIndex("Enabled");
+
+                    b.HasIndex("ModelProvider");
+
+                    b.ToTable("ModelPricings");
+                });
+
+            modelBuilder.Entity("learntree.domain.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -410,7 +496,7 @@ namespace learntree.infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("learntree.infrastructure.ApplicationUser", null)
+                    b.HasOne("learntree.domain.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -419,7 +505,7 @@ namespace learntree.infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("learntree.infrastructure.ApplicationUser", null)
+                    b.HasOne("learntree.domain.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -434,7 +520,7 @@ namespace learntree.infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("learntree.infrastructure.ApplicationUser", null)
+                    b.HasOne("learntree.domain.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -443,7 +529,7 @@ namespace learntree.infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("learntree.infrastructure.ApplicationUser", null)
+                    b.HasOne("learntree.domain.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -452,7 +538,7 @@ namespace learntree.infrastructure.Migrations
 
             modelBuilder.Entity("learntree.domain.ConceptMap", b =>
                 {
-                    b.HasOne("learntree.infrastructure.ApplicationUser", "User")
+                    b.HasOne("learntree.domain.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -461,14 +547,47 @@ namespace learntree.infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("learntree.infrastructure.LLMAuditLog", b =>
+            modelBuilder.Entity("learntree.domain.ConceptMapSubGraph", b =>
+                {
+                    b.HasOne("learntree.domain.ConceptMap", "ConceptMap")
+                        .WithMany()
+                        .HasForeignKey("ConceptMapId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ConceptMap");
+                });
+
+            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphEdgeIndex", b =>
+                {
+                    b.HasOne("learntree.domain.ConceptMapSubGraph", "ConceptMapSubGraph")
+                        .WithMany()
+                        .HasForeignKey("SubgraphId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ConceptMapSubGraph");
+                });
+
+            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphNodeIndex", b =>
+                {
+                    b.HasOne("learntree.domain.ConceptMapSubGraph", "ConceptMapSubGraph")
+                        .WithMany()
+                        .HasForeignKey("SubgraphId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ConceptMapSubGraph");
+                });
+
+            modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
                 {
                     b.HasOne("learntree.domain.ModelPricing", "ModelPricing")
                         .WithMany()
                         .HasForeignKey("Model")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("learntree.infrastructure.ApplicationUser", "User")
+                    b.HasOne("learntree.domain.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -479,9 +598,9 @@ namespace learntree.infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("learntree.infrastructure.RefreshToken", b =>
+            modelBuilder.Entity("learntree.domain.RefreshToken", b =>
                 {
-                    b.HasOne("learntree.infrastructure.ApplicationUser", "User")
+                    b.HasOne("learntree.domain.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)

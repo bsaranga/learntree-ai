@@ -18,6 +18,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ModelPricing> ModelPricings { get; set; }
 
+    public DbSet<ConceptMapSubGraph> ConceptMapSubGraph { get; set; }
+    public DbSet<ConceptMapSubGraphNodeIndex> ConceptMapSubGraphNodeIndex { get; set; }
+    public DbSet<ConceptMapSubGraphEdgeIndex> ConceptMapSubGraphEdgeIndex { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -156,6 +160,59 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasDefaultValue(true);
 
             entity.HasIndex(e => e.Enabled);
+        });
+
+        // Configure ConceptMapSubGraph entity
+        builder.Entity<ConceptMapSubGraph>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasIndex(e => e.ConceptMapId);
+
+            entity.Property(e => e.IsFull)
+                .HasDefaultValue(false);
+
+            entity.HasOne(e => e.ConceptMap)
+                .WithMany()
+                .HasForeignKey(e => e.ConceptMapId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.GraphData)
+                .IsRequired()
+                .HasColumnType("jsonb");
+        });
+
+        // Configure ConceptMapSubGraphNodeIndex entity
+        builder.Entity<ConceptMapSubGraphNodeIndex>(entity =>
+        {
+            entity.HasKey(e => new { e.NodeId, e.SubgraphId });
+
+            entity.HasIndex(e => e.SubgraphId);
+
+            entity.HasOne(e => e.ConceptMapSubGraph)
+                .WithMany()
+                .HasForeignKey(e => e.SubgraphId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.NodeData)
+                .IsRequired()
+                .HasColumnType("jsonb");
+        });
+
+        // Configure ConceptMapSubGraphEdgeIndex entity
+        builder.Entity<ConceptMapSubGraphEdgeIndex>(entity =>
+        {
+            entity.HasKey(e => new { e.EdgeId, e.SubgraphId });
+
+            entity.HasIndex(e => e.SubgraphId);
+
+            entity.HasOne(e => e.ConceptMapSubGraph)
+                .WithMany()
+                .HasForeignKey(e => e.SubgraphId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(e => e.EdgeData)
+                .HasColumnType("jsonb");
         });
     }
 

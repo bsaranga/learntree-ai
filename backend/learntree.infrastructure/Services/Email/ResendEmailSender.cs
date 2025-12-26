@@ -2,6 +2,7 @@ using Resend;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Configuration;
+using learntree.domain;
 
 namespace learntree.infrastructure.Services.Email;
 

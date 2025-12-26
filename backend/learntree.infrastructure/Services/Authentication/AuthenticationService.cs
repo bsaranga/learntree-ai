@@ -1,5 +1,6 @@
 using learntree.application.DTOs.Authentication;
 using learntree.application.Interfaces;
+using learntree.domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +8,7 @@ using System.Security.Cryptography;
 
 namespace learntree.infrastructure.Services.Authentication;
 
-public class AuthenticationService : learntree.application.Interfaces.IAuthenticationService
+public class AuthenticationService : IAuthenticationService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailSender<ApplicationUser> _emailSender;

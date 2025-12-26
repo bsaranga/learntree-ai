@@ -1,9 +1,7 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using learntree.domain;
 
-namespace learntree.infrastructure;
+namespace learntree.domain;
 
 public class LLMAuditLog
 {

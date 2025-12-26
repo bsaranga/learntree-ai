@@ -13,6 +13,7 @@ using learntree.api.Proxy;
 using learntree.api.Middleware;
 using learntree.infrastructure.Services.Seeding;
 using learntree.infrastructure.Services;
+using learntree.domain;
 
 namespace learntree.api;
 

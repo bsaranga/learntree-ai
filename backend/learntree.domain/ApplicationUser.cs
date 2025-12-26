@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace learntree.infrastructure;
+namespace learntree.domain;
 
 public class ApplicationUser : IdentityUser
 {

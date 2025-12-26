@@ -1,9 +1,9 @@
 using Resend;
-using learntree.infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using learntree.infrastructure.Services.Email;
 using Microsoft.Extensions.DependencyInjection;
+using learntree.domain;
 
 namespace learntree.tests.Integration.Email;
 

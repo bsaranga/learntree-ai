@@ -1,6 +1,4 @@
-using System;
-
-namespace learntree.infrastructure;
+namespace learntree.domain;
 
 public class RefreshToken
 {
