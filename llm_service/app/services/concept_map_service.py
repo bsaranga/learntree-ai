@@ -2,15 +2,18 @@
 Concept map service for creating and storing concept maps.
 Uses BAML client to extract metadata and stores in the database.
 """
+import json
+import uuid
 from datetime import datetime, timezone
-from typing import Tuple
+from typing import Any, AsyncGenerator, Dict, Tuple
 
 from baml_py import Collector, Usage
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from baml_client.async_client import b
-from baml_client.types import ConceptMapMetadata
+from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
+from app.repositories.concept_map_repository import ConceptMapRepository
 
 
 class ConceptMapService:
@@ -25,6 +28,7 @@ class ConceptMapService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.collector = Collector("concept_map_metadata_collector")
+        self.concept_map_repository = ConceptMapRepository(db)
 
     async def extract_metadata(self, user_prompt: str) -> Tuple[ConceptMapMetadata, Usage]:
         """
@@ -85,3 +89,42 @@ class ConceptMapService:
         await self.db.refresh(concept_map)
 
         return concept_map
+
+    async def initialize_concept_map(self, user_id: str, concept_map_id: str) -> AsyncGenerator[Dict[str, Any], None]:
+        """
+        Initialize a concept map by streaming foundational concepts.
+
+        Args:
+            concept_map_id: The ID of the concept map to initialize
+
+        Yields:
+            SSE event dictionaries with event, id, retry, and data fields
+        """
+        # Fetch the concept map from the database
+        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
+        if not concept_map:
+            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+        
+        if concept_map.UserId != user_id:
+            raise PermissionError("User does not have access to this concept map")
+
+        # Extract metadata fields
+        metadata = concept_map.Metadata
+        user_prompt = metadata.get("user_prompt", "")
+        field_tags = metadata.get("field_tags", [])
+
+        stream = b.stream.InitializeSubGraph(
+            SubGraphDefinition(
+                user_prompt=user_prompt,
+                field_tags=field_tags,
+                number_of_root_concepts=5
+            )
+        )
+
+        async for chunk in stream:
+            yield {
+                "event": "initial_concepts",
+                "id": str(uuid.uuid4()),
+                "retry": 15000,
+                "data": json.dumps(chunk)
+            }

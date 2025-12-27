@@ -20,7 +20,7 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ConceptMapMetadata","PromptValidation",]
+          ["ConceptMapMetadata","PromptValidation","SubGraphConceptCollection","SubGraphDefinition",]
         ), enums=set(
           []
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
@@ -31,7 +31,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
     # #########################################################################
-    # Generated classes 2
+    # Generated classes 4
     # #########################################################################
 
     @property
@@ -42,6 +42,14 @@ class TypeBuilder(type_builder.TypeBuilder):
     def PromptValidation(self) -> "PromptValidationViewer":
         return PromptValidationViewer(self)
 
+    @property
+    def SubGraphConceptCollection(self) -> "SubGraphConceptCollectionViewer":
+        return SubGraphConceptCollectionViewer(self)
+
+    @property
+    def SubGraphDefinition(self) -> "SubGraphDefinitionViewer":
+        return SubGraphDefinitionViewer(self)
+
 
 
 # #########################################################################
@@ -50,7 +58,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
 # #########################################################################
-# Generated classes 2
+# Generated classes 4
 # #########################################################################
 
 class ConceptMapMetadataAst:
@@ -135,6 +143,92 @@ class PromptValidationProperties:
     @property
     def violation_type(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("violation_type"))
+    
+    
+
+
+class SubGraphConceptCollectionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("SubGraphConceptCollection")
+        self._properties: typing.Set[str] = set([  "concepts",  ])
+        self._props = SubGraphConceptCollectionProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "SubGraphConceptCollectionProperties":
+        return self._props
+
+
+class SubGraphConceptCollectionViewer(SubGraphConceptCollectionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class SubGraphConceptCollectionProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def concepts(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("concepts"))
+    
+    
+
+
+class SubGraphDefinitionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("SubGraphDefinition")
+        self._properties: typing.Set[str] = set([  "user_prompt",  "field_tags",  "number_of_root_concepts",  ])
+        self._props = SubGraphDefinitionProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "SubGraphDefinitionProperties":
+        return self._props
+
+
+class SubGraphDefinitionViewer(SubGraphDefinitionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class SubGraphDefinitionProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def user_prompt(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("user_prompt"))
+    
+    @property
+    def field_tags(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("field_tags"))
+    
+    @property
+    def number_of_root_concepts(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("number_of_root_concepts"))
     
     
 

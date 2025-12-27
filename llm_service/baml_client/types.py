@@ -41,7 +41,7 @@ def all_succeeded(checks: typing.Dict[CheckName, Check]) -> bool:
 # #########################################################################
 
 # #########################################################################
-# Generated classes (2)
+# Generated classes (4)
 # #########################################################################
 
 class ConceptMapMetadata(BaseModel):
@@ -51,6 +51,14 @@ class ConceptMapMetadata(BaseModel):
 class PromptValidation(BaseModel):
     is_valid: bool
     violation_type: typing.Optional[str] = None
+
+class SubGraphConceptCollection(BaseModel):
+    concepts: typing.List[str]
+
+class SubGraphDefinition(BaseModel):
+    user_prompt: str
+    field_tags: typing.List[str]
+    number_of_root_concepts: typing.Optional[int] = None
 
 # #########################################################################
 # Generated type aliases (0)
