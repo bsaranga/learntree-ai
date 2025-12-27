@@ -129,6 +129,47 @@
           }
         }
       }
+    },
+    "/api/llm/conceptmaps/initialize/{concept_map_id}": {
+      "get": {
+        "tags": [
+          "conceptmaps"
+        ],
+        "summary": "Initialize Concept Map",
+        "description": "Initialize a concept map by streaming fully formed strings.\n\nReturns an HTTP stream of strings for the given concept map.",
+        "operationId": "initialize_concept_map_api_llm_conceptmaps_initialize__concept_map_id__get",
+        "parameters": [
+          {
+            "name": "concept_map_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Map Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
