@@ -24,6 +24,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Configure SQLAlchemy logging (replaces echo=True on engine)
+if settings.DEBUG:
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifespan events for startup and shutdown"""

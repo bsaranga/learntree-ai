@@ -9,9 +9,10 @@ from app.core.config import settings
 
 
 # Create async engine
+# Note: echo=False - SQLAlchemy logging is configured in main.py via Python's logging module
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.DEBUG,
+    echo=False,
     future=True
 )
 
