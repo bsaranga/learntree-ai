@@ -9,10 +9,6 @@ class SubGraphDefinition {
     number_of_root_concepts int? @description("The number of foundational concepts to generate for the sub-graph. Defaults to 5 if not provided.")
 }
 
-class SubGraphConceptCollection {
-  concepts string[] @description("A list of concepts related to other concepts, field-tags, and user prompt.")
-}
-
 function ExtractConceptMapMetadata(user_prompt: string) -> ConceptMapMetadata {
   client "GPTOSS20b"
     prompt #"
@@ -28,7 +24,7 @@ function ExtractConceptMapMetadata(user_prompt: string) -> ConceptMapMetadata {
     "#
 }
 
-function InitializeSubGraph(input: SubGraphDefinition) -> SubGraphConceptCollection {
+function InitializeSubGraph(input: SubGraphDefinition) -> string[] {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
@@ -37,7 +33,7 @@ function InitializeSubGraph(input: SubGraphDefinition) -> SubGraphConceptCollect
         foundational concepts that relates to the query and the fields of study.
         
         Constraints:
-        - Singular noun phrases are preferred (strictly no sentences).
+        - Noun phrases are preferred (strictly no sentences).
         - Concepts should be broad and foundational, serving as the basis for further exploration.
     
         {{_.role("user")}}

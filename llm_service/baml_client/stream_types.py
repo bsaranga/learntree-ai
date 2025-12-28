@@ -23,7 +23,7 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (4)
+# Generated classes (3)
 # #########################################################################
 
 class ConceptMapMetadata(BaseModel):
@@ -33,9 +33,6 @@ class ConceptMapMetadata(BaseModel):
 class PromptValidation(BaseModel):
     is_valid: typing.Optional[bool] = None
     violation_type: typing.Optional[str] = None
-
-class SubGraphConceptCollection(BaseModel):
-    concepts: typing.List[str]
 
 class SubGraphDefinition(BaseModel):
     user_prompt: typing.Optional[str] = None

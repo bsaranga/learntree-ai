@@ -5,8 +5,9 @@ Uses BAML client to extract metadata and stores in the database.
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import Any, AsyncGenerator, Dict, Tuple
+from typing import AsyncGenerator, List, Tuple
 
+from fastapi import BackgroundTasks
 from baml_py import Collector, Usage
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -90,21 +91,32 @@ class ConceptMapService:
 
         return concept_map
 
-    async def initialize_concept_map(self, user_id: str, concept_map_id: str) -> AsyncGenerator[Dict[str, Any], None]:
+    async def initialize_concept_map(
+        self,
+        user_id: str,
+        concept_map_id: str,
+        background_tasks: BackgroundTasks,
+    ) -> AsyncGenerator[str, None]:
         """
         Initialize a concept map by streaming foundational concepts.
 
+        This method:
+        1. Streams foundational concepts to the frontend in real-time
+        2. Schedules a background task to persist the concepts after streaming
+
         Args:
+            user_id: The ID of the user requesting initialization
             concept_map_id: The ID of the concept map to initialize
+            background_tasks: FastAPI BackgroundTasks for scheduling persistence
 
         Yields:
-            SSE event dictionaries with event, id, retry, and data fields
+            Streamed JSON strings representing foundational concepts
         """
         # Fetch the concept map from the database
         concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
         if not concept_map:
             raise ValueError(f"Concept map with ID {concept_map_id} not found")
-        
+
         if concept_map.UserId != user_id:
             raise PermissionError("User does not have access to this concept map")
 
@@ -121,10 +133,43 @@ class ConceptMapService:
             )
         )
 
+        # Collect all streamed items for persistence after streaming completes
+        subgraph_content = None
+
         async for chunk in stream:
-            yield {
-                "event": "initial_concepts",
-                "id": str(uuid.uuid4()),
-                "retry": 15000,
-                "data": json.dumps(chunk)
-            }
+            if subgraph_content is not None:
+                # Yield all items except the last one (which may be incomplete)
+                completed_content = subgraph_content[:-1] if len(subgraph_content) > 1 else []
+                if completed_content:
+                    yield json.dumps(completed_content) + "\n"
+            subgraph_content = chunk
+
+        # Yield the final complete chunk
+        if subgraph_content is not None:
+            yield json.dumps(subgraph_content) + "\n"
+
+        # Schedule background task to persist concepts
+        background_tasks.add_task(
+            self._to_graph_representation,
+            concept_map_id,
+            subgraph_content,
+        )
+
+    async def _to_graph_representation(
+        self,
+        concept_map_id: str,
+        concepts: List[str] | None,
+    ) -> None:
+        """
+        Background task to persist streamed concepts.
+
+        Args:
+            concept_map_id: The ID of the concept map
+            subgraph_id: The ID of the subgraph to store nodes in
+            concepts: List of concept strings to persist
+        """
+        # TODO: Implement persistence logic
+        # subgraph = await self.subgraph_service.create_subgraph(concept_map_id)
+        if concepts is not None:
+            print(f"Persisting {len(concepts)} concepts for concept map {concept_map_id}")
+            print(f"Concepts: {concepts}")

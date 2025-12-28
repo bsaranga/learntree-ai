@@ -107,7 +107,7 @@ class BamlSyncClient:
             return typing.cast(types.ConceptMapMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
     def InitializeSubGraph(self, input: types.SubGraphDefinition,
         baml_options: BamlCallOptions = {},
-    ) -> types.SubGraphConceptCollection:
+    ) -> typing.List[str]:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             __stream__ = self.stream.InitializeSubGraph(input=input,
@@ -118,7 +118,7 @@ class BamlSyncClient:
             __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="InitializeSubGraph", args={
                 "input": input,
             })
-            return typing.cast(types.SubGraphConceptCollection, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
     def Prevalidate(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> types.PromptValidation:
@@ -156,14 +156,14 @@ class BamlStreamClient:
         )
     def InitializeSubGraph(self, input: types.SubGraphDefinition,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlSyncStream[stream_types.SubGraphConceptCollection, types.SubGraphConceptCollection]:
+    ) -> baml_py.BamlSyncStream[typing.List[str], typing.List[str]]:
         __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="InitializeSubGraph", args={
             "input": input,
         })
-        return baml_py.BamlSyncStream[stream_types.SubGraphConceptCollection, types.SubGraphConceptCollection](
+        return baml_py.BamlSyncStream[typing.List[str], typing.List[str]](
           __result__,
-          lambda x: typing.cast(stream_types.SubGraphConceptCollection, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SubGraphConceptCollection, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def Prevalidate(self, user_prompt: str,

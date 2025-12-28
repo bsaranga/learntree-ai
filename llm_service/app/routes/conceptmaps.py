@@ -1,8 +1,8 @@
 """
 Concept maps router for creating concept maps with AI-generated metadata.
 """
-from fastapi import APIRouter, Depends
-from sse_starlette import EventSourceResponse
+from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi.responses import StreamingResponse
 
 from app.core.dependencies import (
     get_concept_map_service,
@@ -65,15 +65,18 @@ async def create_concept_map(
 @router.get("/initialize/{concept_map_id}")
 async def initialize_concept_map(
     concept_map_id: str,
+    background_tasks: BackgroundTasks,
     request_ctx: RequestContext = Depends(get_request_context),
     concept_map_service: ConceptMapService = Depends(get_concept_map_service),
-) -> EventSourceResponse:
+) -> StreamingResponse:
     """
     Initialize a concept map by streaming fully formed strings.
 
     Returns an HTTP stream of strings for the given concept map.
     """
 
-    return EventSourceResponse(
-        concept_map_service.initialize_concept_map(request_ctx.user_id, concept_map_id)
+    return StreamingResponse(
+        concept_map_service.initialize_concept_map(
+            request_ctx.user_id, concept_map_id, background_tasks
+        )
     )

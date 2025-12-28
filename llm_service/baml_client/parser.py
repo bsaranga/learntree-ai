@@ -32,9 +32,9 @@ class LlmResponseParser:
 
     def InitializeSubGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SubGraphConceptCollection:
+    ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="InitializeSubGraph", llm_response=llm_response, mode="request")
-        return typing.cast(types.SubGraphConceptCollection, __result__)
+        return typing.cast(typing.List[str], __result__)
 
     def Prevalidate(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -58,9 +58,9 @@ class LlmStreamParser:
 
     def InitializeSubGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SubGraphConceptCollection:
+    ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="InitializeSubGraph", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SubGraphConceptCollection, __result__)
+        return typing.cast(typing.List[str], __result__)
 
     def Prevalidate(
         self, llm_response: str, baml_options: BamlCallOptions = {},

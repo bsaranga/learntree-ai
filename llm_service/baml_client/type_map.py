@@ -22,9 +22,6 @@ type_map = {
     "types.PromptValidation": types.PromptValidation,
     "stream_types.PromptValidation": stream_types.PromptValidation,
 
-    "types.SubGraphConceptCollection": types.SubGraphConceptCollection,
-    "stream_types.SubGraphConceptCollection": stream_types.SubGraphConceptCollection,
-
     "types.SubGraphDefinition": types.SubGraphDefinition,
     "stream_types.SubGraphDefinition": stream_types.SubGraphDefinition,
 
