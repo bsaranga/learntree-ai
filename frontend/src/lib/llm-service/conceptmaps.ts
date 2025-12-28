@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { llmServiceClient } from './client'
 import { apiClient } from '@/lib/api/client'
+import { directStreamParser } from '@/lib/utils'
 import type { components } from './types.gen'
+import conf from '@/config'
 
 // Type aliases
 type ConceptMapRequest = components['schemas']['ConceptMapRequest']
@@ -11,6 +13,7 @@ type ConceptMapResponse = components['schemas']['ConceptMapResponse']
 export const conceptMapKeys = {
   all: ['conceptMaps'] as const,
   detail: (id: string) => [...conceptMapKeys.all, id] as const,
+  initialize: (id: string) => [...conceptMapKeys.all, 'initialize', id] as const,
 }
 
 /**
@@ -63,6 +66,56 @@ export function useConceptMap(id: string): ReturnType<typeof useQuery<ConceptMap
     },
     staleTime: 5 * 60 * 1000,
     retry: false,
+  })
+}
+
+/**
+ * Stream concept map initialization data from the backend.
+ * Uses fetch with streaming response and passes chunks to a reducer callback.
+ *
+ * @param conceptMapId - The ID of the concept map to initialize
+ * @param reducer - Callback function that receives each streamed chunk
+ * @param options - Optional configuration
+ * @param options.signal - AbortSignal for cancellation
+ */
+async function initializeConceptMapStream(
+  conceptMapId: string,
+  reducer: (payload: string) => void,
+  options?: { signal?: AbortSignal }
+) {
+  const url = `${conf.ApiBaseUrl}/api/llm/conceptmaps/initialize/${conceptMapId}`
+
+  const response = await fetch(url, {
+    method: 'GET',
+    credentials: 'include',
+    signal: options?.signal,
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to initialize concept map: ${response.status} ${response.statusText}`)
+  }
+
+  if (!response.body) {
+    throw new Error('Response body is null')
+  }
+
+  await directStreamParser(response.body.getReader(), reducer)
+}
+
+/**
+ * React Query hook for streaming concept map initialization.
+ * Wraps initializeConceptMapStream in a useMutation for better integration with TanStack Query.
+ *
+ * @param conceptMapId - The ID of the concept map to initialize
+ * @param reducer - Callback function that receives each streamed chunk
+ */
+export function useInitializeConceptMapStream(
+  conceptMapId: string,
+  reducer: (payload: string) => void
+) {
+  return useMutation({
+    mutationFn: ({ signal }: { signal?: AbortSignal }) =>
+      initializeConceptMapStream(conceptMapId, reducer, { signal }),
   })
 }
 

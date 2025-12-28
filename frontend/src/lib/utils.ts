@@ -38,3 +38,66 @@ export function formatRelativeTime(dateString: string): string {
   if (diffWeeks === 1) return '1 week ago'
   return `${diffWeeks} weeks ago`
 }
+
+/**
+ * Direct stream parser that reads from a stream and passes each chunk to a reducer.
+ *
+ * @param reader - The ReadableStreamDefaultReader to read from
+ * @param reducer - Callback function that receives each decoded chunk
+ */
+export async function directStreamParser(reader: ReadableStreamDefaultReader<Uint8Array>, reducer: (payload: string) => void) {
+  const decoder = new TextDecoder()
+  const bufferChunks: string[] = []
+  let lastProcessed = ''
+
+  const processChunk = (chunk: string): void => {
+    if (chunk && chunk !== lastProcessed) {
+      lastProcessed = chunk
+      reducer(chunk)
+    }
+  }
+
+  const flushBuffer = (): void => {
+    if (bufferChunks.length === 0) return
+
+    const data = bufferChunks.join('')
+    bufferChunks.length = 0
+
+    const delimiterIndex = data.lastIndexOf('\n')
+
+    if (delimiterIndex === -1) {
+      bufferChunks.push(data)
+      return
+    }
+
+    const complete = data.slice(0, delimiterIndex)
+    const remainder = data.slice(delimiterIndex + 1)
+
+    for (const chunk of complete.split('\n')) {
+      processChunk(chunk.trim())
+    }
+
+    if (remainder) {
+      bufferChunks.push(remainder)
+    }
+  }
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+
+      if (done) break
+
+      bufferChunks.push(decoder.decode(value, { stream: true }))
+      flushBuffer()
+    }
+
+    const remaining = bufferChunks.join('').trim()
+    processChunk(remaining)
+  } catch (err) {
+    console.error('Error while parsing stream:', err)
+    throw err
+  } finally {
+    reader.releaseLock()
+  }
+}

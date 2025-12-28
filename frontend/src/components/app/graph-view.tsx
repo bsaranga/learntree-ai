@@ -8,12 +8,13 @@ import { Chat } from './chat'
 import { Graph } from './graph'
 
 interface GraphViewProps {
+  id: string
   title: string
   domains: string[]
 }
 
-export function GraphView({ title, domains }: GraphViewProps) {
-  const [isChatCollapsed, setIsChatCollapsed] = useState(false)
+export function GraphView({ id, title, domains }: GraphViewProps) {
+  const [isChatCollapsed, setIsChatCollapsed] = useState(false);
 
   return (
     <ResizablePanelGroup
@@ -23,6 +24,7 @@ export function GraphView({ title, domains }: GraphViewProps) {
       {/* Graph View Panel - Left Side */}
       <ResizablePanel defaultSize={isChatCollapsed ? 100 : 66.67} minSize={30}>
         <Graph
+          id={id}
           title={title}
           domains={domains}
           isChatCollapsed={isChatCollapsed}

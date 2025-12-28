@@ -98,6 +98,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/llm/conceptmaps/initialize/{concept_map_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Initialize Concept Map
+         * @description Initialize a concept map by streaming fully formed strings.
+         *
+         *     Returns an HTTP stream of strings for the given concept map.
+         */
+        get: operations["initialize_concept_map_api_llm_conceptmaps_initialize__concept_map_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -262,6 +284,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptMapResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    initialize_concept_map_api_llm_conceptmaps_initialize__concept_map_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_map_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
