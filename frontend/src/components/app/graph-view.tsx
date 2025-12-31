@@ -14,7 +14,7 @@ interface GraphViewProps {
 }
 
 export function GraphView({ id, title, domains }: GraphViewProps) {
-  const [isChatCollapsed, setIsChatCollapsed] = useState(false);
+  const [isChatCollapsed, setIsChatCollapsed] = useState(true);
 
   return (
     <ResizablePanelGroup
