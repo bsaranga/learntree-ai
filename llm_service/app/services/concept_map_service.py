@@ -133,20 +133,23 @@ class ConceptMapService:
             )
         )
 
-        # Collect all streamed items for persistence after streaming completes
+        # Track yielded concepts to avoid duplicates
+        yielded_count = 0
         subgraph_content = None
 
         async for chunk in stream:
-            if subgraph_content is not None:
-                # Yield all items except the last one (which may be incomplete)
-                completed_content = subgraph_content[:-1] if len(subgraph_content) > 1 else []
-                if completed_content:
-                    yield json.dumps(completed_content) + "\n"
+            if subgraph_content is not None and len(subgraph_content) > 1:
+                # Yield only newly completed concepts (all except the last which may be incomplete)
+                completed_count = len(subgraph_content) - 1
+                for i in range(yielded_count, completed_count):
+                    yield json.dumps(subgraph_content[i]) + "\n"
+                yielded_count = completed_count
             subgraph_content = chunk
 
-        # Yield the final complete chunk
+        # Yield any remaining concepts from the final chunk
         if subgraph_content is not None:
-            yield json.dumps(subgraph_content) + "\n"
+            for i in range(yielded_count, len(subgraph_content)):
+                yield json.dumps(subgraph_content[i]) + "\n"
 
         # Schedule background task to persist concepts
         background_tasks.add_task(
