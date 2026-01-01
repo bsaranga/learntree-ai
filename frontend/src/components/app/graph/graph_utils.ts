@@ -132,13 +132,25 @@ export function linkCanvasCustomizer(
 export function nodeCanvasCustomizer(
   node: INode,
   ctx: CanvasRenderingContext2D,
-  globalScale: number
+  globalScale: number,
+  isSelected: boolean = false
 ) {
   if (node.data.type === 'static_root') return;
 
   const nodeType = node.data.type;
   const radius = getNodeRadius(node, globalScale);
   const color = NODE_COLORS[nodeType];
+
+  // Draw selection ring if selected
+  if (isSelected) {
+    const ringGap = 3 / globalScale;
+    const ringWidth = 2 / globalScale;
+    ctx.beginPath();
+    ctx.arc(node.x as number, node.y as number, radius + ringGap, 0, 2 * Math.PI, false);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.lineWidth = ringWidth;
+    ctx.stroke();
+  }
 
   // Draw circle
   ctx.beginPath();

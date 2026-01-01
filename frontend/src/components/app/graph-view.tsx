@@ -5,7 +5,7 @@ import {
   ResizableHandle,
 } from '@/components/ui/resizable'
 import { Chat } from './chat'
-import { Graph } from './graph'
+import { Graph } from './graph/graph'
 
 interface GraphViewProps {
   id: string

@@ -1,7 +1,8 @@
 import { Button } from '@/components/ui/button'
-import ForceGraph2D from "react-force-graph-2d";
+import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import { Loader2, MessageSquare } from 'lucide-react'
-import { CmapTitleCard } from './cmap-title-card'
+import { CmapTitleCard } from '../cmap-title-card'
+import { NodeContextMenu } from './node-context-menu'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
@@ -25,6 +26,11 @@ interface GraphProps {
   onExpandChat?: () => void
 }
 
+interface NodeContextMenuPosition {
+  x: number
+  y: number
+}
+
 export function Graph({
   id,
   title,
@@ -37,7 +43,10 @@ export function Graph({
   const [initialized, setInitialized] = useState(false);
   const [nodes, setNodes] = useState<INode[]>([createStaticRoot()]);
   const [edges, setEdges] = useState<IEdge[]>([]);
+  const [selectedNode, setSelectedNode] = useState<INode | null>(null);
+  const [nodeContextMenuPosition, setNodeContextMenuPosition] = useState<NodeContextMenuPosition | null>(null);
   const currentScaleRef = useRef(1);
+  const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
 
   const nodeCanvasObjectWithScaleCapture = useCallback((
     node: INode,
@@ -45,13 +54,57 @@ export function Graph({
     globalScale: number
   ) => {
     currentScaleRef.current = globalScale;
-    nodeCanvasCustomizer(node, ctx, globalScale);
-  }, []);
+    const isSelected = selectedNode?.id === node.id;
+    nodeCanvasCustomizer(node, ctx, globalScale, isSelected);
+  }, [selectedNode]);
 
   const nodeLabel = useCallback((node: INode): string => {
     if (node.data.type === 'static_root') return '';
     const textOpacity = getTextOpacity(currentScaleRef.current);
     return textOpacity < 0.5 ? node.name : '';
+  }, []);
+
+  const handleNodeClick = useCallback((node: INode) => {
+    if (node.data.type === 'static_root') return;
+
+    // If clicking the same node, deselect it
+    if (selectedNode?.id === node.id) {
+      setSelectedNode(null);
+      setNodeContextMenuPosition(null);
+      return;
+    }
+
+    // Select the node and calculate popup position
+    setSelectedNode(node);
+
+    // Convert graph coordinates to screen coordinates
+    if (graphRef.current) {
+      const screenCoords = graphRef.current.graph2ScreenCoords(
+        node.x as number,
+        node.y as number
+      );
+      setNodeContextMenuPosition({
+        x: screenCoords.x,
+        y: screenCoords.y
+      });
+    }
+  }, [selectedNode]);
+
+  const handleBackgroundClick = useCallback(() => {
+    setSelectedNode(null);
+    setNodeContextMenuPosition(null);
+  }, []);
+
+  const handleNodeExpand = useCallback((node: INode) => {
+    console.log('Expand:', node.name);
+  }, []);
+
+  const handleNodeLink = useCallback((node: INode) => {
+    console.log('Link:', node.name);
+  }, []);
+
+  const handleNodeDelete = useCallback((node: INode) => {
+    console.log('Delete:', node.name);
   }, []);
 
   const initialization_reducer = useCallback((chunk: string) => {
@@ -92,15 +145,28 @@ export function Graph({
       ) : (
         dimensions.width > 0 && dimensions.height > 0 && (
           <ForceGraph2D
+            ref={graphRef}
             graphData={{ nodes: nodes, links: edges }}
             width={dimensions.width}
             height={dimensions.height}
             nodeCanvasObject={nodeCanvasObjectWithScaleCapture}
             linkCanvasObject={linkCanvasCustomizer}
             nodeLabel={nodeLabel}
-            onNodeClick={node => console.log(node)}
+            onNodeClick={handleNodeClick}
+            onBackgroundClick={handleBackgroundClick}
           />
         )
+      )}
+
+      {/* Node Context Menu */}
+      {selectedNode && nodeContextMenuPosition && (
+        <NodeContextMenu
+          node={selectedNode}
+          position={nodeContextMenuPosition}
+          onExpand={handleNodeExpand}
+          onLink={handleNodeLink}
+          onDelete={handleNodeDelete}
+        />
       )}
 
       {/* Expand Chat Button - Shows when chat is collapsed */}
