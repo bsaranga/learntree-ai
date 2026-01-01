@@ -46,6 +46,7 @@ export function Graph({
   const [selectedNode, setSelectedNode] = useState<INode | null>(null);
   const [nodeContextMenuPosition, setNodeContextMenuPosition] = useState<NodeContextMenuPosition | null>(null);
   const currentScaleRef = useRef(1);
+  const hoveredNodeRef = useRef<INode | null>(null);
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
 
   const nodeCanvasObjectWithScaleCapture = useCallback((
@@ -55,8 +56,13 @@ export function Graph({
   ) => {
     currentScaleRef.current = globalScale;
     const isSelected = selectedNode?.id === node.id;
-    nodeCanvasCustomizer(node, ctx, globalScale, isSelected);
+    const isHovered = hoveredNodeRef.current?.id === node.id;
+    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered);
   }, [selectedNode]);
+
+  const handleNodeHover = useCallback((node: INode | null) => {
+    hoveredNodeRef.current = node;
+  }, []);
 
   const nodeLabel = useCallback((node: INode): string => {
     if (node.data.type === 'static_root') return '';
@@ -153,6 +159,7 @@ export function Graph({
             linkCanvasObject={linkCanvasCustomizer}
             nodeLabel={nodeLabel}
             onNodeClick={handleNodeClick}
+            onNodeHover={handleNodeHover}
             onBackgroundClick={handleBackgroundClick}
           />
         )

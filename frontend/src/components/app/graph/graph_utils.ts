@@ -38,6 +38,15 @@ const NODE_COLORS: Record<NodeType, string> = {
   sink: '#8b5cf6',      // violet
 };
 
+const NODE_HOVER_COLORS: Record<NodeType, string> = {
+  static_root: 'transparent',
+  root: '#818cf8',      // indigo-400 (lighter)
+  leaf: '#4ade80',      // green-400 (lighter)
+  shared: '#fbbf24',    // amber-400 (lighter)
+  hub: '#f87171',       // red-400 (lighter)
+  sink: '#a78bfa',      // violet-400 (lighter)
+};
+
 const DEFAULT_RADIUS = 5;
 
 export function createStaticRoot(): INode {
@@ -133,13 +142,14 @@ export function nodeCanvasCustomizer(
   node: INode,
   ctx: CanvasRenderingContext2D,
   globalScale: number,
-  isSelected: boolean = false
+  isSelected: boolean = false,
+  isHovered: boolean = false
 ) {
   if (node.data.type === 'static_root') return;
 
   const nodeType = node.data.type;
   const radius = getNodeRadius(node, globalScale);
-  const color = NODE_COLORS[nodeType];
+  const color = isHovered ? NODE_HOVER_COLORS[nodeType] : NODE_COLORS[nodeType];
 
   // Draw selection ring if selected
   if (isSelected) {
