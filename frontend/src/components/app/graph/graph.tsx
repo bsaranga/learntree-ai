@@ -6,7 +6,7 @@ import { NodeContextMenu } from './node-context-menu'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
-import { useConceptMapInitialized } from '@/lib/api/concept-map'
+import { useConceptMapInitialized, useSubGraphs } from '@/lib/api/concept-map'
 import {
   STATIC_ROOT_ID,
   createStaticRoot,
@@ -142,9 +142,14 @@ export function Graph({
 
   const { data: cmapInitialized, isLoading: isCheckingCmapInitialization } = useConceptMapInitialized(id);
 
-  const loadConceptMap = useCallback(() => {
-    // TODO: Load existing concept map data
-  }, []);
+  const { data: subGraphs, isLoading: isLoadingSubGraphs } = useSubGraphs(id, {
+    enabled: initialized,
+  });
+
+  useEffect(() => {
+    const parsedSubGraphs = subGraphs?.map((subGraph) => JSON.parse(subGraph));
+    console.log('Loaded subgraphs:', parsedSubGraphs);
+  }, [subGraphs]);
 
   useEffect(() => {
     if (isCheckingCmapInitialization || initialized) return;
@@ -160,12 +165,11 @@ export function Graph({
         abortController.abort();
       };
     } else if (cmapInitialized === true) {
-      loadConceptMap();
       setInitialized(true);
     }
-  }, [cmapInitialized, isCheckingCmapInitialization, initializeStream, initialized, loadConceptMap]);
+  }, [cmapInitialized, isCheckingCmapInitialization, initializeStream, initialized]);
 
-  const isPending = isCheckingCmapInitialization || isInitializing;
+  const isPending = isCheckingCmapInitialization || isInitializing || isLoadingSubGraphs;
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">

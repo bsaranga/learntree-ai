@@ -38,5 +38,14 @@ export const useConceptMapInitialized = (id: string) => {
   })
 }
 
+// Get subgraphs for a concept map
+export const useSubGraphs = (conceptMapId: string, options?: { enabled?: boolean }) => {
+  return useQuery({
+    queryKey: ['subGraphs', conceptMapId],
+    queryFn: () => apiClient.get(`/api/SubGraph/${conceptMapId}` as '/api/SubGraph/{conceptMapId}'),
+    enabled: options?.enabled ?? true,
+  })
+}
+
 // Export types for use in components
 export type { ConceptMapResponse }
