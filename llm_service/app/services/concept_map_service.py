@@ -142,14 +142,14 @@ class ConceptMapService:
                 # Yield only newly completed concepts (all except the last which may be incomplete)
                 completed_count = len(subgraph_content) - 1
                 for i in range(yielded_count, completed_count):
-                    yield json.dumps(subgraph_content[i]) + "\n"
+                    yield subgraph_content[i] + "\n"
                 yielded_count = completed_count
             subgraph_content = chunk
 
         # Yield any remaining concepts from the final chunk
         if subgraph_content is not None:
             for i in range(yielded_count, len(subgraph_content)):
-                yield json.dumps(subgraph_content[i]) + "\n"
+                yield subgraph_content[i] + "\n"
 
         # Schedule background task to persist concepts
         background_tasks.add_task(

@@ -1,38 +1,21 @@
-// @ts-expect-error This is a javascript library without a typescript definition file
-import hashes from 'jshashes'
 import { Button } from '@/components/ui/button'
 import ForceGraph2D from "react-force-graph-2d";
 import { Loader2, MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from './cmap-title-card'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
-
-const sha256 = new hashes.SHA256;
-
-interface INode {
-  id: string,
-  name: string,
-  data: {
-    name: string,
-    incoming: number,
-    outgoing: number,
-    type: NodeType,
-    timestamp: string,
-    [key: string]: unknown
-  },
-  [others: string]: unknown
-}
-
-interface IEdge {
-  id: string,
-  source: string | INode,
-  target: string | INode,
-  data: unknown,
-  [others: string]: unknown
-}
-
-type NodeType = 'static_root' | 'root' | 'leaf' | 'shared' | 'hub' | 'sink';
+import {
+  STATIC_ROOT_ID,
+  createStaticRoot,
+  createEdge,
+  createNode,
+  getTextOpacity,
+  linkCanvasCustomizer,
+  nodeCanvasCustomizer,
+  type INode,
+  type IEdge,
+} from './graph_utils'
 
 interface GraphProps {
   id: string
@@ -40,21 +23,6 @@ interface GraphProps {
   domains: string[]
   isChatCollapsed?: boolean
   onExpandChat?: () => void
-}
-
-function createNode(name: string): INode {
-  return {
-    id: sha256.hex(name.replace(/\s+/g, '_').toLowerCase()),
-    name: name,
-    data: {
-        name: name,
-        incoming: 0,
-        outgoing: 0,
-        is_root: true,
-        type: 'root',
-        timestamp: new Date().toISOString()
-    }
-  }
 }
 
 export function Graph({
@@ -67,16 +35,32 @@ export function Graph({
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
   const [initialized, setInitialized] = useState(false);
-  const [nodes, setNodes] = useState<INode[]>([]);
+  const [nodes, setNodes] = useState<INode[]>([createStaticRoot()]);
   const [edges, setEdges] = useState<IEdge[]>([]);
-  
-  const reducer = useCallback((chunk: string) => {
-    setNodes((prevNodes) => {
-      return [...prevNodes, createNode(chunk)];
-    });
+  const currentScaleRef = useRef(1);
+
+  const nodeCanvasObjectWithScaleCapture = useCallback((
+    node: INode,
+    ctx: CanvasRenderingContext2D,
+    globalScale: number
+  ) => {
+    currentScaleRef.current = globalScale;
+    nodeCanvasCustomizer(node, ctx, globalScale);
   }, []);
 
-  const { mutate: initializeStream, isPending } = useInitializeConceptMapStream(id, reducer);
+  const nodeLabel = useCallback((node: INode): string => {
+    if (node.data.type === 'static_root') return '';
+    const textOpacity = getTextOpacity(currentScaleRef.current);
+    return textOpacity < 0.5 ? node.name : '';
+  }, []);
+
+  const initialization_reducer = useCallback((chunk: string) => {
+    const newNode = createNode(chunk, 'root');
+    setNodes((prevNodes) => [...prevNodes, newNode]);
+    setEdges((prevEdges) => [...prevEdges, createEdge(STATIC_ROOT_ID, newNode.id)]);
+  }, []);
+
+  const { mutate: initializeStream, isPending } = useInitializeConceptMapStream(id, initialization_reducer);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -111,6 +95,10 @@ export function Graph({
             graphData={{ nodes: nodes, links: edges }}
             width={dimensions.width}
             height={dimensions.height}
+            nodeCanvasObject={nodeCanvasObjectWithScaleCapture}
+            linkCanvasObject={linkCanvasCustomizer}
+            nodeLabel={nodeLabel}
+            onNodeClick={node => console.log(node)}
           />
         )
       )}

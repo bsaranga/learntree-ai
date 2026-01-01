@@ -1,0 +1,161 @@
+// @ts-expect-error This is a javascript library without a typescript definition file
+import hashes from 'jshashes'
+
+const sha256 = new hashes.SHA256;
+
+export const STATIC_ROOT_ID = sha256.hex('static_root');
+
+export type NodeType = 'static_root' | 'root' | 'leaf' | 'shared' | 'hub' | 'sink';
+
+export interface INode {
+  id: string,
+  name: string,
+  data: {
+    name: string,
+    incoming: number,
+    outgoing: number,
+    type: NodeType,
+    timestamp: string,
+    [key: string]: unknown
+  },
+  [others: string]: unknown
+}
+
+export interface IEdge {
+  id: string,
+  source: string | INode,
+  target: string | INode,
+  data: unknown,
+  [others: string]: unknown
+}
+
+const NODE_COLORS: Record<NodeType, string> = {
+  static_root: 'transparent',
+  root: '#6366f1',      // indigo
+  leaf: '#22c55e',      // green
+  shared: '#f59e0b',    // amber
+  hub: '#ef4444',       // red
+  sink: '#8b5cf6',      // violet
+};
+
+const DEFAULT_RADIUS = 5;
+
+export function createStaticRoot(): INode {
+  return {
+    id: STATIC_ROOT_ID,
+    name: '',
+    data: {
+      name: '',
+      incoming: 0,
+      outgoing: 0,
+      type: 'static_root' as NodeType,
+      timestamp: new Date().toISOString()
+    }
+  }
+}
+
+export function createEdge(sourceId: string, targetId: string): IEdge {
+  return {
+    id: sha256.hex(`${sourceId}_${targetId}`),
+    source: sourceId,
+    target: targetId,
+    data: {}
+  }
+}
+
+export function createNode(name: string, type: NodeType): INode {
+  return {
+    id: sha256.hex(name.replace(/\s+/g, '_').toLowerCase()),
+    name: name,
+    data: {
+      name: name,
+      incoming: 0,
+      outgoing: 0,
+      is_root: true,
+      type: type,
+      timestamp: new Date().toISOString()
+    }
+  }
+}
+
+export function getNodeRadius(node: INode, globalScale: number): number {
+  if (node.data.type === 'static_root') return 0;
+
+  const { incoming, outgoing } = node.data;
+  const avgConnections = (Math.pow(outgoing, 2) + Math.pow(incoming, 2)) / 2;
+  return (DEFAULT_RADIUS + 10 * Math.log10(avgConnections + 1)) / Math.sqrt(globalScale);
+}
+
+export function getTextOpacity(globalScale: number): number {
+  return 1 - (1 / Math.pow(globalScale, 3));
+}
+
+export function linkCanvasCustomizer(
+  link: IEdge,
+  ctx: CanvasRenderingContext2D,
+  globalScale: number
+) {
+  const source = link.source as INode;
+  const target = link.target as INode;
+
+  const sourceX = source?.x as number | undefined;
+  const sourceY = source?.y as number | undefined;
+  const targetX = target?.x as number | undefined;
+  const targetY = target?.y as number | undefined;
+
+  if (!source || !target || sourceX == null || sourceY == null || targetX == null || targetY == null) {
+    return;
+  }
+
+  // Draw faint dashed lines for edges connected to static root
+  if (source.data?.type === 'static_root' || target.data?.type === 'static_root') {
+    ctx.beginPath();
+    ctx.setLineDash([5 / globalScale, 5 / globalScale]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 1 / globalScale;
+    ctx.moveTo(sourceX, sourceY);
+    ctx.lineTo(targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    return;
+  }
+
+  // Default link rendering for other edges
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+  ctx.lineWidth = 1 / globalScale;
+  ctx.moveTo(sourceX, sourceY);
+  ctx.lineTo(targetX, targetY);
+  ctx.stroke();
+}
+
+export function nodeCanvasCustomizer(
+  node: INode,
+  ctx: CanvasRenderingContext2D,
+  globalScale: number
+) {
+  if (node.data.type === 'static_root') return;
+
+  const nodeType = node.data.type;
+  const radius = getNodeRadius(node, globalScale);
+  const color = NODE_COLORS[nodeType];
+
+  // Draw circle
+  ctx.beginPath();
+  ctx.arc(node.x as number, node.y as number, radius, 0, 2 * Math.PI, false);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  // Draw label
+  const fontSize = 12 / globalScale;
+  const padding = 4 / globalScale;
+  ctx.font = `${fontSize}px Sans-Serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  const textOpacity = getTextOpacity(globalScale);
+  ctx.fillStyle = `rgba(255, 255, 255, ${textOpacity})`;
+
+  const textY = (node.y as number) + radius + padding;
+  ctx.fillText(node.name, node.x as number, textY);
+}
