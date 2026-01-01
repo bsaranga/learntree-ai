@@ -1,6 +1,9 @@
 // @ts-expect-error This is a javascript library without a typescript definition file
 import hashes from 'jshashes'
 
+const graph_font_size = 13;
+const graph_node_label_padding = 6;
+
 const sha256 = new hashes.SHA256;
 
 export const STATIC_ROOT_ID = sha256.hex('static_root');
@@ -102,7 +105,8 @@ export function getTextOpacity(globalScale: number): number {
 export function linkCanvasCustomizer(
   link: IEdge,
   ctx: CanvasRenderingContext2D,
-  globalScale: number
+  globalScale: number,
+  selectedNodeId: string | null = null
 ) {
   const source = link.source as INode;
   const target = link.target as INode;
@@ -116,11 +120,19 @@ export function linkCanvasCustomizer(
     return;
   }
 
+  // Determine if this link is connected to the selected node
+  const isConnectedToSelected = selectedNodeId !== null &&
+    (source.id === selectedNodeId || target.id === selectedNodeId);
+
+  // Dim links when a node is selected and this link is not connected to it
+  const isDimmed = selectedNodeId !== null && !isConnectedToSelected;
+  const dimFactor = isDimmed ? 0.25 : 1;
+
   // Draw faint dashed lines for edges connected to static root
   if (source.data?.type === 'static_root' || target.data?.type === 'static_root') {
     ctx.beginPath();
     ctx.setLineDash([5 / globalScale, 5 / globalScale]);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.15 * dimFactor})`;
     ctx.lineWidth = 1 / globalScale;
     ctx.moveTo(sourceX, sourceY);
     ctx.lineTo(targetX, targetY);
@@ -131,7 +143,7 @@ export function linkCanvasCustomizer(
 
   // Default link rendering for other edges
   ctx.beginPath();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+  ctx.strokeStyle = `rgba(255, 255, 255, ${0.3 * dimFactor})`;
   ctx.lineWidth = 1 / globalScale;
   ctx.moveTo(sourceX, sourceY);
   ctx.lineTo(targetX, targetY);
@@ -143,13 +155,18 @@ export function nodeCanvasCustomizer(
   ctx: CanvasRenderingContext2D,
   globalScale: number,
   isSelected: boolean = false,
-  isHovered: boolean = false
+  isHovered: boolean = false,
+  hasSelection: boolean = false
 ) {
   if (node.data.type === 'static_root') return;
 
   const nodeType = node.data.type;
   const radius = getNodeRadius(node, globalScale);
   const color = isHovered ? NODE_HOVER_COLORS[nodeType] : NODE_COLORS[nodeType];
+
+  // Dim non-selected nodes when any node is selected
+  const isDimmed = hasSelection && !isSelected;
+  const dimFactor = isDimmed ? 0.35 : 1;
 
   // Draw selection ring if selected
   if (isSelected) {
@@ -162,20 +179,22 @@ export function nodeCanvasCustomizer(
     ctx.stroke();
   }
 
-  // Draw circle
+  // Draw circle with dimming applied
   ctx.beginPath();
   ctx.arc(node.x as number, node.y as number, radius, 0, 2 * Math.PI, false);
+  ctx.globalAlpha = dimFactor;
   ctx.fillStyle = color;
   ctx.fill();
+  ctx.globalAlpha = 1;
 
-  // Draw label
-  const fontSize = 12 / globalScale;
-  const padding = 4 / globalScale;
+  // Draw label with dimming applied
+  const fontSize = graph_font_size / globalScale;
+  const padding = graph_node_label_padding / globalScale;
   ctx.font = `${fontSize}px Sans-Serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
-  const textOpacity = getTextOpacity(globalScale);
+  const textOpacity = getTextOpacity(globalScale) * dimFactor;
   ctx.fillStyle = `rgba(255, 255, 255, ${textOpacity})`;
 
   const textY = (node.y as number) + radius + padding;

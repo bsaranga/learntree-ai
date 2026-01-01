@@ -50,6 +50,16 @@ export function Graph({
   const hoveredNodeRef = useRef<INode | null>(null);
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
 
+  // Reset state when id changes
+  useEffect(() => {
+    setInitialized(false);
+    setNodes([createStaticRoot()]);
+    setEdges([]);
+    setSelectedNode(null);
+    setNodeContextMenuPosition(null);
+    hoveredNodeRef.current = null;
+  }, [id]);
+
   const nodeCanvasObjectWithScaleCapture = useCallback((
     node: INode,
     ctx: CanvasRenderingContext2D,
@@ -58,7 +68,16 @@ export function Graph({
     currentScaleRef.current = globalScale;
     const isSelected = selectedNode?.id === node.id;
     const isHovered = hoveredNodeRef.current?.id === node.id;
-    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered);
+    const hasSelection = selectedNode !== null;
+    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection);
+  }, [selectedNode]);
+
+  const linkCanvasObjectWithSelection = useCallback((
+    link: IEdge,
+    ctx: CanvasRenderingContext2D,
+    globalScale: number
+  ) => {
+    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null);
   }, [selectedNode]);
 
   const handleNodeHover = useCallback((node: INode | null) => {
@@ -134,7 +153,9 @@ export function Graph({
     if (cmapInitialized === false) {
       const abortController = new AbortController();
       initializeStream({ signal: abortController.signal }, {
-        onSuccess: () => { setInitialized(true); },
+        onSuccess: () => {
+          setInitialized(true);
+        },
       });
       return () => {
         abortController.abort();
@@ -164,15 +185,21 @@ export function Graph({
         dimensions.width > 0 && dimensions.height > 0 && (
           <ForceGraph2D
             ref={graphRef}
+            minZoom={0.15}
+            maxZoom={5}
             graphData={{ nodes: nodes, links: edges }}
             width={dimensions.width}
             height={dimensions.height}
             nodeCanvasObject={nodeCanvasObjectWithScaleCapture}
-            linkCanvasObject={linkCanvasCustomizer}
+            linkCanvasObject={linkCanvasObjectWithSelection}
             nodeLabel={nodeLabel}
             onNodeClick={handleNodeClick}
             onNodeHover={handleNodeHover}
             onBackgroundClick={handleBackgroundClick}
+            autoPauseRedraw={false}
+            d3VelocityDecay={0.44}
+            nodeRelSize={15}
+            linkHoverPrecision={20}
           />
         )
       )}
