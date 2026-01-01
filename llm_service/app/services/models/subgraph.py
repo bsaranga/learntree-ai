@@ -5,25 +5,38 @@ import uuid
 
 
 class NodeData(BaseModel):
-    """Schema for node data within GraphData"""
+    """Schema for data payload within a ConceptNode"""
+    name: str
+    incoming: int = 0
+    outgoing: int = 0
+    type: str = "root"
+    timestamp: str
+
+
+class ConceptNode(BaseModel):
+    """Schema for a concept node in the graph"""
     id: str
-    label: str
-    data: Dict[str, Any] = Field(default_factory=dict)
+    name: str
+    data: NodeData
 
 
 class EdgeData(BaseModel):
-    """Schema for edge data within GraphData"""
+    """Schema for data payload within a ConceptEdge"""
+    data: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ConceptEdge(BaseModel):
+    """Schema for a concept edge in the graph"""
     id: str
     source: str
     target: str
-    label: str = ""
-    data: Dict[str, Any] = Field(default_factory=dict)
+    data: EdgeData = Field(default_factory=EdgeData)
 
 
 class GraphData(BaseModel):
     """Schema for the GraphData JSONB structure"""
-    nodes: List[NodeData] = Field(default_factory=list)
-    edges: List[EdgeData] = Field(default_factory=list)
+    nodes: List[ConceptNode] = Field(default_factory=list)
+    edges: List[ConceptEdge] = Field(default_factory=list)
 
 
 class CreateSubGraphRequest(BaseModel):
@@ -43,25 +56,24 @@ class SubGraphResponse(BaseModel):
 
 class AddNodeRequest(BaseModel):
     """Request for adding a node to GraphData"""
-    node: NodeData
+    node: ConceptNode
 
 
 class UpdateNodeRequest(BaseModel):
     """Request for updating a node in GraphData"""
     node_id: str
-    label: Optional[str] = None
-    data: Optional[Dict[str, Any]] = None
+    name: Optional[str] = None
+    data: Optional[NodeData] = None
 
 
 class AddEdgeRequest(BaseModel):
     """Request for adding an edge to GraphData"""
-    edge: EdgeData
+    edge: ConceptEdge
 
 
 class UpdateEdgeRequest(BaseModel):
     """Request for updating an edge in GraphData"""
     edge_id: str
-    label: Optional[str] = None
     source: Optional[str] = None
     target: Optional[str] = None
-    data: Optional[Dict[str, Any]] = None
+    data: Optional[EdgeData] = None

@@ -2,8 +2,7 @@
 Concept map service for creating and storing concept maps.
 Uses BAML client to extract metadata and stores in the database.
 """
-import json
-import uuid
+import hashlib
 from datetime import datetime, timezone
 from typing import AsyncGenerator, List, Tuple
 
@@ -15,6 +14,7 @@ from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
 from app.repositories.concept_map_repository import ConceptMapRepository
+from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData
 
 
 class ConceptMapService:
@@ -133,46 +133,78 @@ class ConceptMapService:
             )
         )
 
-        # Track yielded concepts to avoid duplicates
+        # Track yielded concepts and collect nodes for persistence
         yielded_count = 0
         subgraph_content = None
+        collected_nodes: List[ConceptNode] = []
 
         async for chunk in stream:
             if subgraph_content is not None and len(subgraph_content) > 1:
                 # Yield only newly completed concepts (all except the last which may be incomplete)
                 completed_count = len(subgraph_content) - 1
                 for i in range(yielded_count, completed_count):
-                    yield subgraph_content[i] + "\n"
+                    node = self._concept_to_node(subgraph_content[i])
+                    collected_nodes.append(node)
+                    yield node.model_dump_json() + "\n"
                 yielded_count = completed_count
             subgraph_content = chunk
 
         # Yield any remaining concepts from the final chunk
         if subgraph_content is not None:
             for i in range(yielded_count, len(subgraph_content)):
-                yield subgraph_content[i] + "\n"
+                node = self._concept_to_node(subgraph_content[i])
+                collected_nodes.append(node)
+                yield node.model_dump_json() + "\n"
 
         # Schedule background task to persist concepts
         background_tasks.add_task(
-            self._to_graph_representation,
+            self._to_graph_persistence,
             concept_map_id,
-            subgraph_content,
+            collected_nodes,
         )
 
-    async def _to_graph_representation(
+    def _concept_to_node(self, concept: str) -> ConceptNode:
+        """
+        Map a concept string to a node object with SHA256 hash ID.
+
+        Args:
+            concept: The concept string
+
+        Returns:
+            ConceptNode with id, name, and data fields
+        """
+        # Replace spaces with underscores and create SHA256 hash
+        concept_normalized = concept.replace(" ", "_")
+        node_id = hashlib.sha256(concept_normalized.encode()).hexdigest()
+        timestamp = datetime.now(timezone.utc).isoformat()
+
+        return ConceptNode(
+            id=node_id,
+            name=concept,
+            data=NodeData(
+                name=concept,
+                incoming=0,
+                outgoing=0,
+                type="root",
+                timestamp=timestamp,
+            ),
+        )
+
+    async def _to_graph_persistence(
         self,
         concept_map_id: str,
-        concepts: List[str] | None,
+        nodes: List[ConceptNode],
     ) -> None:
         """
-        Background task to persist streamed concepts.
+        Background task to persist streamed concept nodes.
 
         Args:
             concept_map_id: The ID of the concept map
-            subgraph_id: The ID of the subgraph to store nodes in
-            concepts: List of concept strings to persist
+            nodes: List of ConceptNode objects to persist
         """
-        # TODO: Implement persistence logic
-        # subgraph = await self.subgraph_service.create_subgraph(concept_map_id)
-        if concepts is not None:
-            print(f"Persisting {len(concepts)} concepts for concept map {concept_map_id}")
-            print(f"Concepts: {concepts}")
+
+        if nodes:
+            # Convert ConceptNode objects to dict format for persistence
+            nx_nodes = [node.model_dump() for node in nodes]
+
+        # TODO: Persist graph to database

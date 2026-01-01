@@ -19,8 +19,8 @@ from app.models.generated import (
     ConceptMapSubGraphEdgeIndex
 )
 from app.services.models.subgraph import (
-    NodeData,
-    EdgeData,
+    ConceptNode,
+    ConceptEdge,
     GraphData,
 )
 
@@ -164,7 +164,7 @@ class ConceptMapRepository:
     async def add_nodes(
         self,
         subgraph_id: uuid.UUID,
-        nodes: List[NodeData],
+        nodes: List[ConceptNode],
     ) -> AddNodesResult:
         """
         Add one or more nodes to the subgraph's GraphData using PostgreSQL JSON operations.
@@ -240,7 +240,7 @@ class ConceptMapRepository:
     async def _add_nodes_to_subgraph(
         self,
         subgraph_id: uuid.UUID,
-        nodes: List[NodeData],
+        nodes: List[ConceptNode],
     ) -> bool:
         """Internal method to add nodes to a specific subgraph without limit checking."""
         if not nodes:
@@ -302,7 +302,7 @@ class ConceptMapRepository:
     async def update_nodes(
         self,
         subgraph_id: uuid.UUID,
-        nodes: List[NodeData],
+        nodes: List[ConceptNode],
     ) -> bool:
         """
         Update one or more nodes in the subgraph's GraphData using PostgreSQL JSON operations.
@@ -430,7 +430,7 @@ class ConceptMapRepository:
     async def add_edges(
         self,
         subgraph_id: uuid.UUID,
-        edges: List[EdgeData],
+        edges: List[ConceptEdge],
     ) -> AddEdgesResult:
         """
         Add one or more edges to the subgraph's GraphData using PostgreSQL JSON operations.
@@ -478,7 +478,7 @@ class ConceptMapRepository:
     async def _add_edges_to_subgraph(
         self,
         subgraph_id: uuid.UUID,
-        edges: List[EdgeData],
+        edges: List[ConceptEdge],
     ) -> bool:
         """Internal method to add edges to a specific subgraph."""
         if not edges:
@@ -517,7 +517,7 @@ class ConceptMapRepository:
     async def update_edges(
         self,
         subgraph_id: uuid.UUID,
-        edges: List[EdgeData],
+        edges: List[ConceptEdge],
     ) -> bool:
         """
         Update one or more edges in the subgraph's GraphData using PostgreSQL JSON operations.
@@ -644,7 +644,7 @@ class ConceptMapRepository:
     async def _create_node_index(
         self,
         subgraph_id: uuid.UUID,
-        node: NodeData,
+        node: ConceptNode,
     ) -> None:
         """Create a node index entry."""
         now = datetime.now(timezone.utc)
@@ -661,7 +661,7 @@ class ConceptMapRepository:
     async def _update_node_index_direct(
         self,
         subgraph_id: uuid.UUID,
-        node: NodeData,
+        node: ConceptNode,
     ) -> None:
         """Update a node index entry directly with provided node data."""
         now = datetime.now(timezone.utc)
@@ -702,7 +702,7 @@ class ConceptMapRepository:
     async def _create_edge_index(
         self,
         subgraph_id: uuid.UUID,
-        edge: EdgeData,
+        edge: ConceptEdge,
     ) -> None:
         """Create an edge index entry."""
         now = datetime.now(timezone.utc)
@@ -710,7 +710,7 @@ class ConceptMapRepository:
         edge_index = ConceptMapSubGraphEdgeIndex(
             EdgeId=edge.id,
             SubgraphId=subgraph_id,
-            EdgeDescription=edge.label or f"{edge.source} -> {edge.target}",
+            EdgeDescription=f"{edge.source} -> {edge.target}",
             EdgeData=edge.model_dump(),
             CreatedAt=now,
             UpdatedAt=now,
@@ -720,11 +720,11 @@ class ConceptMapRepository:
     async def _update_edge_index_direct(
         self,
         subgraph_id: uuid.UUID,
-        edge: EdgeData,
+        edge: ConceptEdge,
     ) -> None:
         """Update an edge index entry directly with provided edge data."""
         now = datetime.now(timezone.utc)
-        edge_description = edge.label or f"{edge.source} -> {edge.target}"
+        edge_description = f"{edge.source} -> {edge.target}"
 
         update_sql = text("""
             UPDATE "ConceptMapSubGraphEdgeIndex"

@@ -11,7 +11,6 @@ import {
   STATIC_ROOT_ID,
   createStaticRoot,
   createEdge,
-  createNode,
   getTextOpacity,
   linkCanvasCustomizer,
   nodeCanvasCustomizer,
@@ -134,9 +133,9 @@ export function Graph({
   }, []);
 
   const initialization_reducer = useCallback((chunk: string) => {
-    const newNode = createNode(chunk, 'root');
-    setNodes((prevNodes) => [...prevNodes, newNode]);
-    setEdges((prevEdges) => [...prevEdges, createEdge(STATIC_ROOT_ID, newNode.id)]);
+    const incomingNode = JSON.parse(chunk) as INode;
+    setNodes((prevNodes) => [...prevNodes, incomingNode]);
+    setEdges((prevEdges) => [...prevEdges, createEdge(STATIC_ROOT_ID, incomingNode.id)]);
   }, []);
 
   const { mutate: initializeStream, isPending: isInitializing } = useInitializeConceptMapStream(id, initialization_reducer);
@@ -170,6 +169,12 @@ export function Graph({
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">
+      <div className='absolute right-0 bottom-0 z-50'>
+        <Button onClick={() => {
+          console.log(nodes);
+          console.log(edges);
+        }}>Debug</Button>
+      </div>
       {/* Title Card - Absolute Position Top Left */}
       <CmapTitleCard title={title} domains={domains} />
 

@@ -75,6 +75,7 @@ export function createEdge(sourceId: string, targetId: string): IEdge {
   }
 }
 
+// flagged for removal
 export function createNode(name: string, type: NodeType): INode {
   return {
     id: sha256.hex(name.replace(/\s+/g, '_').toLowerCase()),
@@ -83,7 +84,6 @@ export function createNode(name: string, type: NodeType): INode {
       name: name,
       incoming: 0,
       outgoing: 0,
-      is_root: true,
       type: type,
       timestamp: new Date().toISOString()
     }
