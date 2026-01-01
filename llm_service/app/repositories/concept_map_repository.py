@@ -111,14 +111,38 @@ class ConceptMapRepository:
             {"subgraph_id": subgraph_id, "updated_at": now}
         )
 
+    async def _has_non_full_subgraph(self, concept_map_id: str) -> bool:
+        """
+        Check if a non-full subgraph exists for a concept map.
+
+        Args:
+            concept_map_id: The ID of the parent concept map
+
+        Returns:
+            True if a non-full subgraph exists, False otherwise
+        """
+        sql = text("""
+            SELECT EXISTS(
+                SELECT 1
+                FROM "ConceptMapSubGraph"
+                WHERE "ConceptMapId" = :concept_map_id
+                  AND "IsFull" = false
+            ) as exists
+        """)
+        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        row = result.fetchone()
+        return row.exists if row else False
+
     async def create_subgraph(
         self,
         concept_map_id: str,
-        graph_data: Optional[GraphData] = None,
-        is_full: bool = False,
-    ) -> ConceptMapSubGraph:
+        graph_data: Optional[GraphData] = None
+    ) -> Optional[ConceptMapSubGraph]:
         """
         Create a new subgraph for a concept map.
+
+        Only creates a new subgraph if no non-full subgraph exists for this
+        concept map. If a non-full subgraph already exists, returns None.
 
         Args:
             concept_map_id: The ID of the parent concept map
@@ -126,8 +150,14 @@ class ConceptMapRepository:
             is_full: Whether this represents the complete concept map
 
         Returns:
-            The created ConceptMapSubGraph entity
+            The created ConceptMapSubGraph entity, or None if a non-full
+            subgraph already exists
         """
+        # Check for existing non-full subgraph
+        if await self._has_non_full_subgraph(concept_map_id):
+            return None
+
+        # No non-full subgraph exists, create a new one
         now = datetime.now(timezone.utc)
         subgraph_id = uuid.uuid4()
 
@@ -139,7 +169,7 @@ class ConceptMapRepository:
             Id=subgraph_id,
             ConceptMapId=concept_map_id,
             GraphData=initial_data,
-            IsFull=is_full,
+            IsFull=False,
             CreatedAt=now,
             UpdatedAt=now,
         )

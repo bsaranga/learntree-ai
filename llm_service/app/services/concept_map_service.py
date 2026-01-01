@@ -14,7 +14,7 @@ from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
 from app.repositories.concept_map_repository import ConceptMapRepository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData
+from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData
 
 
 class ConceptMapService:
@@ -143,7 +143,7 @@ class ConceptMapService:
                 # Yield only newly completed concepts (all except the last which may be incomplete)
                 completed_count = len(subgraph_content) - 1
                 for i in range(yielded_count, completed_count):
-                    node = self._concept_to_node(subgraph_content[i])
+                    node = self._string_to_node(subgraph_content[i])
                     collected_nodes.append(node)
                     yield node.model_dump_json() + "\n"
                 yielded_count = completed_count
@@ -152,18 +152,18 @@ class ConceptMapService:
         # Yield any remaining concepts from the final chunk
         if subgraph_content is not None:
             for i in range(yielded_count, len(subgraph_content)):
-                node = self._concept_to_node(subgraph_content[i])
+                node = self._string_to_node(subgraph_content[i])
                 collected_nodes.append(node)
                 yield node.model_dump_json() + "\n"
 
         # Schedule background task to persist concepts
         background_tasks.add_task(
-            self._to_graph_persistence,
+            self._persist_subgraph_task,
             concept_map_id,
             collected_nodes,
         )
 
-    def _concept_to_node(self, concept: str) -> ConceptNode:
+    def _string_to_node(self, concept: str) -> ConceptNode:
         """
         Map a concept string to a node object with SHA256 hash ID.
 
@@ -190,7 +190,7 @@ class ConceptMapService:
             ),
         )
 
-    async def _to_graph_persistence(
+    async def _persist_subgraph_task(
         self,
         concept_map_id: str,
         nodes: List[ConceptNode],
@@ -204,7 +204,4 @@ class ConceptMapService:
         """
 
         if nodes:
-            # Convert ConceptNode objects to dict format for persistence
-            nx_nodes = [node.model_dump() for node in nodes]
-
-        # TODO: Persist graph to database
+            await self.concept_map_repository.create_subgraph(concept_map_id, graph_data=GraphData(nodes=nodes, edges=[]))
