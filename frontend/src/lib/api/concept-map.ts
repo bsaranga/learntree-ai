@@ -30,5 +30,13 @@ export const useDeleteConceptMap = () => {
   })
 }
 
+// Check if concept map is initialized
+export const useConceptMapInitialized = (id: string) => {
+  return useQuery({
+    queryKey: ['conceptMap', id, 'initialized'],
+    queryFn: () => apiClient.get(`/api/ConceptMap/${id}/initialized` as '/api/ConceptMap/{id}/initialized'),
+  })
+}
+
 // Export types for use in components
 export type { ConceptMapResponse }

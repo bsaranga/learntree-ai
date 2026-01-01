@@ -6,6 +6,7 @@ import { NodeContextMenu } from './node-context-menu'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
+import { useConceptMapInitialized } from '@/lib/api/concept-map'
 import {
   STATIC_ROOT_ID,
   createStaticRoot,
@@ -119,21 +120,32 @@ export function Graph({
     setEdges((prevEdges) => [...prevEdges, createEdge(STATIC_ROOT_ID, newNode.id)]);
   }, []);
 
-  const { mutate: initializeStream, isPending } = useInitializeConceptMapStream(id, initialization_reducer);
+  const { mutate: initializeStream, isPending: isInitializing } = useInitializeConceptMapStream(id, initialization_reducer);
+
+  const { data: cmapInitialized, isLoading: isCheckingCmapInitialization } = useConceptMapInitialized(id);
+
+  const loadConceptMap = useCallback(() => {
+    // TODO: Load existing concept map data
+  }, []);
 
   useEffect(() => {
-    const abortController = new AbortController();
+    if (isCheckingCmapInitialization || initialized) return;
 
-    if (!initialized) {
+    if (cmapInitialized === false) {
+      const abortController = new AbortController();
       initializeStream({ signal: abortController.signal }, {
         onSuccess: () => { setInitialized(true); },
       });
+      return () => {
+        abortController.abort();
+      };
+    } else if (cmapInitialized === true) {
+      loadConceptMap();
+      setInitialized(true);
     }
+  }, [cmapInitialized, isCheckingCmapInitialization, initializeStream, initialized, loadConceptMap]);
 
-    return () => {
-      abortController.abort();
-    };
-  }, [initializeStream, id, initialized]);
+  const isPending = isCheckingCmapInitialization || isInitializing;
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">
