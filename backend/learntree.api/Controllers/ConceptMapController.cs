@@ -110,6 +110,31 @@ public class ConceptMapController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Checks if a concept map has been initialized with subgraph data.
+    /// </summary>
+    [HttpGet("{id}/initialized")]
+    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> IsInitialized(string id, CancellationToken cancellationToken)
+    {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var conceptMapExists = await _conceptMapService.GetByIdAsync(id, userId, cancellationToken);
+        if (conceptMapExists == null)
+        {
+            return NotFound();
+        }
+
+        var isInitialized = await _conceptMapService.IsInitializedAsync(id, userId, cancellationToken);
+        return Ok(isInitialized);
+    }
+
     private string? GetUserId()
     {
         return User.FindFirstValue(ClaimTypes.NameIdentifier);

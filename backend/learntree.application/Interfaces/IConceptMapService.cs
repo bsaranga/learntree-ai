@@ -23,4 +23,9 @@ public interface IConceptMapService
     /// Deletes a concept map.
     /// </summary>
     Task<bool> DeleteAsync(string id, string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Checks if a concept map has been initialized with subgraph data.
+    /// </summary>
+    Task<bool> IsInitializedAsync(string id, string userId, CancellationToken cancellationToken = default);
 }

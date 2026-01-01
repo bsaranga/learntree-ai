@@ -1,7 +1,7 @@
 using learntree.application.DTOs.ConceptMap;
-using learntree.application.Interfaces;
 using learntree.domain;
 using learntree.infrastructure;
+using learntree.infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -10,22 +10,18 @@ namespace learntree.tests.Unit.Services;
 
 public class ConceptMapServiceTests : IDisposable
 {
-    private readonly TestDbContext _dbContext;
-    private readonly Mock<ILogger<TestableConceptMapService>> _loggerMock;
-    private readonly TestableConceptMapService _service;
+    private readonly TestApplicationDbContext _dbContext;
+    private readonly Mock<ILogger<ConceptMapService>> _loggerMock;
+    private readonly ConceptMapService _service;
 
     private const string TestUserId = "test-user-id";
     private const string OtherUserId = "other-user-id";
 
     public ConceptMapServiceTests()
     {
-        var options = new DbContextOptionsBuilder<TestDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        _dbContext = new TestDbContext(options);
-        _loggerMock = new Mock<ILogger<TestableConceptMapService>>();
-        _service = new TestableConceptMapService(_dbContext, _loggerMock.Object);
+        _dbContext = new TestApplicationDbContext(Guid.NewGuid().ToString());
+        _loggerMock = new Mock<ILogger<ConceptMapService>>();
+        _service = new ConceptMapService(_dbContext, _loggerMock.Object);
     }
 
     public void Dispose()
@@ -568,179 +564,62 @@ public class ConceptMapServiceTests : IDisposable
     #region Test DbContext
 
     /// <summary>
-    /// Minimal DbContext for testing ConceptMapService without Identity dependencies
+    /// Test-specific DbContext that inherits from ApplicationDbContext but configures
+    /// JSON properties to work with the in-memory database provider.
+    /// This allows us to test the real ConceptMapService implementation.
     /// </summary>
-    public class TestDbContext : DbContext
+    public class TestApplicationDbContext : ApplicationDbContext
     {
-        public TestDbContext(DbContextOptions<TestDbContext> options) : base(options)
+        public TestApplicationDbContext(string databaseName)
+            : base(CreateOptions(databaseName))
         {
         }
 
-        public DbSet<ConceptMap> ConceptMaps { get; set; }
+        private static DbContextOptions<ApplicationDbContext> CreateOptions(string databaseName)
+        {
+            return new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(databaseName: databaseName)
+                .Options;
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+            // Override ConceptMap configuration for in-memory testing
+            // Use JSON value converter instead of jsonb column type
             modelBuilder.Entity<ConceptMap>(entity =>
             {
-                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Metadata).HasConversion(
+                    v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions?)null),
+                    v => System.Text.Json.JsonSerializer.Deserialize<ConceptMapMetadata>(v, (System.Text.Json.JsonSerializerOptions?)null)!
+                );
 
-                entity.HasIndex(e => e.UserId);
-                entity.HasIndex(e => e.CreatedAt);
-
-                entity.Property(e => e.Id)
-                    .IsRequired()
-                    .HasMaxLength(36);
-
-                entity.Property(e => e.Name)
-                    .IsRequired()
-                    .HasMaxLength(256);
-
-                entity.Property(e => e.UserId)
-                    .IsRequired();
-
-                // For in-memory testing, we'll use OwnsOne to handle the JSON metadata
-                entity.OwnsOne(e => e.Metadata, metadata =>
-                {
-                    metadata.Property(m => m.UserPrompt).IsRequired();
-                    metadata.Property(m => m.FieldTags).IsRequired();
-                });
-
-                // Ignore the navigation property since we're not testing it
+                // Ignore navigation to User since we don't seed users in tests
                 entity.Ignore(e => e.User);
             });
-        }
 
-        public override int SaveChanges()
-        {
-            UpdateAuditableEntities();
-            return base.SaveChanges();
-        }
-
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-        {
-            UpdateAuditableEntities();
-            return base.SaveChangesAsync(cancellationToken);
-        }
-
-        private void UpdateAuditableEntities()
-        {
-            var utcNow = DateTime.UtcNow;
-
-            foreach (var entry in ChangeTracker.Entries<IAuditableEntity>())
+            // Configure ConceptMapSubGraph for in-memory testing
+            modelBuilder.Entity<ConceptMapSubGraph>(entity =>
             {
-                if (entry.State == EntityState.Added)
-                {
-                    entry.Entity.CreatedAt = utcNow;
-                    entry.Entity.UpdatedAt = utcNow;
-                }
-                else if (entry.State == EntityState.Modified)
-                {
-                    entry.Entity.UpdatedAt = utcNow;
-                }
-            }
-        }
-    }
+                entity.Ignore(e => e.ConceptMap);
+            });
 
-    #endregion
+            // Ignore entities that require User relationships
+            modelBuilder.Entity<RefreshToken>().Ignore(e => e.User);
+            modelBuilder.Entity<LLMAuditLog>().Ignore(e => e.User);
+            modelBuilder.Entity<LLMAuditLog>().Ignore(e => e.ModelPricing);
 
-    #region Testable Service
-
-    /// <summary>
-    /// Testable version of ConceptMapService that uses TestDbContext instead of ApplicationDbContext.
-    /// This allows testing without Identity framework dependencies.
-    /// </summary>
-    public class TestableConceptMapService : IConceptMapService
-    {
-        private readonly TestDbContext _dbContext;
-        private readonly ILogger<TestableConceptMapService> _logger;
-
-        public TestableConceptMapService(TestDbContext dbContext, ILogger<TestableConceptMapService> logger)
-        {
-            _dbContext = dbContext;
-            _logger = logger;
-        }
-
-        public async Task<IEnumerable<ConceptMapResponse>> GetAllAsync(string userId, CancellationToken cancellationToken = default)
-        {
-            var conceptMaps = await _dbContext.ConceptMaps
-                .Where(c => c.UserId == userId)
-                .OrderByDescending(c => c.CreatedAt)
-                .ToListAsync(cancellationToken);
-
-            return conceptMaps.Select(MapToResponse);
-        }
-
-        public async Task<ConceptMapResponse?> GetByIdAsync(string id, string userId, CancellationToken cancellationToken = default)
-        {
-            var conceptMap = await _dbContext.ConceptMaps
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
-
-            return conceptMap != null ? MapToResponse(conceptMap) : null;
-        }
-
-        public async Task<ConceptMapResponse?> UpdateAsync(string id, UpdateConceptMapRequest request, string userId, CancellationToken cancellationToken = default)
-        {
-            var conceptMap = await _dbContext.ConceptMaps
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
-
-            if (conceptMap == null)
+            // Configure node and edge index entities for in-memory
+            modelBuilder.Entity<ConceptMapSubGraphNodeIndex>(entity =>
             {
-                return null;
-            }
+                entity.Ignore(e => e.ConceptMapSubGraph);
+            });
 
-            if (request.Name != null)
+            modelBuilder.Entity<ConceptMapSubGraphEdgeIndex>(entity =>
             {
-                conceptMap.Name = request.Name;
-            }
-
-            if (request.UserPrompt != null)
-            {
-                conceptMap.Metadata.UserPrompt = request.UserPrompt;
-            }
-
-            if (request.FieldTags != null)
-            {
-                conceptMap.Metadata.FieldTags = request.FieldTags;
-            }
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            _logger.LogInformation("Updated concept map {Id} for user {UserId}", id, userId);
-
-            return MapToResponse(conceptMap);
-        }
-
-        public async Task<bool> DeleteAsync(string id, string userId, CancellationToken cancellationToken = default)
-        {
-            var conceptMap = await _dbContext.ConceptMaps
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
-
-            if (conceptMap == null)
-            {
-                return false;
-            }
-
-            _dbContext.ConceptMaps.Remove(conceptMap);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            _logger.LogInformation("Deleted concept map {Id} for user {UserId}", id, userId);
-
-            return true;
-        }
-
-        private static ConceptMapResponse MapToResponse(ConceptMap conceptMap)
-        {
-            return new ConceptMapResponse
-            {
-                Id = conceptMap.Id,
-                Name = conceptMap.Name,
-                UserPrompt = conceptMap.Metadata.UserPrompt,
-                FieldTags = conceptMap.Metadata.FieldTags,
-                CreatedAt = conceptMap.CreatedAt,
-                UpdatedAt = conceptMap.UpdatedAt
-            };
+                entity.Ignore(e => e.ConceptMapSubGraph);
+            });
         }
     }
 

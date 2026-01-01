@@ -85,6 +85,20 @@ public class ConceptMapService : IConceptMapService
         return true;
     }
 
+    public async Task<bool> IsInitializedAsync(string id, string userId, CancellationToken cancellationToken = default)
+    {
+        var conceptMapExists = await _dbContext.ConceptMaps
+            .AnyAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
+
+        if (!conceptMapExists)
+        {
+            return false;
+        }
+
+        return await _dbContext.ConceptMapSubGraph
+            .AnyAsync(s => s.ConceptMapId == id, cancellationToken);
+    }
+
     private static ConceptMapResponse MapToResponse(ConceptMap conceptMap)
     {
         return new ConceptMapResponse
