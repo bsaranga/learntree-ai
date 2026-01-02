@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button'
-import { Expand, Trash2, Link } from 'lucide-react'
+import { Expand, Trash2, MessageCircleQuestion } from 'lucide-react'
 import type { INode } from './graph_utils'
 
 interface NodeContextMenuProps {
   node: INode
   position: { x: number; y: number }
   onExpand?: (node: INode) => void
-  onLink?: (node: INode) => void
+  onExplain?: (node: INode) => void
   onDelete?: (node: INode) => void
 }
 
@@ -14,7 +14,7 @@ export function NodeContextMenu({
   node,
   position,
   onExpand,
-  onLink,
+  onExplain,
   onDelete,
 }: NodeContextMenuProps) {
   return (
@@ -39,10 +39,10 @@ export function NodeContextMenu({
         variant="ghost"
         size="icon"
         className="size-8"
-        title="Link to another node"
-        onClick={() => onLink?.(node)}
+        title="Explain"
+        onClick={() => onExplain?.(node)}
       >
-        <Link className="size-4" />
+        <MessageCircleQuestion className="size-4" />
       </Button>
       <Button
         variant="ghost"

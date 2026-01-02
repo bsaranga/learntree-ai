@@ -123,7 +123,7 @@ export function Graph({
     console.log('Expand:', node.name);
   }, []);
 
-  const handleNodeLink = useCallback((node: INode) => {
+  const handleNodeExplain = useCallback((node: INode) => {
     console.log('Link:', node.name);
   }, []);
 
@@ -224,7 +224,7 @@ export function Graph({
           node={selectedNode}
           position={nodeContextMenuPosition}
           onExpand={handleNodeExpand}
-          onLink={handleNodeLink}
+          onExplain={handleNodeExplain}
           onDelete={handleNodeDelete}
         />
       )}
