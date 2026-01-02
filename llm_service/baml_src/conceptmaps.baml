@@ -44,6 +44,24 @@ function InitializeSubGraph(input: SubGraphDefinition) -> string[] {
     "#
 }
 
+function ExpandNode(concept: string) -> string[] {
+  client "GPTOSS20b"
+    prompt #"
+        {{_.role("system")}}
+        You are an expert in concept mapping and knowledge representation.
+        Given a root concept, generate a list of 5 sub-concepts that further elaborate on the root concept.
+        
+        Constraints:
+        - Noun phrases are preferred (strictly no sentences).
+        - Sub-concepts should be specific aspects or components of the root concept.
+    
+        {{_.role("user")}}
+        Root Concept: `{{ concept }}`
+    
+        {{ ctx.output_format }}
+    "#
+}
+
 test test_extraction_of_metadata_given_prompt_1 {
   functions [ExtractConceptMapMetadata]
   args {

@@ -4,7 +4,7 @@ Uses BAML client to extract metadata and stores in the database.
 """
 import hashlib
 from datetime import datetime, timezone
-from typing import AsyncGenerator, List, Tuple
+from typing import AsyncGenerator, Tuple
 
 from fastapi import BackgroundTasks
 from baml_py import Collector, Usage

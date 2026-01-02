@@ -24,6 +24,12 @@ class LlmResponseParser:
     def __init__(self, options: DoNotUseDirectlyCallManager):
         self.__options = options
 
+    def ExpandNode(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNode", llm_response=llm_response, mode="request")
+        return typing.cast(typing.List[str], __result__)
+
     def ExtractConceptMapMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.ConceptMapMetadata:
@@ -49,6 +55,12 @@ class LlmStreamParser:
 
     def __init__(self, options: DoNotUseDirectlyCallManager):
         self.__options = options
+
+    def ExpandNode(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNode", llm_response=llm_response, mode="stream")
+        return typing.cast(typing.List[str], __result__)
 
     def ExtractConceptMapMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
