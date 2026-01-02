@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useConceptMapInitialized, useSubGraphs } from '@/lib/api/concept-map'
+import { useResolvedTheme } from '@/components/theme-provider'
 import {
   getTextOpacity,
   linkCanvasCustomizer,
@@ -47,6 +48,7 @@ export function Graph({
   const currentScaleRef = useRef(1);
   const hoveredNodeRef = useRef<INode | null>(null);
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
+  const theme = useResolvedTheme();
 
   // Reset state when id changes
   useEffect(() => {
@@ -67,16 +69,16 @@ export function Graph({
     const isSelected = selectedNode?.id === node.id;
     const isHovered = hoveredNodeRef.current?.id === node.id;
     const hasSelection = selectedNode !== null;
-    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection);
-  }, [selectedNode]);
+    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection, theme);
+  }, [selectedNode, theme]);
 
   const linkCanvasObjectWithSelection = useCallback((
     link: IEdge,
     ctx: CanvasRenderingContext2D,
     globalScale: number
   ) => {
-    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null);
-  }, [selectedNode]);
+    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null, theme);
+  }, [selectedNode, theme]);
 
   const handleNodeHover = useCallback((node: INode | null) => {
     hoveredNodeRef.current = node;

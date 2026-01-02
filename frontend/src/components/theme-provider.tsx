@@ -81,3 +81,31 @@ export const useTheme = () => {
 
   return context
 }
+
+export type ResolvedTheme = 'dark' | 'light'
+
+export const useResolvedTheme = (): ResolvedTheme => {
+  const { theme } = useTheme()
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => {
+    if (theme === 'system') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    return theme
+  })
+
+  useEffect(() => {
+    if (theme === 'system') {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+      const updateTheme = () => {
+        setResolvedTheme(mediaQuery.matches ? 'dark' : 'light')
+      }
+      updateTheme()
+      mediaQuery.addEventListener('change', updateTheme)
+      return () => mediaQuery.removeEventListener('change', updateTheme)
+    } else {
+      setResolvedTheme(theme)
+    }
+  }, [theme])
+
+  return resolvedTheme
+}
