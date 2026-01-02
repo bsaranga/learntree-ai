@@ -8,6 +8,11 @@ export interface IGraphChunk {
   edge?: IEdge
 }
 
+export interface ISubGraph {
+  nodes: INode[],
+  edges: IEdge[]
+}
+
 export interface INode {
   id: string,
   name: string,

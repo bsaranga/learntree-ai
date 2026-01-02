@@ -14,6 +14,7 @@ import {
   type INode,
   type IEdge,
   type IGraphChunk,
+  type ISubGraph,
 } from './graph_utils'
 
 interface GraphProps {
@@ -147,8 +148,12 @@ export function Graph({
   });
 
   useEffect(() => {
-    const parsedSubGraphs = subGraphs?.map((subGraph) => JSON.parse(subGraph));
-    console.log('Loaded subgraphs:', parsedSubGraphs);
+    if (!subGraphs) return;
+    const parsedSubGraphs: ISubGraph[] = subGraphs?.map((subGraph) => JSON.parse(subGraph));
+    parsedSubGraphs.forEach((subGraph) => {
+      setNodes(subGraph.nodes);
+      setEdges(subGraph.edges);
+    });
   }, [subGraphs]);
 
   useEffect(() => {
