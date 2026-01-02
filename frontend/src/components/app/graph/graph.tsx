@@ -8,14 +8,12 @@ import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useConceptMapInitialized, useSubGraphs } from '@/lib/api/concept-map'
 import {
-  STATIC_ROOT_ID,
-  createStaticRoot,
-  createEdge,
   getTextOpacity,
   linkCanvasCustomizer,
   nodeCanvasCustomizer,
   type INode,
   type IEdge,
+  type IGraphChunk,
 } from './graph_utils'
 
 interface GraphProps {
@@ -41,7 +39,7 @@ export function Graph({
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
   const [initialized, setInitialized] = useState(false);
-  const [nodes, setNodes] = useState<INode[]>([createStaticRoot()]);
+  const [nodes, setNodes] = useState<INode[]>([]);
   const [edges, setEdges] = useState<IEdge[]>([]);
   const [selectedNode, setSelectedNode] = useState<INode | null>(null);
   const [nodeContextMenuPosition, setNodeContextMenuPosition] = useState<NodeContextMenuPosition | null>(null);
@@ -52,7 +50,7 @@ export function Graph({
   // Reset state when id changes
   useEffect(() => {
     setInitialized(false);
-    setNodes([createStaticRoot()]);
+    setNodes([]);
     setEdges([]);
     setSelectedNode(null);
     setNodeContextMenuPosition(null);
@@ -133,9 +131,11 @@ export function Graph({
   }, []);
 
   const initialization_reducer = useCallback((chunk: string) => {
-    const incomingNode = JSON.parse(chunk) as INode;
-    setNodes((prevNodes) => [...prevNodes, incomingNode]);
-    setEdges((prevEdges) => [...prevEdges, createEdge(STATIC_ROOT_ID, incomingNode.id)]);
+    const incomingGraphChunk = JSON.parse(chunk) as IGraphChunk;
+    setNodes((prevNodes) => [...prevNodes, incomingGraphChunk.node]);
+    if (incomingGraphChunk.edge != null) {
+      setEdges((prevEdges) => [...prevEdges, incomingGraphChunk.edge!]);
+    }
   }, []);
 
   const { mutate: initializeStream, isPending: isInitializing } = useInitializeConceptMapStream(id, initialization_reducer);

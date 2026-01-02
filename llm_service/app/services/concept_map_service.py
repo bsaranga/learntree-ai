@@ -14,7 +14,7 @@ from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
 from app.repositories.concept_map_repository import ConceptMapRepository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData
+from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk
 
 
 class ConceptMapService:
@@ -136,34 +136,42 @@ class ConceptMapService:
         # Track yielded concepts and collect nodes for persistence
         yielded_count = 0
         subgraph_content = None
-        collected_nodes: List[ConceptNode] = []
+        sub_graph: GraphData = GraphData()
+        static_root = self._create_node("", "static_root")
+
+        sub_graph.nodes.append(static_root)
+        yield SubGraphChunk(node=static_root, edge=None).model_dump_json() + "\n"
 
         async for chunk in stream:
             if subgraph_content is not None and len(subgraph_content) > 1:
                 # Yield only newly completed concepts (all except the last which may be incomplete)
                 completed_count = len(subgraph_content) - 1
                 for i in range(yielded_count, completed_count):
-                    node = self._string_to_node(subgraph_content[i])
-                    collected_nodes.append(node)
-                    yield node.model_dump_json() + "\n"
+                    node = self._create_node(subgraph_content[i], "root")
+                    edge = self._create_edge(static_root, node)
+                    sub_graph.nodes.append(node)
+                    sub_graph.edges.append(edge)
+                    yield SubGraphChunk(node=node, edge=edge).model_dump_json() + "\n"
                 yielded_count = completed_count
             subgraph_content = chunk
 
         # Yield any remaining concepts from the final chunk
         if subgraph_content is not None:
             for i in range(yielded_count, len(subgraph_content)):
-                node = self._string_to_node(subgraph_content[i])
-                collected_nodes.append(node)
-                yield node.model_dump_json() + "\n"
+                node = self._create_node(subgraph_content[i], "root")
+                edge = self._create_edge(static_root, node)
+                sub_graph.nodes.append(node)
+                sub_graph.edges.append(edge)
+                yield SubGraphChunk(node=node, edge=edge).model_dump_json() + "\n"
 
         # Schedule background task to persist concepts
         background_tasks.add_task(
             self._persist_subgraph_task,
             concept_map_id,
-            collected_nodes,
+            sub_graph,
         )
 
-    def _string_to_node(self, concept: str) -> ConceptNode:
+    def _create_node(self, concept: str, type: str) -> ConceptNode:
         """
         Map a concept string to a node object with SHA256 hash ID.
 
@@ -185,23 +193,44 @@ class ConceptMapService:
                 name=concept,
                 incoming=0,
                 outgoing=0,
-                type="root",
+                type=type,
                 timestamp=timestamp,
             ),
+        )
+    
+    def _create_edge(self, from_node: ConceptNode, to_node: ConceptNode) -> ConceptEdge:
+        """
+        Create a ConceptEdge linking two ConceptNodes.
+
+        Args:
+            from_node: The source ConceptNode
+            to_node: The target ConceptNode
+
+        Returns:
+            ConceptEdge representing the link between the nodes
+        """
+        edge_id = hashlib.sha256(f"{from_node.id}_{to_node.id}".encode()).hexdigest()
+        timestamp = datetime.now(timezone.utc).isoformat()
+
+        return ConceptEdge(
+            id=edge_id,
+            source=from_node.id,
+            target=to_node.id,
+            data={
+                "timestamp": timestamp,
+            },
         )
 
     async def _persist_subgraph_task(
         self,
         concept_map_id: str,
-        nodes: List[ConceptNode],
+        sub_graph: GraphData,
     ) -> None:
         """
         Background task to persist streamed concept nodes.
 
         Args:
             concept_map_id: The ID of the concept map
-            nodes: List of ConceptNode objects to persist
+            sub_graph: GraphData containing nodes and edges to persist
         """
-
-        if nodes:
-            await self.concept_map_repository.create_subgraph(concept_map_id, graph_data=GraphData(nodes=nodes, edges=[]))
+        await self.concept_map_repository.create_subgraph(concept_map_id, sub_graph)

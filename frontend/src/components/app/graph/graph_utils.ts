@@ -1,14 +1,12 @@
-// @ts-expect-error This is a javascript library without a typescript definition file
-import hashes from 'jshashes'
-
 const graph_font_size = 13;
 const graph_node_label_padding = 6;
 
-const sha256 = new hashes.SHA256;
-
-export const STATIC_ROOT_ID = sha256.hex('static_root');
-
 export type NodeType = 'static_root' | 'root' | 'leaf' | 'shared' | 'hub' | 'sink';
+
+export interface IGraphChunk {
+  node: INode,
+  edge?: IEdge
+}
 
 export interface INode {
   id: string,
@@ -51,44 +49,6 @@ const NODE_HOVER_COLORS: Record<NodeType, string> = {
 };
 
 const DEFAULT_RADIUS = 5;
-
-export function createStaticRoot(): INode {
-  return {
-    id: STATIC_ROOT_ID,
-    name: '',
-    data: {
-      name: '',
-      incoming: 0,
-      outgoing: 0,
-      type: 'static_root' as NodeType,
-      timestamp: new Date().toISOString()
-    }
-  }
-}
-
-export function createEdge(sourceId: string, targetId: string): IEdge {
-  return {
-    id: sha256.hex(`${sourceId}_${targetId}`),
-    source: sourceId,
-    target: targetId,
-    data: {}
-  }
-}
-
-// flagged for removal
-export function createNode(name: string, type: NodeType): INode {
-  return {
-    id: sha256.hex(name.replace(/\s+/g, '_').toLowerCase()),
-    name: name,
-    data: {
-      name: name,
-      incoming: 0,
-      outgoing: 0,
-      type: type,
-      timestamp: new Date().toISOString()
-    }
-  }
-}
 
 export function getNodeRadius(node: INode, globalScale: number): number {
   if (node.data.type === 'static_root') return 0;
