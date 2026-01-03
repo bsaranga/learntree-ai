@@ -66,9 +66,9 @@ export function Graph({
     }
   }, []);
 
-  const { data: subGraphs, isLoading: isLoadingSubGraphs, isSuccess: isSubGraphsFetched } = useSubGraphs(id);
+  const { data: subGraphs, isLoading: isLoadingSubGraphs, isFetching: isFetchingSubGraphs } = useSubGraphs(id);
 
-  const { mutate: initializeStream, isPending: isInitializing } = useInitializeSubGraph(id, subGraphStreamReducer);
+  const { mutate: initializeSubGraph, isPending: isInitializingSubGraph } = useInitializeSubGraph(id, subGraphStreamReducer);
 
   useEffect(() => {
     if (!subGraphs) return;
@@ -80,13 +80,14 @@ export function Graph({
   }, [subGraphs]);
 
   useEffect(() => {
-    
     const abortController = new AbortController();
-
-    if (!isSubGraphsFetched) {
+    
+    if (isFetchingSubGraphs) {
       return;
-    } else if (subGraphs && subGraphs.length == 0) {
-      initializeStream({ signal: abortController.signal }, {
+    }
+
+    if (subGraphs !== undefined && subGraphs.length === 0) {
+      initializeSubGraph({ signal: abortController.signal }, {
         onSuccess: () => {
           console.log('Concept map initialization stream completed.');
         },
@@ -96,9 +97,9 @@ export function Graph({
     return () => {
       abortController.abort();
     };
-  }, [isSubGraphsFetched, subGraphs, initializeStream]);
+  }, [isFetchingSubGraphs, subGraphs, initializeSubGraph]);
 
-  const isPending =  isInitializing || isLoadingSubGraphs;
+  const isPending =  isInitializingSubGraph || isLoadingSubGraphs;
 
   const nodeCanvasObjectWithScaleCapture = useCallback((
     node: INode,
@@ -179,6 +180,8 @@ export function Graph({
         <Button onClick={() => {
           console.log(nodes);
           console.log(edges);
+          console.log(isFetchingSubGraphs);
+          console.log(subGraphs);
         }}>Debug</Button>
       </div>
       {/* Title Card - Absolute Position Top Left */}
