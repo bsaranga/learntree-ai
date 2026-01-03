@@ -133,6 +133,27 @@ class ConceptMapRepository:
         row = result.fetchone()
         return row.exists if row else False
 
+    async def has_subgraph(self, concept_map_id: str) -> bool:
+        """
+        Check if any subgraph exists for a concept map (full or non-full).
+
+        Args:
+            concept_map_id: The ID of the parent concept map
+
+        Returns:
+            True if any subgraph exists, False otherwise
+        """
+        sql = text("""
+            SELECT EXISTS(
+                SELECT 1
+                FROM "ConceptMapSubGraph"
+                WHERE "ConceptMapId" = :concept_map_id
+            ) as exists
+        """)
+        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        row = result.fetchone()
+        return row.exists if row else False
+
     async def create_subgraph(
         self,
         concept_map_id: str,

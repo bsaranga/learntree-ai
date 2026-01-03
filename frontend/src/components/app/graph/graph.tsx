@@ -4,9 +4,9 @@ import { Loader2, MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from '../cmap-title-card'
 import { NodeContextMenu } from './node-context-menu'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useInitializeConceptMapStream } from '@/lib/llm-service/conceptmaps'
+import { useInitializeSubGraph } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
-import { useConceptMapInitialized, useSubGraphs } from '@/lib/api/concept-map'
+import { useSubGraphs } from '@/lib/api/concept-map'
 import { useResolvedTheme } from '@/components/theme-provider'
 import {
   getTextOpacity,
@@ -40,7 +40,6 @@ export function Graph({
 }: GraphProps) {
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
-  const [initialized, setInitialized] = useState(false);
   const [nodes, setNodes] = useState<INode[]>([]);
   const [edges, setEdges] = useState<IEdge[]>([]);
   const [selectedNode, setSelectedNode] = useState<INode | null>(null);
@@ -52,13 +51,54 @@ export function Graph({
 
   // Reset state when id changes
   useEffect(() => {
-    setInitialized(false);
     setNodes([]);
     setEdges([]);
     setSelectedNode(null);
     setNodeContextMenuPosition(null);
     hoveredNodeRef.current = null;
   }, [id]);
+
+  const subGraphStreamReducer = useCallback((chunk: string) => {
+    const incomingGraphChunk = JSON.parse(chunk) as IGraphChunk;
+    setNodes((prevNodes) => [...prevNodes, incomingGraphChunk.node]);
+    if (incomingGraphChunk.edge != null) {
+      setEdges((prevEdges) => [...prevEdges, incomingGraphChunk.edge!]);
+    }
+  }, []);
+
+  const { data: subGraphs, isLoading: isLoadingSubGraphs, isSuccess: isSubGraphsFetched } = useSubGraphs(id);
+
+  const { mutate: initializeStream, isPending: isInitializing } = useInitializeSubGraph(id, subGraphStreamReducer);
+
+  useEffect(() => {
+    if (!subGraphs) return;
+    const parsedSubGraphs: ISubGraph[] = subGraphs?.map((subGraph) => JSON.parse(subGraph));
+    parsedSubGraphs.forEach((subGraph) => {
+      setNodes(subGraph.nodes);
+      setEdges(subGraph.edges);
+    });
+  }, [subGraphs]);
+
+  useEffect(() => {
+    
+    const abortController = new AbortController();
+
+    if (!isSubGraphsFetched) {
+      return;
+    } else if (subGraphs && subGraphs.length == 0) {
+      initializeStream({ signal: abortController.signal }, {
+        onSuccess: () => {
+          console.log('Concept map initialization stream completed.');
+        },
+      });
+    }
+
+    return () => {
+      abortController.abort();
+    };
+  }, [isSubGraphsFetched, subGraphs, initializeStream]);
+
+  const isPending =  isInitializing || isLoadingSubGraphs;
 
   const nodeCanvasObjectWithScaleCapture = useCallback((
     node: INode,
@@ -132,51 +172,6 @@ export function Graph({
   const handleNodeDelete = useCallback((node: INode) => {
     console.log('Delete:', node.name);
   }, []);
-
-  const initialization_reducer = useCallback((chunk: string) => {
-    const incomingGraphChunk = JSON.parse(chunk) as IGraphChunk;
-    setNodes((prevNodes) => [...prevNodes, incomingGraphChunk.node]);
-    if (incomingGraphChunk.edge != null) {
-      setEdges((prevEdges) => [...prevEdges, incomingGraphChunk.edge!]);
-    }
-  }, []);
-
-  const { mutate: initializeStream, isPending: isInitializing } = useInitializeConceptMapStream(id, initialization_reducer);
-
-  const { data: cmapInitialized, isLoading: isCheckingCmapInitialization } = useConceptMapInitialized(id);
-
-  const { data: subGraphs, isLoading: isLoadingSubGraphs } = useSubGraphs(id, {
-    enabled: initialized,
-  });
-
-  useEffect(() => {
-    if (!subGraphs) return;
-    const parsedSubGraphs: ISubGraph[] = subGraphs?.map((subGraph) => JSON.parse(subGraph));
-    parsedSubGraphs.forEach((subGraph) => {
-      setNodes(subGraph.nodes);
-      setEdges(subGraph.edges);
-    });
-  }, [subGraphs]);
-
-  useEffect(() => {
-    if (isCheckingCmapInitialization || initialized) return;
-
-    if (cmapInitialized === false) {
-      const abortController = new AbortController();
-      initializeStream({ signal: abortController.signal }, {
-        onSuccess: () => {
-          setInitialized(true);
-        },
-      });
-      return () => {
-        abortController.abort();
-      };
-    } else if (cmapInitialized === true) {
-      setInitialized(true);
-    }
-  }, [cmapInitialized, isCheckingCmapInitialization, initializeStream, initialized]);
-
-  const isPending = isCheckingCmapInitialization || isInitializing || isLoadingSubGraphs;
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">

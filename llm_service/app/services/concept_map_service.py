@@ -120,6 +120,10 @@ class ConceptMapService:
         if concept_map.UserId != user_id:
             raise PermissionError("User does not have access to this concept map")
 
+        # Check if subgraph has already been initialized
+        if await self.concept_map_repository.has_subgraph(concept_map_id):
+            raise ValueError(f"Concept map {concept_map_id} has already been initialized")
+
         # Extract metadata fields
         metadata = concept_map.Metadata
         user_prompt = metadata.get("user_prompt", "")

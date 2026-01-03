@@ -35,15 +35,18 @@ export const useConceptMapInitialized = (id: string) => {
   return useQuery({
     queryKey: ['conceptMap', id, 'initialized'],
     queryFn: () => apiClient.get(`/api/ConceptMap/${id}/initialized` as '/api/ConceptMap/{id}/initialized'),
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 }
 
 // Get subgraphs for a concept map
-export const useSubGraphs = (conceptMapId: string, options?: { enabled?: boolean }) => {
+export const useSubGraphs = (conceptMapId: string) => {
   return useQuery({
     queryKey: ['subGraphs', conceptMapId],
     queryFn: () => apiClient.get(`/api/SubGraph/${conceptMapId}` as '/api/SubGraph/{conceptMapId}'),
-    enabled: options?.enabled ?? true,
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 }
 

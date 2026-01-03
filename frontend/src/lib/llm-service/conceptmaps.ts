@@ -78,7 +78,7 @@ export function useConceptMap(id: string): ReturnType<typeof useQuery<ConceptMap
  * @param options - Optional configuration
  * @param options.signal - AbortSignal for cancellation
  */
-async function initializeConceptMapStream(
+async function initializeSubGraph(
   conceptMapId: string,
   reducer: (payload: string) => void,
   options?: { signal?: AbortSignal }
@@ -109,13 +109,13 @@ async function initializeConceptMapStream(
  * @param conceptMapId - The ID of the concept map to initialize
  * @param reducer - Callback function that receives each streamed chunk
  */
-export function useInitializeConceptMapStream(
+export function useInitializeSubGraph(
   conceptMapId: string,
   reducer: (payload: string) => void
 ) {
   return useMutation({
     mutationFn: ({ signal }: { signal?: AbortSignal }) =>
-      initializeConceptMapStream(conceptMapId, reducer, { signal }),
+      initializeSubGraph(conceptMapId, reducer, { signal }),
   })
 }
 
