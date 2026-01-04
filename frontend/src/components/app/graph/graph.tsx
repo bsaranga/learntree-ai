@@ -3,6 +3,7 @@ import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import { Loader2, MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from '../cmap-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
+import { GraphLegendOverlay } from './graph-legend-overlay'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useExpandConcept, useInitializeSubGraph } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
@@ -291,6 +292,9 @@ export function Graph({
         onDelete={handleNodeDelete}
         isExpanding={isExpandingConcept}
       />
+
+      {/* Legend Overlay */}
+      <GraphLegendOverlay theme={theme} />
 
       {/* Expand Chat Button - Shows when chat is collapsed */}
       {isChatCollapsed && onExpandChat && (
