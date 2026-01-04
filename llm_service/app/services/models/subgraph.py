@@ -82,3 +82,51 @@ class UpdateEdgeRequest(BaseModel):
     source: Optional[str] = None
     target: Optional[str] = None
     data: Optional[Dict[str, Any]] = None
+
+
+class SubGraphCommands(BaseModel):
+    """
+    Container for batched subgraph commands grouped by operation type.
+    Used to persist multiple operations in a single transaction.
+    """
+    nodes_to_add: List[ConceptNode] = Field(default_factory=list)
+    nodes_to_update: List[ConceptNode] = Field(default_factory=list)
+    node_ids_to_delete: List[str] = Field(default_factory=list)
+    edges_to_add: List[ConceptEdge] = Field(default_factory=list)
+    edges_to_update: List[ConceptEdge] = Field(default_factory=list)
+    edge_ids_to_delete: List[str] = Field(default_factory=list)
+
+    def add_command(self, command: "SubGraphChunkCommand") -> None:
+        """
+        Add a SubGraphChunkCommand to the appropriate list based on its command type.
+
+        Args:
+            command: The SubGraphChunkCommand to add
+        """
+        chunk = command.chunk
+        if command.command == SubGraphCommand.ADD:
+            if chunk.node:
+                self.nodes_to_add.append(chunk.node)
+            if chunk.edge:
+                self.edges_to_add.append(chunk.edge)
+        elif command.command == SubGraphCommand.UPDATE:
+            if chunk.node:
+                self.nodes_to_update.append(chunk.node)
+            if chunk.edge:
+                self.edges_to_update.append(chunk.edge)
+        elif command.command == SubGraphCommand.DELETE:
+            if chunk.node:
+                self.node_ids_to_delete.append(chunk.node.id)
+            if chunk.edge:
+                self.edge_ids_to_delete.append(chunk.edge.id)
+
+    def is_empty(self) -> bool:
+        """Check if there are no commands to process."""
+        return (
+            not self.nodes_to_add
+            and not self.nodes_to_update
+            and not self.node_ids_to_delete
+            and not self.edges_to_add
+            and not self.edges_to_update
+            and not self.edge_ids_to_delete
+        )

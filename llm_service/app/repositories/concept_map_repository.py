@@ -22,6 +22,7 @@ from app.services.models.subgraph import (
     ConceptNode,
     ConceptEdge,
     GraphData,
+    SubGraphCommands,
 )
 
 
@@ -306,7 +307,7 @@ class ConceptMapRepository:
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{nodes}',
-                ("GraphData"->'nodes') || :nodes_json::jsonb
+                ("GraphData"->'nodes') || CAST(:nodes_json AS jsonb)
             ),
             "UpdatedAt" = :updated_at
             WHERE "Id" = :subgraph_id
@@ -390,7 +391,7 @@ class ConceptMapRepository:
                             WHEN node->>'id' = ANY(:node_ids)
                             THEN (
                                 SELECT value::jsonb
-                                FROM jsonb_each_text(:node_updates::jsonb)
+                                FROM jsonb_each_text(CAST(:node_updates AS jsonb))
                                 WHERE key = node->>'id'
                             )
                             ELSE node
@@ -543,7 +544,7 @@ class ConceptMapRepository:
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{edges}',
-                ("GraphData"->'edges') || :edges_json::jsonb
+                ("GraphData"->'edges') || CAST(:edges_json AS jsonb)
             ),
             "UpdatedAt" = :updated_at
             WHERE "Id" = :subgraph_id
@@ -605,7 +606,7 @@ class ConceptMapRepository:
                             WHEN edge->>'id' = ANY(:edge_ids)
                             THEN (
                                 SELECT value::jsonb
-                                FROM jsonb_each_text(:edge_updates::jsonb)
+                                FROM jsonb_each_text(CAST(:edge_updates AS jsonb))
                                 WHERE key = edge->>'id'
                             )
                             ELSE edge
@@ -719,7 +720,7 @@ class ConceptMapRepository:
 
         update_sql = text("""
             UPDATE "ConceptMapSubGraphNodeIndex"
-            SET "NodeData" = :node_data::jsonb,
+            SET "NodeData" = CAST(:node_data AS jsonb),
                 "UpdatedAt" = :updated_at
             WHERE "SubgraphId" = :subgraph_id
               AND "NodeId" = :node_id
@@ -779,7 +780,7 @@ class ConceptMapRepository:
 
         update_sql = text("""
             UPDATE "ConceptMapSubGraphEdgeIndex"
-            SET "EdgeData" = :edge_data::jsonb,
+            SET "EdgeData" = CAST(:edge_data AS jsonb),
                 "EdgeDescription" = :edge_description,
                 "UpdatedAt" = :updated_at
             WHERE "SubgraphId" = :subgraph_id
@@ -811,3 +812,306 @@ class ConceptMapRepository:
             delete_sql,
             {"subgraph_id": subgraph_id, "edge_id": edge_id}
         )
+
+    # ==================== BATCH COMMAND OPERATIONS ====================
+
+    async def apply_commands(
+        self,
+        concept_map_id: str,
+        commands: SubGraphCommands,
+    ) -> bool:
+        """
+        Apply a batch of subgraph commands (add, update, delete) for nodes and edges.
+
+        This method processes all commands in a single transaction:
+        1. Deletes nodes and edges first (to avoid conflicts)
+        2. Updates existing nodes and edges
+        3. Adds new nodes and edges
+
+        If no subgraph exists for the concept map, a new one is created.
+
+        Args:
+            concept_map_id: The ID of the concept map
+            commands: SubGraphCommands containing all operations to apply
+
+        Returns:
+            True if all operations succeeded, False otherwise
+        """
+        if commands.is_empty():
+            return True
+
+        # Get or create subgraph
+        subgraph = await self._get_or_create_subgraph(concept_map_id)
+        if not subgraph:
+            return False
+
+        subgraph_id = subgraph.Id
+
+        # Process deletions first
+        if commands.node_ids_to_delete:
+            success = await self._delete_nodes_without_commit(subgraph_id, commands.node_ids_to_delete)
+            if not success:
+                return False
+
+        if commands.edge_ids_to_delete:
+            success = await self._delete_edges_without_commit(subgraph_id, commands.edge_ids_to_delete)
+            if not success:
+                return False
+
+        # Process updates
+        if commands.nodes_to_update:
+            success = await self._update_nodes_without_commit(subgraph_id, commands.nodes_to_update)
+            if not success:
+                return False
+
+        if commands.edges_to_update:
+            success = await self._update_edges_without_commit(subgraph_id, commands.edges_to_update)
+            if not success:
+                return False
+
+        # Process additions
+        if commands.nodes_to_add:
+            result = await self.add_nodes(subgraph_id, commands.nodes_to_add)
+            if not result.success:
+                return False
+
+        if commands.edges_to_add:
+            result = await self.add_edges(subgraph_id, commands.edges_to_add)
+            if not result.success:
+                return False
+
+        await self.db.commit()
+        return True
+
+    async def _get_or_create_subgraph(
+        self,
+        concept_map_id: str,
+    ) -> Optional[ConceptMapSubGraph]:
+        """
+        Get the current non-full subgraph for a concept map, or create one if none exists.
+
+        Args:
+            concept_map_id: The ID of the concept map
+
+        Returns:
+            The non-full subgraph, or a newly created one
+        """
+        # Try to get existing non-full subgraph
+        sql = text("""
+            SELECT "Id", "ConceptMapId", "GraphData", "IsFull", "CreatedAt", "UpdatedAt"
+            FROM "ConceptMapSubGraph"
+            WHERE "ConceptMapId" = :concept_map_id
+              AND "IsFull" = false
+            LIMIT 1
+        """)
+        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        row = result.fetchone()
+
+        if row:
+            return ConceptMapSubGraph(
+                Id=row.Id,
+                ConceptMapId=row.ConceptMapId,
+                GraphData=row.GraphData,
+                IsFull=row.IsFull,
+                CreatedAt=row.CreatedAt,
+                UpdatedAt=row.UpdatedAt,
+            )
+
+        # No non-full subgraph exists, create a new one
+        return await self._create_empty_subgraph(concept_map_id)
+
+    async def _delete_nodes_without_commit(
+        self,
+        subgraph_id: uuid.UUID,
+        node_ids: List[str],
+    ) -> bool:
+        """Delete nodes without committing (for use in transactions)."""
+        if not node_ids:
+            return True
+
+        now = datetime.now(timezone.utc)
+
+        update_sql = text("""
+            UPDATE "ConceptMapSubGraph"
+            SET "GraphData" = jsonb_set(
+                "GraphData",
+                '{nodes}',
+                COALESCE(
+                    (SELECT jsonb_agg(node)
+                     FROM jsonb_array_elements("GraphData"->'nodes') AS node
+                     WHERE NOT (node->>'id' = ANY(:node_ids))),
+                    '[]'::jsonb
+                )
+            ),
+            "UpdatedAt" = :updated_at
+            WHERE "Id" = :subgraph_id
+        """)
+
+        result = await self.db.execute(
+            update_sql,
+            {
+                "node_ids": node_ids,
+                "updated_at": now,
+                "subgraph_id": subgraph_id,
+            }
+        )
+
+        if result.rowcount > 0:
+            for node_id in node_ids:
+                await self._delete_node_index(subgraph_id, node_id)
+            return True
+
+        return False
+
+    async def _delete_edges_without_commit(
+        self,
+        subgraph_id: uuid.UUID,
+        edge_ids: List[str],
+    ) -> bool:
+        """Delete edges without committing (for use in transactions)."""
+        if not edge_ids:
+            return True
+
+        now = datetime.now(timezone.utc)
+
+        update_sql = text("""
+            UPDATE "ConceptMapSubGraph"
+            SET "GraphData" = jsonb_set(
+                "GraphData",
+                '{edges}',
+                COALESCE(
+                    (SELECT jsonb_agg(edge)
+                     FROM jsonb_array_elements("GraphData"->'edges') AS edge
+                     WHERE NOT (edge->>'id' = ANY(:edge_ids))),
+                    '[]'::jsonb
+                )
+            ),
+            "UpdatedAt" = :updated_at
+            WHERE "Id" = :subgraph_id
+        """)
+
+        result = await self.db.execute(
+            update_sql,
+            {
+                "edge_ids": edge_ids,
+                "updated_at": now,
+                "subgraph_id": subgraph_id,
+            }
+        )
+
+        if result.rowcount > 0:
+            for edge_id in edge_ids:
+                await self._delete_edge_index(subgraph_id, edge_id)
+            return True
+
+        return False
+
+    async def _update_nodes_without_commit(
+        self,
+        subgraph_id: uuid.UUID,
+        nodes: List[ConceptNode],
+    ) -> bool:
+        """Update nodes without committing (for use in transactions)."""
+        if not nodes:
+            return True
+
+        now = datetime.now(timezone.utc)
+
+        node_updates = {node.id: node.model_dump() for node in nodes}
+        node_ids = list(node_updates.keys())
+
+        update_sql = text("""
+            UPDATE "ConceptMapSubGraph"
+            SET "GraphData" = jsonb_set(
+                "GraphData",
+                '{nodes}',
+                (
+                    SELECT jsonb_agg(
+                        CASE
+                            WHEN node->>'id' = ANY(:node_ids)
+                            THEN (
+                                SELECT value::jsonb
+                                FROM jsonb_each_text(CAST(:node_updates AS jsonb))
+                                WHERE key = node->>'id'
+                            )
+                            ELSE node
+                        END
+                    )
+                    FROM jsonb_array_elements("GraphData"->'nodes') AS node
+                )
+            ),
+            "UpdatedAt" = :updated_at
+            WHERE "Id" = :subgraph_id
+        """)
+
+        result = await self.db.execute(
+            update_sql,
+            {
+                "node_ids": node_ids,
+                "node_updates": json.dumps(node_updates),
+                "updated_at": now,
+                "subgraph_id": subgraph_id,
+            }
+        )
+
+        if result.rowcount > 0:
+            for node in nodes:
+                await self._update_node_index_direct(subgraph_id, node)
+            return True
+
+        return False
+
+    async def _update_edges_without_commit(
+        self,
+        subgraph_id: uuid.UUID,
+        edges: List[ConceptEdge],
+    ) -> bool:
+        """Update edges without committing (for use in transactions)."""
+        if not edges:
+            return True
+
+        now = datetime.now(timezone.utc)
+
+        edge_updates = {edge.id: edge.model_dump() for edge in edges}
+        edge_ids = list(edge_updates.keys())
+
+        update_sql = text("""
+            UPDATE "ConceptMapSubGraph"
+            SET "GraphData" = jsonb_set(
+                "GraphData",
+                '{edges}',
+                (
+                    SELECT jsonb_agg(
+                        CASE
+                            WHEN edge->>'id' = ANY(:edge_ids)
+                            THEN (
+                                SELECT value::jsonb
+                                FROM jsonb_each_text(CAST(:edge_updates AS jsonb))
+                                WHERE key = edge->>'id'
+                            )
+                            ELSE edge
+                        END
+                    )
+                    FROM jsonb_array_elements("GraphData"->'edges') AS edge
+                )
+            ),
+            "UpdatedAt" = :updated_at
+            WHERE "Id" = :subgraph_id
+        """)
+
+        result = await self.db.execute(
+            update_sql,
+            {
+                "edge_ids": edge_ids,
+                "edge_updates": json.dumps(edge_updates),
+                "updated_at": now,
+                "subgraph_id": subgraph_id,
+            }
+        )
+
+        if result.rowcount > 0:
+            for edge in edges:
+                await self._update_edge_index_direct(subgraph_id, edge)
+            return True
+
+        return False

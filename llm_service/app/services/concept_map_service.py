@@ -14,7 +14,7 @@ from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
 from app.repositories.concept_map_repository import ConceptMapRepository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand
+from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands
 
 
 class ConceptMapService:
@@ -137,17 +137,18 @@ class ConceptMapService:
             )
         )
 
-        # Track yielded concepts and collect nodes for persistence
+        # Track yielded concepts and collect commands for persistence
         yielded_count = 0
         subgraph_content = None
-        sub_graph: GraphData = GraphData()
+        commands = SubGraphCommands()
         static_root = self._create_node("", "static_root")
 
-        sub_graph.nodes.append(static_root)
-        yield SubGraphChunkCommand(
+        static_root_command = SubGraphChunkCommand(
             command=SubGraphCommand.ADD,
             chunk=SubGraphChunk(node=static_root, edge=None)
-        ).model_dump_json() + "\n"
+        )
+        commands.add_command(static_root_command)
+        yield static_root_command.model_dump_json() + "\n"
 
         async for chunk in stream:
             if subgraph_content is not None and len(subgraph_content) > 1:
@@ -156,12 +157,12 @@ class ConceptMapService:
                 for i in range(yielded_count, completed_count):
                     node = self._create_node(subgraph_content[i], "root")
                     edge = self._create_edge(static_root, node)
-                    sub_graph.nodes.append(node)
-                    sub_graph.edges.append(edge)
-                    yield SubGraphChunkCommand(
+                    add_command = SubGraphChunkCommand(
                         command=SubGraphCommand.ADD,
                         chunk=SubGraphChunk(node=node, edge=edge)
-                    ).model_dump_json() + "\n"
+                    )
+                    commands.add_command(add_command)
+                    yield add_command.model_dump_json() + "\n"
                 yielded_count = completed_count
             subgraph_content = chunk
 
@@ -170,18 +171,18 @@ class ConceptMapService:
             for i in range(yielded_count, len(subgraph_content)):
                 node = self._create_node(subgraph_content[i], "root")
                 edge = self._create_edge(static_root, node)
-                sub_graph.nodes.append(node)
-                sub_graph.edges.append(edge)
-                yield SubGraphChunkCommand(
+                add_command = SubGraphChunkCommand(
                     command=SubGraphCommand.ADD,
                     chunk=SubGraphChunk(node=node, edge=edge)
-                ).model_dump_json() + "\n"
+                )
+                commands.add_command(add_command)
+                yield add_command.model_dump_json() + "\n"
 
-        # Schedule background task to persist concepts
+        # Schedule background task to persist commands
         background_tasks.add_task(
             self._persist_subgraph_task,
             concept_map_id,
-            sub_graph,
+            commands,
         )
 
     async def expand_concept(
@@ -218,10 +219,10 @@ class ConceptMapService:
 
         stream = b.stream.ExpandNode(concept=concept_node.name)
 
-        # Track yielded concepts and collect nodes/edges for persistence
+        # Track yielded concepts and collect commands for persistence
         yielded_count = 0
         expanded_concepts = None
-        sub_graph: GraphData = GraphData()
+        commands = SubGraphCommands()
 
         async for chunk in stream:
             if expanded_concepts is not None and len(expanded_concepts) > 1:
@@ -230,18 +231,20 @@ class ConceptMapService:
                 for i in range(yielded_count, completed_count):
                     node = self._create_node(expanded_concepts[i], "leaf")
                     edge = self._create_edge(concept_node, node)
-                    sub_graph.nodes.append(node)
-                    sub_graph.edges.append(edge)
-                    yield SubGraphChunkCommand(
+                    add_command = SubGraphChunkCommand(
                         command=SubGraphCommand.ADD,
                         chunk=SubGraphChunk(node=node, edge=edge)
-                    ).model_dump_json() + "\n"
+                    )
+                    commands.add_command(add_command)
+                    yield add_command.model_dump_json() + "\n"
 
                     concept_node.data.outgoing += 1
-                    yield SubGraphChunkCommand(
+                    update_command = SubGraphChunkCommand(
                         command=SubGraphCommand.UPDATE,
                         chunk=SubGraphChunk(node=concept_node, edge=None)
-                    ).model_dump_json() + "\n"
+                    )
+                    commands.add_command(update_command)
+                    yield update_command.model_dump_json() + "\n"
                 yielded_count = completed_count
             expanded_concepts = chunk
 
@@ -250,24 +253,26 @@ class ConceptMapService:
             for i in range(yielded_count, len(expanded_concepts)):
                 node = self._create_node(expanded_concepts[i], "leaf")
                 edge = self._create_edge(concept_node, node)
-                sub_graph.nodes.append(node)
-                sub_graph.edges.append(edge)
-                yield SubGraphChunkCommand(
+                add_command = SubGraphChunkCommand(
                     command=SubGraphCommand.ADD,
                     chunk=SubGraphChunk(node=node, edge=edge)
-                ).model_dump_json() + "\n"
+                )
+                commands.add_command(add_command)
+                yield add_command.model_dump_json() + "\n"
 
                 concept_node.data.outgoing += 1
-                yield SubGraphChunkCommand(
+                update_command = SubGraphChunkCommand(
                     command=SubGraphCommand.UPDATE,
                     chunk=SubGraphChunk(node=concept_node, edge=None)
-                ).model_dump_json() + "\n"
+                )
+                commands.add_command(update_command)
+                yield update_command.model_dump_json() + "\n"
 
-        # Schedule background task to persist the expanded concepts
+        # Schedule background task to persist commands
         background_tasks.add_task(
             self._persist_subgraph_task,
             concept_map_id,
-            sub_graph,
+            commands,
         )
 
     # Private Methods
@@ -325,13 +330,13 @@ class ConceptMapService:
     async def _persist_subgraph_task(
         self,
         concept_map_id: str,
-        sub_graph: GraphData,
+        commands: SubGraphCommands,
     ) -> None:
         """
-        Background task to persist streamed concept nodes.
+        Background task to persist subgraph commands (add, update, delete).
 
         Args:
             concept_map_id: The ID of the concept map
-            sub_graph: GraphData containing nodes and edges to persist
+            commands: SubGraphCommands containing all operations to apply
         """
-        await self.concept_map_repository.create_subgraph(concept_map_id, sub_graph)
+        await self.concept_map_repository.apply_commands(concept_map_id, commands)
