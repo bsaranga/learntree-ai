@@ -14,7 +14,7 @@ from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
 from app.repositories.concept_map_repository import ConceptMapRepository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk
+from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand
 
 
 class ConceptMapService:
@@ -144,7 +144,10 @@ class ConceptMapService:
         static_root = self._create_node("", "static_root")
 
         sub_graph.nodes.append(static_root)
-        yield SubGraphChunk(node=static_root, edge=None).model_dump_json() + "\n"
+        yield SubGraphChunkCommand(
+            command=SubGraphCommand.ADD,
+            chunk=SubGraphChunk(node=static_root, edge=None)
+        ).model_dump_json() + "\n"
 
         async for chunk in stream:
             if subgraph_content is not None and len(subgraph_content) > 1:
@@ -155,7 +158,10 @@ class ConceptMapService:
                     edge = self._create_edge(static_root, node)
                     sub_graph.nodes.append(node)
                     sub_graph.edges.append(edge)
-                    yield SubGraphChunk(node=node, edge=edge).model_dump_json() + "\n"
+                    yield SubGraphChunkCommand(
+                        command=SubGraphCommand.ADD,
+                        chunk=SubGraphChunk(node=node, edge=edge)
+                    ).model_dump_json() + "\n"
                 yielded_count = completed_count
             subgraph_content = chunk
 
@@ -166,7 +172,10 @@ class ConceptMapService:
                 edge = self._create_edge(static_root, node)
                 sub_graph.nodes.append(node)
                 sub_graph.edges.append(edge)
-                yield SubGraphChunk(node=node, edge=edge).model_dump_json() + "\n"
+                yield SubGraphChunkCommand(
+                    command=SubGraphCommand.ADD,
+                    chunk=SubGraphChunk(node=node, edge=edge)
+                ).model_dump_json() + "\n"
 
         # Schedule background task to persist concepts
         background_tasks.add_task(
@@ -175,6 +184,94 @@ class ConceptMapService:
             sub_graph,
         )
 
+    async def expand_concept(
+        self,
+        user_id: str,
+        concept_map_id: str,
+        concept_node: ConceptNode,
+        background_tasks: BackgroundTasks,
+    ) -> AsyncGenerator[str, None]:
+        """
+        Expand a concept node by generating sub-concepts.
+
+        This method:
+        1. Streams sub-concepts from the BAML ExpandNode function
+        2. Transforms each sub-concept into a new node with an edge from the original concept
+        3. Schedules a background task to persist the new nodes and edges
+
+        Args:
+            user_id: The ID of the user requesting expansion
+            concept_map_id: The ID of the concept map containing the concept
+            concept_node: The ConceptNode object to expand
+            background_tasks: FastAPI BackgroundTasks for scheduling persistence
+
+        Yields:
+            Streamed JSON strings representing SubGraphChunks (node + edge pairs)
+        """
+        # Fetch the concept map from the database
+        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
+        if not concept_map:
+            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+
+        if concept_map.UserId != user_id:
+            raise PermissionError("User does not have access to this concept map")
+
+        stream = b.stream.ExpandNode(concept=concept_node.name)
+
+        # Track yielded concepts and collect nodes/edges for persistence
+        yielded_count = 0
+        expanded_concepts = None
+        sub_graph: GraphData = GraphData()
+
+        async for chunk in stream:
+            if expanded_concepts is not None and len(expanded_concepts) > 1:
+                # Yield only newly completed concepts (all except the last which may be incomplete)
+                completed_count = len(expanded_concepts) - 1
+                for i in range(yielded_count, completed_count):
+                    node = self._create_node(expanded_concepts[i], "leaf")
+                    edge = self._create_edge(concept_node, node)
+                    sub_graph.nodes.append(node)
+                    sub_graph.edges.append(edge)
+                    yield SubGraphChunkCommand(
+                        command=SubGraphCommand.ADD,
+                        chunk=SubGraphChunk(node=node, edge=edge)
+                    ).model_dump_json() + "\n"
+
+                    concept_node.data.outgoing += 1
+                    yield SubGraphChunkCommand(
+                        command=SubGraphCommand.UPDATE,
+                        chunk=SubGraphChunk(node=concept_node, edge=None)
+                    ).model_dump_json() + "\n"
+                yielded_count = completed_count
+            expanded_concepts = chunk
+
+        # Yield any remaining concepts from the final chunk
+        if expanded_concepts is not None:
+            for i in range(yielded_count, len(expanded_concepts)):
+                node = self._create_node(expanded_concepts[i], "leaf")
+                edge = self._create_edge(concept_node, node)
+                sub_graph.nodes.append(node)
+                sub_graph.edges.append(edge)
+                yield SubGraphChunkCommand(
+                    command=SubGraphCommand.ADD,
+                    chunk=SubGraphChunk(node=node, edge=edge)
+                ).model_dump_json() + "\n"
+
+                concept_node.data.outgoing += 1
+                yield SubGraphChunkCommand(
+                    command=SubGraphCommand.UPDATE,
+                    chunk=SubGraphChunk(node=concept_node, edge=None)
+                ).model_dump_json() + "\n"
+
+        # Schedule background task to persist the expanded concepts
+        background_tasks.add_task(
+            self._persist_subgraph_task,
+            concept_map_id,
+            sub_graph,
+        )
+
+    # Private Methods
+    
     def _create_node(self, concept: str, type: str) -> ConceptNode:
         """
         Map a concept string to a node object with SHA256 hash ID.

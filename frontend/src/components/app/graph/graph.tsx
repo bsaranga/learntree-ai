@@ -12,9 +12,10 @@ import {
   getTextOpacity,
   linkCanvasCustomizer,
   nodeCanvasCustomizer,
+  SubGraphCommand,
   type INode,
   type IEdge,
-  type IGraphChunk,
+  type SubGraphChunkCommand,
   type ISubGraph,
 } from './graph_utils'
 
@@ -59,10 +60,31 @@ export function Graph({
   }, [id]);
 
   const subGraphStreamReducer = useCallback((chunk: string) => {
-    const incomingGraphChunk = JSON.parse(chunk) as IGraphChunk;
-    setNodes((prevNodes) => [...prevNodes, incomingGraphChunk.node]);
-    if (incomingGraphChunk.edge != null) {
-      setEdges((prevEdges) => [...prevEdges, incomingGraphChunk.edge!]);
+    const { command, chunk: graphChunk } = JSON.parse(chunk) as SubGraphChunkCommand;
+
+    switch (command) {
+      case SubGraphCommand.ADD:
+        setNodes((prevNodes) => [...prevNodes, graphChunk.node]);
+        if (graphChunk.edge != null) {
+          setEdges((prevEdges) => [...prevEdges, graphChunk.edge!]);
+        }
+        break;
+      case SubGraphCommand.UPDATE:
+        setNodes((prevNodes) =>
+          prevNodes.map((n) => (n.id === graphChunk.node.id ? graphChunk.node : n))
+        );
+        if (graphChunk.edge != null) {
+          setEdges((prevEdges) =>
+            prevEdges.map((e) => (e.id === graphChunk.edge!.id ? graphChunk.edge! : e))
+          );
+        }
+        break;
+      case SubGraphCommand.DELETE:
+        setNodes((prevNodes) => prevNodes.filter((n) => n.id !== graphChunk.node.id));
+        if (graphChunk.edge != null) {
+          setEdges((prevEdges) => prevEdges.filter((e) => e.id !== graphChunk.edge!.id));
+        }
+        break;
     }
   }, []);
 

@@ -4,6 +4,32 @@ const graph_node_label_padding = 6;
 export type NodeType = 'static_root' | 'root' | 'leaf' | 'shared' | 'hub' | 'sink';
 export type ThemeMode = 'dark' | 'light';
 
+/**
+ * Operation type for subgraph commands
+ */
+export enum SubGraphCommand {
+  ADD = 'add',
+  UPDATE = 'update',
+  DELETE = 'delete',
+}
+
+/**
+ * A chunk representing a node and optional edge in the graph
+ */
+export interface SubGraphChunk {
+  node: INode,
+  edge?: IEdge
+}
+
+/**
+ * Wrapper for SubGraphChunk with command type for client/database operations
+ */
+export interface SubGraphChunkCommand {
+  command: SubGraphCommand,
+  chunk: SubGraphChunk
+}
+
+/** @deprecated Use SubGraphChunk instead */
 export interface IGraphChunk {
   node: INode,
   edge?: IEdge

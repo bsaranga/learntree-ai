@@ -13,6 +13,7 @@ from app.core.dependencies import (
 )
 from app.services.system_models_service import SystemModelsService
 from app.services.models.conceptmap import ConceptMapRequest, ConceptMapResponse
+from app.services.models.subgraph import ConceptNode
 from app.services.concept_map_service import ConceptMapService
 from app.services.llm_audit_log_service import LLMAuditLogService
 
@@ -78,5 +79,26 @@ async def initialize_concept_map(
     return StreamingResponse(
         concept_map_service.initialize_concept_map(
             request_ctx.user_id, concept_map_id, background_tasks
+        )
+    )
+
+
+@router.post("/expand/{concept_map_id}")
+async def expand_concept(
+    concept_map_id: str,
+    concept_node: ConceptNode,
+    background_tasks: BackgroundTasks,
+    request_ctx: RequestContext = Depends(get_request_context),
+    concept_map_service: ConceptMapService = Depends(get_concept_map_service),
+) -> StreamingResponse:
+    """
+    Expand a concept node by generating sub-concepts.
+
+    Streams new nodes and edges as SubGraphChunks, where each new node
+    is connected to the original concept via a directed edge.
+    """
+    return StreamingResponse(
+        concept_map_service.expand_concept(
+            request_ctx.user_id, concept_map_id, concept_node, background_tasks
         )
     )

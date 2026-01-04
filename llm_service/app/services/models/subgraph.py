@@ -1,7 +1,15 @@
 """Schemas for concept map subgraph operations"""
-from typing import Any, Dict, List, Optional
+from enum import Enum
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 import uuid
+
+
+class SubGraphCommand(str, Enum):
+    """Operation type for subgraph commands"""
+    ADD = "add"
+    UPDATE = "update"
+    DELETE = "delete"
 
 class NodeData(BaseModel):
     """Schema for data payload within a ConceptNode"""
@@ -28,6 +36,13 @@ class SubGraphChunk(BaseModel):
     """Schema for a chunk of subgraph data"""
     node: ConceptNode
     edge: Optional[ConceptEdge] = None
+
+
+class SubGraphChunkCommand(BaseModel):
+    """Wrapper for SubGraphChunk with command type for client/database operations"""
+    command: SubGraphCommand
+    chunk: SubGraphChunk
+
 
 class GraphData(BaseModel):
     """Schema for the GraphData JSONB structure"""

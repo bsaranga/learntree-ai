@@ -170,6 +170,57 @@
           }
         }
       }
+    },
+    "/api/llm/conceptmaps/expand/{concept_map_id}": {
+      "post": {
+        "tags": [
+          "conceptmaps"
+        ],
+        "summary": "Expand Concept",
+        "description": "Expand a concept node by generating sub-concepts.\n\nStreams new nodes and edges as SubGraphChunks, where each new node\nis connected to the original concept via a directed edge.",
+        "operationId": "expand_concept_api_llm_conceptmaps_expand__concept_map_id__post",
+        "parameters": [
+          {
+            "name": "concept_map_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Map Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConceptNode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -224,6 +275,29 @@
         ],
         "title": "ConceptMapResponse",
         "description": "Response schema for concept map creation"
+      },
+      "ConceptNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NodeData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "data"
+        ],
+        "title": "ConceptNode",
+        "description": "Schema for a concept node in the graph"
       },
       "GuardrailRequest": {
         "properties": {
@@ -287,6 +361,40 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "NodeData": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "incoming": {
+            "type": "integer",
+            "title": "Incoming",
+            "default": 0
+          },
+          "outgoing": {
+            "type": "integer",
+            "title": "Outgoing",
+            "default": 0
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "root"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "timestamp"
+        ],
+        "title": "NodeData",
+        "description": "Schema for data payload within a ConceptNode"
       },
       "ValidationError": {
         "properties": {

@@ -113,3 +113,10 @@ test test_initialization_of_subgraph_concepts_2 {
     }
   }
 }
+
+test test_expand_node {
+  functions [ExpandNode]
+  args {
+    concept "Quantum Entanglement"
+  }
+}
