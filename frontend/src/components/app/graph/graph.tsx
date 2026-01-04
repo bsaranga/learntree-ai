@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import { Loader2, MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from '../cmap-title-card'
-import { NodeContextMenu } from './node-context-menu'
+import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useExpandConcept, useInitializeSubGraph } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
@@ -27,11 +27,6 @@ interface GraphProps {
   onExpandChat?: () => void
 }
 
-interface NodeContextMenuPosition {
-  x: number
-  y: number
-}
-
 export function Graph({
   id,
   title,
@@ -43,21 +38,24 @@ export function Graph({
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
   const [nodes, setNodes] = useState<INode[]>([]);
   const [edges, setEdges] = useState<IEdge[]>([]);
-  const [selectedNode, setSelectedNode] = useState<INode | null>(null);
-  const [nodeContextMenuPosition, setNodeContextMenuPosition] = useState<NodeContextMenuPosition | null>(null);
   const currentScaleRef = useRef(1);
   const hoveredNodeRef = useRef<INode | null>(null);
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
+  const contextMenuOverlayRef = useRef<GraphContextMenuOverlayHandle>(null);
   const theme = useResolvedTheme();
 
   // Reset state when id changes
   useEffect(() => {
     setNodes([]);
     setEdges([]);
-    setSelectedNode(null);
-    setNodeContextMenuPosition(null);
+    contextMenuOverlayRef.current?.hideContextMenu();
     hoveredNodeRef.current = null;
   }, [id]);
+
+  function resetUIState() {
+    contextMenuOverlayRef.current?.hideContextMenu();
+    hoveredNodeRef.current = null;
+  }
 
   const subGraphStreamReducer = useCallback((chunk: string) => {
     const { command, chunk: graphChunk } = JSON.parse(chunk) as SubGraphChunkCommand;
@@ -130,6 +128,11 @@ export function Graph({
     };
   }, [isFetchingSubGraphs, subGraphs, initializeSubGraph]);
 
+  useEffect(() => {
+    if (!isExpandingConcept)
+      resetUIState();
+  }, [isExpandingConcept])
+
   const isPending =  isInitializingSubGraph || isLoadingSubGraphs;
 
   const nodeCanvasObjectWithScaleCapture = useCallback((
@@ -138,19 +141,21 @@ export function Graph({
     globalScale: number
   ) => {
     currentScaleRef.current = globalScale;
+    const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
     const isSelected = selectedNode?.id === node.id;
     const isHovered = hoveredNodeRef.current?.id === node.id;
-    const hasSelection = selectedNode !== null;
+    const hasSelection = selectedNode !== null && selectedNode !== undefined;
     nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection, theme);
-  }, [selectedNode, theme]);
+  }, [theme]);
 
   const linkCanvasObjectWithSelection = useCallback((
     link: IEdge,
     ctx: CanvasRenderingContext2D,
     globalScale: number
   ) => {
+    const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
     linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null, theme);
-  }, [selectedNode, theme]);
+  }, [theme]);
 
   const handleNodeHover = useCallback((node: INode | null) => {
     hoveredNodeRef.current = node;
@@ -165,36 +170,55 @@ export function Graph({
   const handleNodeClick = useCallback((node: INode) => {
     if (node.data.type === 'static_root') return;
 
+    const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
+
     // If clicking the same node, deselect it
     if (selectedNode?.id === node.id) {
-      setSelectedNode(null);
-      setNodeContextMenuPosition(null);
+      contextMenuOverlayRef.current?.hideContextMenu();
       return;
     }
 
-    // Select the node and calculate popup position
-    setSelectedNode(node);
-
-    // Convert graph coordinates to screen coordinates
+    // Convert graph coordinates to screen coordinates and show context menu
     if (graphRef.current) {
       const screenCoords = graphRef.current.graph2ScreenCoords(
         node.x as number,
         node.y as number
       );
-      setNodeContextMenuPosition({
+      contextMenuOverlayRef.current?.showContextMenu(node, {
         x: screenCoords.x,
         y: screenCoords.y
       });
     }
-  }, [selectedNode]);
-
-  const handleBackgroundClick = useCallback(() => {
-    setSelectedNode(null);
-    setNodeContextMenuPosition(null);
   }, []);
 
+  const handleBackgroundClick = useCallback(() => {
+    contextMenuOverlayRef.current?.hideContextMenu();
+  }, []);
+
+  // Update context menu position when graph is panned/zoomed or nodes move
+  const updateContextMenuPosition = useCallback(() => {
+    const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
+    if (selectedNode && graphRef.current) {
+      const screenCoords = graphRef.current.graph2ScreenCoords(
+        selectedNode.x as number,
+        selectedNode.y as number
+      );
+      contextMenuOverlayRef.current?.updatePosition({
+        x: screenCoords.x,
+        y: screenCoords.y
+      });
+    }
+  }, []);
+
+  const handleZoom = useCallback(() => {
+    updateContextMenuPosition();
+  }, [updateContextMenuPosition]);
+
+  const handleEngineStop = useCallback(() => {
+    updateContextMenuPosition();
+  }, [updateContextMenuPosition]);
+
   const handleNodeExpand = useCallback((node: INode) => {
-    console.log('Expand:', node.name);
     const abortController = new AbortController();
     expandConcept({ node, signal: abortController.signal })
   }, [expandConcept]);
@@ -243,6 +267,8 @@ export function Graph({
             onNodeClick={handleNodeClick}
             onNodeHover={handleNodeHover}
             onBackgroundClick={handleBackgroundClick}
+            onZoom={handleZoom}
+            onEngineStop={handleEngineStop}
             autoPauseRedraw={false}
             d3VelocityDecay={0.44}
             nodeRelSize={15}
@@ -251,16 +277,14 @@ export function Graph({
         )
       )}
 
-      {/* Node Context Menu */}
-      {selectedNode && nodeContextMenuPosition && (
-        <NodeContextMenu
-          node={selectedNode}
-          position={nodeContextMenuPosition}
-          onExpand={handleNodeExpand}
-          onExplain={handleNodeExplain}
-          onDelete={handleNodeDelete}
-        />
-      )}
+      {/* Node Context Menu Overlay */}
+      <GraphContextMenuOverlay
+        ref={contextMenuOverlayRef}
+        onExpand={handleNodeExpand}
+        onExplain={handleNodeExplain}
+        onDelete={handleNodeDelete}
+        isExpanding={isExpandingConcept}
+      />
 
       {/* Expand Chat Button - Shows when chat is collapsed */}
       {isChatCollapsed && onExpandChat && (

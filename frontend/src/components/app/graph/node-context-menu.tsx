@@ -1,9 +1,11 @@
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { Expand, Trash2, MessageCircleQuestion } from 'lucide-react'
 import type { INode } from './graph_utils'
 
 interface NodeContextMenuProps {
   node: INode
+  isExpanding?: boolean
   position: { x: number; y: number }
   onExpand?: (node: INode) => void
   onExplain?: (node: INode) => void
@@ -13,6 +15,7 @@ interface NodeContextMenuProps {
 export function NodeContextMenu({
   node,
   position,
+  isExpanding,
   onExpand,
   onExplain,
   onDelete,
@@ -32,8 +35,13 @@ export function NodeContextMenu({
         className="size-8"
         title="Expand node"
         onClick={() => onExpand?.(node)}
+        disabled={isExpanding}
       >
-        <Expand className="size-4" />
+        {isExpanding ? (
+          <Spinner />
+        ) : (
+          <Expand className="size-4" />
+        )}
       </Button>
       <Button
         variant="ghost"

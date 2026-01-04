@@ -196,9 +196,12 @@ class ConceptMapService:
         Expand a concept node by generating sub-concepts.
 
         This method:
-        1. Streams sub-concepts from the BAML ExpandNode function
-        2. Transforms each sub-concept into a new node with an edge from the original concept
-        3. Schedules a background task to persist the new nodes and edges
+        1. Loads the current node index for duplicate detection
+        2. Streams sub-concepts from the BAML ExpandNode function
+        3. For each sub-concept, checks if it already exists in the index:
+           - If it exists: creates an "add edge" command linking to the existing node
+           - If it's new: creates an "add node" command with the edge
+        4. Schedules a background task to persist the new nodes and edges
 
         Args:
             user_id: The ID of the user requesting expansion
@@ -217,6 +220,9 @@ class ConceptMapService:
         if concept_map.UserId != user_id:
             raise PermissionError("User does not have access to this concept map")
 
+        # Load the current node index for duplicate detection
+        node_index = await self.concept_map_repository.get_node_index_for_active_subgraph(concept_map_id)
+
         stream = b.stream.ExpandNode(concept=concept_node.name)
 
         # Track yielded concepts and collect commands for persistence
@@ -229,44 +235,20 @@ class ConceptMapService:
                 # Yield only newly completed concepts (all except the last which may be incomplete)
                 completed_count = len(expanded_concepts) - 1
                 for i in range(yielded_count, completed_count):
-                    node = self._create_node(expanded_concepts[i], "leaf")
-                    edge = self._create_edge(concept_node, node)
-                    add_command = SubGraphChunkCommand(
-                        command=SubGraphCommand.ADD,
-                        chunk=SubGraphChunk(node=node, edge=edge)
-                    )
-                    commands.add_command(add_command)
-                    yield add_command.model_dump_json() + "\n"
-
-                    concept_node.data.outgoing += 1
-                    update_command = SubGraphChunkCommand(
-                        command=SubGraphCommand.UPDATE,
-                        chunk=SubGraphChunk(node=concept_node, edge=None)
-                    )
-                    commands.add_command(update_command)
-                    yield update_command.model_dump_json() + "\n"
+                    for cmd in self._process_expanded_concept(
+                        expanded_concepts[i], concept_node, node_index, commands
+                    ):
+                        yield cmd
                 yielded_count = completed_count
             expanded_concepts = chunk
 
         # Yield any remaining concepts from the final chunk
         if expanded_concepts is not None:
             for i in range(yielded_count, len(expanded_concepts)):
-                node = self._create_node(expanded_concepts[i], "leaf")
-                edge = self._create_edge(concept_node, node)
-                add_command = SubGraphChunkCommand(
-                    command=SubGraphCommand.ADD,
-                    chunk=SubGraphChunk(node=node, edge=edge)
-                )
-                commands.add_command(add_command)
-                yield add_command.model_dump_json() + "\n"
-
-                concept_node.data.outgoing += 1
-                update_command = SubGraphChunkCommand(
-                    command=SubGraphCommand.UPDATE,
-                    chunk=SubGraphChunk(node=concept_node, edge=None)
-                )
-                commands.add_command(update_command)
-                yield update_command.model_dump_json() + "\n"
+                for cmd in self._process_expanded_concept(
+                    expanded_concepts[i], concept_node, node_index, commands
+                ):
+                    yield cmd
 
         # Schedule background task to persist commands
         background_tasks.add_task(
@@ -274,6 +256,65 @@ class ConceptMapService:
             concept_map_id,
             commands,
         )
+
+    def _process_expanded_concept(
+        self,
+        concept: str,
+        parent_node: ConceptNode,
+        node_index: dict,
+        commands: SubGraphCommands,
+    ) -> list[str]:
+        """
+        Process an expanded concept, checking if it already exists in the index.
+
+        If the node exists, creates only an edge command. If new, creates both
+        node and edge commands. Also updates the parent node's outgoing count.
+
+        Args:
+            concept: The concept string to process
+            parent_node: The parent ConceptNode being expanded
+            node_index: Dictionary of existing node_id -> ConceptNode
+            commands: SubGraphCommands to add operations to
+
+        Returns:
+            List of JSON strings for commands to yield
+        """
+        result = []
+        node = self._create_node(concept, "leaf")
+
+        if node.id in node_index:
+            # Node already exists - just create an edge to link to it
+            existing_node = node_index[node.id]
+            edge = self._create_edge(parent_node, existing_node)
+            add_edge_command = SubGraphChunkCommand(
+                command=SubGraphCommand.ADD,
+                chunk=SubGraphChunk(node=existing_node, edge=edge)
+            )
+            commands.edges_to_add.append(edge)
+            result.append(add_edge_command.model_dump_json() + "\n")
+        else:
+            # New node - create both node and edge
+            edge = self._create_edge(parent_node, node)
+            add_command = SubGraphChunkCommand(
+                command=SubGraphCommand.ADD,
+                chunk=SubGraphChunk(node=node, edge=edge)
+            )
+            commands.add_command(add_command)
+            result.append(add_command.model_dump_json() + "\n")
+
+            # Add to index so subsequent duplicates in this stream are caught
+            node_index[node.id] = node
+
+        # Update parent node's outgoing count
+        parent_node.data.outgoing += 1
+        update_command = SubGraphChunkCommand(
+            command=SubGraphCommand.UPDATE,
+            chunk=SubGraphChunk(node=parent_node, edge=None)
+        )
+        commands.add_command(update_command)
+        result.append(update_command.model_dump_json() + "\n")
+
+        return result
 
     # Private Methods
     
@@ -288,7 +329,7 @@ class ConceptMapService:
             ConceptNode with id, name, and data fields
         """
         # Replace spaces with underscores and create SHA256 hash
-        concept_normalized = concept.replace(" ", "_")
+        concept_normalized = concept.replace(" ", "_").lower()
         node_id = hashlib.sha256(concept_normalized.encode()).hexdigest()
         timestamp = datetime.now(timezone.utc).isoformat()
 

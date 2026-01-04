@@ -5,7 +5,7 @@ without deserializing/serializing the entire JSON structure.
 """
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Optional, List
+from typing import Dict, Optional, List
 import uuid
 import json
 
@@ -22,6 +22,7 @@ from app.services.models.subgraph import (
     ConceptNode,
     ConceptEdge,
     GraphData,
+    NodeData,
     SubGraphCommands,
 )
 
@@ -154,6 +155,42 @@ class ConceptMapRepository:
         result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
         row = result.fetchone()
         return row.exists if row else False
+
+    async def get_node_index_for_active_subgraph(
+        self,
+        concept_map_id: str,
+    ) -> Dict[str, ConceptNode]:
+        """
+        Load the node index for the active (non-full) subgraph of a concept map.
+
+        Returns a dictionary mapping node IDs to ConceptNode objects for fast lookup.
+
+        Args:
+            concept_map_id: The ID of the concept map
+
+        Returns:
+            Dictionary of node_id -> ConceptNode for all nodes in the active subgraph
+        """
+        sql = text("""
+            SELECT ni."NodeId", ni."NodeData"
+            FROM "ConceptMapSubGraphNodeIndex" ni
+            JOIN "ConceptMapSubGraph" sg ON ni."SubgraphId" = sg."Id"
+            WHERE sg."ConceptMapId" = :concept_map_id
+              AND sg."IsFull" = false
+        """)
+        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        rows = result.fetchall()
+
+        node_index: Dict[str, ConceptNode] = {}
+        for row in rows:
+            node_data = row.NodeData
+            node_index[row.NodeId] = ConceptNode(
+                id=node_data["id"],
+                name=node_data["name"],
+                data=NodeData(**node_data["data"]),
+            )
+
+        return node_index
 
     async def create_subgraph(
         self,
