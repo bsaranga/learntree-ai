@@ -34,7 +34,7 @@ class ConceptEdge(BaseModel):
 
 class SubGraphChunk(BaseModel):
     """Schema for a chunk of subgraph data"""
-    node: ConceptNode
+    node: Optional[ConceptNode] = None
     edge: Optional[ConceptEdge] = None
 
 

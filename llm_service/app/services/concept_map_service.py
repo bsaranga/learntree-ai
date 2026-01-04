@@ -291,7 +291,7 @@ class ConceptMapService:
             edge = self._create_edge(parent_node, existing_node)
             add_edge_command = SubGraphChunkCommand(
                 command=SubGraphCommand.ADD,
-                chunk=SubGraphChunk(node=existing_node, edge=edge)
+                chunk=SubGraphChunk(node=None, edge=edge)
             )
             commands.edges_to_add.append(edge)
             result.append(add_edge_command.model_dump_json() + "\n")
