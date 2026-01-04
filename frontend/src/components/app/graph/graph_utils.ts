@@ -222,9 +222,28 @@ export function nodeCanvasCustomizer(
   ctx.globalAlpha = 1;
 
   // Draw label with dimming applied
-  const fontSize = graph_font_size / globalScale;
+  // Vary font size and weight based on node type
+  let fontSize: number;
+  let fontWeight: string;
+
+  switch (nodeType) {
+    case 'root':
+      fontSize = (graph_font_size + 4) / globalScale;  // Larger
+      fontWeight = 'bold';
+      break;
+    case 'hub':
+      fontSize = (graph_font_size + 1) / globalScale;  // Slightly smaller than root
+      fontWeight = 'normal';
+      break;
+    case 'leaf':
+    default:
+      fontSize = (graph_font_size - 2) / globalScale;  // Smallest
+      fontWeight = 'normal';
+      break;
+  }
+
   const padding = graph_node_label_padding / globalScale;
-  ctx.font = `${fontSize}px Sans-Serif`;
+  ctx.font = `${fontWeight} ${fontSize}px Sans-Serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
