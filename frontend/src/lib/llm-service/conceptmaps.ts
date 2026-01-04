@@ -8,6 +8,7 @@ import conf from '@/config'
 // Type aliases
 type ConceptMapRequest = components['schemas']['ConceptMapRequest']
 type ConceptMapResponse = components['schemas']['ConceptMapResponse']
+type ConceptNode = components['schemas']['ConceptNode']
 
 // Query key factory
 export const conceptMapKeys = {
@@ -119,5 +120,62 @@ export function useInitializeSubGraph(
   })
 }
 
+/**
+ * Stream concept expansion data from the backend.
+ * Expands a concept node by generating sub-concepts.
+ * Uses fetch with streaming response and passes chunks to a reducer callback.
+ *
+ * @param conceptMapId - The ID of the concept map containing the node
+ * @param node - The concept node to expand
+ * @param reducer - Callback function that receives each streamed chunk
+ * @param options - Optional configuration
+ * @param options.signal - AbortSignal for cancellation
+ */
+async function expandConcept(
+  conceptMapId: string,
+  node: ConceptNode,
+  reducer: (payload: string) => void,
+  options?: { signal?: AbortSignal }
+) {
+  const url = `${conf.ApiBaseUrl}/api/llm/conceptmaps/expand/${conceptMapId}`
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(node),
+    signal: options?.signal,
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to expand concept: ${response.status} ${response.statusText}`)
+  }
+
+  if (!response.body) {
+    throw new Error('Response body is null')
+  }
+
+  await directStreamParser(response.body.getReader(), reducer)
+}
+
+/**
+ * React Query hook for streaming concept expansion.
+ * Wraps expandConcept in a useMutation for better integration with TanStack Query.
+ *
+ * @param conceptMapId - The ID of the concept map containing the node
+ * @param reducer - Callback function that receives each streamed chunk
+ */
+export function useExpandConcept(
+  conceptMapId: string,
+  reducer: (payload: string) => void
+) {
+  return useMutation({
+    mutationFn: ({ node, signal }: { node: ConceptNode; signal?: AbortSignal }) =>
+      expandConcept(conceptMapId, node, reducer, { signal }),
+  })
+}
+
 // Export types
-export type { ConceptMapRequest, ConceptMapResponse }
+export type { ConceptMapRequest, ConceptMapResponse, ConceptNode }

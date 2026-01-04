@@ -4,7 +4,7 @@ import { Loader2, MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from '../cmap-title-card'
 import { NodeContextMenu } from './node-context-menu'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useInitializeSubGraph } from '@/lib/llm-service/conceptmaps'
+import { useExpandConcept, useInitializeSubGraph } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useSubGraphs } from '@/lib/api/concept-map'
 import { useResolvedTheme } from '@/components/theme-provider'
@@ -70,9 +70,16 @@ export function Graph({
         }
         break;
       case SubGraphCommand.UPDATE:
-        setNodes((prevNodes) =>
-          prevNodes.map((n) => (n.id === graphChunk.node.id ? graphChunk.node : n))
-        );
+        setNodes((prevNodes) => {
+          const nodeToUpdate = prevNodes.find((n) => n.id === graphChunk.node.id);
+          if (nodeToUpdate) {
+            // Mutate in place to preserve edge references (edges hold node object refs after force graph init)
+            nodeToUpdate.name = graphChunk.node.name;
+            nodeToUpdate.data = graphChunk.node.data;
+          }
+          // Return new array to trigger re-render
+          return [...prevNodes];
+        });
         if (graphChunk.edge != null) {
           setEdges((prevEdges) =>
             prevEdges.map((e) => (e.id === graphChunk.edge!.id ? graphChunk.edge! : e))
@@ -91,6 +98,8 @@ export function Graph({
   const { data: subGraphs, isLoading: isLoadingSubGraphs, isFetching: isFetchingSubGraphs } = useSubGraphs(id);
 
   const { mutate: initializeSubGraph, isPending: isInitializingSubGraph } = useInitializeSubGraph(id, subGraphStreamReducer);
+
+  const { mutate: expandConcept, isPending: isExpandingConcept } = useExpandConcept(id, subGraphStreamReducer);
 
   useEffect(() => {
     if (!subGraphs) return;
@@ -186,7 +195,9 @@ export function Graph({
 
   const handleNodeExpand = useCallback((node: INode) => {
     console.log('Expand:', node.name);
-  }, []);
+    const abortController = new AbortController();
+    expandConcept({ node, signal: abortController.signal })
+  }, [expandConcept]);
 
   const handleNodeExplain = useCallback((node: INode) => {
     console.log('Link:', node.name);
