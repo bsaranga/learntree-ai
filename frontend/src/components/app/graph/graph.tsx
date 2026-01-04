@@ -63,7 +63,10 @@ export function Graph({
 
     switch (command) {
       case SubGraphCommand.ADD:
-        setNodes((prevNodes) => [...prevNodes, graphChunk.node]);
+        if (graphChunk.node != null) {
+          setNodes((prevNodes) => [...prevNodes, graphChunk.node!]);
+        }
+
         if (graphChunk.edge != null) {
           setEdges((prevEdges) => [...prevEdges, graphChunk.edge!]);
         }
@@ -164,7 +167,7 @@ export function Graph({
 
   const nodeLabel = useCallback((node: INode): string => {
     if (node.data.type === 'static_root') return '';
-    const textOpacity = getTextOpacity(currentScaleRef.current);
+    const textOpacity = getTextOpacity(currentScaleRef.current, node.data.type);
     return textOpacity < 0.5 ? node.name : '';
   }, []);
 

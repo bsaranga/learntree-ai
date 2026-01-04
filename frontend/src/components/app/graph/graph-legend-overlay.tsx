@@ -5,20 +5,20 @@ import type { NodeType, ThemeMode } from './graph_utils'
 
 const NODE_COLORS_DARK: Record<NodeType, string> = {
   static_root: 'transparent',
-  root: '#818cf8',
-  leaf: '#4ade80',
-  shared: '#fbbf24',
-  hub: '#f87171',
-  sink: '#a78bfa',
+  root: '#7aa2f7',
+  leaf: '#9ece6a',
+  shared: '#e0af68',
+  hub: '#f7768e',
+  sink: '#bb9af7',
 }
 
 const NODE_COLORS_LIGHT: Record<NodeType, string> = {
   static_root: 'transparent',
-  root: '#4f46e5',
-  leaf: '#16a34a',
-  shared: '#d97706',
-  hub: '#dc2626',
-  sink: '#7c3aed',
+  root: '#2e7de9',
+  leaf: '#587539',
+  shared: '#8c6c3e',
+  hub: '#f52a65',
+  sink: '#9854f1',
 }
 
 const NODE_TYPE_LABELS: Record<Exclude<NodeType, 'static_root'>, string> = {

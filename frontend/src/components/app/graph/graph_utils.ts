@@ -62,42 +62,44 @@ export interface IEdge {
   [others: string]: unknown
 }
 
-// Dark mode colors (original - good contrast on dark backgrounds)
+// Dark mode colors - Tokyo Night inspired palette
+// Modern, neon-subtle tones optimized for dark backgrounds
 const NODE_COLORS_DARK: Record<NodeType, string> = {
   static_root: 'transparent',
-  root: '#818cf8',      // indigo-400
-  leaf: '#4ade80',      // green-400
-  shared: '#fbbf24',    // amber-400
-  hub: '#f87171',       // red-400
-  sink: '#a78bfa',      // violet-400
+  root: '#7aa2f7',      // electric blue - primary/origin
+  leaf: '#9ece6a',      // vibrant green - terminal nodes
+  shared: '#e0af68',    // warm orange - interconnected
+  hub: '#f7768e',       // soft pink-red - central importance
+  sink: '#bb9af7',      // soft purple - destination
 };
 
 const NODE_HOVER_COLORS_DARK: Record<NodeType, string> = {
   static_root: 'transparent',
-  root: '#a5b4fc',      // indigo-300 (lighter)
-  leaf: '#86efac',      // green-300 (lighter)
-  shared: '#fcd34d',    // amber-300 (lighter)
-  hub: '#fca5a5',       // red-300 (lighter)
-  sink: '#c4b5fd',      // violet-300 (lighter)
+  root: '#a9c6fa',      // lighter electric blue
+  leaf: '#b9de8e',      // lighter green
+  shared: '#ecc78e',    // lighter orange
+  hub: '#f9a0ad',       // lighter pink
+  sink: '#d0b8fa',      // lighter purple
 };
 
-// Light mode colors (darker variants for good contrast on light backgrounds)
+// Light mode colors - Tokyo Day inspired palette
+// Deeper, richer tones for good contrast on light backgrounds
 const NODE_COLORS_LIGHT: Record<NodeType, string> = {
   static_root: 'transparent',
-  root: '#4f46e5',      // indigo-600
-  leaf: '#16a34a',      // green-600
-  shared: '#d97706',    // amber-600
-  hub: '#dc2626',       // red-600
-  sink: '#7c3aed',      // violet-600
+  root: '#2e7de9',      // vivid blue - primary/origin
+  leaf: '#587539',      // forest green - terminal nodes
+  shared: '#8c6c3e',    // warm brown - interconnected
+  hub: '#f52a65',       // vibrant magenta - central importance
+  sink: '#9854f1',      // rich purple - destination
 };
 
 const NODE_HOVER_COLORS_LIGHT: Record<NodeType, string> = {
   static_root: 'transparent',
-  root: '#6366f1',      // indigo-500
-  leaf: '#22c55e',      // green-500
-  shared: '#f59e0b',    // amber-500
-  hub: '#ef4444',       // red-500
-  sink: '#8b5cf6',      // violet-500
+  root: '#4a91f0',      // lighter blue
+  leaf: '#6b8a4a',      // lighter green
+  shared: '#a38352',    // lighter brown
+  hub: '#f7547f',       // lighter magenta
+  sink: '#ad72f5',      // lighter purple
 };
 
 // Theme-aware color getters
@@ -119,8 +121,28 @@ export function getNodeRadius(node: INode, globalScale: number): number {
   return (DEFAULT_RADIUS + 10 * Math.log10(avgConnections + 1)) / Math.sqrt(globalScale);
 }
 
-export function getTextOpacity(globalScale: number): number {
-  return 1 - (1 / Math.pow(globalScale, 3));
+// Opacity multipliers for different node types during zoom out
+// Higher values mean text fades faster when zooming out
+const TEXT_OPACITY_MULTIPLIER: Record<NodeType, number> = {
+  static_root: 1,
+  root: 0.5,       // Root text stays visible longest
+  hub: 0.7,        // Hub text fades moderately
+  shared: 0.8,     // Shared nodes fade a bit faster
+  sink: 0.9,       // Sink nodes fade faster
+  leaf: 1.5,       // Leaf text fades fastest
+};
+
+export function getTextOpacity(globalScale: number, nodeType?: NodeType): number {
+  const baseOpacity = 1 - (1 / Math.pow(globalScale, 3));
+
+  if (!nodeType) return baseOpacity;
+
+  const multiplier = TEXT_OPACITY_MULTIPLIER[nodeType];
+  // Apply multiplier to fade rate: higher multiplier = faster fade
+  // We use the multiplier to adjust how quickly opacity drops as scale decreases
+  const adjustedOpacity = 1 - Math.pow(1 - baseOpacity, 1 / multiplier);
+
+  return Math.max(0, Math.min(1, adjustedOpacity));
 }
 
 export function linkCanvasCustomizer(
@@ -247,7 +269,7 @@ export function nodeCanvasCustomizer(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
-  const textOpacity = getTextOpacity(globalScale) * dimFactor;
+  const textOpacity = getTextOpacity(globalScale, nodeType) * dimFactor;
   ctx.fillStyle = theme === 'dark'
     ? `rgba(255, 255, 255, ${textOpacity})`
     : `rgba(0, 0, 0, ${textOpacity})`;
