@@ -282,6 +282,9 @@ class ConceptMapService:
         result = []
         node = self._create_node(concept, "leaf")
 
+        if parent_node.data.type != "root":
+            parent_node.data.type = "hub"
+
         if node.id in node_index:
             # Node already exists - just create an edge to link to it
             existing_node = node_index[node.id]
