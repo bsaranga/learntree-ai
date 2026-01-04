@@ -218,6 +218,11 @@ export function Graph({
     updateContextMenuPosition();
   }, [updateContextMenuPosition]);
 
+  // Update context menu position on each simulation tick to keep it locked to the node
+  const handleEngineTick = useCallback(() => {
+    updateContextMenuPosition();
+  }, [updateContextMenuPosition]);
+
   const handleNodeExpand = useCallback((node: INode) => {
     const abortController = new AbortController();
     expandConcept({ node, signal: abortController.signal })
@@ -269,6 +274,7 @@ export function Graph({
             onBackgroundClick={handleBackgroundClick}
             onZoom={handleZoom}
             onEngineStop={handleEngineStop}
+            onEngineTick={handleEngineTick}
             autoPauseRedraw={false}
             d3VelocityDecay={0.44}
             nodeRelSize={15}

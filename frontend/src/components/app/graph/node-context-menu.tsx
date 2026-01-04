@@ -3,6 +3,9 @@ import { Spinner } from '@/components/ui/spinner'
 import { Expand, Trash2, MessageCircleQuestion } from 'lucide-react'
 import type { INode } from './graph_utils'
 
+// Offset distance between the node and the context menu (in pixels)
+const MENU_OFFSET_Y = 50
+
 interface NodeContextMenuProps {
   node: INode
   isExpanding?: boolean
@@ -25,7 +28,7 @@ export function NodeContextMenu({
       className="absolute z-20 flex gap-1 rounded-lg border border-border bg-popover p-1 shadow-lg"
       style={{
         left: position.x,
-        top: position.y - 50,
+        top: position.y - MENU_OFFSET_Y,
         transform: 'translateX(-50%)'
       }}
     >
