@@ -177,5 +177,60 @@ export function useExpandConcept(
   })
 }
 
+/**
+ * Peek at a concept node to get a brief description.
+ * PLACEHOLDER: Currently simulates streaming with mock data.
+ * Replace with actual API call when backend endpoint is available.
+ *
+ * @param conceptMapId - The ID of the concept map containing the node
+ * @param node - The concept node to peek
+ * @param reducer - Callback function that receives each streamed chunk
+ * @param options - Optional configuration
+ * @param options.signal - AbortSignal for cancellation
+ */
+async function peekConcept(
+  _conceptMapId: string,
+  node: ConceptNode,
+  reducer: (payload: string) => void,
+  options?: { signal?: AbortSignal }
+) {
+  // TODO: Replace with actual API call when backend endpoint is available
+  // Example endpoint: `${conf.ApiBaseUrl}/api/llm/conceptmaps/peek/${conceptMapId}`
+
+  const mockDescription = `${node.name} is a fundamental concept that plays a key role in understanding the broader topic. It connects to related ideas and provides a foundation for deeper exploration of the subject matter.`
+
+  // Simulate streaming by sending chunks with delays
+  const words = mockDescription.split(' ')
+
+  for (let i = 0; i < words.length; i++) {
+    if (options?.signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError')
+    }
+
+    const chunk = i === 0 ? words[i] : ' ' + words[i]
+    reducer(chunk)
+
+    // Simulate network delay between chunks
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+}
+
+/**
+ * React Query hook for peeking at a concept node.
+ * Streams a brief description of the concept.
+ *
+ * @param conceptMapId - The ID of the concept map containing the node
+ * @param reducer - Callback function that receives each streamed chunk
+ */
+export function usePeekConcept(
+  conceptMapId: string,
+  reducer: (payload: string) => void
+) {
+  return useMutation({
+    mutationFn: ({ node, signal }: { node: ConceptNode; signal?: AbortSignal }) =>
+      peekConcept(conceptMapId, node, reducer, { signal }),
+  })
+}
+
 // Export types
 export type { ConceptMapRequest, ConceptMapResponse, ConceptNode }

@@ -5,7 +5,7 @@ import { CmapTitleCard } from '../cmap-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useExpandConcept, useInitializeSubGraph } from '@/lib/llm-service/conceptmaps'
+import { useExpandConcept, useInitializeSubGraph, usePeekConcept } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useSubGraphs } from '@/lib/api/concept-map'
 import { useResolvedTheme } from '@/components/theme-provider'
@@ -115,6 +115,16 @@ export function Graph({
 
   const { mutate: expandConcept, isPending: isExpandingConcept } = useExpandConcept(id, subGraphStreamReducer);
 
+  // Create a ref to accumulate peek content since we can't access state in the reducer
+  const peekContentRef = useRef('');
+
+  const peekStreamReducer = useCallback((chunk: string) => {
+    peekContentRef.current += chunk;
+    contextMenuOverlayRef.current?.updatePeekContent(peekContentRef.current);
+  }, []);
+
+  const { mutate: peekConcept } = usePeekConcept(id, peekStreamReducer);
+
   useEffect(() => {
     if (!subGraphs) return;
     const parsedSubGraphs: ISubGraph[] = subGraphs?.map((subGraph) => JSON.parse(subGraph));
@@ -213,7 +223,7 @@ export function Graph({
     contextMenuOverlayRef.current?.hideContextMenu();
   }, []);
 
-  // Update context menu position when graph is panned/zoomed or nodes move
+  // Update context menu and peek card positions when graph is panned/zoomed or nodes move
   const updateContextMenuPosition = useCallback(() => {
     const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
     if (selectedNode && graphRef.current) {
@@ -222,6 +232,19 @@ export function Graph({
         selectedNode.y as number
       );
       contextMenuOverlayRef.current?.updatePosition({
+        x: screenCoords.x,
+        y: screenCoords.y
+      });
+    }
+
+    // Also update peek card position if visible
+    const peekNode = contextMenuOverlayRef.current?.getPeekNode();
+    if (peekNode && graphRef.current) {
+      const screenCoords = graphRef.current.graph2ScreenCoords(
+        peekNode.x as number,
+        peekNode.y as number
+      );
+      contextMenuOverlayRef.current?.updatePeekPosition({
         x: screenCoords.x,
         y: screenCoords.y
       });
@@ -251,6 +274,37 @@ export function Graph({
   const handleNodeExplain = useCallback((node: INode) => {
     console.log('Link:', node.name);
   }, []);
+
+  const handleNodePeek = useCallback((node: INode) => {
+    // Reset peek content ref before starting new peek
+    peekContentRef.current = '';
+
+    // Get screen coordinates for the node
+    if (graphRef.current) {
+      const screenCoords = graphRef.current.graph2ScreenCoords(
+        node.x as number,
+        node.y as number
+      );
+      contextMenuOverlayRef.current?.showPeekCard(node, {
+        x: screenCoords.x,
+        y: screenCoords.y,
+      });
+    }
+
+    // Start streaming the peek content
+    const abortController = new AbortController();
+    peekConcept(
+      { node, signal: abortController.signal },
+      {
+        onSuccess: () => {
+          contextMenuOverlayRef.current?.setPeekStreaming(false);
+        },
+        onError: () => {
+          contextMenuOverlayRef.current?.setPeekStreaming(false);
+        },
+      }
+    );
+  }, [peekConcept]);
 
   const handleNodeDelete = useCallback((node: INode) => {
     console.log('Delete:', node.name);
@@ -308,6 +362,7 @@ export function Graph({
         ref={contextMenuOverlayRef}
         onExpand={handleNodeExpand}
         onExplain={handleNodeExplain}
+        onPeek={handleNodePeek}
         onDelete={handleNodeDelete}
         isExpanding={isExpandingConcept}
       />

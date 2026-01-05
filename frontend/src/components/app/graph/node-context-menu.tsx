@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { Expand, Trash2, MessageCircleQuestion } from 'lucide-react'
+import { Expand, Trash2, MessageCircleQuestion, Eye } from 'lucide-react'
 import type { INode } from './graph_utils'
 
 // Offset distance between the node and the context menu (in pixels)
@@ -12,6 +12,7 @@ interface NodeContextMenuProps {
   position: { x: number; y: number }
   onExpand?: (node: INode) => void
   onExplain?: (node: INode) => void
+  onPeek?: (node: INode) => void
   onDelete?: (node: INode) => void
 }
 
@@ -21,6 +22,7 @@ export function NodeContextMenu({
   isExpanding,
   onExpand,
   onExplain,
+  onPeek,
   onDelete,
 }: NodeContextMenuProps) {
   return (
@@ -45,6 +47,15 @@ export function NodeContextMenu({
         ) : (
           <Expand className="size-4" />
         )}
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8"
+        title="Peek"
+        onClick={() => onPeek?.(node)}
+      >
+        <Eye className="size-4" />
       </Button>
       <Button
         variant="ghost"
