@@ -113,6 +113,90 @@ function getNodeHoverColors(theme: ThemeMode): Record<NodeType, string> {
 
 const DEFAULT_RADIUS = 5;
 
+// Curvature scaling factor - controls how much node name length affects curvature
+const CURVATURE_SCALE = 0.00015;
+// Minimum curvature for all links (0 = straight, 1 = maximum arc)
+const MIN_CURVATURE = 0.05;
+// Maximum curvature cap
+const MAX_CURVATURE = 0.4;
+
+/**
+ * Draws a quadratic Bézier curve between two points.
+ * The control point is placed perpendicular to the line's midpoint,
+ * creating a smooth arc whose height is determined by the curvature parameter.
+ *
+ * @param ctx - Canvas 2D rendering context
+ * @param x1 - Starting x coordinate
+ * @param y1 - Starting y coordinate
+ * @param x2 - Ending x coordinate
+ * @param y2 - Ending y coordinate
+ * @param curvature - Arc intensity (0 = straight line, 1 = semicircle)
+ */
+function drawCurvedLine(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  curvature: number
+): void {
+  // Clamp curvature to valid range
+  const clampedCurvature = Math.max(0, Math.min(1, curvature));
+
+  // For very small curvature, draw a straight line for performance
+  if (clampedCurvature < 0.01) {
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    return;
+  }
+
+  // Calculate midpoint
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+
+  // Calculate perpendicular direction (normalized)
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const length = Math.hypot(dx, dy);
+
+  // Avoid division by zero for coincident points
+  if (length === 0) return;
+
+  const nx = -dy / length;
+  const ny = dx / length;
+
+  // Control point offset: curvature * half the line length
+  const offset = clampedCurvature * (length / 2);
+
+  // Control point for quadratic Bézier
+  const cx = mx + offset * nx;
+  const cy = my + offset * ny;
+
+  // Draw the curve
+  ctx.moveTo(x1, y1);
+  ctx.quadraticCurveTo(cx, cy, x2, y2);
+}
+
+/**
+ * Calculates link curvature based on connected node name lengths.
+ * Longer names result in more curvature to prevent text overlap.
+ *
+ * @param source - Source node
+ * @param target - Target node
+ * @returns Curvature value between MIN_CURVATURE and MAX_CURVATURE
+ */
+function calculateLinkCurvature(source: INode, target: INode): number {
+  const sourceNameLength = source.name?.length ?? 0;
+  const targetNameLength = target.name?.length ?? 0;
+  const avgLength = (sourceNameLength + targetNameLength) / 2;
+
+  // Quadratic scaling - longer names have disproportionately more curvature
+  const rawCurvature = CURVATURE_SCALE * avgLength * avgLength;
+
+  // Clamp to configured range
+  return Math.max(MIN_CURVATURE, Math.min(MAX_CURVATURE, rawCurvature));
+}
+
 export function getNodeRadius(node: INode, globalScale: number): number {
   if (node.data.type === 'static_root') return 0;
 
@@ -190,7 +274,10 @@ export function linkCanvasCustomizer(
     return;
   }
 
-  // Default link rendering for other edges
+  // Calculate curvature based on node name lengths
+  const curvature = calculateLinkCurvature(source, target);
+
+  // Default link rendering for other edges with curved lines
   ctx.beginPath();
   const baseOpacity = theme === 'dark' ? 0.3 : 0.25;
   const edgeColor = theme === 'dark'
@@ -198,8 +285,7 @@ export function linkCanvasCustomizer(
     : `rgba(0, 0, 0, ${baseOpacity * dimFactor})`;
   ctx.strokeStyle = edgeColor;
   ctx.lineWidth = 1 / globalScale;
-  ctx.moveTo(sourceX, sourceY);
-  ctx.lineTo(targetX, targetY);
+  drawCurvedLine(ctx, sourceX, sourceY, targetX, targetY, curvature);
   ctx.stroke();
 }
 
