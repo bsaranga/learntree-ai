@@ -24,44 +24,6 @@ function ExtractConceptMapMetadata(user_prompt: string) -> ConceptMapMetadata {
     "#
 }
 
-function InitializeSubGraph(input: SubGraphDefinition) -> string[] {
-  client "GPTOSS20b"
-    prompt #"
-        {{_.role("system")}}
-        You're an expert of {{ input.field_tags | join(", ") }}.
-        Generate a list of {% if input.number_of_root_concepts %} {{ input.number_of_root_concepts }} {% else %}5{% endif %}
-        foundational concepts that relates to the query and the fields of study.
-        
-        Constraints:
-        - Noun phrases are preferred (strictly no sentences).
-        - Concepts should be broad and foundational, serving as the basis for further exploration.
-    
-        {{_.role("user")}}
-        Query (or Intent): `{{ input.user_prompt }}`
-        Fields of Study: `{{ input.field_tags | join(", ") }}`
-    
-        {{ ctx.output_format }}
-    "#
-}
-
-function ExpandNode(concept: string) -> string[] {
-  client "GPTOSS20b"
-    prompt #"
-        {{_.role("system")}}
-        You are an expert in concept mapping and knowledge representation.
-        Given a root concept, generate a list of 5 sub-concepts that further elaborate on the root concept.
-        
-        Constraints:
-        - Noun phrases are preferred (strictly no sentences).
-        - Sub-concepts should be specific aspects or components of the root concept.
-    
-        {{_.role("user")}}
-        Root Concept: `{{ concept }}`
-    
-        {{ ctx.output_format }}
-    "#
-}
-
 test test_extraction_of_metadata_given_prompt_1 {
   functions [ExtractConceptMapMetadata]
   args {
@@ -89,6 +51,26 @@ test test_extraction_of_metadata_given_prompt_3 {
   }
 }
 
+function InitializeSubGraph(input: SubGraphDefinition) -> string[] {
+  client "GPTOSS20b"
+    prompt #"
+        {{_.role("system")}}
+        You're an expert of {{ input.field_tags | join(", ") }}.
+        Generate a list of {% if input.number_of_root_concepts %} {{ input.number_of_root_concepts }} {% else %}5{% endif %}
+        foundational concepts that relates to the query and the fields of study.
+        
+        Constraints:
+        - Noun phrases are preferred (strictly no sentences).
+        - Concepts should be broad and foundational, serving as the basis for further exploration.
+    
+        {{_.role("user")}}
+        Query (or Intent): `{{ input.user_prompt }}`
+        Fields of Study: `{{ input.field_tags | join(", ") }}`
+    
+        {{ ctx.output_format }}
+    "#
+}
+
 test test_initialization_of_subgraph_concepts {
   functions [InitializeSubGraph]
   args {
@@ -114,8 +96,47 @@ test test_initialization_of_subgraph_concepts_2 {
   }
 }
 
+function ExpandNode(concept: string) -> string[] {
+  client "GPTOSS20b"
+    prompt #"
+        {{_.role("system")}}
+        You are an expert in concept mapping and knowledge representation.
+        Given a root concept, generate a list of 5 sub-concepts that further elaborate on the root concept.
+        
+        Constraints:
+        - Noun phrases are preferred (strictly no sentences).
+        - Sub-concepts should be specific aspects or components of the root concept.
+    
+        {{_.role("user")}}
+        Root Concept: `{{ concept }}`
+    
+        {{ ctx.output_format }}
+    "#
+}
+
 test test_expand_node {
   functions [ExpandNode]
+  args {
+    concept "Quantum Entanglement"
+  }
+}
+
+function PeekNode(concept: string) -> string {
+  client "GPTOSS20b"
+    prompt #"
+        {{_.role("system")}}
+        You are an expert in concept mapping and knowledge representation.
+        Given a concept, provide a brief explanation (1-2 sentences) that summarizes its meaning and significance.
+    
+        {{_.role("user")}}
+        Concept: `{{ concept }}`
+    
+        {{ ctx.output_format }}
+    "#
+}
+
+test test_peek_node {
+  functions [PeekNode]
   args {
     concept "Quantum Entanglement"
   }

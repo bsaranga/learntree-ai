@@ -42,6 +42,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="InitializeSubGraph", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[str], __result__)
 
+    def PeekNode(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="PeekNode", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
+
     def Prevalidate(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.PromptValidation:
@@ -73,6 +79,12 @@ class LlmStreamParser:
     ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="InitializeSubGraph", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[str], __result__)
+
+    def PeekNode(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="PeekNode", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
 
     def Prevalidate(
         self, llm_response: str, baml_options: BamlCallOptions = {},

@@ -143,6 +143,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/llm/conceptmaps/peek/{concept_map_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Peek Concept
+         * @description Peek at a concept node by streaming a brief explanation.
+         *
+         *     Returns a streamed text response with a 1-2 sentence explanation
+         *     of the concept's meaning and significance.
+         */
+        post: operations["peek_concept_api_llm_conceptmaps_peek__concept_map_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -388,6 +411,41 @@ export interface operations {
         };
     };
     expand_concept_api_llm_conceptmaps_expand__concept_map_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_map_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConceptNode"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    peek_concept_api_llm_conceptmaps_peek__concept_map_id__post: {
         parameters: {
             query?: never;
             header?: never;

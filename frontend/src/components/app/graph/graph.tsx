@@ -119,7 +119,7 @@ export function Graph({
   const peekContentRef = useRef('');
 
   const peekStreamReducer = useCallback((chunk: string) => {
-    peekContentRef.current += chunk;
+    peekContentRef.current = chunk;
     contextMenuOverlayRef.current?.updatePeekContent(peekContentRef.current);
   }, []);
 

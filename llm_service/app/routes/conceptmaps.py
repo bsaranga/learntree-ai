@@ -102,3 +102,24 @@ async def expand_concept(
             request_ctx.user_id, concept_map_id, concept_node, background_tasks
         )
     )
+
+
+@router.post("/peek/{concept_map_id}")
+async def peek_concept(
+    concept_map_id: str,
+    concept_node: ConceptNode,
+    request_ctx: RequestContext = Depends(get_request_context),
+    concept_map_service: ConceptMapService = Depends(get_concept_map_service),
+) -> StreamingResponse:
+    """
+    Peek at a concept node by streaming a brief explanation.
+
+    Returns a streamed text response with a 1-2 sentence explanation
+    of the concept's meaning and significance.
+    """
+    return StreamingResponse(
+        concept_map_service.peek_concept(
+            request_ctx.user_id, concept_map_id, concept_node
+        ),
+        media_type="text/plain",
+    )

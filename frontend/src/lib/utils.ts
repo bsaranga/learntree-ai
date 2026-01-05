@@ -40,7 +40,47 @@ export function formatRelativeTime(dateString: string): string {
 }
 
 /**
+ * Text stream parser that reads continuous text from a stream and passes each chunk to a reducer.
+ * Unlike directStreamParser, this does not buffer or split by newlines - it passes raw text directly.
+ * Suitable for streaming text content like explanations or descriptions.
+ *
+ * @param reader - The ReadableStreamDefaultReader to read from
+ * @param reducer - Callback function that receives each decoded text chunk
+ */
+export async function textStreamParser(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  reducer: (payload: string) => void
+) {
+  const decoder = new TextDecoder()
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+
+      if (done) break
+
+      const text = decoder.decode(value, { stream: true })
+      if (text) {
+        reducer(text)
+      }
+    }
+
+    // Flush any remaining bytes from the decoder
+    const remaining = decoder.decode()
+    if (remaining) {
+      reducer(remaining)
+    }
+  } catch (err) {
+    console.error('Error while parsing text stream:', err)
+    throw err
+  } finally {
+    reader.releaseLock()
+  }
+}
+
+/**
  * Direct stream parser that reads from a stream and passes each chunk to a reducer.
+ * Buffers and splits by newlines, suitable for newline-delimited data (e.g., JSON objects).
  *
  * @param reader - The ReadableStreamDefaultReader to read from
  * @param reducer - Callback function that receives each decoded chunk

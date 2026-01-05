@@ -257,6 +257,41 @@ class ConceptMapService:
             commands,
         )
 
+    async def peek_concept(
+        self,
+        user_id: str,
+        concept_map_id: str,
+        concept_node: ConceptNode,
+    ) -> AsyncGenerator[str, None]:
+        """
+        Peek at a concept node by streaming a brief explanation.
+
+        This method:
+        1. Verifies the user has access to the concept map
+        2. Streams the explanation from the BAML PeekNode function
+
+        Args:
+            user_id: The ID of the user requesting the peek
+            concept_map_id: The ID of the concept map containing the concept
+            concept_node: The ConceptNode object to peek at
+
+        Yields:
+            Streamed strings representing the explanation content
+        """
+        # Fetch the concept map from the database
+        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
+        if not concept_map:
+            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+
+        if concept_map.UserId != user_id:
+            raise PermissionError("User does not have access to this concept map")
+
+        stream = b.stream.PeekNode(concept=concept_node.name)
+
+        async for chunk in stream:
+            if chunk:
+                yield chunk
+
     def _process_expanded_concept(
         self,
         concept: str,

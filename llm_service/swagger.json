@@ -221,6 +221,57 @@
           }
         }
       }
+    },
+    "/api/llm/conceptmaps/peek/{concept_map_id}": {
+      "post": {
+        "tags": [
+          "conceptmaps"
+        ],
+        "summary": "Peek Concept",
+        "description": "Peek at a concept node by streaming a brief explanation.\n\nReturns a streamed text response with a 1-2 sentence explanation\nof the concept's meaning and significance.",
+        "operationId": "peek_concept_api_llm_conceptmaps_peek__concept_map_id__post",
+        "parameters": [
+          {
+            "name": "concept_map_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Map Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConceptNode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

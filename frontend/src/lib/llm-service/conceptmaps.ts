@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { llmServiceClient } from './client'
 import { apiClient } from '@/lib/api/client'
-import { directStreamParser } from '@/lib/utils'
+import { directStreamParser, textStreamParser } from '@/lib/utils'
 import type { components } from './types.gen'
 import conf from '@/config'
 
@@ -179,8 +179,7 @@ export function useExpandConcept(
 
 /**
  * Peek at a concept node to get a brief description.
- * PLACEHOLDER: Currently simulates streaming with mock data.
- * Replace with actual API call when backend endpoint is available.
+ * Streams a 1-2 sentence explanation of the concept's meaning and significance.
  *
  * @param conceptMapId - The ID of the concept map containing the node
  * @param node - The concept node to peek
@@ -189,30 +188,32 @@ export function useExpandConcept(
  * @param options.signal - AbortSignal for cancellation
  */
 async function peekConcept(
-  _conceptMapId: string,
+  conceptMapId: string,
   node: ConceptNode,
   reducer: (payload: string) => void,
   options?: { signal?: AbortSignal }
 ) {
-  // TODO: Replace with actual API call when backend endpoint is available
-  // Example endpoint: `${conf.ApiBaseUrl}/api/llm/conceptmaps/peek/${conceptMapId}`
+  const url = `${conf.ApiBaseUrl}/api/llm/conceptmaps/peek/${conceptMapId}`
 
-  const mockDescription = `${node.name} is a fundamental concept that plays a key role in understanding the broader topic. It connects to related ideas and provides a foundation for deeper exploration of the subject matter.`
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(node),
+    signal: options?.signal,
+  })
 
-  // Simulate streaming by sending chunks with delays
-  const words = mockDescription.split(' ')
-
-  for (let i = 0; i < words.length; i++) {
-    if (options?.signal?.aborted) {
-      throw new DOMException('Aborted', 'AbortError')
-    }
-
-    const chunk = i === 0 ? words[i] : ' ' + words[i]
-    reducer(chunk)
-
-    // Simulate network delay between chunks
-    await new Promise(resolve => setTimeout(resolve, 50))
+  if (!response.ok) {
+    throw new Error(`Failed to peek concept: ${response.status} ${response.statusText}`)
   }
+
+  if (!response.body) {
+    throw new Error('Response body is null')
+  }
+
+  await textStreamParser(response.body.getReader(), reducer)
 }
 
 /**
