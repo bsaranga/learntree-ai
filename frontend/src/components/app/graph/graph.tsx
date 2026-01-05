@@ -43,6 +43,7 @@ export function Graph({
   const hoveredNodeRef = useRef<INode | null>(null);
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
   const contextMenuOverlayRef = useRef<GraphContextMenuOverlayHandle>(null);
+  const expansionAnchorRef = useRef<INode | null>(null);
   const theme = useResolvedTheme();
 
   // Reset state when id changes
@@ -64,7 +65,18 @@ export function Graph({
     switch (command) {
       case SubGraphCommand.ADD:
         if (graphChunk.node != null) {
-          setNodes((prevNodes) => [...prevNodes, graphChunk.node!]);
+          const newNode = graphChunk.node!;
+
+          // If expanding from an anchor node, position new node in its vicinity
+          const anchor = expansionAnchorRef.current;
+          if (anchor && anchor.x !== undefined && anchor.y !== undefined) {
+            const radius = 50; // Distance from anchor node in graph coordinates
+            const randomAngle = Math.random() * 2 * Math.PI;
+            newNode.x = (anchor.x as number) + radius * Math.cos(randomAngle);
+            newNode.y = (anchor.y as number) + radius * Math.sin(randomAngle);
+          }
+
+          setNodes((prevNodes) => [...prevNodes, newNode]);
         }
 
         if (graphChunk.edge != null) {
@@ -133,8 +145,10 @@ export function Graph({
   }, [isFetchingSubGraphs, subGraphs, initializeSubGraph]);
 
   useEffect(() => {
-    if (!isExpandingConcept)
+    if (!isExpandingConcept) {
       resetUIState();
+      expansionAnchorRef.current = null;
+    }
   }, [isExpandingConcept])
 
   const isPending =  isInitializingSubGraph || isLoadingSubGraphs;
@@ -228,6 +242,8 @@ export function Graph({
   }, [updateContextMenuPosition]);
 
   const handleNodeExpand = useCallback((node: INode) => {
+    // Set the expansion anchor to position new nodes near this node
+    expansionAnchorRef.current = node;
     const abortController = new AbortController();
     expandConcept({ node, signal: abortController.signal })
   }, [expandConcept]);
