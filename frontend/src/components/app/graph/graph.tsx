@@ -11,6 +11,7 @@ import { useSubGraphs } from '@/lib/api/concept-map'
 import { useResolvedTheme } from '@/components/theme-provider'
 import {
   getTextOpacity,
+  getEdgeMidpoint,
   linkCanvasCustomizer,
   nodeCanvasCustomizer,
   SubGraphCommand,
@@ -182,7 +183,8 @@ export function Graph({
     globalScale: number
   ) => {
     const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
-    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null, theme);
+    const selectedEdge = contextMenuOverlayRef.current?.getSelectedEdge();
+    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null, selectedEdge?.id ?? null, theme);
   }, [theme]);
 
   const handleNodeHover = useCallback((node: INode | null) => {
@@ -207,6 +209,7 @@ export function Graph({
     }
 
     // Convert graph coordinates to screen coordinates and show context menu
+    // showContextMenu also hides edge context menu automatically
     if (graphRef.current) {
       const screenCoords = graphRef.current.graph2ScreenCoords(
         node.x as number,
@@ -221,6 +224,35 @@ export function Graph({
 
   const handleBackgroundClick = useCallback(() => {
     contextMenuOverlayRef.current?.hideContextMenu();
+    contextMenuOverlayRef.current?.hideEdgeContextMenu();
+  }, []);
+
+  const handleLinkClick = useCallback((link: IEdge) => {
+    const source = link.source as INode;
+    const target = link.target as INode;
+
+    // Don't select edges connected to static_root
+    if (source.data?.type === 'static_root' || target.data?.type === 'static_root') {
+      return;
+    }
+
+    const selectedEdge = contextMenuOverlayRef.current?.getSelectedEdge();
+
+    // If clicking the same edge, deselect it
+    if (selectedEdge?.id === link.id) {
+      contextMenuOverlayRef.current?.hideEdgeContextMenu();
+      return;
+    }
+
+    // Calculate edge midpoint and convert to screen coordinates
+    const midpoint = getEdgeMidpoint(link);
+    if (midpoint && graphRef.current) {
+      const screenCoords = graphRef.current.graph2ScreenCoords(midpoint.x, midpoint.y);
+      contextMenuOverlayRef.current?.showEdgeContextMenu(link, {
+        x: screenCoords.x,
+        y: screenCoords.y
+      });
+    }
   }, []);
 
   // Update context menu and peek card positions when graph is panned/zoomed or nodes move
@@ -248,6 +280,19 @@ export function Graph({
         x: screenCoords.x,
         y: screenCoords.y
       });
+    }
+
+    // Also update edge context menu position if visible
+    const selectedEdge = contextMenuOverlayRef.current?.getSelectedEdge();
+    if (selectedEdge && graphRef.current) {
+      const midpoint = getEdgeMidpoint(selectedEdge);
+      if (midpoint) {
+        const screenCoords = graphRef.current.graph2ScreenCoords(midpoint.x, midpoint.y);
+        contextMenuOverlayRef.current?.updateEdgePosition({
+          x: screenCoords.x,
+          y: screenCoords.y
+        });
+      }
     }
   }, []);
 
@@ -310,6 +355,24 @@ export function Graph({
     console.log('Delete:', node.name);
   }, []);
 
+  const handleEdgePeek = useCallback((edge: IEdge) => {
+    const source = edge.source as INode;
+    const target = edge.target as INode;
+    console.log('Peek relationship:', source.name, '→', target.name);
+  }, []);
+
+  const handleEdgeExplain = useCallback((edge: IEdge) => {
+    const source = edge.source as INode;
+    const target = edge.target as INode;
+    console.log('Explain relationship:', source.name, '→', target.name);
+  }, []);
+
+  const handleEdgeDelete = useCallback((edge: IEdge) => {
+    const source = edge.source as INode;
+    const target = edge.target as INode;
+    console.log('Delete edge:', source.name, '→', target.name);
+  }, []);
+
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">
       <div className='absolute right-0 bottom-0 z-50'>
@@ -345,6 +408,7 @@ export function Graph({
             nodeLabel={nodeLabel}
             onNodeClick={handleNodeClick}
             onNodeHover={handleNodeHover}
+            onLinkClick={handleLinkClick}
             onBackgroundClick={handleBackgroundClick}
             onZoom={handleZoom}
             onEngineStop={handleEngineStop}
@@ -357,7 +421,7 @@ export function Graph({
         )
       )}
 
-      {/* Node Context Menu Overlay */}
+      {/* Context Menu Overlay (Node and Edge) */}
       <GraphContextMenuOverlay
         ref={contextMenuOverlayRef}
         onExpand={handleNodeExpand}
@@ -365,6 +429,9 @@ export function Graph({
         onPeek={handleNodePeek}
         onDelete={handleNodeDelete}
         isExpanding={isExpandingConcept}
+        onEdgePeek={handleEdgePeek}
+        onEdgeExplain={handleEdgeExplain}
+        onEdgeDelete={handleEdgeDelete}
       />
 
       {/* Legend Overlay */}

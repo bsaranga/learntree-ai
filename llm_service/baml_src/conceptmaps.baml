@@ -141,3 +141,28 @@ test test_peek_node {
     concept "Quantum Entanglement"
   }
 }
+
+function PeekEdge(source_concept: string, target_concept: string) -> string {
+  client "GPTOSS20b"
+    prompt #"
+        {{_.role("system")}}
+        You are an expert in concept mapping and knowledge representation.
+        Given two concepts connected by a relationship, provide a brief explanation (2-3 sentences)
+        that describes how these concepts are related and why this relationship is significant.
+
+        {{_.role("user")}}
+        Source Concept: `{{ source_concept }}`
+        Target Concept: `{{ target_concept }}`
+
+        {{ ctx.output_format }}
+    "#
+}
+
+test test_peek_edge {
+  functions [PeekEdge]
+  args {
+    source_concept "Quantum Mechanics"
+    target_concept "Wave-Particle Duality"
+    relationship_label "demonstrates"
+  }
+}

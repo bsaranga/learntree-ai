@@ -84,6 +84,12 @@ class UpdateEdgeRequest(BaseModel):
     data: Optional[Dict[str, Any]] = None
 
 
+class PeekEdgeRequest(BaseModel):
+    """Request for peeking at an edge relationship"""
+    source_concept: str
+    target_concept: str
+
+
 class SubGraphCommands(BaseModel):
     """
     Container for batched subgraph commands grouped by operation type.

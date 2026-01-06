@@ -229,11 +229,78 @@ export function getTextOpacity(globalScale: number, nodeType?: NodeType): number
   return Math.max(0, Math.min(1, adjustedOpacity));
 }
 
+/**
+ * Calculates the midpoint of a curved edge for positioning UI elements.
+ * Uses the same Bézier curve logic as drawCurvedLine to find the point at t=0.5
+ *
+ * @param edge - The edge to calculate midpoint for
+ * @returns The midpoint coordinates in graph space, or null if edge data is invalid
+ */
+export function getEdgeMidpoint(edge: IEdge): { x: number; y: number } | null {
+  const source = edge.source as INode;
+  const target = edge.target as INode;
+
+  const sourceX = source?.x as number | undefined;
+  const sourceY = source?.y as number | undefined;
+  const targetX = target?.x as number | undefined;
+  const targetY = target?.y as number | undefined;
+
+  if (!source || !target || sourceX == null || sourceY == null || targetX == null || targetY == null) {
+    return null;
+  }
+
+  // For static_root edges, return simple midpoint (straight line)
+  if (source.data?.type === 'static_root' || target.data?.type === 'static_root') {
+    return {
+      x: (sourceX + targetX) / 2,
+      y: (sourceY + targetY) / 2
+    };
+  }
+
+  // Calculate curvature using same logic as rendering
+  const curvature = calculateLinkCurvature(source, target);
+  const clampedCurvature = Math.max(0, Math.min(1, curvature));
+
+  // For very small curvature, return simple midpoint
+  if (clampedCurvature < 0.01) {
+    return {
+      x: (sourceX + targetX) / 2,
+      y: (sourceY + targetY) / 2
+    };
+  }
+
+  // Calculate the control point (same as drawCurvedLine)
+  const mx = (sourceX + targetX) / 2;
+  const my = (sourceY + targetY) / 2;
+  const dx = targetX - sourceX;
+  const dy = targetY - sourceY;
+  const length = Math.hypot(dx, dy);
+
+  if (length === 0) {
+    return { x: sourceX, y: sourceY };
+  }
+
+  const nx = -dy / length;
+  const ny = dx / length;
+  const offset = clampedCurvature * (length / 2);
+  const cx = mx + offset * nx;
+  const cy = my + offset * ny;
+
+  // Quadratic Bézier at t=0.5: B(0.5) = 0.25*P0 + 0.5*C + 0.25*P1
+  const t = 0.5;
+  const mt = 1 - t;
+  const pointX = mt * mt * sourceX + 2 * mt * t * cx + t * t * targetX;
+  const pointY = mt * mt * sourceY + 2 * mt * t * cy + t * t * targetY;
+
+  return { x: pointX, y: pointY };
+}
+
 export function linkCanvasCustomizer(
   link: IEdge,
   ctx: CanvasRenderingContext2D,
   globalScale: number,
   selectedNodeId: string | null = null,
+  selectedEdgeId: string | null = null,
   theme: ThemeMode = 'dark'
 ) {
   const source = link.source as INode;
@@ -248,12 +315,18 @@ export function linkCanvasCustomizer(
     return;
   }
 
+  // Determine if this edge is selected
+  const isSelected = selectedEdgeId !== null && link.id === selectedEdgeId;
+
   // Determine if this link is connected to the selected node
   const isConnectedToSelected = selectedNodeId !== null &&
     (source.id === selectedNodeId || target.id === selectedNodeId);
 
   // Dim links when a node is selected and this link is not connected to it
-  const isDimmed = selectedNodeId !== null && !isConnectedToSelected;
+  // Also dim when an edge is selected and this is not that edge
+  const isDimmedByNode = selectedNodeId !== null && !isConnectedToSelected;
+  const isDimmedByEdge = selectedEdgeId !== null && !isSelected;
+  const isDimmed = isDimmedByNode || isDimmedByEdge;
   const dimFactor = isDimmed ? 0.25 : 1;
 
   // Draw faint dashed lines for edges connected to static root
@@ -276,6 +349,18 @@ export function linkCanvasCustomizer(
 
   // Calculate curvature based on node name lengths
   const curvature = calculateLinkCurvature(source, target);
+
+  // Draw selection highlight for selected edge
+  if (isSelected) {
+    ctx.beginPath();
+    const highlightColor = theme === 'dark'
+      ? 'rgba(255, 255, 255, 0.6)'
+      : 'rgba(0, 0, 0, 0.5)';
+    ctx.strokeStyle = highlightColor;
+    ctx.lineWidth = 4 / globalScale;
+    drawCurvedLine(ctx, sourceX, sourceY, targetX, targetY, curvature);
+    ctx.stroke();
+  }
 
   // Default link rendering for other edges with curved lines
   ctx.beginPath();

@@ -13,7 +13,7 @@ from app.core.dependencies import (
 )
 from app.services.system_models_service import SystemModelsService
 from app.services.models.conceptmap import ConceptMapRequest, ConceptMapResponse
-from app.services.models.subgraph import ConceptNode
+from app.services.models.subgraph import ConceptNode, PeekEdgeRequest
 from app.services.concept_map_service import ConceptMapService
 from app.services.llm_audit_log_service import LLMAuditLogService
 
@@ -120,6 +120,30 @@ async def peek_concept(
     return StreamingResponse(
         concept_map_service.peek_concept(
             request_ctx.user_id, concept_map_id, concept_node
+        ),
+        media_type="text/plain",
+    )
+
+
+@router.post("/peek-edge/{concept_map_id}")
+async def peek_edge(
+    concept_map_id: str,
+    request: PeekEdgeRequest,
+    request_ctx: RequestContext = Depends(get_request_context),
+    concept_map_service: ConceptMapService = Depends(get_concept_map_service),
+) -> StreamingResponse:
+    """
+    Peek at an edge by streaming a brief explanation of the relationship.
+
+    Returns a streamed text response with a 2-3 sentence explanation
+    of how the source and target concepts are related.
+    """
+    return StreamingResponse(
+        concept_map_service.peek_edge(
+            request_ctx.user_id,
+            concept_map_id,
+            request.source_concept,
+            request.target_concept,
         ),
         media_type="text/plain",
     )

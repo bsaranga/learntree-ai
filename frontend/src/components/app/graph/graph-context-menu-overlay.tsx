@@ -1,24 +1,30 @@
 import { forwardRef, useImperativeHandle, useState, useCallback } from 'react'
 import { NodeContextMenu } from './node-context-menu'
+import { EdgeContextMenu } from './edge-context-menu'
 import { NodePeekCard } from './node-peek-card'
-import type { INode } from './graph_utils'
+import type { INode, IEdge } from './graph_utils'
 
-interface NodeContextMenuPosition {
+interface ContextMenuPosition {
   x: number
   y: number
 }
 
 export interface GraphContextMenuOverlayHandle {
-  showContextMenu: (node: INode, position: NodeContextMenuPosition) => void
+  showContextMenu: (node: INode, position: ContextMenuPosition) => void
   hideContextMenu: () => void
   getSelectedNode: () => INode | null
-  updatePosition: (position: NodeContextMenuPosition) => void
-  showPeekCard: (node: INode, position: NodeContextMenuPosition) => void
+  updatePosition: (position: ContextMenuPosition) => void
+  showPeekCard: (node: INode, position: ContextMenuPosition) => void
   hidePeekCard: () => void
   updatePeekContent: (content: string) => void
-  updatePeekPosition: (position: NodeContextMenuPosition) => void
+  updatePeekPosition: (position: ContextMenuPosition) => void
   setPeekStreaming: (isStreaming: boolean) => void
   getPeekNode: () => INode | null
+  // Edge-related methods
+  showEdgeContextMenu: (edge: IEdge, position: ContextMenuPosition) => void
+  hideEdgeContextMenu: () => void
+  getSelectedEdge: () => IEdge | null
+  updateEdgePosition: (position: ContextMenuPosition) => void
 }
 
 interface GraphContextMenuOverlayProps {
@@ -27,27 +33,39 @@ interface GraphContextMenuOverlayProps {
   onPeek: (node: INode) => void
   onDelete: (node: INode) => void
   isExpanding: boolean
+  // Edge-related callbacks
+  onEdgePeek?: (edge: IEdge) => void
+  onEdgeExplain?: (edge: IEdge) => void
+  onEdgeDelete?: (edge: IEdge) => void
 }
 
 export const GraphContextMenuOverlay = forwardRef<
   GraphContextMenuOverlayHandle,
   GraphContextMenuOverlayProps
 >(function GraphContextMenuOverlay(
-  { onExpand, onExplain, onPeek, onDelete, isExpanding },
+  { onExpand, onExplain, onPeek, onDelete, isExpanding, onEdgePeek, onEdgeExplain, onEdgeDelete },
   ref
 ) {
+  // Node context menu state
   const [selectedNode, setSelectedNode] = useState<INode | null>(null)
-  const [position, setPosition] = useState<NodeContextMenuPosition | null>(null)
+  const [position, setPosition] = useState<ContextMenuPosition | null>(null)
+
+  // Edge context menu state
+  const [selectedEdge, setSelectedEdge] = useState<IEdge | null>(null)
+  const [edgePosition, setEdgePosition] = useState<ContextMenuPosition | null>(null)
 
   // Peek card state
   const [peekNode, setPeekNode] = useState<INode | null>(null)
-  const [peekPosition, setPeekPosition] = useState<NodeContextMenuPosition | null>(null)
+  const [peekPosition, setPeekPosition] = useState<ContextMenuPosition | null>(null)
   const [peekContent, setPeekContent] = useState('')
   const [isPeekStreaming, setIsPeekStreaming] = useState(false)
 
-  const showContextMenu = useCallback((node: INode, pos: NodeContextMenuPosition) => {
+  const showContextMenu = useCallback((node: INode, pos: ContextMenuPosition) => {
     setSelectedNode(node)
     setPosition(pos)
+    // Hide edge context menu when showing node context menu
+    setSelectedEdge(null)
+    setEdgePosition(null)
   }, [])
 
   const hideContextMenu = useCallback(() => {
@@ -57,7 +75,7 @@ export const GraphContextMenuOverlay = forwardRef<
 
   const getSelectedNode = useCallback(() => selectedNode, [selectedNode])
 
-  const updatePosition = useCallback((pos: NodeContextMenuPosition) => {
+  const updatePosition = useCallback((pos: ContextMenuPosition) => {
     setPosition(pos)
     // Also update peek card position if it's visible for the same node
     if (peekNode && selectedNode && peekNode.id === selectedNode.id) {
@@ -65,7 +83,7 @@ export const GraphContextMenuOverlay = forwardRef<
     }
   }, [peekNode, selectedNode])
 
-  const showPeekCard = useCallback((node: INode, pos: NodeContextMenuPosition) => {
+  const showPeekCard = useCallback((node: INode, pos: ContextMenuPosition) => {
     setPeekNode(node)
     setPeekPosition(pos)
     setPeekContent('')
@@ -83,7 +101,7 @@ export const GraphContextMenuOverlay = forwardRef<
     setPeekContent(content)
   }, [])
 
-  const updatePeekPosition = useCallback((pos: NodeContextMenuPosition) => {
+  const updatePeekPosition = useCallback((pos: ContextMenuPosition) => {
     setPeekPosition(pos)
   }, [])
 
@@ -92,6 +110,26 @@ export const GraphContextMenuOverlay = forwardRef<
   }, [])
 
   const getPeekNode = useCallback(() => peekNode, [peekNode])
+
+  // Edge context menu methods
+  const showEdgeContextMenu = useCallback((edge: IEdge, pos: ContextMenuPosition) => {
+    setSelectedEdge(edge)
+    setEdgePosition(pos)
+    // Hide node context menu when showing edge context menu
+    setSelectedNode(null)
+    setPosition(null)
+  }, [])
+
+  const hideEdgeContextMenu = useCallback(() => {
+    setSelectedEdge(null)
+    setEdgePosition(null)
+  }, [])
+
+  const getSelectedEdge = useCallback(() => selectedEdge, [selectedEdge])
+
+  const updateEdgePosition = useCallback((pos: ContextMenuPosition) => {
+    setEdgePosition(pos)
+  }, [])
 
   useImperativeHandle(ref, () => ({
     showContextMenu,
@@ -104,7 +142,11 @@ export const GraphContextMenuOverlay = forwardRef<
     updatePeekPosition,
     setPeekStreaming,
     getPeekNode,
-  }), [showContextMenu, hideContextMenu, getSelectedNode, updatePosition, showPeekCard, hidePeekCard, updatePeekContent, updatePeekPosition, setPeekStreaming, getPeekNode])
+    showEdgeContextMenu,
+    hideEdgeContextMenu,
+    getSelectedEdge,
+    updateEdgePosition,
+  }), [showContextMenu, hideContextMenu, getSelectedNode, updatePosition, showPeekCard, hidePeekCard, updatePeekContent, updatePeekPosition, setPeekStreaming, getPeekNode, showEdgeContextMenu, hideEdgeContextMenu, getSelectedEdge, updateEdgePosition])
 
   return (
     <>
@@ -118,6 +160,17 @@ export const GraphContextMenuOverlay = forwardRef<
           onExplain={onExplain}
           onPeek={onPeek}
           onDelete={onDelete}
+        />
+      )}
+
+      {/* Edge Context Menu */}
+      {selectedEdge && edgePosition && (
+        <EdgeContextMenu
+          edge={selectedEdge}
+          position={edgePosition}
+          onPeek={onEdgePeek}
+          onExplain={onEdgeExplain}
+          onDelete={onEdgeDelete}
         />
       )}
 
