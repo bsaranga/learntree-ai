@@ -1,5 +1,7 @@
 # BAML (Basically, A Made-Up Language) Reference Guide for AI Agents
 
+Important: More comprehensive documentation available in `baml_reference` directory.
+
 <Overview>
 BAML is a domain-specific language for building type-safe LLM prompts as functions. It provides:
 - Strongly-typed inputs and outputs for LLM calls
