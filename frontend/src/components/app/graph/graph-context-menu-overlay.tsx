@@ -2,6 +2,7 @@ import { forwardRef, useImperativeHandle, useState, useCallback } from 'react'
 import { NodeContextMenu } from './node-context-menu'
 import { EdgeContextMenu } from './edge-context-menu'
 import { NodePeekCard } from './node-peek-card'
+import { EdgePeekCard } from './edge-peek-card'
 import type { INode, IEdge } from './graph_utils'
 
 interface ContextMenuPosition {
@@ -25,6 +26,13 @@ export interface GraphContextMenuOverlayHandle {
   hideEdgeContextMenu: () => void
   getSelectedEdge: () => IEdge | null
   updateEdgePosition: (position: ContextMenuPosition) => void
+  // Edge peek card methods
+  showEdgePeekCard: (edge: IEdge, position: ContextMenuPosition) => void
+  hideEdgePeekCard: () => void
+  updateEdgePeekContent: (content: string) => void
+  updateEdgePeekPosition: (position: ContextMenuPosition) => void
+  setEdgePeekStreaming: (isStreaming: boolean) => void
+  getPeekEdge: () => IEdge | null
 }
 
 interface GraphContextMenuOverlayProps {
@@ -54,11 +62,17 @@ export const GraphContextMenuOverlay = forwardRef<
   const [selectedEdge, setSelectedEdge] = useState<IEdge | null>(null)
   const [edgePosition, setEdgePosition] = useState<ContextMenuPosition | null>(null)
 
-  // Peek card state
+  // Node peek card state
   const [peekNode, setPeekNode] = useState<INode | null>(null)
   const [peekPosition, setPeekPosition] = useState<ContextMenuPosition | null>(null)
   const [peekContent, setPeekContent] = useState('')
   const [isPeekStreaming, setIsPeekStreaming] = useState(false)
+
+  // Edge peek card state
+  const [peekEdge, setPeekEdge] = useState<IEdge | null>(null)
+  const [edgePeekPosition, setEdgePeekPosition] = useState<ContextMenuPosition | null>(null)
+  const [edgePeekContent, setEdgePeekContent] = useState('')
+  const [isEdgePeekStreaming, setIsEdgePeekStreaming] = useState(false)
 
   const showContextMenu = useCallback((node: INode, pos: ContextMenuPosition) => {
     setSelectedNode(node)
@@ -131,6 +145,35 @@ export const GraphContextMenuOverlay = forwardRef<
     setEdgePosition(pos)
   }, [])
 
+  // Edge peek card methods
+  const showEdgePeekCard = useCallback((edge: IEdge, pos: ContextMenuPosition) => {
+    setPeekEdge(edge)
+    setEdgePeekPosition(pos)
+    setEdgePeekContent('')
+    setIsEdgePeekStreaming(true)
+  }, [])
+
+  const hideEdgePeekCard = useCallback(() => {
+    setPeekEdge(null)
+    setEdgePeekPosition(null)
+    setEdgePeekContent('')
+    setIsEdgePeekStreaming(false)
+  }, [])
+
+  const updateEdgePeekContent = useCallback((content: string) => {
+    setEdgePeekContent(content)
+  }, [])
+
+  const updateEdgePeekPosition = useCallback((pos: ContextMenuPosition) => {
+    setEdgePeekPosition(pos)
+  }, [])
+
+  const setEdgePeekStreaming = useCallback((isStreaming: boolean) => {
+    setIsEdgePeekStreaming(isStreaming)
+  }, [])
+
+  const getPeekEdge = useCallback(() => peekEdge, [peekEdge])
+
   useImperativeHandle(ref, () => ({
     showContextMenu,
     hideContextMenu,
@@ -146,7 +189,13 @@ export const GraphContextMenuOverlay = forwardRef<
     hideEdgeContextMenu,
     getSelectedEdge,
     updateEdgePosition,
-  }), [showContextMenu, hideContextMenu, getSelectedNode, updatePosition, showPeekCard, hidePeekCard, updatePeekContent, updatePeekPosition, setPeekStreaming, getPeekNode, showEdgeContextMenu, hideEdgeContextMenu, getSelectedEdge, updateEdgePosition])
+    showEdgePeekCard,
+    hideEdgePeekCard,
+    updateEdgePeekContent,
+    updateEdgePeekPosition,
+    setEdgePeekStreaming,
+    getPeekEdge,
+  }), [showContextMenu, hideContextMenu, getSelectedNode, updatePosition, showPeekCard, hidePeekCard, updatePeekContent, updatePeekPosition, setPeekStreaming, getPeekNode, showEdgeContextMenu, hideEdgeContextMenu, getSelectedEdge, updateEdgePosition, showEdgePeekCard, hideEdgePeekCard, updateEdgePeekContent, updateEdgePeekPosition, setEdgePeekStreaming, getPeekEdge])
 
   return (
     <>
@@ -174,7 +223,7 @@ export const GraphContextMenuOverlay = forwardRef<
         />
       )}
 
-      {/* Peek Card */}
+      {/* Node Peek Card */}
       {peekNode && peekPosition && (
         <NodePeekCard
           node={peekNode}
@@ -182,6 +231,17 @@ export const GraphContextMenuOverlay = forwardRef<
           content={peekContent}
           isStreaming={isPeekStreaming}
           onClose={hidePeekCard}
+        />
+      )}
+
+      {/* Edge Peek Card */}
+      {peekEdge && edgePeekPosition && (
+        <EdgePeekCard
+          edge={peekEdge}
+          position={edgePeekPosition}
+          content={edgePeekContent}
+          isStreaming={isEdgePeekStreaming}
+          onClose={hideEdgePeekCard}
         />
       )}
     </>

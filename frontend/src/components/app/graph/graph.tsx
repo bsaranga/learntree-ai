@@ -5,7 +5,7 @@ import { CmapTitleCard } from '../cmap-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useExpandConcept, useInitializeSubGraph, usePeekConcept } from '@/lib/llm-service/conceptmaps'
+import { useExpandConcept, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useSubGraphs } from '@/lib/api/concept-map'
 import { useResolvedTheme } from '@/components/theme-provider'
@@ -42,6 +42,7 @@ export function Graph({
   const [edges, setEdges] = useState<IEdge[]>([]);
   const currentScaleRef = useRef(1);
   const hoveredNodeRef = useRef<INode | null>(null);
+  const hoveredEdgeRef = useRef<IEdge | null>(null);
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
   const contextMenuOverlayRef = useRef<GraphContextMenuOverlayHandle>(null);
   const expansionAnchorRef = useRef<INode | null>(null);
@@ -53,6 +54,7 @@ export function Graph({
     setEdges([]);
     contextMenuOverlayRef.current?.hideContextMenu();
     hoveredNodeRef.current = null;
+    hoveredEdgeRef.current = null;
   }, [id]);
 
   function resetUIState() {
@@ -126,6 +128,15 @@ export function Graph({
 
   const { mutate: peekConcept } = usePeekConcept(id, peekStreamReducer);
 
+  const edgePeekContentRef = useRef('');
+
+  const edgePeekStreamReducer = useCallback((chunk: string) => {
+    edgePeekContentRef.current = chunk;
+    contextMenuOverlayRef.current?.updateEdgePeekContent(edgePeekContentRef.current);
+  }, []);
+
+  const { mutate: peekEdge } = usePeekEdge(id, edgePeekStreamReducer);
+
   useEffect(() => {
     if (!subGraphs) return;
     const parsedSubGraphs: ISubGraph[] = subGraphs?.map((subGraph) => JSON.parse(subGraph));
@@ -184,11 +195,25 @@ export function Graph({
   ) => {
     const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
     const selectedEdge = contextMenuOverlayRef.current?.getSelectedEdge();
-    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null, selectedEdge?.id ?? null, theme);
+    const hoveredEdge = hoveredEdgeRef.current;
+    linkCanvasCustomizer(link, ctx, globalScale, selectedNode?.id ?? null, selectedEdge?.id ?? null, hoveredEdge?.id ?? null, theme);
   }, [theme]);
 
   const handleNodeHover = useCallback((node: INode | null) => {
     hoveredNodeRef.current = node;
+  }, []);
+
+  const handleLinkHover = useCallback((link: IEdge | null) => {
+    // Don't highlight edges connected to static_root
+    if (link) {
+      const source = link.source as INode;
+      const target = link.target as INode;
+      if (source.data?.type === 'static_root' || target.data?.type === 'static_root') {
+        hoveredEdgeRef.current = null;
+        return;
+      }
+    }
+    hoveredEdgeRef.current = link;
   }, []);
 
   const nodeLabel = useCallback((node: INode): string => {
@@ -294,6 +319,19 @@ export function Graph({
         });
       }
     }
+
+    // Also update edge peek card position if visible
+    const peekEdge = contextMenuOverlayRef.current?.getPeekEdge();
+    if (peekEdge && graphRef.current) {
+      const midpoint = getEdgeMidpoint(peekEdge);
+      if (midpoint) {
+        const screenCoords = graphRef.current.graph2ScreenCoords(midpoint.x, midpoint.y);
+        contextMenuOverlayRef.current?.updateEdgePeekPosition({
+          x: screenCoords.x,
+          y: screenCoords.y
+        });
+      }
+    }
   }, []);
 
   const handleZoom = useCallback(() => {
@@ -358,8 +396,40 @@ export function Graph({
   const handleEdgePeek = useCallback((edge: IEdge) => {
     const source = edge.source as INode;
     const target = edge.target as INode;
-    console.log('Peek relationship:', source.name, '→', target.name);
-  }, []);
+
+    // Reset edge peek content ref before starting new peek
+    edgePeekContentRef.current = '';
+
+    // Get screen coordinates for the edge midpoint
+    const midpoint = getEdgeMidpoint(edge);
+    if (midpoint && graphRef.current) {
+      const screenCoords = graphRef.current.graph2ScreenCoords(midpoint.x, midpoint.y);
+      contextMenuOverlayRef.current?.showEdgePeekCard(edge, {
+        x: screenCoords.x,
+        y: screenCoords.y,
+      });
+    }
+
+    // Start streaming the edge peek content
+    const abortController = new AbortController();
+    peekEdge(
+      {
+        request: {
+          source_concept: source.name,
+          target_concept: target.name,
+        },
+        signal: abortController.signal,
+      },
+      {
+        onSuccess: () => {
+          contextMenuOverlayRef.current?.setEdgePeekStreaming(false);
+        },
+        onError: () => {
+          contextMenuOverlayRef.current?.setEdgePeekStreaming(false);
+        },
+      }
+    );
+  }, [peekEdge]);
 
   const handleEdgeExplain = useCallback((edge: IEdge) => {
     const source = edge.source as INode;
@@ -409,13 +479,14 @@ export function Graph({
             onNodeClick={handleNodeClick}
             onNodeHover={handleNodeHover}
             onLinkClick={handleLinkClick}
+            onLinkHover={handleLinkHover}
             onBackgroundClick={handleBackgroundClick}
             onZoom={handleZoom}
             onEngineStop={handleEngineStop}
             onEngineTick={handleEngineTick}
             autoPauseRedraw={false}
             d3VelocityDecay={0.44}
-            nodeRelSize={15}
+            nodeRelSize={10}
             linkHoverPrecision={20}
           />
         )

@@ -301,6 +301,7 @@ export function linkCanvasCustomizer(
   globalScale: number,
   selectedNodeId: string | null = null,
   selectedEdgeId: string | null = null,
+  hoveredEdgeId: string | null = null,
   theme: ThemeMode = 'dark'
 ) {
   const source = link.source as INode;
@@ -315,8 +316,9 @@ export function linkCanvasCustomizer(
     return;
   }
 
-  // Determine if this edge is selected
+  // Determine if this edge is selected or hovered
   const isSelected = selectedEdgeId !== null && link.id === selectedEdgeId;
+  const isHovered = hoveredEdgeId !== null && link.id === hoveredEdgeId;
 
   // Determine if this link is connected to the selected node
   const isConnectedToSelected = selectedNodeId !== null &&
@@ -362,6 +364,18 @@ export function linkCanvasCustomizer(
     ctx.stroke();
   }
 
+  // Draw hover highlight for hovered edge (less prominent than selection)
+  if (isHovered && !isSelected) {
+    ctx.beginPath();
+    const hoverColor = theme === 'dark'
+      ? 'rgba(255, 255, 255, 0.4)'
+      : 'rgba(0, 0, 0, 0.35)';
+    ctx.strokeStyle = hoverColor;
+    ctx.lineWidth = 3 / globalScale;
+    drawCurvedLine(ctx, sourceX, sourceY, targetX, targetY, curvature);
+    ctx.stroke();
+  }
+
   // Default link rendering for other edges with curved lines
   ctx.beginPath();
   const baseOpacity = theme === 'dark' ? 0.3 : 0.25;
@@ -369,7 +383,7 @@ export function linkCanvasCustomizer(
     ? `rgba(255, 255, 255, ${baseOpacity * dimFactor})`
     : `rgba(0, 0, 0, ${baseOpacity * dimFactor})`;
   ctx.strokeStyle = edgeColor;
-  ctx.lineWidth = 1 / globalScale;
+  ctx.lineWidth = 1.8 / globalScale;
   drawCurvedLine(ctx, sourceX, sourceY, targetX, targetY, curvature);
   ctx.stroke();
 }

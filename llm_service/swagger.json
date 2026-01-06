@@ -272,6 +272,57 @@
           }
         }
       }
+    },
+    "/api/llm/conceptmaps/peek-edge/{concept_map_id}": {
+      "post": {
+        "tags": [
+          "conceptmaps"
+        ],
+        "summary": "Peek Edge",
+        "description": "Peek at an edge by streaming a brief explanation of the relationship.\n\nReturns a streamed text response with a 2-3 sentence explanation\nof how the source and target concepts are related.",
+        "operationId": "peek_edge_api_llm_conceptmaps_peek_edge__concept_map_id__post",
+        "parameters": [
+          {
+            "name": "concept_map_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Map Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeekEdgeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -446,6 +497,25 @@
         ],
         "title": "NodeData",
         "description": "Schema for data payload within a ConceptNode"
+      },
+      "PeekEdgeRequest": {
+        "properties": {
+          "source_concept": {
+            "type": "string",
+            "title": "Source Concept"
+          },
+          "target_concept": {
+            "type": "string",
+            "title": "Target Concept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_concept",
+          "target_concept"
+        ],
+        "title": "PeekEdgeRequest",
+        "description": "Request for peeking at an edge relationship"
       },
       "ValidationError": {
         "properties": {

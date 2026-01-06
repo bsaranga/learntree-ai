@@ -9,6 +9,7 @@ import conf from '@/config'
 type ConceptMapRequest = components['schemas']['ConceptMapRequest']
 type ConceptMapResponse = components['schemas']['ConceptMapResponse']
 type ConceptNode = components['schemas']['ConceptNode']
+type PeekEdgeRequest = components['schemas']['PeekEdgeRequest']
 
 // Query key factory
 export const conceptMapKeys = {
@@ -233,5 +234,61 @@ export function usePeekConcept(
   })
 }
 
+/**
+ * Peek at an edge to get a brief explanation of the relationship.
+ * Streams a 1-2 sentence explanation of how the source and target concepts are related.
+ *
+ * @param conceptMapId - The ID of the concept map containing the edge
+ * @param request - The edge request containing source and target concepts
+ * @param reducer - Callback function that receives each streamed chunk
+ * @param options - Optional configuration
+ * @param options.signal - AbortSignal for cancellation
+ */
+async function peekEdge(
+  conceptMapId: string,
+  request: PeekEdgeRequest,
+  reducer: (payload: string) => void,
+  options?: { signal?: AbortSignal }
+) {
+  const url = `${conf.ApiBaseUrl}/api/llm/conceptmaps/peek-edge/${conceptMapId}`
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(request),
+    signal: options?.signal,
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to peek edge: ${response.status} ${response.statusText}`)
+  }
+
+  if (!response.body) {
+    throw new Error('Response body is null')
+  }
+
+  await textStreamParser(response.body.getReader(), reducer)
+}
+
+/**
+ * React Query hook for peeking at an edge relationship.
+ * Streams a brief explanation of the relationship between two concepts.
+ *
+ * @param conceptMapId - The ID of the concept map containing the edge
+ * @param reducer - Callback function that receives each streamed chunk
+ */
+export function usePeekEdge(
+  conceptMapId: string,
+  reducer: (payload: string) => void
+) {
+  return useMutation({
+    mutationFn: ({ request, signal }: { request: PeekEdgeRequest; signal?: AbortSignal }) =>
+      peekEdge(conceptMapId, request, reducer, { signal }),
+  })
+}
+
 // Export types
-export type { ConceptMapRequest, ConceptMapResponse, ConceptNode }
+export type { ConceptMapRequest, ConceptMapResponse, ConceptNode, PeekEdgeRequest }

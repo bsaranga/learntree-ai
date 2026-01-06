@@ -23,7 +23,7 @@ export function NodePeekCard({
 }: NodePeekCardProps) {
   return (
     <Card
-      className="absolute z-30 w-72 gap-2 py-3 shadow-xl"
+      className="absolute z-30 w-96 gap-2 py-3 shadow-xl"
       style={{
         left: position.x,
         top: position.y + CARD_OFFSET_Y,
