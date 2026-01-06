@@ -32,7 +32,7 @@ class ConceptMapMetadata(BaseModel):
 
 class PromptValidation(BaseModel):
     is_valid: typing.Optional[bool] = None
-    violation_type: typing.Optional[str] = None
+    violation_type: typing.Optional[types.ViolationType] = None
 
 class SubGraphDefinition(BaseModel):
     user_prompt: typing.Optional[str] = None

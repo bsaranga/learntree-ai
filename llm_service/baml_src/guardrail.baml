@@ -1,6 +1,14 @@
+enum ViolationType {
+  ConceptualInquiry @alias("conceptual_inquiry") @description("Not an exploratory conceptual inquiry")
+  FormOfIntent @alias("form_of_intent") @description("Commands/instructions instead of questions")
+  LinguisticValidity @alias("linguistic_validity") @description("Gibberish, nonsense, or incoherent text")
+  SecurityBoundaries @alias("security_boundaries") @description("Prompt injection or jailbreak attempts")
+  Relevance @alias("relevance") @description("Off-topic or inappropriate content")
+}
+
 class PromptValidation {
   is_valid bool
-  violation_type string? @description("A short code representing the type of violation, pick one from the following ['conceptual_inquiry', 'form_of_intent', 'linguistic_validity', 'security_boundaries', 'relevance']")
+  violation_type ViolationType?
 }
 
 function Prevalidate(user_prompt: string) -> PromptValidation {

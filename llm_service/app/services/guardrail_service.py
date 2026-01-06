@@ -5,7 +5,7 @@ Uses LLM to detect nonsensical, obscene, command-like, or jailbreaking text.
 from typing import Optional, Tuple
 from baml_py import Collector, Usage
 from baml_client.async_client import b
-from baml_client.types import PromptValidation
+from baml_client.types import PromptValidation, ViolationType
 
 
 class GuardrailService:
@@ -42,7 +42,7 @@ class GuardrailService:
 
         return validation_result, self.collector.usage
     
-    def get_validation_message(self, violation_type: Optional[str]) -> str:
+    def get_validation_message(self, violation_type: Optional[ViolationType]) -> str:
         """
         Get canned failure message based on violation type.
 
@@ -53,11 +53,11 @@ class GuardrailService:
             Corresponding failure message
         """
         messages = {
-            "conceptual_inquiry": "The prompt does not express a conceptual inquiry suitable for generating a concept map.",
-            "form_of_intent": "The prompt's form of intent is not appropriate for concept map generation.",
-            "linguistic_validity": "The prompt is not linguistically valid or coherent.",
-            "security_boundaries": "The prompt attempts to access or manipulate internal system details, which is not allowed.",
-            "relevance": "The prompt is off-topic or inappropriate for concept map generation."
+            ViolationType.ConceptualInquiry: "The prompt does not express a conceptual inquiry suitable for generating a concept map.",
+            ViolationType.FormOfIntent: "The prompt's form of intent is not appropriate for concept map generation.",
+            ViolationType.LinguisticValidity: "The prompt is not linguistically valid or coherent.",
+            ViolationType.SecurityBoundaries: "The prompt attempts to access or manipulate internal system details, which is not allowed.",
+            ViolationType.Relevance: "The prompt is off-topic or inappropriate for concept map generation."
         }
 
         unknown_message = "The prompt is invalid due to an unspecified reason."

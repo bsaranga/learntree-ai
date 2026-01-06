@@ -37,8 +37,15 @@ def get_checks(checks: typing.Dict[CheckName, Check]) -> typing.List[Check]:
 def all_succeeded(checks: typing.Dict[CheckName, Check]) -> bool:
     return all(check.status == "succeeded" for check in get_checks(checks))
 # #########################################################################
-# Generated enums (0)
+# Generated enums (1)
 # #########################################################################
+
+class ViolationType(str, Enum):
+    ConceptualInquiry = "ConceptualInquiry"
+    FormOfIntent = "FormOfIntent"
+    LinguisticValidity = "LinguisticValidity"
+    SecurityBoundaries = "SecurityBoundaries"
+    Relevance = "Relevance"
 
 # #########################################################################
 # Generated classes (3)
@@ -50,7 +57,7 @@ class ConceptMapMetadata(BaseModel):
 
 class PromptValidation(BaseModel):
     is_valid: bool
-    violation_type: typing.Optional[str] = None
+    violation_type: typing.Optional[ViolationType] = None
 
 class SubGraphDefinition(BaseModel):
     user_prompt: str

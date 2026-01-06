@@ -26,4 +26,6 @@ type_map = {
     "stream_types.SubGraphDefinition": stream_types.SubGraphDefinition,
 
 
+    "types.ViolationType": types.ViolationType,
+
 }
