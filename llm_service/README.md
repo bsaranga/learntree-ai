@@ -2,6 +2,10 @@
 
 FastAPI-based service for LLM operations in LearnTree AI.
 
+## BAML DSL
+
+The project uses a domain specific language for prompting and interfacing with LLMs, documentation about this can be found in the baml_reference directory
+
 ## Important: Database Management
 
 ⚠️ **This service does NOT create or manage database tables!** ⚠️
