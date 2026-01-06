@@ -96,6 +96,7 @@ class ConceptMapService:
         user_id: str,
         concept_map_id: str,
         background_tasks: BackgroundTasks,
+        collector: Collector,
     ) -> AsyncGenerator[str, None]:
         """
         Initialize a concept map by streaming foundational concepts.
@@ -108,6 +109,7 @@ class ConceptMapService:
             user_id: The ID of the user requesting initialization
             concept_map_id: The ID of the concept map to initialize
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
+            collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed JSON strings representing foundational concepts
@@ -129,12 +131,15 @@ class ConceptMapService:
         user_prompt = metadata.get("user_prompt", "")
         field_tags = metadata.get("field_tags", [])
 
+        collector.clear()
+
         stream = b.stream.InitializeSubGraph(
             SubGraphDefinition(
                 user_prompt=user_prompt,
                 field_tags=field_tags,
                 number_of_root_concepts=5
-            )
+            ),
+            baml_options={"collector": collector}
         )
 
         # Track yielded concepts and collect commands for persistence
@@ -191,6 +196,7 @@ class ConceptMapService:
         concept_map_id: str,
         concept_node: ConceptNode,
         background_tasks: BackgroundTasks,
+        collector: Collector,
     ) -> AsyncGenerator[str, None]:
         """
         Expand a concept node by generating sub-concepts.
@@ -208,6 +214,7 @@ class ConceptMapService:
             concept_map_id: The ID of the concept map containing the concept
             concept_node: The ConceptNode object to expand
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
+            collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed JSON strings representing SubGraphChunks (node + edge pairs)
@@ -223,7 +230,12 @@ class ConceptMapService:
         # Load the current node index for duplicate detection
         node_index = await self.concept_map_repository.get_node_index_for_active_subgraph(concept_map_id)
 
-        stream = b.stream.ExpandNode(concept=concept_node.name)
+        collector.clear()
+
+        stream = b.stream.ExpandNode(
+            concept=concept_node.name,
+            baml_options={"collector": collector}
+        )
 
         # Track yielded concepts and collect commands for persistence
         yielded_count = 0
@@ -262,6 +274,7 @@ class ConceptMapService:
         user_id: str,
         concept_map_id: str,
         concept_node: ConceptNode,
+        collector: Collector,
     ) -> AsyncGenerator[str, None]:
         """
         Peek at a concept node by streaming a brief explanation.
@@ -274,6 +287,7 @@ class ConceptMapService:
             user_id: The ID of the user requesting the peek
             concept_map_id: The ID of the concept map containing the concept
             concept_node: The ConceptNode object to peek at
+            collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed strings representing the explanation content
@@ -285,8 +299,13 @@ class ConceptMapService:
 
         if concept_map.UserId != user_id:
             raise PermissionError("User does not have access to this concept map")
+        
+        collector.clear()
 
-        stream = b.stream.PeekNode(concept=concept_node.name)
+        stream = b.stream.PeekNode(
+            concept=concept_node.name,
+            baml_options={"collector": collector}
+        )
 
         async for chunk in stream:
             if chunk:
@@ -298,6 +317,7 @@ class ConceptMapService:
         concept_map_id: str,
         source_concept: str,
         target_concept: str,
+        collector: Collector,
     ) -> AsyncGenerator[str, None]:
         """
         Peek at an edge by streaming a brief explanation of the relationship.
@@ -311,6 +331,7 @@ class ConceptMapService:
             concept_map_id: The ID of the concept map containing the edge
             source_concept: The name of the source concept
             target_concept: The name of the target concept
+            collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed strings representing the relationship explanation
@@ -322,10 +343,13 @@ class ConceptMapService:
 
         if concept_map.UserId != user_id:
             raise PermissionError("User does not have access to this concept map")
+        
+        collector.clear()
 
         stream = b.stream.PeekEdge(
             source_concept=source_concept,
             target_concept=target_concept,
+            baml_options={"collector": collector}
         )
 
         async for chunk in stream:

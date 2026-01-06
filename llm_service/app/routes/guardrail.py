@@ -2,7 +2,7 @@
 Guard-rail router for input validation.
 Validates prompts for nonsensical, obscene, command-like, or jailbreaking text.
 """
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 
 from app.core.dependencies import (
     get_guardrail_service,
@@ -19,6 +19,7 @@ router = APIRouter()
 @router.post("/validate", response_model=GuardrailResponse)
 async def validate_prompt(
     request: GuardrailRequest,
+    background_tasks: BackgroundTasks,
     guardrail_service: GuardrailService = Depends(get_guardrail_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
@@ -39,7 +40,8 @@ async def validate_prompt(
     input_tokens = usage.input_tokens or 0
     output_tokens = usage.output_tokens or 0
 
-    await audit_service.llm_audit_log(
+    background_tasks.add_task(
+        audit_service.llm_audit_log,
         model_name=system_models.get_guardrail_model(),
         input_tokens=input_tokens,
         output_tokens=output_tokens,
