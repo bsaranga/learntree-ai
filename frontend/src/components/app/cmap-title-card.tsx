@@ -8,7 +8,7 @@ interface CmapTitleCardProps {
 
 export function CmapTitleCard({ title, domains }: CmapTitleCardProps) {
   return (
-    <Card className="absolute top-4 left-4 bg-transparent border-0 shadow-none w-80 py-0">
+    <Card className="absolute top-4 left-4 bg-transparent border-0 shadow-none w-96 py-0">
       <CardHeader className="px-1">
         <CardTitle className="text-base">{title}</CardTitle>
         <div className="flex flex-wrap gap-1.5">
