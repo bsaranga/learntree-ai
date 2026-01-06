@@ -18,6 +18,7 @@ class NodeData(BaseModel):
     outgoing: int = 0
     type: str = "root"
     timestamp: str
+    peek_description: Optional[str] = None
 
 class ConceptNode(BaseModel):
     """Schema for a concept node in the graph"""
