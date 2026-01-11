@@ -13,5 +13,53 @@ export {
   type ConceptMapResponse,
 } from './conceptmaps'
 
+// Export WebSocket client and utilities
+export {
+  WebSocketClient,
+  getWebSocketClient,
+  createWebSocketClient,
+  disconnectWebSocketClient,
+  resetWebSocketClient,
+  type WebSocketClientOptions,
+} from './websocket-client'
+
+// Export WebSocket hooks
+export {
+  useWebSocket,
+  useWebSocketClient,
+  useWebSocketMessages,
+  useWebSocketNotifications,
+  useWebSocketProgress,
+  useWebSocketDataUpdates,
+  useWebSocketErrors,
+  useOperationProgress,
+  useWebSocketChannel,
+  useNotificationQueue,
+} from './websocket-hooks'
+
+// Export WebSocket types
+export type {
+  WSMessageType,
+  NotificationLevel,
+  WSMessageBase,
+  WSConnected,
+  WSNotification,
+  WSProgress,
+  WSDataUpdate,
+  WSError,
+  WSPong,
+  WSSubscribed,
+  WSUnsubscribed,
+  WSPing,
+  WSSubscribe,
+  WSUnsubscribe,
+  WSServerMessage,
+  WSClientMessage,
+  WSConnectionState,
+  WSMessageHandler,
+  WSConnectionHandler,
+  WSErrorHandler,
+} from './websocket-types'
+
 // Export types
 export type { paths, components } from './types.gen'

@@ -155,3 +155,12 @@ export const useRefreshToken = () => {
     },
   })
 }
+
+// WebSocket token response type
+type WebSocketTokenResponse = components['schemas']['WebSocketTokenResponse']
+
+// Fetch a short-lived token for WebSocket connections
+export async function getWebSocketToken(): Promise<string | null> {
+  const response: WebSocketTokenResponse = await apiClient.get('/api/Authentication/ws-token')
+  return response.token
+}
