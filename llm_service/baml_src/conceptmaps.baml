@@ -101,11 +101,13 @@ function ExpandNode(concept: string) -> string[] {
     prompt #"
         {{_.role("system")}}
         You are an expert in concept mapping and knowledge representation.
-        Given a root concept, generate a list of 5 sub-concepts that further elaborate on the root concept.
+        Given a root concept, generate between 1 and 10 sub-concepts that further elaborate on the root concept.
+        You be your own judge on the number of sub-concepts to generate based on the nature of the root concept.
         
         Constraints:
-        - Noun phrases are preferred (strictly no sentences).
-        - Sub-concepts should be specific aspects or components of the root concept.
+        - Short concept names only; avoid full sentences.
+        - Each sub-concept must be directly related to and expand upon the root concept.
+        - No clumping of similar concepts together; ensure each sub-concept is distinct.
     
         {{_.role("user")}}
         Root Concept: `{{ concept }}`

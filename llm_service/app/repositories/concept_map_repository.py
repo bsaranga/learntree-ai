@@ -5,11 +5,12 @@ without deserializing/serializing the entire JSON structure.
 """
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Dict, Optional, List
+from typing import Dict, Optional, List, cast
 import uuid
 import json
 
 from sqlalchemy import text
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.generated import (
@@ -359,7 +360,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for node in nodes:
                 await self._create_node_index(subgraph_id, node)
             return True
@@ -451,7 +452,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for node in nodes:
                 await self._update_node_index_direct(subgraph_id, node)
             await self.db.commit()
@@ -506,7 +507,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for node_id in node_ids:
                 await self._delete_node_index(subgraph_id, node_id)
             await self.db.commit()
@@ -596,7 +597,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for edge in edges:
                 await self._create_edge_index(subgraph_id, edge)
             return True
@@ -666,7 +667,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for edge in edges:
                 await self._update_edge_index_direct(subgraph_id, edge)
             await self.db.commit()
@@ -720,7 +721,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for edge_id in edge_ids:
                 await self._delete_edge_index(subgraph_id, edge_id)
             await self.db.commit()
@@ -993,7 +994,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for node_id in node_ids:
                 await self._delete_node_index(subgraph_id, node_id)
             return True
@@ -1036,7 +1037,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for edge_id in edge_ids:
                 await self._delete_edge_index(subgraph_id, edge_id)
             return True
@@ -1091,7 +1092,7 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for node in nodes:
                 await self._update_node_index_direct(subgraph_id, node)
             return True
@@ -1146,9 +1147,75 @@ class ConceptMapRepository:
             }
         )
 
-        if result.rowcount > 0:
+        if cast(CursorResult, result).rowcount > 0:
             for edge in edges:
                 await self._update_edge_index_direct(subgraph_id, edge)
             return True
 
         return False
+
+    # ==================== GRAPH DATA RETRIEVAL ====================
+
+    async def get_all_graph_data(self, concept_map_id: str) -> GraphData:
+        """
+        Fetch and merge graph data from all subgraphs for a concept map.
+
+        Retrieves nodes and edges from all subgraphs (both full and non-full)
+        and merges them into a single GraphData object.
+
+        Args:
+            concept_map_id: The ID of the concept map
+
+        Returns:
+            GraphData containing all nodes and edges from all subgraphs
+        """
+        sql = text("""
+            SELECT "GraphData"
+            FROM "ConceptMapSubGraph"
+            WHERE "ConceptMapId" = :concept_map_id
+        """)
+        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        rows = result.fetchall()
+
+        all_nodes: List[ConceptNode] = []
+        all_edges: List[ConceptEdge] = []
+
+        for row in rows:
+            graph_data = row.GraphData
+            if graph_data:
+                for node_data in graph_data.get("nodes", []):
+                    all_nodes.append(ConceptNode(
+                        id=node_data["id"],
+                        name=node_data["name"],
+                        data=NodeData(**node_data["data"]),
+                    ))
+                for edge_data in graph_data.get("edges", []):
+                    all_edges.append(ConceptEdge(
+                        id=edge_data["id"],
+                        source=edge_data["source"],
+                        target=edge_data["target"],
+                        data=edge_data.get("data", {}),
+                    ))
+
+        return GraphData(nodes=all_nodes, edges=all_edges)
+
+    async def get_concept_map_id_for_node(self, node_id: str) -> Optional[str]:
+        """
+        Look up the concept map ID that contains a specific node.
+
+        Args:
+            node_id: The ID of the node to look up
+
+        Returns:
+            The concept map ID if found, None otherwise
+        """
+        sql = text("""
+            SELECT sg."ConceptMapId"
+            FROM "ConceptMapSubGraphNodeIndex" ni
+            JOIN "ConceptMapSubGraph" sg ON ni."SubgraphId" = sg."Id"
+            WHERE ni."NodeId" = :node_id
+            LIMIT 1
+        """)
+        result = await self.db.execute(sql, {"node_id": node_id})
+        row = result.fetchone()
+        return row.ConceptMapId if row else None

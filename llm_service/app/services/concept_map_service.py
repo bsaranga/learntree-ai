@@ -10,6 +10,7 @@ from fastapi import BackgroundTasks
 from baml_py import Collector, Usage
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.tools.graph_tools import get_neighboring_nodes
 from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
@@ -231,6 +232,8 @@ class ConceptMapService:
         node_index = await self.concept_map_repository.get_node_index_for_active_subgraph(concept_map_id)
 
         collector.clear()
+
+        # neighbors = await get_neighboring_nodes(concept_node.id, hops=3, direction="both")
 
         stream = b.stream.ExpandNode(
             concept=concept_node.name,
