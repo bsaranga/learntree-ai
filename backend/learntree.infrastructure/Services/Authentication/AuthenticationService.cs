@@ -438,7 +438,7 @@ public class AuthenticationService : IAuthenticationService
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
-            Secure = true, // Require HTTPS
+            Secure = true,
             SameSite = SameSiteMode.Strict,
             Path = "/"
         };
@@ -472,5 +472,30 @@ public class AuthenticationService : IAuthenticationService
 
         httpContext.Response.Cookies.Delete("access_token");
         httpContext.Response.Cookies.Delete("refresh_token");
+    }
+
+    public async Task<WebSocketTokenResponse> GetWebSocketTokenAsync(CancellationToken cancellationToken = default)
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext?.User?.Identity?.IsAuthenticated != true)
+        {
+            throw new UnauthorizedAccessException("User is not authenticated");
+        }
+
+        var userId = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var email = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+
+        if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(email))
+        {
+            throw new UnauthorizedAccessException("User claims not found");
+        }
+
+        var token = _jwtTokenService.GenerateWebSocketToken(userId, email);
+
+        return await Task.FromResult(new WebSocketTokenResponse
+        {
+            Token = token,
+            ExpiresInSeconds = 30
+        });
     }
 }

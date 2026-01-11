@@ -16,4 +16,9 @@ public interface IJwtTokenService
     /// Validates a JWT access token and returns the user ID if valid
     /// </summary>
     string? ValidateAccessToken(string token);
+
+    /// <summary>
+    /// Generates a short-lived JWT token for WebSocket connections (30 seconds)
+    /// </summary>
+    string GenerateWebSocketToken(string userId, string email);
 }

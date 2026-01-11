@@ -244,4 +244,30 @@ public class AuthenticationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get a short-lived token for WebSocket connections
+    /// </summary>
+    [HttpGet("ws-token")]
+    [Authorize]
+    [ProducesResponseType(typeof(WebSocketTokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetWebSocketToken(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _authenticationService.GetWebSocketTokenAsync(cancellationToken);
+            return Ok(response);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex, "WebSocket token request failed");
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting WebSocket token");
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
 }

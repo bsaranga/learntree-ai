@@ -58,4 +58,9 @@ public interface IAuthenticationService
     /// Refreshes the authentication cookie using a valid refresh token
     /// </summary>
     Task<RefreshTokenResponse> RefreshTokenAsync(RefreshTokenRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Generates a short-lived token for WebSocket connections
+    /// </summary>
+    Task<WebSocketTokenResponse> GetWebSocketTokenAsync(CancellationToken cancellationToken = default);
 }
