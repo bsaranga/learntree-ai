@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import engine
 from app.core.exception_handlers import register_exception_handlers
-from app.routes import health, guardrail, conceptmaps
+from app.routes import health, guardrail, conceptmaps, websocket
 
 load_dotenv()
 
@@ -62,6 +62,7 @@ global_prefix = "/api/llm"
 app.include_router(health.router, prefix=global_prefix, tags=["health"])
 app.include_router(guardrail.router, prefix=f"{global_prefix}/guardrail", tags=["guardrail"])
 app.include_router(conceptmaps.router, prefix=f"{global_prefix}/conceptmaps", tags=["conceptmaps"])
+app.include_router(websocket.router, prefix=global_prefix, tags=["websocket"])
 
 if __name__ == "__main__":
     import uvicorn
