@@ -107,11 +107,22 @@ public class Program
                 ClockSkew = TimeSpan.Zero // No tolerance for expiration
             };
 
-            // Read JWT from cookie instead of Authorization header
+            // Read JWT from cookie or query string (for WebSocket connections)
             options.Events = new JwtBearerEvents
             {
                 OnMessageReceived = context =>
                 {
+                    // For WebSocket connections, check query string first
+                    if (context.Request.Path.StartsWithSegments("/ws"))
+                    {
+                        var tokenFromQuery = context.Request.Query["access_token"].FirstOrDefault();
+                        if (!string.IsNullOrEmpty(tokenFromQuery))
+                        {
+                            context.Token = tokenFromQuery;
+                            return Task.CompletedTask;
+                        }
+                    }
+
                     // Check if token is in cookie
                     var accessToken = context.Request.Cookies["access_token"];
                     if (!string.IsNullOrEmpty(accessToken))
@@ -252,6 +263,12 @@ public class Program
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        // Enable WebSocket support for YARP proxy
+        app.UseWebSockets(new WebSocketOptions
+        {
+            KeepAliveInterval = TimeSpan.FromSeconds(30)
+        });
 
         // Map our custom authentication controller
         app.MapControllers();
