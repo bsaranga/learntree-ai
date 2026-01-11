@@ -2,7 +2,7 @@ from typing import List, Dict, Any
 
 from app.repositories.concept_map_repository import ConceptMapRepository
 from app.core.database import AsyncSessionLocal
-from app.agents.tools.graph_tool_services import graph_data_to_networkx, find_neighbors_in_graph
+from app.agents.tools.graph_tool_services import graph_data_to_networkx, find_neighbors_in_graph, find_path_to_root
 
 
 async def get_neighboring_nodes(
@@ -67,5 +67,65 @@ async def get_neighboring_nodes(
 
     # Sort by distance, then by name
     result.sort(key=lambda x: (x["distance"], x["name"]))
+
+    return result
+
+async def trace_path(
+    node_id: str,
+) -> List[Dict[str, Any]]:
+    """
+    Trace a path from the given node to the root of the concept map.
+
+    Finds the shortest path from the specified node back to the static_root node,
+    traversing backwards along edges.
+
+    Args:
+        node_id: The ID of the node to trace from
+
+    Returns:
+        List of dictionaries containing node information along the path,
+        ordered from the starting node to the root. Each dictionary contains:
+        - id: The node's ID
+        - name: The node's display name
+        - data: The node's data attributes
+        - position: Index in the path (0 = starting node)
+
+        Returns empty list if node not found or no path to root exists.
+    """
+    async with AsyncSessionLocal() as db:
+        repo = ConceptMapRepository(db)
+
+        # Find which concept map contains this node
+        concept_map_id = await repo.get_concept_map_id_for_node(node_id)
+        if not concept_map_id:
+            return []
+
+        # Fetch all graph data for the concept map
+        graph_data = await repo.get_all_graph_data(concept_map_id)
+
+    # Convert to NetworkX graph
+    G = graph_data_to_networkx(graph_data)
+
+    if node_id not in G:
+        return []
+
+    # Find path to root
+    path = find_path_to_root(G, node_id)
+
+    if path is None:
+        return []
+
+    # Build result list with node details
+    result = []
+    for position, path_node_id in enumerate(path):
+        node_attrs = G.nodes[path_node_id]
+        if node_attrs.get("name") == "":
+            continue
+        result.append({
+            "id": path_node_id,
+            "name": node_attrs.get("name", ""),
+            "data": node_attrs.get("data", {}),
+            "position": position,
+        })
 
     return result

@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, List, Optional
 import networkx as nx
 
 from app.services.models.subgraph import GraphData
@@ -78,3 +78,46 @@ def find_neighbors_in_graph(
                 neighbors[neighbor] = distance
 
     return neighbors
+
+
+def find_path_to_root(
+    G: nx.DiGraph,
+    node_id: str,
+) -> Optional[List[str]]:
+    """
+    Find the shortest path from a node to the root of the graph.
+
+    The root is identified as a node with type="static_root" in its data.
+    Traverses backwards along edges (from target to source) to find the path.
+
+    Args:
+        G: NetworkX DiGraph
+        node_id: The starting node ID
+
+    Returns:
+        List of node IDs from node_id to the root (inclusive), or None if no path exists
+    """
+    # Find the root node (type="static_root")
+    root_id = None
+    for nid, attrs in G.nodes(data=True):
+        node_data = attrs.get("data", {})
+        if node_data.get("type") == "static_root":
+            root_id = nid
+            break
+
+    if root_id is None:
+        return None
+
+    if node_id == root_id:
+        return [node_id]
+
+    # Reverse the graph to traverse from children to parents
+    G_reversed = G.reverse()
+
+    try:
+        path = nx.shortest_path(G_reversed, source=node_id, target=root_id)
+        return path
+    except nx.NetworkXNoPath:
+        return None
+    except nx.NodeNotFound:
+        return None

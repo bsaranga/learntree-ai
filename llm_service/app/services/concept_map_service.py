@@ -10,7 +10,7 @@ from fastapi import BackgroundTasks
 from baml_py import Collector, Usage
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.tools.graph_tools import get_neighboring_nodes
+from app.agents.tools.graph_tools import get_neighboring_nodes, trace_path
 from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
@@ -233,7 +233,7 @@ class ConceptMapService:
 
         collector.clear()
 
-        # neighbors = await get_neighboring_nodes(concept_node.id, hops=3, direction="both")
+        path = await self._build_path_with_neighbors(concept_node.id)
 
         stream = b.stream.ExpandNode(
             concept=concept_node.name,
@@ -472,6 +472,34 @@ class ConceptMapService:
                 "timestamp": timestamp,
             },
         )
+
+    async def _build_path_with_neighbors(
+        self,
+        node_id: str,
+    ) -> list:
+        """
+        Build a path from a node to the root, including neighbors for each node.
+
+        Args:
+            node_id: The ID of the node to trace from
+
+        Returns:
+            List of dictionaries with 'name' and 'neighbors' (list of neighbor names)
+        """
+        raw_path = await trace_path(node_id)
+        path = []
+        for node in raw_path:
+            neighbors = await get_neighboring_nodes(node["id"], 1, "both")
+            # Filter out the node being traced and nodes with empty names
+            filtered_neighbors = [
+                n["name"] for n in neighbors
+                if n["id"] != node_id and n["name"] != ""
+            ]
+            path.append({
+                "name": node["name"],
+                "neighbors": filtered_neighbors,
+            })
+        return path
 
     async def _persist_subgraph_task(
         self,
