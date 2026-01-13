@@ -4,7 +4,7 @@ import { Loader2, MessageSquare } from 'lucide-react'
 import { CmapTitleCard } from '../cmap-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useExpandConcept, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/conceptmaps'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useSubGraphs } from '@/lib/api/concept-map'
@@ -20,6 +20,9 @@ import {
   type SubGraphChunkCommand,
   type ISubGraph,
 } from './graph_utils'
+
+// Memoized ForceGraph2D that only re-renders when relevant props change
+const MemoizedForceGraph2D = memo(ForceGraph2D) as typeof ForceGraph2D;
 
 interface GraphProps {
   id: string
@@ -174,6 +177,9 @@ export function Graph({
   }, [isExpandingConcept])
 
   const isPending =  isInitializingSubGraph || isLoadingSubGraphs;
+
+  // Memoize graphData to prevent unnecessary ForceGraph2D re-renders
+  const graphData = useMemo(() => ({ nodes, links: edges }), [nodes, edges]);
 
   const nodeCanvasObjectWithScaleCapture = useCallback((
     node: INode,
@@ -466,11 +472,11 @@ export function Graph({
         </div>
       ) : (
         dimensions.width > 0 && dimensions.height > 0 && (
-          <ForceGraph2D
+          <MemoizedForceGraph2D
             ref={graphRef}
             minZoom={0.15}
             maxZoom={5}
-            graphData={{ nodes: nodes, links: edges }}
+            graphData={graphData}
             width={dimensions.width}
             height={dimensions.height}
             nodeCanvasObject={nodeCanvasObjectWithScaleCapture}
