@@ -356,8 +356,39 @@ export function Graph({
   const handleNodeExpand = useCallback((node: INode) => {
     // Set the expansion anchor to position new nodes near this node
     expansionAnchorRef.current = node;
+
+    // Mock thinking text updates for testing
+    const thinkingMessages = [
+      `Analyzing "${node.name}"...`,
+      "Identifying related concepts...",
+      "Determining relationships and connections...",
+      "Building concept hierarchy...",
+      "Generating sub-concepts...",
+    ];
+    
+    contextMenuOverlayRef.current?.updateThinkingText(thinkingMessages[0]);
+
+    let messageIndex = 1;
+    const thinkingInterval = setInterval(() => {
+      if (messageIndex < thinkingMessages.length) {
+        contextMenuOverlayRef.current?.updateThinkingText(thinkingMessages[messageIndex]);
+        messageIndex++;
+      } else {
+        // Loop back to first message
+        messageIndex = 0;
+      }
+    }, 500);
+
     const abortController = new AbortController();
-    expandConcept({ node, signal: abortController.signal })
+    expandConcept(
+      { node, signal: abortController.signal },
+      {
+        onSettled: () => {
+          clearInterval(thinkingInterval);
+          contextMenuOverlayRef.current?.clearThinkingText();
+        },
+      }
+    );
   }, [expandConcept]);
 
   const handleNodeExplain = useCallback((node: INode) => {

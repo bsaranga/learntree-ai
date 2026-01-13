@@ -21,6 +21,9 @@ export interface GraphContextMenuOverlayHandle {
   updatePeekPosition: (position: ContextMenuPosition) => void
   setPeekStreaming: (isStreaming: boolean) => void
   getPeekNode: () => INode | null
+  // Thinking text methods (for expansion)
+  updateThinkingText: (text: string) => void
+  clearThinkingText: () => void
   // Edge-related methods
   showEdgeContextMenu: (edge: IEdge, position: ContextMenuPosition) => void
   hideEdgeContextMenu: () => void
@@ -74,6 +77,9 @@ export const GraphContextMenuOverlay = forwardRef<
   const [edgePeekContent, setEdgePeekContent] = useState('')
   const [isEdgePeekStreaming, setIsEdgePeekStreaming] = useState(false)
 
+  // Thinking text state (for expansion)
+  const [thinkingText, setThinkingText] = useState('')
+
   const showContextMenu = useCallback((node: INode, pos: ContextMenuPosition) => {
     setSelectedNode(node)
     setPosition(pos)
@@ -124,6 +130,15 @@ export const GraphContextMenuOverlay = forwardRef<
   }, [])
 
   const getPeekNode = useCallback(() => peekNode, [peekNode])
+
+  // Thinking text methods
+  const updateThinkingText = useCallback((text: string) => {
+    setThinkingText(text)
+  }, [])
+
+  const clearThinkingText = useCallback(() => {
+    setThinkingText('')
+  }, [])
 
   // Edge context menu methods
   const showEdgeContextMenu = useCallback((edge: IEdge, pos: ContextMenuPosition) => {
@@ -185,6 +200,8 @@ export const GraphContextMenuOverlay = forwardRef<
     updatePeekPosition,
     setPeekStreaming,
     getPeekNode,
+    updateThinkingText,
+    clearThinkingText,
     showEdgeContextMenu,
     hideEdgeContextMenu,
     getSelectedEdge,
@@ -195,7 +212,7 @@ export const GraphContextMenuOverlay = forwardRef<
     updateEdgePeekPosition,
     setEdgePeekStreaming,
     getPeekEdge,
-  }), [showContextMenu, hideContextMenu, getSelectedNode, updatePosition, showPeekCard, hidePeekCard, updatePeekContent, updatePeekPosition, setPeekStreaming, getPeekNode, showEdgeContextMenu, hideEdgeContextMenu, getSelectedEdge, updateEdgePosition, showEdgePeekCard, hideEdgePeekCard, updateEdgePeekContent, updateEdgePeekPosition, setEdgePeekStreaming, getPeekEdge])
+  }), [showContextMenu, hideContextMenu, getSelectedNode, updatePosition, showPeekCard, hidePeekCard, updatePeekContent, updatePeekPosition, setPeekStreaming, getPeekNode, updateThinkingText, clearThinkingText, showEdgeContextMenu, hideEdgeContextMenu, getSelectedEdge, updateEdgePosition, showEdgePeekCard, hideEdgePeekCard, updateEdgePeekContent, updateEdgePeekPosition, setEdgePeekStreaming, getPeekEdge])
 
   return (
     <>
@@ -206,6 +223,7 @@ export const GraphContextMenuOverlay = forwardRef<
           position={position}
           onExpand={onExpand}
           isExpanding={isExpanding}
+          thinkingText={thinkingText}
           onExplain={onExplain}
           onPeek={onPeek}
           onDelete={onDelete}
