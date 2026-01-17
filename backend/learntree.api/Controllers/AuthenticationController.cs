@@ -270,4 +270,30 @@ public class AuthenticationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Refresh a WebSocket token before it expires
+    /// </summary>
+    [HttpPost("ws-token/refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(WebSocketTokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RefreshWebSocketToken([FromBody] RefreshWebSocketTokenRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _authenticationService.RefreshWebSocketTokenAsync(request.Token, cancellationToken);
+            return Ok(response);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex, "WebSocket token refresh failed");
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error refreshing WebSocket token");
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
 }

@@ -85,6 +85,7 @@ public class Program
 
         // Configure JWT authentication
         var jwtSecret = builder.Configuration["Jwt:Secret"] ?? throw new InvalidOperationException("JWT Secret not configured");
+        var jwtWebSocketSecret = builder.Configuration["Jwt:WebSocketSecret"] ?? throw new InvalidOperationException("JWT WebSocket Secret not configured");
         var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "LearnTreeAPI";
         var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "LearnTreeClient";
 
@@ -119,6 +120,21 @@ public class Program
                         if (!string.IsNullOrEmpty(tokenFromQuery))
                         {
                             context.Token = tokenFromQuery;
+
+                            // WebSocket tokens use a different secret key
+                            // We need to update the validation parameters for WebSocket tokens
+                            context.Options.TokenValidationParameters = new TokenValidationParameters
+                            {
+                                ValidateIssuerSigningKey = true,
+                                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtWebSocketSecret)),
+                                ValidateIssuer = true,
+                                ValidIssuer = jwtIssuer,
+                                ValidateAudience = true,
+                                ValidAudience = jwtAudience,
+                                ValidateLifetime = true,
+                                ClockSkew = TimeSpan.Zero // No tolerance for expiration
+                            };
+
                             return Task.CompletedTask;
                         }
                     }

@@ -63,4 +63,9 @@ public interface IAuthenticationService
     /// Generates a short-lived token for WebSocket connections
     /// </summary>
     Task<WebSocketTokenResponse> GetWebSocketTokenAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Refreshes an existing WebSocket token if still valid
+    /// </summary>
+    Task<WebSocketTokenResponse> RefreshWebSocketTokenAsync(string currentToken, CancellationToken cancellationToken = default);
 }

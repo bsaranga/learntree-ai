@@ -4,6 +4,7 @@ using learntree.domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
 
 namespace learntree.infrastructure.Services.Authentication;
@@ -15,19 +16,22 @@ public class AuthenticationService : IAuthenticationService
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ApplicationDbContext _dbContext;
     private readonly IJwtTokenService _jwtTokenService;
+    private readonly IConfiguration _configuration;
 
     public AuthenticationService(
         UserManager<ApplicationUser> userManager,
         IEmailSender<ApplicationUser> emailSender,
         IHttpContextAccessor httpContextAccessor,
         ApplicationDbContext dbContext,
-        IJwtTokenService jwtTokenService)
+        IJwtTokenService jwtTokenService,
+        IConfiguration configuration)
     {
         _userManager = userManager;
         _emailSender = emailSender;
         _httpContextAccessor = httpContextAccessor;
         _dbContext = dbContext;
         _jwtTokenService = jwtTokenService;
+        _configuration = configuration;
     }
 
     public async Task<bool> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
@@ -491,11 +495,41 @@ public class AuthenticationService : IAuthenticationService
         }
 
         var token = _jwtTokenService.GenerateWebSocketToken(userId, email);
+        var expiresInSeconds = int.Parse(_configuration["Jwt:WebSocketTokenExpirationSeconds"] ?? "30");
 
         return await Task.FromResult(new WebSocketTokenResponse
         {
             Token = token,
-            ExpiresInSeconds = 30
+            ExpiresInSeconds = expiresInSeconds
         });
+    }
+
+    public async Task<WebSocketTokenResponse> RefreshWebSocketTokenAsync(string currentToken, CancellationToken cancellationToken = default)
+    {
+        // Validate the current WebSocket token
+        var userId = _jwtTokenService.ValidateWebSocketToken(currentToken);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            throw new UnauthorizedAccessException("Invalid or expired WebSocket token");
+        }
+
+        // Get user from database
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user == null || !user.EmailConfirmed)
+        {
+            throw new UnauthorizedAccessException("User not found or email not confirmed");
+        }
+
+        // Generate a new WebSocket token
+        var newToken = _jwtTokenService.GenerateWebSocketToken(user.Id, user.Email!);
+        var expiresInSeconds = int.Parse(_configuration["Jwt:WebSocketTokenExpirationSeconds"] ?? "30");
+
+        return new WebSocketTokenResponse
+        {
+            Token = newToken,
+            ExpiresInSeconds = expiresInSeconds
+        };
     }
 }
