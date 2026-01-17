@@ -15,7 +15,8 @@ from baml_client.async_client import b
 from baml_client.types import ConceptMapMetadata, SubGraphDefinition
 from app.models.generated import ConceptMaps
 from app.repositories.concept_map_repository import ConceptMapRepository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands
+from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
+from app.services.websocket_service import WebSocketService
 
 
 class ConceptMapService:
@@ -198,6 +199,7 @@ class ConceptMapService:
         concept_node: ConceptNode,
         background_tasks: BackgroundTasks,
         collector: Collector,
+        ws_service: WebSocketService,
     ) -> AsyncGenerator[str, None]:
         """
         Expand a concept node by generating sub-concepts.
@@ -216,6 +218,7 @@ class ConceptMapService:
             concept_node: The ConceptNode object to expand
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
             collector: BAML Collector for tracking token usage
+            ws_service: WebSocketService for sending real-time updates to the client
 
         Yields:
             Streamed JSON strings representing SubGraphChunks (node + edge pairs)
@@ -476,7 +479,7 @@ class ConceptMapService:
     async def _build_path_with_neighbors(
         self,
         node_id: str,
-    ) -> list:
+    ) -> list[NodeWithNeighbors]:
         """
         Build a path from a node to the root, including neighbors for each node.
 
@@ -484,7 +487,7 @@ class ConceptMapService:
             node_id: The ID of the node to trace from
 
         Returns:
-            List of dictionaries with 'name' and 'neighbors' (list of neighbor names)
+            List of NodeWithNeighbors objects containing node name and neighbor names
         """
         raw_path = await trace_path(node_id)
         path = []
@@ -495,10 +498,10 @@ class ConceptMapService:
                 n["name"] for n in neighbors
                 if n["id"] != node_id and n["name"] != ""
             ]
-            path.append({
-                "name": node["name"],
-                "neighbors": filtered_neighbors,
-            })
+            path.append(NodeWithNeighbors(
+                name=node["name"],
+                neighbors=filtered_neighbors,
+            ))
         return path
 
     async def _persist_subgraph_task(

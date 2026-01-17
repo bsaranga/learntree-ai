@@ -91,6 +91,12 @@ class PeekEdgeRequest(BaseModel):
     target_concept: str
 
 
+class NodeWithNeighbors(BaseModel):
+    """Schema for a node in a path with its neighbors"""
+    name: str
+    neighbors: List[str]
+
+
 class SubGraphCommands(BaseModel):
     """
     Container for batched subgraph commands grouped by operation type.

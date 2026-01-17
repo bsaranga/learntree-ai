@@ -12,7 +12,7 @@
 
 import typing
 import typing_extensions
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 import baml_py
 
@@ -27,17 +27,17 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
 # #########################################################################
 
 class ConceptMapMetadata(BaseModel):
-    concept_map_title: typing.Optional[str] = None
-    field_tags: typing.List[str]
+    concept_map_title: typing.Optional[str] = Field(default=None, description='A concise title for the concept map.')
+    field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept map belongs to based on user input.')
 
 class PromptValidation(BaseModel):
     is_valid: typing.Optional[bool] = None
     violation_type: typing.Optional[types.ViolationType] = None
 
 class SubGraphDefinition(BaseModel):
-    user_prompt: typing.Optional[str] = None
-    field_tags: typing.List[str]
-    number_of_root_concepts: typing.Optional[int] = None
+    user_prompt: typing.Optional[str] = Field(default=None, description='The user\'s prompt describing the concept map they want to create.')
+    field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept map belongs to based on user input.')
+    number_of_root_concepts: typing.Optional[int] = Field(default=None, description='The number of foundational concepts to generate for the sub-graph. Defaults to 5 if not provided.')
 
 # #########################################################################
 # Generated type aliases (0)

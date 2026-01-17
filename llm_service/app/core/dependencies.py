@@ -16,6 +16,7 @@ from app.services.model_pricing_service import ModelPricingService
 from app.services.system_models_service import SystemModelsService
 from app.services.application_models_service import ApplicationModelsService
 from app.services.concept_map_service import ConceptMapService
+from app.services.websocket_service import WebSocketService, get_websocket_service
 
 # Re-export request context utilities for convenience
 __all__ = [
@@ -26,6 +27,7 @@ __all__ = [
     "get_system_models_service",
     "get_application_models_service",
     "get_concept_map_service",
+    "get_ws_service",
     "get_request_context",
     "RequestContext",
     "extract_request_context",
@@ -140,3 +142,19 @@ async def get_concept_map_service(
             concept_map = await concept_map_service.create_concept_map(...)
     """
     return ConceptMapService(db)
+
+
+def get_ws_service() -> WebSocketService:
+    """
+    FastAPI dependency for WebSocketService.
+
+    Usage in routes:
+        from app.core.dependencies import get_ws_service
+
+        @router.post("/endpoint")
+        async def endpoint(
+            ws_service: WebSocketService = Depends(get_ws_service)
+        ):
+            await ws_service.notify_info(client_id, "Message")
+    """
+    return get_websocket_service()

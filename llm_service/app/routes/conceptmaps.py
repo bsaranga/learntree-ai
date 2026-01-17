@@ -12,6 +12,7 @@ from app.core.dependencies import (
     get_llm_audit_log_service,
     get_system_models_service,
     get_request_context,
+    get_ws_service,
     RequestContext,
 )
 from app.services.system_models_service import SystemModelsService
@@ -19,6 +20,7 @@ from app.services.models.conceptmap import ConceptMapRequest, ConceptMapResponse
 from app.services.models.subgraph import ConceptNode, PeekEdgeRequest
 from app.services.concept_map_service import ConceptMapService
 from app.services.llm_audit_log_service import LLMAuditLogService
+from app.services.websocket_service import WebSocketService
 
 router = APIRouter()
 
@@ -134,6 +136,7 @@ async def expand_concept(
     concept_map_service: ConceptMapService = Depends(get_concept_map_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
+    ws_service: WebSocketService = Depends(get_ws_service),
 ) -> StreamingResponse:
     """
     Expand a concept node by generating sub-concepts.
@@ -154,7 +157,7 @@ async def expand_concept(
         )
 
     generator = concept_map_service.expand_concept(
-        request_ctx.user_id, concept_map_id, concept_node, background_tasks, collector
+        request_ctx.user_id, concept_map_id, concept_node, background_tasks, collector, ws_service
     )
 
     return StreamingResponse(

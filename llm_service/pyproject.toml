@@ -13,7 +13,7 @@ dependencies = [
     "python-dotenv==1.1.1",
     "sqlacodegen==3.1.1",
     "psycopg2-binary==2.9.11",
-    "baml-py==0.216.0",
+    "baml-py==0.217.0",
     "networkx[default]==3.6.1",
     "sse-starlette==3.0.3"
 ]
