@@ -46,7 +46,7 @@ export const tokenStorage = {
     }
   },
 
-  // Get last refresh timestamp
+  // Get last refresh timestamp (useful for debugging/monitoring)
   getLastRefresh: (): Date | null => {
     try {
       const timestamp = localStorage.getItem(LAST_REFRESH_KEY)
@@ -55,14 +55,6 @@ export const tokenStorage = {
       console.error('Failed to get last refresh time:', error)
       return null
     }
-  },
-
-  // Check if we should attempt a token refresh (every 10 minutes)
-  shouldRefreshToken: (): boolean => {
-    const lastRefresh = tokenStorage.getLastRefresh()
-    if (!lastRefresh) return true // Never refreshed, should try
-    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000)
-    return lastRefresh < tenMinutesAgo
   },
 
   // Clear all authentication state

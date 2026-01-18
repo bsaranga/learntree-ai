@@ -68,8 +68,15 @@ async function apiRequest<T>(
   try {
     const response = await fetch(url, config)
 
-    // Handle 401 errors with automatic token refresh
-    if (response.status === 401 && !isRetry && !endpoint.includes('/refresh')) {
+    // Handle 401/403 errors with automatic token refresh
+    // 401 = Unauthorized (invalid/expired token)
+    // 403 = Forbidden (valid token but insufficient permissions - may indicate expired token)
+    const shouldRefresh = (response.status === 401 || response.status === 403) &&
+                          !isRetry &&
+                          !endpoint.includes('/refresh') &&
+                          !endpoint.includes('/login')
+
+    if (shouldRefresh) {
       if (getIsRefreshing()) {
         // Wait for the current refresh to complete
         return new Promise((resolve, reject) => {
@@ -78,7 +85,7 @@ async function apiRequest<T>(
               // Retry the original request
               apiRequest<T>(endpoint, options, true).then(resolve).catch(reject)
             } else {
-              reject(new ApiError('Authentication failed', 401))
+              reject(new ApiError('Authentication failed', response.status))
             }
           })
         })

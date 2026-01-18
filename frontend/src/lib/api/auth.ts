@@ -116,7 +116,22 @@ export const useResendConfirmationEmail = () => {
 
 // Refresh token function (no redirect/navigation, just refresh the token)
 // The backend reads the refresh_token from cookies and issues new tokens as cookies
+// This function uses a shared lock to prevent concurrent refresh attempts
 export async function refreshAuthToken(): Promise<boolean> {
+  // Import refresh utilities to prevent concurrent refreshes
+  const { getIsRefreshing, setIsRefreshing, subscribeTokenRefresh, onTokenRefreshed } = await import('../token-refresh')
+
+  // If already refreshing, wait for the current refresh to complete
+  if (getIsRefreshing()) {
+    return new Promise((resolve) => {
+      subscribeTokenRefresh((success) => {
+        resolve(success)
+      })
+    })
+  }
+
+  setIsRefreshing(true)
+
   try {
     // Send empty request - backend reads refresh_token from cookie
     const response: RefreshTokenResponse = await apiClient.post('/api/Authentication/refresh')
@@ -126,13 +141,19 @@ export async function refreshAuthToken(): Promise<boolean> {
       // Just update our local auth state
       tokenStorage.setAuthenticated(true)
       tokenStorage.setLastRefresh()
+      setIsRefreshing(false)
+      onTokenRefreshed(true)
       return true
     }
 
+    setIsRefreshing(false)
+    onTokenRefreshed(false)
     return false
   } catch (error) {
     console.error('Failed to refresh token:', error)
     tokenStorage.clearTokens()
+    setIsRefreshing(false)
+    onTokenRefreshed(false)
     return false
   }
 }

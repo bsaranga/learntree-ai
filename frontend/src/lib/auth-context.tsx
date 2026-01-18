@@ -1,8 +1,5 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { createContext, useContext, type ReactNode } from 'react'
 import { useUserInfo, useLogout, type UserInfoResponse } from './api'
-import { refreshAuthToken } from './api/auth'
-import { tokenStorage } from './token-storage'
 
 type User = UserInfoResponse
 
@@ -16,42 +13,28 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
+/**
+ * AuthProvider manages authentication state using React Query.
+ *
+ * Token refresh is handled automatically by the API client's 401 interceptor
+ * (see /lib/api/client.ts). When any request returns 401, the interceptor:
+ * 1. Pauses all pending requests
+ * 2. Attempts to refresh the token using the refresh_token cookie
+ * 3. Retries all failed requests with the new token
+ *
+ * This approach is more efficient than scheduled refreshes because:
+ * - No unnecessary refresh requests
+ * - Tokens are only refreshed when actually needed
+ * - Prevents race conditions from multiple refresh attempts
+ * - Works seamlessly across all API calls
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const queryClient = useQueryClient()
   const { data: user, isLoading, refetch } = useUserInfo()
   const logoutMutation = useLogout()
 
   const logout = () => {
     logoutMutation.mutate()
   }
-
-  // Set up automatic token refresh
-  useEffect(() => {
-    // Check if we should refresh the token every minute
-    const checkAndRefreshToken = async () => {
-      if (user && tokenStorage.shouldRefreshToken()) {
-        try {
-          const success = await refreshAuthToken()
-          if (success) {
-            console.log('Token refreshed successfully')
-            // Invalidate user info cache after successful token refresh
-            // This ensures we get updated user data with the new token
-            queryClient.invalidateQueries({ queryKey: ['user', 'info'] })
-          }
-        } catch (error) {
-          console.error('Failed to refresh token:', error)
-        }
-      }
-    }
-
-    // Initial check
-    checkAndRefreshToken()
-
-    // Set up interval to check every minute
-    const intervalId = setInterval(checkAndRefreshToken, 60 * 1000)
-
-    return () => clearInterval(intervalId)
-  }, [user, queryClient])
 
   const value = {
     user: user ?? null,
