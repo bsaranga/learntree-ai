@@ -205,7 +205,7 @@ public class AuthenticationController : ControllerBase
             // Successful login, redirect to return URL or dashboard
             var successUrl = !string.IsNullOrEmpty(returnUrl)
                 ? $"{frontendUrl}{returnUrl}"
-                : $"{frontendUrl}/dashboard";
+                : $"{frontendUrl}";
 
             return Redirect(successUrl);
         }

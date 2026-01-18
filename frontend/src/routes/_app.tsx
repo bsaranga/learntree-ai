@@ -20,7 +20,7 @@ function AppLayout() {
       navigate({
         to: '/login',
         search: {
-          redirect: window.location.href,
+          redirect: window.location.pathname,
         },
       })
     }
