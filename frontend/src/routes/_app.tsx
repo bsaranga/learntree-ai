@@ -2,21 +2,19 @@ import { AppSidebar } from '@/components/app-sidebar'
 import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { useAuth } from '@/lib/auth-context'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
 })
 
 function AppLayout() {
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, isError } = useAuth()
   const navigate = useNavigate()
-  const hasRedirected = useRef(false)
 
+  // Redirect to login if not authenticated (after loading completes)
   useEffect(() => {
-    // Only redirect once and only if not loading and not authenticated
-    if (!isLoading && !isAuthenticated && !hasRedirected.current) {
-      hasRedirected.current = true
+    if (!isLoading && !isAuthenticated) {
       navigate({
         to: '/login',
         search: {
@@ -26,14 +24,25 @@ function AppLayout() {
     }
   }, [isAuthenticated, isLoading, navigate])
 
-  // Show nothing while checking authentication
+  // Show loading spinner while checking authentication
   if (isLoading) {
-    return null
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    )
   }
 
-  // Show nothing if not authenticated (will redirect)
-  if (!isAuthenticated) {
-    return null
+  // Show error state if auth check failed
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <p className="text-lg text-destructive">Failed to verify authentication</p>
+          <p className="text-sm text-muted-foreground mt-2">Please try refreshing the page</p>
+        </div>
+      </div>
+    )
   }
 
   return (

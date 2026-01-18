@@ -1,69 +1,88 @@
-// Token storage utilities for cookie-based authentication
-// Tokens (access_token and refresh_token) are stored as HttpOnly cookies by the backend
-// This file provides utilities for tracking authentication state in localStorage
+/**
+ * Token metadata storage for cookie-based authentication.
+ *
+ * IMPORTANT: Actual tokens are stored as HttpOnly cookies by the backend.
+ * This module ONLY stores metadata for optimization (not auth state).
+ *
+ * Auth state comes from API response only, not localStorage.
+ */
 
-const AUTH_STATE_KEY = 'auth_state'
 const LAST_REFRESH_KEY = 'last_token_refresh'
-
-interface AuthState {
-  isAuthenticated: boolean
-  lastActivity: string
-}
+const TOKEN_EXPIRY_KEY = 'token_expiry'
 
 export const tokenStorage = {
-  // Mark user as authenticated (called after successful login/refresh)
-  setAuthenticated: (authenticated: boolean) => {
-    try {
-      const state: AuthState = {
-        isAuthenticated: authenticated,
-        lastActivity: new Date().toISOString(),
-      }
-      localStorage.setItem(AUTH_STATE_KEY, JSON.stringify(state))
-    } catch (error) {
-      console.error('Failed to store auth state:', error)
-    }
-  },
-
-  // Check if user is marked as authenticated in localStorage
-  isAuthenticated: (): boolean => {
-    try {
-      const stateJson = localStorage.getItem(AUTH_STATE_KEY)
-      if (!stateJson) return false
-      const state: AuthState = JSON.parse(stateJson)
-      return state.isAuthenticated
-    } catch (error) {
-      console.error('Failed to get auth state:', error)
-      return false
-    }
-  },
-
-  // Update last refresh timestamp
-  setLastRefresh: () => {
+  /**
+   * Update last refresh timestamp.
+   * Used to track when we last refreshed tokens.
+   */
+  setLastRefresh: (expiryDate?: Date) => {
     try {
       localStorage.setItem(LAST_REFRESH_KEY, new Date().toISOString())
+      if (expiryDate) {
+        localStorage.setItem(TOKEN_EXPIRY_KEY, expiryDate.toISOString())
+      }
     } catch (error) {
-      console.error('Failed to store last refresh time:', error)
+      // localStorage might be disabled (Safari private mode)
+      console.debug('Failed to store refresh metadata:', error)
     }
   },
 
-  // Get last refresh timestamp (useful for debugging/monitoring)
+  /**
+   * Get last refresh timestamp.
+   * Returns null if never refreshed or storage unavailable.
+   */
   getLastRefresh: (): Date | null => {
     try {
       const timestamp = localStorage.getItem(LAST_REFRESH_KEY)
       return timestamp ? new Date(timestamp) : null
     } catch (error) {
-      console.error('Failed to get last refresh time:', error)
+      console.debug('Failed to get refresh metadata:', error)
       return null
     }
   },
 
-  // Clear all authentication state
-  clearTokens: () => {
+  /**
+   * Get estimated token expiry time.
+   * Returns null if not available.
+   */
+  getTokenExpiry: (): Date | null => {
     try {
-      localStorage.removeItem(AUTH_STATE_KEY)
-      localStorage.removeItem(LAST_REFRESH_KEY)
+      const expiry = localStorage.getItem(TOKEN_EXPIRY_KEY)
+      return expiry ? new Date(expiry) : null
     } catch (error) {
-      console.error('Failed to clear auth state:', error)
+      console.debug('Failed to get token expiry:', error)
+      return null
+    }
+  },
+
+  /**
+   * Check if token is expired or will expire soon.
+   * @param bufferSeconds - Seconds before expiry to consider "expired" (default: 60)
+   */
+  isTokenExpiringSoon: (bufferSeconds: number = 60): boolean => {
+    try {
+      const expiry = tokenStorage.getTokenExpiry()
+      if (!expiry) return false // Unknown, assume not expiring
+
+      const now = new Date()
+      const bufferMs = bufferSeconds * 1000
+      return (expiry.getTime() - now.getTime()) < bufferMs
+    } catch (error) {
+      console.debug('Failed to check token expiry:', error)
+      return false
+    }
+  },
+
+  /**
+   * Clear all token metadata.
+   * Called on logout or when auth fails.
+   */
+  clearMetadata: () => {
+    try {
+      localStorage.removeItem(LAST_REFRESH_KEY)
+      localStorage.removeItem(TOKEN_EXPIRY_KEY)
+    } catch (error) {
+      console.debug('Failed to clear token metadata:', error)
     }
   },
 }

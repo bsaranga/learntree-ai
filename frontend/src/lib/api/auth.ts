@@ -40,13 +40,19 @@ export const useLogin = (redirectUrl?: string) => {
   return useMutation({
     mutationFn: (data: LoginRequest) =>
       apiClient.post('/api/Authentication/login', data),
-    onSuccess: () => {
-      // Mark as authenticated (tokens are stored as HttpOnly cookies by backend)
-      tokenStorage.setAuthenticated(true)
-      tokenStorage.setLastRefresh()
+    onSuccess: async () => {
+      const { broadcastLogin } = await import('../cross-tab-auth')
+
+      // Store token metadata (expiry: 15 minutes from now)
+      const expiryDate = new Date(Date.now() + 15 * 60 * 1000)
+      tokenStorage.setLastRefresh(expiryDate)
+
+      // Broadcast login to other tabs
+      broadcastLogin()
 
       // Invalidate any user-related queries
       queryClient.invalidateQueries({ queryKey: ['user'] })
+
       // Navigate to redirect URL or home page
       if (redirectUrl) {
         window.location.href = redirectUrl
@@ -63,12 +69,19 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: () => apiClient.post('/api/Authentication/logout'),
-    onSuccess: () => {
-      // Clear stored refresh token
-      tokenStorage.clearTokens()
+    onSuccess: async () => {
+      const { broadcastLogout } = await import('../cross-tab-auth')
+
+      // Clear token metadata
+      tokenStorage.clearMetadata()
+
+      // Broadcast logout to other tabs
+      broadcastLogout()
+
       // Clear all queries
       queryClient.clear()
-      // Navigate to login without redirect parameter
+
+      // Navigate to login
       navigate({ to: '/login', search: { redirect: location.pathname }})
     },
   })
@@ -116,59 +129,79 @@ export const useResendConfirmationEmail = () => {
 
 // Refresh token function (no redirect/navigation, just refresh the token)
 // The backend reads the refresh_token from cookies and issues new tokens as cookies
-// This function uses a shared lock to prevent concurrent refresh attempts
+// NOTE: This function should NOT manage isRefreshing state - the caller (interceptor) does that
 export async function refreshAuthToken(): Promise<boolean> {
-  // Import refresh utilities to prevent concurrent refreshes
-  const { getIsRefreshing, setIsRefreshing, subscribeTokenRefresh, onTokenRefreshed } = await import('../token-refresh')
-
-  // If already refreshing, wait for the current refresh to complete
-  if (getIsRefreshing()) {
-    return new Promise((resolve) => {
-      subscribeTokenRefresh((success) => {
-        resolve(success)
-      })
-    })
-  }
-
-  setIsRefreshing(true)
+  const { triggerAuthFailure } = await import('../token-refresh')
+  const { broadcastTokenRefresh } = await import('../cross-tab-auth')
 
   try {
     // Send empty request - backend reads refresh_token from cookie
+    // The interceptor will NOT intercept this because endpoint.includes('/refresh')
     const response: RefreshTokenResponse = await apiClient.post('/api/Authentication/refresh')
 
     if (response) {
       // Backend sets new access_token and refresh_token cookies automatically
-      // Just update our local auth state
-      tokenStorage.setAuthenticated(true)
-      tokenStorage.setLastRefresh()
-      setIsRefreshing(false)
-      onTokenRefreshed(true)
+      // Store refresh metadata (expiry: 15 minutes from now)
+      const expiryDate = new Date(Date.now() + 15 * 60 * 1000)
+      tokenStorage.setLastRefresh(expiryDate)
+
+      // Notify other tabs about token refresh
+      broadcastTokenRefresh()
+
       return true
     }
 
-    setIsRefreshing(false)
-    onTokenRefreshed(false)
+    // Refresh failed - token likely expired or missing
+    tokenStorage.clearMetadata()
+    triggerAuthFailure()
     return false
   } catch (error) {
     console.error('Failed to refresh token:', error)
-    tokenStorage.clearTokens()
-    setIsRefreshing(false)
-    onTokenRefreshed(false)
+    tokenStorage.clearMetadata()
+    triggerAuthFailure()
     return false
   }
 }
 
 // Hook for manually refreshing the token
+// This is for user-initiated refresh, but should still respect the shared lock
 export const useRefreshToken = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async () => {
-      const success = await refreshAuthToken()
-      if (!success) {
-        throw new Error('Failed to refresh token')
+      const {
+        getIsRefreshing,
+        setIsRefreshing,
+        subscribeTokenRefresh,
+        onTokenRefreshed,
+      } = await import('../token-refresh')
+
+      // If already refreshing (from interceptor), wait for it
+      if (getIsRefreshing()) {
+        return new Promise<boolean>((resolve) => {
+          subscribeTokenRefresh((success) => {
+            resolve(success)
+          })
+        })
       }
-      return success
+
+      // Otherwise, do the refresh with lock
+      setIsRefreshing(true)
+      try {
+        const success = await refreshAuthToken()
+        setIsRefreshing(false)
+        onTokenRefreshed(success)
+
+        if (!success) {
+          throw new Error('Failed to refresh token')
+        }
+        return success
+      } catch (error) {
+        setIsRefreshing(false)
+        onTokenRefreshed(false)
+        throw error
+      }
     },
     onSuccess: () => {
       // Invalidate user queries to refetch with new token
@@ -180,8 +213,23 @@ export const useRefreshToken = () => {
 // WebSocket token response type
 type WebSocketTokenResponse = components['schemas']['WebSocketTokenResponse']
 
+export interface WebSocketTokenData {
+  token: string | null
+  expiresInSeconds: number
+  expiresAt: Date
+}
+
 // Fetch a short-lived token for WebSocket connections
-export async function getWebSocketToken(): Promise<string | null> {
+// Returns token, expiry in seconds, and calculated expiry timestamp
+export async function getWebSocketToken(): Promise<WebSocketTokenData> {
   const response: WebSocketTokenResponse = await apiClient.get('/api/Authentication/ws-token')
-  return response.token
+
+  // Calculate absolute expiry time
+  const expiresAt = new Date(Date.now() + response.expiresInSeconds * 1000)
+
+  return {
+    token: response.token,
+    expiresInSeconds: response.expiresInSeconds,
+    expiresAt
+  }
 }

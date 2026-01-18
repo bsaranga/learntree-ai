@@ -7,6 +7,7 @@ import {
   setIsRefreshing,
   refreshToken,
 } from '@/lib/token-refresh'
+import { tokenStorage } from '@/lib/token-storage'
 import type { paths } from './types.gen'
 
 // API configuration
@@ -55,6 +56,40 @@ async function apiRequest<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`
 
+  // Proactive token refresh: Check if token is expiring soon (within 60 seconds)
+  // Skip refresh for auth endpoints and retry requests
+  const shouldProactivelyRefresh = !isRetry &&
+                                   !endpoint.includes('/refresh') &&
+                                   !endpoint.includes('/login') &&
+                                   !endpoint.includes('/register') &&
+                                   tokenStorage.isTokenExpiringSoon(60)
+
+  if (shouldProactivelyRefresh) {
+    // If already refreshing, wait for it to complete
+    if (getIsRefreshing()) {
+      await new Promise<void>((resolve) => {
+        subscribeTokenRefresh(() => resolve())
+      })
+    } else {
+      // Proactively refresh the token before it expires
+      try {
+        setIsRefreshing(true)
+        const refreshSuccess = await refreshToken()
+        setIsRefreshing(false)
+        onTokenRefreshed(refreshSuccess)
+
+        if (!refreshSuccess) {
+          console.warn('Proactive token refresh failed, continuing with request')
+        }
+      } catch (error) {
+        console.warn('Proactive token refresh error:', error)
+        setIsRefreshing(false)
+        onTokenRefreshed(false)
+        // Continue with the request anyway - let reactive refresh handle it if needed
+      }
+    }
+  }
+
   const config: RequestInit = {
     ...options,
     headers: {
@@ -95,6 +130,7 @@ async function apiRequest<T>(
       setIsRefreshing(true)
 
       try {
+        
         const refreshSuccess = await refreshToken()
 
         setIsRefreshing(false)

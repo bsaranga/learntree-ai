@@ -19,29 +19,69 @@ import type {
   WSDataUpdate,
   WSError,
 } from './websocket-types'
-import { getWebSocketToken } from '@/lib/api/auth'
+import { getWebSocketToken, type WebSocketTokenData } from '@/lib/api/auth'
+
+// Clock skew buffer in seconds - refresh this many seconds before actual expiry
+const CLOCK_SKEW_BUFFER_SECONDS = 5
 
 /**
  * Hook to manage the global WebSocket connection.
  * Automatically fetches a short-lived token and connects on mount.
+ * Tokens are refreshed based on their actual expiry time (minus clock skew buffer).
  */
 export function useWebSocket(clientId: string) {
   const [connectionState, setConnectionState] = useState<WSConnectionState>('disconnected')
   const [error, setError] = useState<Error | null>(null)
   const clientRef = useRef<WebSocketClient | null>(null)
   const isConnectingRef = useRef(false)
+  const tokenRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tokenDataRef = useRef<WebSocketTokenData | null>(null)
+
+  const scheduleTokenRefresh = useCallback((tokenData: WebSocketTokenData) => {
+    // Clear any existing timer
+    if (tokenRefreshTimerRef.current) {
+      clearTimeout(tokenRefreshTimerRef.current)
+      tokenRefreshTimerRef.current = null
+    }
+
+    // Calculate time until refresh (expiry - clock skew buffer)
+    const now = Date.now()
+    const expiryTime = tokenData.expiresAt.getTime()
+    const bufferMs = CLOCK_SKEW_BUFFER_SECONDS * 1000
+    const refreshTime = expiryTime - bufferMs
+    const timeUntilRefresh = Math.max(0, refreshTime - now)
+
+    console.log(`WebSocket token expires in ${tokenData.expiresInSeconds}s, refreshing in ${(timeUntilRefresh / 1000).toFixed(1)}s`)
+
+    // Schedule the next refresh
+    tokenRefreshTimerRef.current = setTimeout(async () => {
+      console.log('Proactively refreshing WebSocket token')
+      try {
+        await connectWithToken()
+      } catch (err) {
+        console.error('Failed to refresh WebSocket token:', err)
+        // Retry after a short delay if refresh fails
+        setTimeout(() => connectWithToken(), 2000)
+      }
+    }, timeUntilRefresh)
+  }, [])
 
   const connectWithToken = useCallback(async () => {
     if (isConnectingRef.current) return
     isConnectingRef.current = true
 
     try {
-      // Fetch a short-lived WebSocket token
-      const token = await getWebSocketToken()
+      // Fetch a short-lived WebSocket token with expiry information
+      const tokenData = await getWebSocketToken()
+      tokenDataRef.current = tokenData
+
+      if (!tokenData.token) {
+        throw new Error('No WebSocket token received')
+      }
 
       // Reset and recreate the client with the new token
       resetWebSocketClient()
-      const client = getWebSocketClient(clientId, token!)
+      const client = getWebSocketClient(clientId, tokenData.token)
       clientRef.current = client
 
       const unsubConnect = client.onConnectionChange((state) => {
@@ -57,6 +97,9 @@ export function useWebSocket(clientId: string) {
 
       client.connect()
 
+      // Schedule the next token refresh based on actual expiry
+      scheduleTokenRefresh(tokenData)
+
       // Store cleanup functions
       clientRef.current = client
       return () => {
@@ -69,8 +112,9 @@ export function useWebSocket(clientId: string) {
     } finally {
       isConnectingRef.current = false
     }
-  }, [clientId])
+  }, [clientId, scheduleTokenRefresh])
 
+  // Initial connection on mount
   useEffect(() => {
     let cleanup: (() => void) | undefined
 
@@ -80,6 +124,9 @@ export function useWebSocket(clientId: string) {
 
     return () => {
       cleanup?.()
+      if (tokenRefreshTimerRef.current) {
+        clearTimeout(tokenRefreshTimerRef.current)
+      }
     }
   }, [connectWithToken])
 
