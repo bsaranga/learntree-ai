@@ -439,20 +439,12 @@ public class AuthenticationService : IAuthenticationService
         var httpContext = _httpContextAccessor.HttpContext;
         if (httpContext == null) return;
 
-        var cookieOptions = new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict,
-            Path = "/"
-        };
-
         // Access token cookie (expires in 15 minutes)
         httpContext.Response.Cookies.Append("access_token", accessToken, new CookieOptions
         {
             HttpOnly = true,
             Secure = true,
-            SameSite = SameSiteMode.Strict,
+            SameSite = SameSiteMode.Lax,
             Path = "/",
             Expires = DateTimeOffset.UtcNow.AddMinutes(15)
         });
@@ -462,7 +454,7 @@ public class AuthenticationService : IAuthenticationService
         {
             HttpOnly = true,
             Secure = true,
-            SameSite = SameSiteMode.Strict,
+            SameSite = SameSiteMode.Lax,
             Path = "/",
             Expires = refreshTokenExpiry
         });

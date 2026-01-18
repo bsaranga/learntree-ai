@@ -84,7 +84,7 @@ public class JwtTokenService : IJwtTokenService
                 ValidateAudience = true,
                 ValidAudience = _audience,
                 ValidateLifetime = true,
-                ClockSkew = TimeSpan.Zero // No tolerance for expiration
+                ClockSkew = TimeSpan.FromSeconds(10)
             };
 
             var principal = tokenHandler.ValidateToken(token, validationParameters, out var validatedToken);

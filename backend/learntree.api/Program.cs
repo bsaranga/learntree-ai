@@ -105,41 +105,16 @@ public class Program
                 ValidateAudience = true,
                 ValidAudience = jwtAudience,
                 ValidateLifetime = true,
-                ClockSkew = TimeSpan.Zero // No tolerance for expiration
+                ClockSkew = TimeSpan.FromSeconds(10)
             };
 
-            // Read JWT from cookie or query string (for WebSocket connections)
+            // Read JWT from cookies for regular HTTP requests
+            // WebSocket requests are handled by WebSocketAuthMiddleware
             options.Events = new JwtBearerEvents
             {
                 OnMessageReceived = context =>
                 {
-                    // For WebSocket connections, check query string first
-                    if (context.Request.Path.StartsWithSegments("/ws"))
-                    {
-                        var tokenFromQuery = context.Request.Query["access_token"].FirstOrDefault();
-                        if (!string.IsNullOrEmpty(tokenFromQuery))
-                        {
-                            context.Token = tokenFromQuery;
-
-                            // WebSocket tokens use a different secret key
-                            // We need to update the validation parameters for WebSocket tokens
-                            context.Options.TokenValidationParameters = new TokenValidationParameters
-                            {
-                                ValidateIssuerSigningKey = true,
-                                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtWebSocketSecret)),
-                                ValidateIssuer = true,
-                                ValidIssuer = jwtIssuer,
-                                ValidateAudience = true,
-                                ValidAudience = jwtAudience,
-                                ValidateLifetime = true,
-                                ClockSkew = TimeSpan.Zero // No tolerance for expiration
-                            };
-
-                            return Task.CompletedTask;
-                        }
-                    }
-
-                    // Check if token is in cookie
+                    // For regular HTTP requests, check if token is in cookie
                     var accessToken = context.Request.Cookies["access_token"];
                     if (!string.IsNullOrEmpty(accessToken))
                     {
@@ -255,6 +230,10 @@ public class Program
         // Add correlation ID middleware early in pipeline
         app.UseCorrelationId();
 
+        // Add WebSocket authentication middleware before general authentication
+        // This handles WebSocket tokens (which use a different secret key) separately
+        app.UseWebSocketAuth();
+
         // Add request logging middleware for debugging
         app.Use(async (context, next) =>
         {
@@ -283,6 +262,7 @@ public class Program
         // Enable WebSocket support for YARP proxy
         app.UseWebSockets(new WebSocketOptions
         {
+            AllowedOrigins = { "https://localhost:3000" },
             KeepAliveInterval = TimeSpan.FromSeconds(30)
         });
 
