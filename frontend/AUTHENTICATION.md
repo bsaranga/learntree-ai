@@ -1090,7 +1090,7 @@ function AppLayout() {
 /forgot-password           (public, password reset)
 
 /_app                      (protected layout)
-  /map                     (protected, concept map)
+  /map                     (protected, knowledge graph)
   /history                 (protected, user history)
   /settings                (protected, user settings)
   /ws-test                 (protected, WebSocket tester)
