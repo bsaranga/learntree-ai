@@ -88,19 +88,19 @@
         }
       }
     },
-    "/api/llm/conceptmaps/create": {
+    "/api/llm/knowledgegraphs/create": {
       "post": {
         "tags": [
-          "conceptmaps"
+          "knowledgegraphs"
         ],
-        "summary": "Create Concept Map",
-        "description": "Create a new concept map with AI-generated metadata.\n\nExtracts:\n- A title for the concept map based on the user prompt\n- Field/discipline tags for categorization\n\nStores the concept map in the database and returns the created record.",
-        "operationId": "create_concept_map_api_llm_conceptmaps_create_post",
+        "summary": "Create Knowledge Graph",
+        "description": "Create a new knowledge graph with AI-generated metadata.\n\nExtracts:\n- A title for the knowledge graph based on the user prompt\n- Field/discipline tags for categorization\n\nStores the knowledge graph in the database and returns the created record.",
+        "operationId": "create_knowledge_graph_api_llm_knowledgegraphs_create_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConceptMapRequest"
+                "$ref": "#/components/schemas/KnowledgeGraphRequest"
               }
             }
           },
@@ -112,7 +112,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               }
             }
@@ -130,22 +130,22 @@
         }
       }
     },
-    "/api/llm/conceptmaps/initialize/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/initialize/{knowledge_graph_id}": {
       "get": {
         "tags": [
-          "conceptmaps"
+          "knowledgegraphs"
         ],
-        "summary": "Initialize Concept Map",
-        "description": "Initialize a concept map by streaming fully formed strings.\n\nReturns an HTTP stream of strings for the given concept map.",
-        "operationId": "initialize_concept_map_api_llm_conceptmaps_initialize__concept_map_id__get",
+        "summary": "Initialize Knowledge Graph",
+        "description": "Initialize a knowledge graph by streaming fully formed strings.\n\nReturns an HTTP stream of strings for the given knowledge graph.",
+        "operationId": "initialize_knowledge_graph_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get",
         "parameters": [
           {
-            "name": "concept_map_id",
+            "name": "knowledge_graph_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Concept Map Id"
+              "title": "Knowledge Graph Id"
             }
           }
         ],
@@ -171,22 +171,22 @@
         }
       }
     },
-    "/api/llm/conceptmaps/expand/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/expand/{knowledge_graph_id}": {
       "post": {
         "tags": [
-          "conceptmaps"
+          "knowledgegraphs"
         ],
         "summary": "Expand Concept",
         "description": "Expand a concept node by generating sub-concepts.\n\nStreams new nodes and edges as SubGraphChunks, where each new node\nis connected to the original concept via a directed edge.",
-        "operationId": "expand_concept_api_llm_conceptmaps_expand__concept_map_id__post",
+        "operationId": "expand_concept_api_llm_knowledgegraphs_expand__knowledge_graph_id__post",
         "parameters": [
           {
-            "name": "concept_map_id",
+            "name": "knowledge_graph_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Concept Map Id"
+              "title": "Knowledge Graph Id"
             }
           }
         ],
@@ -222,22 +222,22 @@
         }
       }
     },
-    "/api/llm/conceptmaps/peek/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/peek/{knowledge_graph_id}": {
       "post": {
         "tags": [
-          "conceptmaps"
+          "knowledgegraphs"
         ],
         "summary": "Peek Concept",
         "description": "Peek at a concept node by streaming a brief explanation.\n\nReturns a streamed text response with a 1-2 sentence explanation\nof the concept's meaning and significance.",
-        "operationId": "peek_concept_api_llm_conceptmaps_peek__concept_map_id__post",
+        "operationId": "peek_concept_api_llm_knowledgegraphs_peek__knowledge_graph_id__post",
         "parameters": [
           {
-            "name": "concept_map_id",
+            "name": "knowledge_graph_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Concept Map Id"
+              "title": "Knowledge Graph Id"
             }
           }
         ],
@@ -273,22 +273,22 @@
         }
       }
     },
-    "/api/llm/conceptmaps/peek-edge/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/peek-edge/{knowledge_graph_id}": {
       "post": {
         "tags": [
-          "conceptmaps"
+          "knowledgegraphs"
         ],
         "summary": "Peek Edge",
         "description": "Peek at an edge by streaming a brief explanation of the relationship.\n\nReturns a streamed text response with a 2-3 sentence explanation\nof how the source and target concepts are related.",
-        "operationId": "peek_edge_api_llm_conceptmaps_peek_edge__concept_map_id__post",
+        "operationId": "peek_edge_api_llm_knowledgegraphs_peek_edge__knowledge_graph_id__post",
         "parameters": [
           {
-            "name": "concept_map_id",
+            "name": "knowledge_graph_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Concept Map Id"
+              "title": "Knowledge Graph Id"
             }
           }
         ],
@@ -327,57 +327,6 @@
   },
   "components": {
     "schemas": {
-      "ConceptMapRequest": {
-        "properties": {
-          "concept_map_id": {
-            "type": "string",
-            "title": "Concept Map Id"
-          },
-          "user_prompt": {
-            "type": "string",
-            "title": "User Prompt"
-          }
-        },
-        "type": "object",
-        "required": [
-          "concept_map_id",
-          "user_prompt"
-        ],
-        "title": "ConceptMapRequest",
-        "description": "Request schema for creating a concept map"
-      },
-      "ConceptMapResponse": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "user_prompt": {
-            "type": "string",
-            "title": "User Prompt"
-          },
-          "field_tags": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Field Tags"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "user_prompt",
-          "field_tags"
-        ],
-        "title": "ConceptMapResponse",
-        "description": "Response schema for concept map creation"
-      },
       "ConceptNode": {
         "properties": {
           "id": {
@@ -464,6 +413,57 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "KnowledgeGraphRequest": {
+        "properties": {
+          "knowledge_graph_id": {
+            "type": "string",
+            "title": "Knowledge Graph Id"
+          },
+          "user_prompt": {
+            "type": "string",
+            "title": "User Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_graph_id",
+          "user_prompt"
+        ],
+        "title": "KnowledgeGraphRequest",
+        "description": "Request schema for creating a knowledge graph"
+      },
+      "KnowledgeGraphResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "user_prompt": {
+            "type": "string",
+            "title": "User Prompt"
+          },
+          "field_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Field Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "user_prompt",
+          "field_tags"
+        ],
+        "title": "KnowledgeGraphResponse",
+        "description": "Response schema for knowledge graph creation"
+      },
       "NodeData": {
         "properties": {
           "name": {
@@ -488,6 +488,17 @@
           "timestamp": {
             "type": "string",
             "title": "Timestamp"
+          },
+          "peek_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peek Description"
           }
         },
         "type": "object",

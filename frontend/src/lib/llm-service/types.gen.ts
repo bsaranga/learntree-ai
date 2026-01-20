@@ -91,7 +91,7 @@ export interface paths {
          *
          *     Stores the knowledge graph in the database and returns the created record.
          */
-        post: operations["create_concept_map_api_llm_knowledgegraphs_create_post"];
+        post: operations["create_knowledge_graph_api_llm_knowledgegraphs_create_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -111,7 +111,7 @@ export interface paths {
          *
          *     Returns an HTTP stream of strings for the given knowledge graph.
          */
-        get: operations["initialize_concept_map_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get"];
+        get: operations["initialize_knowledge_graph_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -194,30 +194,6 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * KnowledgeGraphRequest
-         * @description Request schema for creating a knowledge graph
-         */
-        KnowledgeGraphRequest: {
-            /** Knowledge Graph Id */
-            knowledge_graph_id: string;
-            /** User Prompt */
-            user_prompt: string;
-        };
-        /**
-         * KnowledgeGraphResponse
-         * @description Response schema for knowledge graph creation
-         */
-        KnowledgeGraphResponse: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** User Prompt */
-            user_prompt: string;
-            /** Field Tags */
-            field_tags: string[];
-        };
-        /**
          * ConceptNode
          * @description Schema for a concept node in the graph
          */
@@ -254,6 +230,30 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * KnowledgeGraphRequest
+         * @description Request schema for creating a knowledge graph
+         */
+        KnowledgeGraphRequest: {
+            /** Knowledge Graph Id */
+            knowledge_graph_id: string;
+            /** User Prompt */
+            user_prompt: string;
+        };
+        /**
+         * KnowledgeGraphResponse
+         * @description Response schema for knowledge graph creation
+         */
+        KnowledgeGraphResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** User Prompt */
+            user_prompt: string;
+            /** Field Tags */
+            field_tags: string[];
+        };
+        /**
          * NodeData
          * @description Schema for data payload within a ConceptNode
          */
@@ -277,6 +277,8 @@ export interface components {
             type: string;
             /** Timestamp */
             timestamp: string;
+            /** Peek Description */
+            peek_description?: string | null;
         };
         /**
          * PeekEdgeRequest
@@ -379,7 +381,7 @@ export interface operations {
             };
         };
     };
-    create_concept_map_api_llm_knowledgegraphs_create_post: {
+    create_knowledge_graph_api_llm_knowledgegraphs_create_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -412,7 +414,7 @@ export interface operations {
             };
         };
     };
-    initialize_concept_map_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get: {
+    initialize_knowledge_graph_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get: {
         parameters: {
             query?: never;
             header?: never;
