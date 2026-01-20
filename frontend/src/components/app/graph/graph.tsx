@@ -1,13 +1,13 @@
 import { Button } from '@/components/ui/button'
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import { Loader2, MessageSquare } from 'lucide-react'
-import { CmapTitleCard } from '../cmap-title-card'
+import { KnowledgeGraphTitleCard } from '../kg-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useExpandConcept, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/conceptmaps'
+import { useExpandConcept, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/knowledge-graphs'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
-import { useSubGraphs } from '@/lib/api/concept-map'
+import { useSubGraphs } from '@/lib/api/knowledge-graph'
 import { useResolvedTheme } from '@/components/theme-provider'
 import {
   getTextOpacity,
@@ -159,7 +159,7 @@ export function Graph({
     if (subGraphs !== undefined && subGraphs.length === 0) {
       initializeSubGraph({ signal: abortController.signal }, {
         onSuccess: () => {
-          console.log('Concept map initialization stream completed.');
+          console.log('Knowledge graph initialization stream completed.');
         },
       });
     }
@@ -491,14 +491,14 @@ export function Graph({
         }}>Debug</Button>
       </div>
       {/* Title Card - Absolute Position Top Left */}
-      <CmapTitleCard title={title} domains={domains} />
+      <KnowledgeGraphTitleCard title={title} domains={domains} />
 
       {/* Placeholder Content */}
       {isPending ? (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-muted-foreground">
             <Loader2 className="size-8 animate-spin" />
-            <p className="text-sm">Generating concept map...</p>
+            <p className="text-sm">Generating knowledge graph...</p>
           </div>
         </div>
       ) : (

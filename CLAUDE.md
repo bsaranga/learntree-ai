@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-LearnTree AI is a full-stack application for generating interactive concept maps from text prompts. The project consists of:
+LearnTree AI is a full-stack application for generating interactive knowledge graphs from text prompts. The project consists of:
 - **Backend**: ASP.NET Core 9.0 Web API with PostgreSQL and Entity Framework Core
 - **Frontend**: React 19 + TypeScript with Vite, TanStack Router, and Tailwind CSS v4
 

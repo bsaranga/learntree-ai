@@ -158,7 +158,7 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMap", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraph", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(36)
@@ -167,7 +167,7 @@ namespace learntree.infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<ConceptMapMetadata>("Metadata")
+                    b.Property<KnowledgeGraphMetadata>("Metadata")
                         .IsRequired()
                         .HasColumnType("jsonb");
 
@@ -189,7 +189,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ConceptMaps");
+                    b.ToTable("KnowledgeGraphs");
                 });
 
             modelBuilder.Entity("learntree.domain.ModelPricing", b =>
@@ -479,7 +479,7 @@ namespace learntree.infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMap", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraph", b =>
                 {
                     b.HasOne("learntree.infrastructure.ApplicationUser", "User")
                         .WithMany()

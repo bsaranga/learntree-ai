@@ -1,22 +1,22 @@
-class ConceptMapMetadata {
-    concept_map_title string? @description("A concise title for the concept map.")
-    field_tags string[] @description("A list of 4 fields/disciplines this concept map belongs to based on user input.")
+class KnowledgeGraphMetadata {
+    knowledge_graph_title string? @description("A concise title for the knowledge graph.")
+    field_tags string[] @description("A list of 4 fields/disciplines this knowledge graph belongs to based on user input.")
 }
 
 class SubGraphDefinition {
-    user_prompt string @description("The user's prompt describing the concept map they want to create.")
-    field_tags string[] @description("A list of 4 fields/disciplines this concept map belongs to based on user input.")
+    user_prompt string @description("The user's prompt describing the knowledge graph they want to create.")
+    field_tags string[] @description("A list of 4 fields/disciplines this knowledge graph belongs to based on user input.")
     number_of_root_concepts int? @description("The number of foundational concepts to generate for the sub-graph. Defaults to 5 if not provided.")
 }
 
-function ExtractConceptMapMetadata(user_prompt: string) -> ConceptMapMetadata {
+function ExtractKnowledgeGraphMetadata(user_prompt: string) -> KnowledgeGraphMetadata {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
-        You are a classifier capable of determining metadata for a concept map based on a user prompt.
+        You are a classifier capable of determining metadata for a knowledge graph based on a user prompt.
     
         {{_.role("user")}}
-        Write a concept map title and identify relevant field tags based on the following user prompt.
+        Write a knowledge graph title and identify relevant field tags based on the following user prompt.
         
         Prompt: `{{ user_prompt }}`
     
@@ -25,7 +25,7 @@ function ExtractConceptMapMetadata(user_prompt: string) -> ConceptMapMetadata {
 }
 
 test test_extraction_of_metadata_given_prompt_1 {
-  functions [ExtractConceptMapMetadata]
+  functions [ExtractKnowledgeGraphMetadata]
   args {
     user_prompt #"
       Introduce quantum mechanics, covering wave-particle duality, quantum entanglement, superposition, and the uncertainty principle.
@@ -34,7 +34,7 @@ test test_extraction_of_metadata_given_prompt_1 {
 }
 
 test test_extraction_of_metadata_given_prompt_2 {
-  functions [ExtractConceptMapMetadata]
+  functions [ExtractKnowledgeGraphMetadata]
   args {
     user_prompt #"
       Explain human biology, including the circulatory system, respiratory system, nervous system, and how organs work together.
@@ -43,7 +43,7 @@ test test_extraction_of_metadata_given_prompt_2 {
 }
 
 test test_extraction_of_metadata_given_prompt_3 {
-  functions [ExtractConceptMapMetadata]
+  functions [ExtractKnowledgeGraphMetadata]
   args {
     user_prompt #"
       Teach me music theory, covering scales, chords, rhythm, harmony, and how to read sheet music.
@@ -100,7 +100,7 @@ function ExpandNode(concept: string) -> string[] {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
-        You are an expert in concept mapping and knowledge representation.
+        You are an expert in knowledge graphping and knowledge representation.
         Given a root concept, generate between 1 and 10 sub-concepts that further elaborate on the root concept.
         You be your own judge on the number of sub-concepts to generate based on the nature of the root concept.
         
@@ -127,7 +127,7 @@ function PeekNode(concept: string) -> string {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
-        You are an expert in concept mapping and knowledge representation.
+        You are an expert in knowledge graphping and knowledge representation.
         Given a concept, provide a brief explanation (1-2 sentences) that summarizes its meaning and significance.
     
         {{_.role("user")}}
@@ -148,7 +148,7 @@ function PeekEdge(source_concept: string, target_concept: string) -> string {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
-        You are an expert in concept mapping and knowledge representation.
+        You are an expert in knowledge graphping and knowledge representation.
         Given two concepts connected by a relationship, provide a brief explanation (2-3 sentences)
         that describes how these concepts are related and why this relationship is significant.
 

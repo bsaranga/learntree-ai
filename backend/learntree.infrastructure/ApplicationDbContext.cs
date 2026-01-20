@@ -1,4 +1,4 @@
-﻿using learntree.domain;
+using learntree.domain;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,13 +14,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<LLMAuditLog> LLMAuditLogs { get; set; }
 
-    public DbSet<ConceptMap> ConceptMaps { get; set; }
+    public DbSet<KnowledgeGraph> KnowledgeGraphs { get; set; }
 
     public DbSet<ModelPricing> ModelPricings { get; set; }
 
-    public DbSet<ConceptMapSubGraph> ConceptMapSubGraph { get; set; }
-    public DbSet<ConceptMapSubGraphNodeIndex> ConceptMapSubGraphNodeIndex { get; set; }
-    public DbSet<ConceptMapSubGraphEdgeIndex> ConceptMapSubGraphEdgeIndex { get; set; }
+    public DbSet<KnowledgeGraphSubGraph> KnowledgeGraphSubGraphs { get; set; }
+    public DbSet<KnowledgeGraphSubGraphNodeIndex> KnowledgeGraphSubGraphNodeIndices { get; set; }
+    public DbSet<KnowledgeGraphSubGraphEdgeIndex> KnowledgeGraphSubGraphEdgeIndices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -97,9 +97,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Ignore(e => e.TotalTokens);
         });
 
-        // Configure ConceptMap entity
-        builder.Entity<ConceptMap>(entity =>
+        // Configure KnowledgeGraph entity (maps to existing ConceptMaps table)
+        builder.Entity<KnowledgeGraph>(entity =>
         {
+            entity.ToTable("KnowledgeGraphs"); // Keep existing table name until migration
+
             entity.HasKey(e => e.Id);
 
             entity.HasIndex(e => e.UserId);
@@ -162,19 +164,23 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasIndex(e => e.Enabled);
         });
 
-        // Configure ConceptMapSubGraph entity
-        builder.Entity<ConceptMapSubGraph>(entity =>
+        // Configure KnowledgeGraphSubGraph entity (maps to existing ConceptMapSubGraph table)
+        builder.Entity<KnowledgeGraphSubGraph>(entity =>
         {
+            entity.ToTable("KnowledgeGraphSubGraph"); // Keep existing table name until migration
+
             entity.HasKey(e => e.Id);
 
-            entity.HasIndex(e => e.ConceptMapId);
+            entity.HasIndex(e => e.KnowledgeGraphId);
+
+            entity.Property(e => e.KnowledgeGraphId);
 
             entity.Property(e => e.IsFull)
                 .HasDefaultValue(false);
 
-            entity.HasOne(e => e.ConceptMap)
+            entity.HasOne(e => e.KnowledgeGraph)
                 .WithMany()
-                .HasForeignKey(e => e.ConceptMapId)
+                .HasForeignKey(e => e.KnowledgeGraphId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.Property(e => e.GraphData)
@@ -182,14 +188,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasColumnType("jsonb");
         });
 
-        // Configure ConceptMapSubGraphNodeIndex entity
-        builder.Entity<ConceptMapSubGraphNodeIndex>(entity =>
+        // Configure KnowledgeGraphSubGraphNodeIndex entity (maps to existing table)
+        builder.Entity<KnowledgeGraphSubGraphNodeIndex>(entity =>
         {
+            entity.ToTable("KnowledgeGraphSubGraphNodeIndex"); // Keep existing table name until migration
+
             entity.HasKey(e => new { e.NodeId, e.SubgraphId });
 
             entity.HasIndex(e => e.SubgraphId);
 
-            entity.HasOne(e => e.ConceptMapSubGraph)
+            entity.HasOne(e => e.KnowledgeGraphSubGraph)
                 .WithMany()
                 .HasForeignKey(e => e.SubgraphId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -199,14 +207,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasColumnType("jsonb");
         });
 
-        // Configure ConceptMapSubGraphEdgeIndex entity
-        builder.Entity<ConceptMapSubGraphEdgeIndex>(entity =>
+        // Configure KnowledgeGraphSubGraphEdgeIndex entity (maps to existing table)
+        builder.Entity<KnowledgeGraphSubGraphEdgeIndex>(entity =>
         {
+            entity.ToTable("KnowledgeGraphSubGraphEdgeIndex"); // Keep existing table name until migration
+
             entity.HasKey(e => new { e.EdgeId, e.SubgraphId });
 
             entity.HasIndex(e => e.SubgraphId);
 
-            entity.HasOne(e => e.ConceptMapSubGraph)
+            entity.HasOne(e => e.KnowledgeGraphSubGraph)
                 .WithMany()
                 .HasForeignKey(e => e.SubgraphId)
                 .OnDelete(DeleteBehavior.Cascade);

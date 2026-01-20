@@ -535,7 +535,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ConceptMap": {
+    "/api/Authentication/ws-token/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RefreshWebSocketTokenRequest"];
+                    "text/json": components["schemas"]["RefreshWebSocketTokenRequest"];
+                    "application/*+json": components["schemas"]["RefreshWebSocketTokenRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WebSocketTokenResponse"];
+                        "application/json": components["schemas"]["WebSocketTokenResponse"];
+                        "text/json": components["schemas"]["WebSocketTokenResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/KnowledgeGraph": {
         parameters: {
             query?: never;
             header?: never;
@@ -557,9 +611,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ConceptMapResponse"][];
-                        "application/json": components["schemas"]["ConceptMapResponse"][];
-                        "text/json": components["schemas"]["ConceptMapResponse"][];
+                        "text/plain": components["schemas"]["KnowledgeGraphResponse"][];
+                        "application/json": components["schemas"]["KnowledgeGraphResponse"][];
+                        "text/json": components["schemas"]["KnowledgeGraphResponse"][];
                     };
                 };
                 /** @description Unauthorized */
@@ -583,7 +637,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ConceptMap/{id}": {
+    "/api/KnowledgeGraph/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -607,9 +661,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ConceptMapResponse"];
-                        "application/json": components["schemas"]["ConceptMapResponse"];
-                        "text/json": components["schemas"]["ConceptMapResponse"];
+                        "text/plain": components["schemas"]["KnowledgeGraphResponse"];
+                        "application/json": components["schemas"]["KnowledgeGraphResponse"];
+                        "text/json": components["schemas"]["KnowledgeGraphResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -647,9 +701,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["UpdateConceptMapRequest"];
-                    "text/json": components["schemas"]["UpdateConceptMapRequest"];
-                    "application/*+json": components["schemas"]["UpdateConceptMapRequest"];
+                    "application/json": components["schemas"]["UpdateKnowledgeGraphRequest"];
+                    "text/json": components["schemas"]["UpdateKnowledgeGraphRequest"];
+                    "application/*+json": components["schemas"]["UpdateKnowledgeGraphRequest"];
                 };
             };
             responses: {
@@ -659,9 +713,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ConceptMapResponse"];
-                        "application/json": components["schemas"]["ConceptMapResponse"];
-                        "text/json": components["schemas"]["ConceptMapResponse"];
+                        "text/plain": components["schemas"]["KnowledgeGraphResponse"];
+                        "application/json": components["schemas"]["KnowledgeGraphResponse"];
+                        "text/json": components["schemas"]["KnowledgeGraphResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -736,7 +790,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ConceptMap/{id}/initialized": {
+    "/api/KnowledgeGraph/{id}/initialized": {
         parameters: {
             query?: never;
             header?: never;
@@ -797,7 +851,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SubGraph/{conceptMapId}": {
+    "/api/SubGraph/{knowledgeGraphId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -809,7 +863,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    conceptMapId: string;
+                    knowledgeGraphId: string;
                 };
                 cookie?: never;
             };
@@ -851,7 +905,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ConceptMapResponse: {
+        ConfirmEmailRequest: {
+            userId: string | null;
+            code: string | null;
+            changedEmail?: string | null;
+        };
+        ForgotPasswordRequest: {
+            email: string | null;
+        };
+        KnowledgeGraphResponse: {
             id: string | null;
             name: string | null;
             user_prompt: string | null;
@@ -860,14 +922,6 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-        };
-        ConfirmEmailRequest: {
-            userId: string | null;
-            code: string | null;
-            changedEmail?: string | null;
-        };
-        ForgotPasswordRequest: {
-            email: string | null;
         };
         LoginRequest: {
             email: string | null;
@@ -895,6 +949,9 @@ export interface components {
             email: string | null;
             isEmailConfirmed: boolean;
         };
+        RefreshWebSocketTokenRequest: {
+            token: string | null;
+        };
         RegisterRequest: {
             email: string | null;
             password: string | null;
@@ -907,7 +964,7 @@ export interface components {
             resetCode: string | null;
             newPassword: string | null;
         };
-        UpdateConceptMapRequest: {
+        UpdateKnowledgeGraphRequest: {
             name?: string | null;
             userPrompt?: string | null;
             fieldTags?: string[] | null;

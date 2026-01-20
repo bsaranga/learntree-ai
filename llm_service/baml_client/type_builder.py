@@ -20,7 +20,7 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ConceptMapMetadata","PromptValidation","SubGraphDefinition",]
+          ["KnowledgeGraphMetadata","PromptValidation","SubGraphDefinition",]
         ), enums=set(
           ["ViolationType",]
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
@@ -39,8 +39,8 @@ class TypeBuilder(type_builder.TypeBuilder):
     # #########################################################################
 
     @property
-    def ConceptMapMetadata(self) -> "ConceptMapMetadataViewer":
-        return ConceptMapMetadataViewer(self)
+    def KnowledgeGraphMetadata(self) -> "KnowledgeGraphMetadataViewer":
+        return KnowledgeGraphMetadataViewer(self)
 
     @property
     def PromptValidation(self) -> "PromptValidationViewer":
@@ -115,22 +115,22 @@ class ViolationTypeValues:
 # Generated classes 3
 # #########################################################################
 
-class ConceptMapMetadataAst:
+class KnowledgeGraphMetadataAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
-        self._bldr = _tb.class_("ConceptMapMetadata")
-        self._properties: typing.Set[str] = set([  "concept_map_title",  "field_tags",  ])
-        self._props = ConceptMapMetadataProperties(self._bldr, self._properties)
+        self._bldr = _tb.class_("KnowledgeGraphMetadata")
+        self._properties: typing.Set[str] = set([  "knowledge_graph_title",  "field_tags",  ])
+        self._props = KnowledgeGraphMetadataProperties(self._bldr, self._properties)
 
     def type(self) -> baml_py.FieldType:
         return self._bldr.field()
 
     @property
-    def props(self) -> "ConceptMapMetadataProperties":
+    def props(self) -> "KnowledgeGraphMetadataProperties":
         return self._props
 
 
-class ConceptMapMetadataViewer(ConceptMapMetadataAst):
+class KnowledgeGraphMetadataViewer(KnowledgeGraphMetadataAst):
     def __init__(self, tb: type_builder.TypeBuilder):
         super().__init__(tb)
 
@@ -140,7 +140,7 @@ class ConceptMapMetadataViewer(ConceptMapMetadataAst):
     
 
 
-class ConceptMapMetadataProperties:
+class KnowledgeGraphMetadataProperties:
     def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
         self.__bldr = bldr
         self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
@@ -148,8 +148,8 @@ class ConceptMapMetadataProperties:
     
     
     @property
-    def concept_map_title(self) -> type_builder.ClassPropertyViewer:
-        return type_builder.ClassPropertyViewer(self.__bldr.property("concept_map_title"))
+    def knowledge_graph_title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("knowledge_graph_title"))
     
     @property
     def field_tags(self) -> type_builder.ClassPropertyViewer:

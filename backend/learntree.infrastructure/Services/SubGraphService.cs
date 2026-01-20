@@ -15,15 +15,15 @@ public class SubGraphService : ISubGraphService
         _logger = logger;
     }
 
-    public async Task<IEnumerable<string>> GetSubGraphsRepresentationAsync(string conceptMapId, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<string>> GetSubGraphsRepresentationAsync(string knowledgeGraphId, CancellationToken cancellationToken = default)
     {
-        var subGraphs = await _dbContext.ConceptMapSubGraph
-            .Where(s => s.ConceptMapId == conceptMapId)
+        var subGraphs = await _dbContext.KnowledgeGraphSubGraphs
+            .Where(s => s.KnowledgeGraphId == knowledgeGraphId)
             .OrderBy(s => s.CreatedAt)
             .Select(s => s.GraphData)
             .ToListAsync(cancellationToken);
 
-        _logger.LogDebug("Retrieved {Count} subgraphs for concept map {ConceptMapId}", subGraphs.Count, conceptMapId);
+        _logger.LogDebug("Retrieved {Count} subgraphs for knowledge graph {KnowledgeGraphId}", subGraphs.Count, knowledgeGraphId);
 
         return subGraphs;
     }

@@ -1,5 +1,5 @@
 """
-Concept map service for creating and storing concept maps.
+Knowledge graph service for creating and storing knowledge graphs.
 Uses BAML client to extract metadata and stores in the database.
 """
 import hashlib
@@ -12,72 +12,72 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.tools.graph_tools import get_neighboring_nodes, trace_path
 from baml_client.async_client import b
-from baml_client.types import ConceptMapMetadata, SubGraphDefinition
-from app.models.generated import ConceptMaps
-from app.repositories.concept_map_repository import ConceptMapRepository
+from baml_client.types import KnowledgeGraphMetadata, SubGraphDefinition
+from app.models.generated import KnowledgeGraphs
+from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
 from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
 from app.services.websocket_service import WebSocketService
 
 
-class ConceptMapService:
+class KnowledgeGraphService:
     """
-    Service for creating concept maps with AI-generated metadata.
+    Service for creating knowledge graphs with AI-generated metadata.
 
-    Uses the BAML ExtractConceptMapMetadata function to generate:
-    - A title for the concept map
+    Uses the BAML ExtractKnowledgeGraphMetadata function to generate:
+    - A title for the knowledge graph
     - Field/discipline tags
     """
 
     def __init__(self, db: AsyncSession):
         self.db = db
-        self.collector = Collector("concept_map_metadata_collector")
-        self.concept_map_repository = ConceptMapRepository(db)
+        self.collector = Collector("knowledge_graph_metadata_collector")
+        self.knowledge_graph_repository = KnowledgeGraphRepository(db)
 
-    async def extract_metadata(self, user_prompt: str) -> Tuple[ConceptMapMetadata, Usage]:
+    async def extract_metadata(self, user_prompt: str) -> Tuple[KnowledgeGraphMetadata, Usage]:
         """
-        Extract concept map metadata from a user prompt using the BAML client.
+        Extract knowledge graph metadata from a user prompt using the BAML client.
 
         Args:
-            user_prompt: The user's prompt describing what concept map they want
+            user_prompt: The user's prompt describing what knowledge graph they want
 
         Returns:
-            Tuple of (ConceptMapMetadata, Usage) where:
-            - ConceptMapMetadata has concept_map_title and field_tags
+            Tuple of (KnowledgeGraphMetadata, Usage) where:
+            - KnowledgeGraphMetadata has knowledge_graph_title and field_tags
             - Usage contains input_tokens and output_tokens from the LLM call
         """
         self.collector.clear()
 
-        metadata = await b.ExtractConceptMapMetadata(
+        metadata = await b.ExtractKnowledgeGraphMetadata(
             user_prompt=user_prompt,
             baml_options={"collector": self.collector}
         )
 
         return metadata, self.collector.usage
 
-    async def create_concept_map(
+    async def create_knowledge_graph(
         self,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         user_id: str,
         user_prompt: str,
-        metadata: ConceptMapMetadata,
-    ) -> ConceptMaps:
+        metadata: KnowledgeGraphMetadata,
+    ) -> KnowledgeGraphs:
         """
-        Create a new concept map record in the database.
+        Create a new knowledge graph record in the database.
 
         Args:
-            concept_map_id: The client-generated ID for the concept map
-            user_id: The ID of the user creating the concept map
+            knowledge_graph_id: The client-generated ID for the knowledge graph
+            user_id: The ID of the user creating the knowledge graph
             user_prompt: The original user prompt
             metadata: The extracted metadata from the BAML client
 
         Returns:
-            The created ConceptMaps entity
+            The created KnowledgeGraphs entity
         """
         now = datetime.now(timezone.utc)
 
-        concept_map = ConceptMaps(
-            Id=concept_map_id,
-            Name=metadata.concept_map_title or "Untitled Concept Map",
+        knowledge_graph = KnowledgeGraphs(
+            Id=knowledge_graph_id,
+            Name=metadata.knowledge_graph_title or "Untitled Knowledge Graph",
             Metadata={
                 "user_prompt": user_prompt,
                 "field_tags": metadata.field_tags,
@@ -87,21 +87,21 @@ class ConceptMapService:
             UpdatedAt=now,
         )
 
-        self.db.add(concept_map)
+        self.db.add(knowledge_graph)
         await self.db.commit()
-        await self.db.refresh(concept_map)
+        await self.db.refresh(knowledge_graph)
 
-        return concept_map
+        return knowledge_graph
 
-    async def initialize_concept_map(
+    async def initialize_knowledge_graph(
         self,
         user_id: str,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         background_tasks: BackgroundTasks,
         collector: Collector,
     ) -> AsyncGenerator[str, None]:
         """
-        Initialize a concept map by streaming foundational concepts.
+        Initialize a knowledge graph by streaming foundational concepts.
 
         This method:
         1. Streams foundational concepts to the frontend in real-time
@@ -109,27 +109,27 @@ class ConceptMapService:
 
         Args:
             user_id: The ID of the user requesting initialization
-            concept_map_id: The ID of the concept map to initialize
+            knowledge_graph_id: The ID of the knowledge graph to initialize
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
             collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed JSON strings representing foundational concepts
         """
-        # Fetch the concept map from the database
-        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
-        if not concept_map:
-            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+        # Fetch the knowledge graph from the database
+        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
+        if not knowledge_graph:
+            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
 
-        if concept_map.UserId != user_id:
-            raise PermissionError("User does not have access to this concept map")
+        if knowledge_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this knowledge graph")
 
         # Check if subgraph has already been initialized
-        if await self.concept_map_repository.has_subgraph(concept_map_id):
-            raise ValueError(f"Concept map {concept_map_id} has already been initialized")
+        if await self.knowledge_graph_repository.has_subgraph(knowledge_graph_id):
+            raise ValueError(f"Knowledge graph {knowledge_graph_id} has already been initialized")
 
         # Extract metadata fields
-        metadata = concept_map.Metadata
+        metadata = knowledge_graph.Metadata
         user_prompt = metadata.get("user_prompt", "")
         field_tags = metadata.get("field_tags", [])
 
@@ -188,14 +188,14 @@ class ConceptMapService:
         # Schedule background task to persist commands
         background_tasks.add_task(
             self._persist_subgraph_task,
-            concept_map_id,
+            knowledge_graph_id,
             commands,
         )
 
     async def expand_concept(
         self,
         user_id: str,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         concept_node: ConceptNode,
         background_tasks: BackgroundTasks,
         collector: Collector,
@@ -214,7 +214,7 @@ class ConceptMapService:
 
         Args:
             user_id: The ID of the user requesting expansion
-            concept_map_id: The ID of the concept map containing the concept
+            knowledge_graph_id: The ID of the knowledge graph containing the concept
             concept_node: The ConceptNode object to expand
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
             collector: BAML Collector for tracking token usage
@@ -223,16 +223,16 @@ class ConceptMapService:
         Yields:
             Streamed JSON strings representing SubGraphChunks (node + edge pairs)
         """
-        # Fetch the concept map from the database
-        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
-        if not concept_map:
-            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+        # Fetch the knowledge graph from the database
+        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
+        if not knowledge_graph:
+            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
 
-        if concept_map.UserId != user_id:
-            raise PermissionError("User does not have access to this concept map")
+        if knowledge_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this knowledge graph")
 
         # Load the current node index for duplicate detection
-        node_index = await self.concept_map_repository.get_node_index_for_active_subgraph(concept_map_id)
+        node_index = await self.knowledge_graph_repository.get_node_index_for_active_subgraph(knowledge_graph_id)
 
         collector.clear()
 
@@ -271,14 +271,14 @@ class ConceptMapService:
         # Schedule background task to persist commands
         background_tasks.add_task(
             self._persist_subgraph_task,
-            concept_map_id,
+            knowledge_graph_id,
             commands,
         )
 
     async def peek_concept(
         self,
         user_id: str,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         concept_node: ConceptNode,
         collector: Collector,
     ) -> AsyncGenerator[str, None]:
@@ -286,25 +286,25 @@ class ConceptMapService:
         Peek at a concept node by streaming a brief explanation.
 
         This method:
-        1. Verifies the user has access to the concept map
+        1. Verifies the user has access to the knowledge graph
         2. Streams the explanation from the BAML PeekNode function
 
         Args:
             user_id: The ID of the user requesting the peek
-            concept_map_id: The ID of the concept map containing the concept
+            knowledge_graph_id: The ID of the knowledge graph containing the concept
             concept_node: The ConceptNode object to peek at
             collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed strings representing the explanation content
         """
-        # Fetch the concept map from the database
-        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
-        if not concept_map:
-            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+        # Fetch the knowledge graph from the database
+        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
+        if not knowledge_graph:
+            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
 
-        if concept_map.UserId != user_id:
-            raise PermissionError("User does not have access to this concept map")
+        if knowledge_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this knowledge graph")
         
         collector.clear()
 
@@ -320,7 +320,7 @@ class ConceptMapService:
     async def peek_edge(
         self,
         user_id: str,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         source_concept: str,
         target_concept: str,
         collector: Collector,
@@ -329,12 +329,12 @@ class ConceptMapService:
         Peek at an edge by streaming a brief explanation of the relationship.
 
         This method:
-        1. Verifies the user has access to the concept map
+        1. Verifies the user has access to the knowledge graph
         2. Streams the explanation from the BAML PeekEdge function
 
         Args:
             user_id: The ID of the user requesting the peek
-            concept_map_id: The ID of the concept map containing the edge
+            knowledge_graph_id: The ID of the knowledge graph containing the edge
             source_concept: The name of the source concept
             target_concept: The name of the target concept
             collector: BAML Collector for tracking token usage
@@ -342,13 +342,13 @@ class ConceptMapService:
         Yields:
             Streamed strings representing the relationship explanation
         """
-        # Fetch the concept map from the database
-        concept_map = await self.concept_map_repository.get_by_id(concept_map_id)
-        if not concept_map:
-            raise ValueError(f"Concept map with ID {concept_map_id} not found")
+        # Fetch the knowledge graph from the database
+        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
+        if not knowledge_graph:
+            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
 
-        if concept_map.UserId != user_id:
-            raise PermissionError("User does not have access to this concept map")
+        if knowledge_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this knowledge graph")
         
         collector.clear()
 
@@ -506,14 +506,14 @@ class ConceptMapService:
 
     async def _persist_subgraph_task(
         self,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         commands: SubGraphCommands,
     ) -> None:
         """
         Background task to persist subgraph commands (add, update, delete).
 
         Args:
-            concept_map_id: The ID of the concept map
+            knowledge_graph_id: The ID of the knowledge graph
             commands: SubGraphCommands containing all operations to apply
         """
-        await self.concept_map_repository.apply_commands(concept_map_id, commands)
+        await self.knowledge_graph_repository.apply_commands(knowledge_graph_id, commands)

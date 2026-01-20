@@ -3,16 +3,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace learntree.domain;
 
-public class ConceptMapSubGraph : IAuditableEntity
+public class KnowledgeGraphSubGraph : IAuditableEntity
 {
     [Key]
     public Guid Id { get; set; }
 
     [Required]
-    public string ConceptMapId { get; set; } = null!;
+    public string KnowledgeGraphId { get; set; } = null!;
 
-    [ForeignKey(nameof(ConceptMapId))]
-    public ConceptMap ConceptMap { get; set; } = null!;
+    [ForeignKey(nameof(KnowledgeGraphId))]
+    public KnowledgeGraph KnowledgeGraph { get; set; } = null!;
 
     [Required]
     [Column(TypeName = "jsonb")]
@@ -24,7 +24,7 @@ public class ConceptMapSubGraph : IAuditableEntity
     public DateTime UpdatedAt { get; set; }
 }
 
-public class ConceptMapSubGraphNodeIndex : IAuditableEntity
+public class KnowledgeGraphSubGraphNodeIndex : IAuditableEntity
 {
     public string NodeId { get; set; } = null!;
 
@@ -32,7 +32,7 @@ public class ConceptMapSubGraphNodeIndex : IAuditableEntity
     public Guid SubgraphId { get; set; }
 
     [ForeignKey(nameof(SubgraphId))]
-    public ConceptMapSubGraph ConceptMapSubGraph { get; set; } = null!;
+    public KnowledgeGraphSubGraph KnowledgeGraphSubGraph { get; set; } = null!;
 
     [Required]
     [Column(TypeName = "jsonb")]
@@ -42,7 +42,7 @@ public class ConceptMapSubGraphNodeIndex : IAuditableEntity
     public DateTime UpdatedAt { get; set; }
 }
 
-public class ConceptMapSubGraphEdgeIndex : IAuditableEntity
+public class KnowledgeGraphSubGraphEdgeIndex : IAuditableEntity
 {
     public string EdgeId { get; set; } = null!;
 
@@ -50,7 +50,7 @@ public class ConceptMapSubGraphEdgeIndex : IAuditableEntity
     public Guid SubgraphId { get; set; }
 
     [ForeignKey(nameof(SubgraphId))]
-    public ConceptMapSubGraph ConceptMapSubGraph { get; set; } = null!;
+    public KnowledgeGraphSubGraph KnowledgeGraphSubGraph { get; set; } = null!;
 
     public string EdgeDescription { get; set; } = null!;
 

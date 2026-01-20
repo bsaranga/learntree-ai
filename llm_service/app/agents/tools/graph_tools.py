@@ -1,6 +1,6 @@
 from typing import List, Dict, Any
 
-from app.repositories.concept_map_repository import ConceptMapRepository
+from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
 from app.core.database import AsyncSessionLocal
 from app.agents.tools.graph_tool_services import graph_data_to_networkx, find_neighbors_in_graph, find_path_to_root
 
@@ -11,9 +11,9 @@ async def get_neighboring_nodes(
     direction: str = "both",
 ) -> List[Dict[str, Any]]:
     """
-    Retrieve neighboring nodes from a concept map up to a specified number of hops.
+    Retrieve neighboring nodes from a knowledge graph up to a specified number of hops.
 
-    Looks up the concept map containing the node, fetches all graph data,
+    Looks up the knowledge graph containing the node, fetches all graph data,
     converts to a NetworkX DiGraph, and finds all nodes within the hop radius.
 
     Args:
@@ -35,15 +35,15 @@ async def get_neighboring_nodes(
         return []
 
     async with AsyncSessionLocal() as db:
-        repo = ConceptMapRepository(db)
+        repo = KnowledgeGraphRepository(db)
 
-        # Find which concept map contains this node
-        concept_map_id = await repo.get_concept_map_id_for_node(node_id)
-        if not concept_map_id:
+        # Find which knowledge graph contains this node
+        knowledge_graph_id = await repo.get_knowledge_graph_id_for_node(node_id)
+        if not knowledge_graph_id:
             return []
 
-        # Fetch all graph data for the concept map
-        graph_data = await repo.get_all_graph_data(concept_map_id)
+        # Fetch all graph data for the knowledge graph
+        graph_data = await repo.get_all_graph_data(knowledge_graph_id)
 
     # Convert to NetworkX graph
     G = graph_data_to_networkx(graph_data)
@@ -74,7 +74,7 @@ async def trace_path(
     node_id: str,
 ) -> List[Dict[str, Any]]:
     """
-    Trace a path from the given node to the root of the concept map.
+    Trace a path from the given node to the root of the knowledge graph.
 
     Finds the shortest path from the specified node back to the static_root node,
     traversing backwards along edges.
@@ -93,15 +93,15 @@ async def trace_path(
         Returns empty list if node not found or no path to root exists.
     """
     async with AsyncSessionLocal() as db:
-        repo = ConceptMapRepository(db)
+        repo = KnowledgeGraphRepository(db)
 
-        # Find which concept map contains this node
-        concept_map_id = await repo.get_concept_map_id_for_node(node_id)
-        if not concept_map_id:
+        # Find which knowledge graph contains this node
+        knowledge_graph_id = await repo.get_knowledge_graph_id_for_node(node_id)
+        if not knowledge_graph_id:
             return []
 
-        # Fetch all graph data for the concept map
-        graph_data = await repo.get_all_graph_data(concept_map_id)
+        # Fetch all graph data for the knowledge graph
+        graph_data = await repo.get_all_graph_data(knowledge_graph_id)
 
     # Convert to NetworkX graph
     G = graph_data_to_networkx(graph_data)

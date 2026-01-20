@@ -7,27 +7,27 @@ using learntree.domain;
 namespace learntree.infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddConceptMap : Migration
+    public partial class AddKnowledgeGraph : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ConceptMaps",
+                name: "KnowledgeGraphs",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "character varying(36)", maxLength: 36, nullable: false),
                     Name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    Metadata = table.Column<ConceptMapMetadata>(type: "jsonb", nullable: false),
+                    Metadata = table.Column<KnowledgeGraphMetadata>(type: "jsonb", nullable: false),
                     UserId = table.Column<string>(type: "text", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ConceptMaps", x => x.Id);
+                    table.PrimaryKey("PK_KnowledgeGraphs", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ConceptMaps_AspNetUsers_UserId",
+                        name: "FK_KnowledgeGraphs_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
@@ -35,13 +35,13 @@ namespace learntree.infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConceptMaps_CreatedAt",
-                table: "ConceptMaps",
+                name: "IX_KnowledgeGraphs_CreatedAt",
+                table: "KnowledgeGraphs",
                 column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConceptMaps_UserId",
-                table: "ConceptMaps",
+                name: "IX_KnowledgeGraphs_UserId",
+                table: "KnowledgeGraphs",
                 column: "UserId");
         }
 
@@ -49,7 +49,7 @@ namespace learntree.infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ConceptMaps");
+                name: "KnowledgeGraphs");
         }
     }
 }

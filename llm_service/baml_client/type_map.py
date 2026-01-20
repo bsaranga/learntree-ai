@@ -16,8 +16,8 @@ from . import stream_types
 
 type_map = {
 
-    "types.ConceptMapMetadata": types.ConceptMapMetadata,
-    "stream_types.ConceptMapMetadata": stream_types.ConceptMapMetadata,
+    "types.KnowledgeGraphMetadata": types.KnowledgeGraphMetadata,
+    "stream_types.KnowledgeGraphMetadata": stream_types.KnowledgeGraphMetadata,
 
     "types.PromptValidation": types.PromptValidation,
     "stream_types.PromptValidation": stream_types.PromptValidation,

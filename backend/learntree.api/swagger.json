@@ -571,10 +571,10 @@
         }
       }
     },
-    "/api/ConceptMap": {
+    "/api/KnowledgeGraph": {
       "get": {
         "tags": [
-          "ConceptMap"
+          "KnowledgeGraph"
         ],
         "responses": {
           "200": {
@@ -584,7 +584,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ConceptMapResponse"
+                    "$ref": "#/components/schemas/KnowledgeGraphResponse"
                   }
                 }
               },
@@ -592,7 +592,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ConceptMapResponse"
+                    "$ref": "#/components/schemas/KnowledgeGraphResponse"
                   }
                 }
               },
@@ -600,7 +600,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ConceptMapResponse"
+                    "$ref": "#/components/schemas/KnowledgeGraphResponse"
                   }
                 }
               }
@@ -629,10 +629,10 @@
         }
       }
     },
-    "/api/ConceptMap/{id}": {
+    "/api/KnowledgeGraph/{id}": {
       "get": {
         "tags": [
-          "ConceptMap"
+          "KnowledgeGraph"
         ],
         "parameters": [
           {
@@ -650,17 +650,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               }
             }
@@ -709,7 +709,7 @@
       },
       "put": {
         "tags": [
-          "ConceptMap"
+          "KnowledgeGraph"
         ],
         "parameters": [
           {
@@ -725,17 +725,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateConceptMapRequest"
+                "$ref": "#/components/schemas/UpdateKnowledgeGraphRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateConceptMapRequest"
+                "$ref": "#/components/schemas/UpdateKnowledgeGraphRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateConceptMapRequest"
+                "$ref": "#/components/schemas/UpdateKnowledgeGraphRequest"
               }
             }
           }
@@ -746,17 +746,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptMapResponse"
+                  "$ref": "#/components/schemas/KnowledgeGraphResponse"
                 }
               }
             }
@@ -805,7 +805,7 @@
       },
       "delete": {
         "tags": [
-          "ConceptMap"
+          "KnowledgeGraph"
         ],
         "parameters": [
           {
@@ -864,10 +864,10 @@
         }
       }
     },
-    "/api/ConceptMap/{id}/initialized": {
+    "/api/KnowledgeGraph/{id}/initialized": {
       "get": {
         "tags": [
-          "ConceptMap"
+          "KnowledgeGraph"
         ],
         "parameters": [
           {
@@ -943,14 +943,14 @@
         }
       }
     },
-    "/api/SubGraph/{conceptMapId}": {
+    "/api/SubGraph/{knowledgeGraphId}": {
       "get": {
         "tags": [
           "SubGraph"
         ],
         "parameters": [
           {
-            "name": "conceptMapId",
+            "name": "knowledgeGraphId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1014,7 +1014,42 @@
   },
   "components": {
     "schemas": {
-      "ConceptMapResponse": {
+      "ConfirmEmailRequest": {
+        "required": [
+          "code",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedEmail": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForgotPasswordRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "KnowledgeGraphResponse": {
         "required": [
           "createdAt",
           "field_tags",
@@ -1051,41 +1086,6 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ConfirmEmailRequest": {
-        "required": [
-          "code",
-          "userId"
-        ],
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "nullable": true
-          },
-          "code": {
-            "type": "string",
-            "nullable": true
-          },
-          "changedEmail": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ForgotPasswordRequest": {
-        "required": [
-          "email"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1254,7 +1254,7 @@
         },
         "additionalProperties": false
       },
-      "UpdateConceptMapRequest": {
+      "UpdateKnowledgeGraphRequest": {
         "type": "object",
         "properties": {
           "name": {

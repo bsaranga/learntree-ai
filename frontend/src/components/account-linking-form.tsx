@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import type { components } from '@/lib/api/schema'
+import type { components } from '@/lib/api/types.gen'
 
 type ExternalLoginResponse = components['schemas']['ExternalLoginResponse']
 type LinkExternalLoginRequest = components['schemas']['LinkExternalLoginRequest']
