@@ -6,17 +6,17 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace learntree.infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class ConceptMapSubGraph_And_RelatedIndices_Added : Migration
+    public partial class KnowledgeGraphSubGraph_And_RelatedIndices_Added : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ConceptMapSubGraph",
+                name: "KnowledgeGraphSubGraph",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ConceptMapId = table.Column<string>(type: "character varying(36)", nullable: false),
+                    KnowledgeGraphId = table.Column<string>(type: "character varying(36)", nullable: false),
                     GraphData = table.Column<string>(type: "jsonb", nullable: false),
                     IsFull = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -24,17 +24,17 @@ namespace learntree.infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ConceptMapSubGraph", x => x.Id);
+                    table.PrimaryKey("PK_KnowledgeGraphSubGraph", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ConceptMapSubGraph_ConceptMaps_ConceptMapId",
-                        column: x => x.ConceptMapId,
-                        principalTable: "ConceptMaps",
+                        name: "FK_KnowledgeGraphSubGraph_KnowledgeGraphs_KnowledgeGraphId",
+                        column: x => x.KnowledgeGraphId,
+                        principalTable: "KnowledgeGraphs",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "ConceptMapSubGraphEdgeIndex",
+                name: "KnowledgeGraphSubGraphEdgeIndex",
                 columns: table => new
                 {
                     EdgeId = table.Column<string>(type: "text", nullable: false),
@@ -46,17 +46,17 @@ namespace learntree.infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ConceptMapSubGraphEdgeIndex", x => new { x.EdgeId, x.SubgraphId });
+                    table.PrimaryKey("PK_KnowledgeGraphSubGraphEdgeIndex", x => new { x.EdgeId, x.SubgraphId });
                     table.ForeignKey(
-                        name: "FK_ConceptMapSubGraphEdgeIndex_ConceptMapSubGraph_SubgraphId",
+                        name: "FK_KnowledgeGraphSubGraphEdgeIndex_KnowledgeGraphSubGraph_SubgraphId",
                         column: x => x.SubgraphId,
-                        principalTable: "ConceptMapSubGraph",
+                        principalTable: "KnowledgeGraphSubGraph",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "ConceptMapSubGraphNodeIndex",
+                name: "KnowledgeGraphSubGraphNodeIndex",
                 columns: table => new
                 {
                     NodeId = table.Column<string>(type: "text", nullable: false),
@@ -67,28 +67,28 @@ namespace learntree.infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ConceptMapSubGraphNodeIndex", x => new { x.NodeId, x.SubgraphId });
+                    table.PrimaryKey("PK_KnowledgeGraphSubGraphNodeIndex", x => new { x.NodeId, x.SubgraphId });
                     table.ForeignKey(
-                        name: "FK_ConceptMapSubGraphNodeIndex_ConceptMapSubGraph_SubgraphId",
+                        name: "FK_KnowledgeGraphSubGraphNodeIndex_KnowledgeGraphSubGraph_SubgraphId",
                         column: x => x.SubgraphId,
-                        principalTable: "ConceptMapSubGraph",
+                        principalTable: "KnowledgeGraphSubGraph",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConceptMapSubGraph_ConceptMapId",
-                table: "ConceptMapSubGraph",
-                column: "ConceptMapId");
+                name: "IX_KnowledgeGraphSubGraph_KnowledgeGraphId",
+                table: "KnowledgeGraphSubGraph",
+                column: "KnowledgeGraphId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConceptMapSubGraphEdgeIndex_SubgraphId",
-                table: "ConceptMapSubGraphEdgeIndex",
+                name: "IX_KnowledgeGraphSubGraphEdgeIndex_SubgraphId",
+                table: "KnowledgeGraphSubGraphEdgeIndex",
                 column: "SubgraphId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ConceptMapSubGraphNodeIndex_SubgraphId",
-                table: "ConceptMapSubGraphNodeIndex",
+                name: "IX_KnowledgeGraphSubGraphNodeIndex_SubgraphId",
+                table: "KnowledgeGraphSubGraphNodeIndex",
                 column: "SubgraphId");
         }
 
@@ -96,13 +96,13 @@ namespace learntree.infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ConceptMapSubGraphEdgeIndex");
+                name: "KnowledgeGraphSubGraphEdgeIndex");
 
             migrationBuilder.DropTable(
-                name: "ConceptMapSubGraphNodeIndex");
+                name: "KnowledgeGraphSubGraphNodeIndex");
 
             migrationBuilder.DropTable(
-                name: "ConceptMapSubGraph");
+                name: "KnowledgeGraphSubGraph");
         }
     }
 }

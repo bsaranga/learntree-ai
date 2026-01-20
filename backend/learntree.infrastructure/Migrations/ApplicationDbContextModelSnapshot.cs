@@ -222,7 +222,7 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMap", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraph", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(36)
@@ -231,7 +231,7 @@ namespace learntree.infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<ConceptMapMetadata>("Metadata")
+                    b.Property<KnowledgeGraphMetadata>("Metadata")
                         .IsRequired()
                         .HasColumnType("jsonb");
 
@@ -253,18 +253,14 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ConceptMaps");
+                    b.ToTable("ConceptMaps", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMapSubGraph", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraph", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
-
-                    b.Property<string>("ConceptMapId")
-                        .IsRequired()
-                        .HasColumnType("character varying(36)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -278,17 +274,22 @@ namespace learntree.infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<string>("KnowledgeGraphId")
+                        .IsRequired()
+                        .HasColumnType("character varying(36)")
+                        .HasColumnName("ConceptMapId");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ConceptMapId");
+                    b.HasIndex("KnowledgeGraphId");
 
-                    b.ToTable("ConceptMapSubGraph");
+                    b.ToTable("ConceptMapSubGraph", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphEdgeIndex", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphEdgeIndex", b =>
                 {
                     b.Property<string>("EdgeId")
                         .HasColumnType("text");
@@ -314,10 +315,10 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("SubgraphId");
 
-                    b.ToTable("ConceptMapSubGraphEdgeIndex");
+                    b.ToTable("ConceptMapSubGraphEdgeIndex", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphNodeIndex", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphNodeIndex", b =>
                 {
                     b.Property<string>("NodeId")
                         .HasColumnType("text");
@@ -339,7 +340,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("SubgraphId");
 
-                    b.ToTable("ConceptMapSubGraphNodeIndex");
+                    b.ToTable("ConceptMapSubGraphNodeIndex", (string)null);
                 });
 
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
@@ -536,7 +537,7 @@ namespace learntree.infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMap", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraph", b =>
                 {
                     b.HasOne("learntree.domain.ApplicationUser", "User")
                         .WithMany()
@@ -547,37 +548,37 @@ namespace learntree.infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMapSubGraph", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraph", b =>
                 {
-                    b.HasOne("learntree.domain.ConceptMap", "ConceptMap")
+                    b.HasOne("learntree.domain.KnowledgeGraph", "KnowledgeGraph")
                         .WithMany()
-                        .HasForeignKey("ConceptMapId")
+                        .HasForeignKey("KnowledgeGraphId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ConceptMap");
+                    b.Navigation("KnowledgeGraph");
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphEdgeIndex", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphEdgeIndex", b =>
                 {
-                    b.HasOne("learntree.domain.ConceptMapSubGraph", "ConceptMapSubGraph")
+                    b.HasOne("learntree.domain.KnowledgeGraphSubGraph", "KnowledgeGraphSubGraph")
                         .WithMany()
                         .HasForeignKey("SubgraphId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ConceptMapSubGraph");
+                    b.Navigation("KnowledgeGraphSubGraph");
                 });
 
-            modelBuilder.Entity("learntree.domain.ConceptMapSubGraphNodeIndex", b =>
+            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphNodeIndex", b =>
                 {
-                    b.HasOne("learntree.domain.ConceptMapSubGraph", "ConceptMapSubGraph")
+                    b.HasOne("learntree.domain.KnowledgeGraphSubGraph", "KnowledgeGraphSubGraph")
                         .WithMany()
                         .HasForeignKey("SubgraphId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ConceptMapSubGraph");
+                    b.Navigation("KnowledgeGraphSubGraph");
                 });
 
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>

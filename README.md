@@ -1,10 +1,10 @@
 # LearnTree AI
 
-**LearnTree AI** is an open-source generative AI application that creates interactive, user-readable concept maps from text prompts, enabling intuitive knowledge exploration. Users can visually navigate, expand, and refine concept maps, with a backend knowledge graph ensuring structured, high-quality outputs via Graph RAG. Designed for students, educators, researchers, analysts, and anyone curious about knowledge visualization.
+**LearnTree AI** is an open-source generative AI application that creates interactive, user-readable knowledge graphs from text prompts, enabling intuitive knowledge exploration. Users can visually navigate, expand, and refine knowledge graphs, with a backend knowledge graph ensuring structured, high-quality outputs via Graph RAG. Designed for students, educators, researchers, analysts, and anyone curious about knowledge visualization.
 
 ## Features
 
-- **Interactive Concept Maps**: Generate and explore concept maps with a low-latency, visual interface.
+- **Interactive Knowledge Graphs**: Generate and explore knowledge graphs with a low-latency, visual interface.
 - **Expand and Edit**: Add nodes via a chat interface, expand concepts, and delete nodes/edges.
 - **Search and Filter**: Easily search and filter nodes within maps.
 - **Node Explanations**: Request detailed explanations for concepts, enriched with web search (DeepSearch mode).
@@ -23,8 +23,8 @@
 - **Frontend**: React for a modular, responsive UI with Cytoscape.js for graph visualization.
 - **Backend**: Python with a graph database (e.g., Neo4j) for knowledge graph storage and Graph RAG.
 - **Graph Engine**:
-  - **Concept Map Layer**: Client-side, handles visualization and user interactions (add_nodes, add_edge, expand_node, etc.).
-  - **Knowledge Graph Layer**: Server-side, maps concept maps to structured knowledge for robust querying.
+  - **Knowledge Graph Layer**: Client-side, handles visualization and user interactions (add_nodes, add_edge, expand_node, etc.).
+  - **Knowledge Graph Layer**: Server-side, maps knowledge graphs to structured knowledge for robust querying.
 - **Communication**: WebSockets for real-time streaming, RESTful APIs for data operations.
 - **Deployment**: Self-hosted via Docker, with plans for a cloud-based web version.
 
@@ -68,7 +68,7 @@
   ```
 
 ## Usage
-1. **Create a Concept Map**: Enter a prompt in the chat interface to generate a map.
+1. **Create a Knowledge Graph**: Enter a prompt in the chat interface to generate a map.
 2. **Expand and Edit**: Use the UI to add nodes, connect concepts, or delete elements.
 3. **Explore**: Search, filter, or request explanations for nodes.
 4. **Sync**: Changes are mapped to a knowledge graph for enhanced conversational responses.
