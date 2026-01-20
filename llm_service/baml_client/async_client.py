@@ -97,21 +97,21 @@ class BamlAsyncClient:
                 "concept": concept,
             })
             return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractConceptMapMetadata(self, user_prompt: str,
+    async def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.ConceptMapMetadata:
+    ) -> types.KnowledgeGraphMetadata:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractConceptMapMetadata(user_prompt=user_prompt,
+            __stream__ = self.stream.ExtractKnowledgeGraphMetadata(user_prompt=user_prompt,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractConceptMapMetadata", args={
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractKnowledgeGraphMetadata", args={
                 "user_prompt": user_prompt,
             })
-            return typing.cast(types.ConceptMapMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.KnowledgeGraphMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def InitializeSubGraph(self, input: types.SubGraphDefinition,
         baml_options: BamlCallOptions = {},
     ) -> typing.List[str]:
@@ -193,16 +193,16 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractConceptMapMetadata(self, user_prompt: str,
+    def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ConceptMapMetadata, types.ConceptMapMetadata]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractConceptMapMetadata", args={
+    ) -> baml_py.BamlStream[stream_types.KnowledgeGraphMetadata, types.KnowledgeGraphMetadata]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractKnowledgeGraphMetadata", args={
             "user_prompt": user_prompt,
         })
-        return baml_py.BamlStream[stream_types.ConceptMapMetadata, types.ConceptMapMetadata](
+        return baml_py.BamlStream[stream_types.KnowledgeGraphMetadata, types.KnowledgeGraphMetadata](
           __result__,
-          lambda x: typing.cast(stream_types.ConceptMapMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ConceptMapMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.KnowledgeGraphMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.KnowledgeGraphMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def InitializeSubGraph(self, input: types.SubGraphDefinition,
@@ -268,10 +268,10 @@ class BamlHttpRequestClient:
             "concept": concept,
         }, mode="request")
         return __result__
-    async def ExtractConceptMapMetadata(self, user_prompt: str,
+    async def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractConceptMapMetadata", args={
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKnowledgeGraphMetadata", args={
             "user_prompt": user_prompt,
         }, mode="request")
         return __result__
@@ -318,10 +318,10 @@ class BamlHttpStreamRequestClient:
             "concept": concept,
         }, mode="stream")
         return __result__
-    async def ExtractConceptMapMetadata(self, user_prompt: str,
+    async def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractConceptMapMetadata", args={
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKnowledgeGraphMetadata", args={
             "user_prompt": user_prompt,
         }, mode="stream")
         return __result__

@@ -70,7 +70,7 @@ class AspNetUsers(Base):
     AspNetUserClaims: Mapped[list['AspNetUserClaims']] = relationship('AspNetUserClaims', back_populates='AspNetUsers_')
     AspNetUserLogins: Mapped[list['AspNetUserLogins']] = relationship('AspNetUserLogins', back_populates='AspNetUsers_')
     AspNetUserTokens: Mapped[list['AspNetUserTokens']] = relationship('AspNetUserTokens', back_populates='AspNetUsers_')
-    ConceptMaps: Mapped[list['ConceptMaps']] = relationship('ConceptMaps', back_populates='AspNetUsers_')
+    KnowledgeGraphs: Mapped[list['KnowledgeGraphs']] = relationship('KnowledgeGraphs', back_populates='AspNetUsers_')
     LLMAuditLogs: Mapped[list['LLMAuditLogs']] = relationship('LLMAuditLogs', back_populates='AspNetUsers_')
     RefreshTokens: Mapped[list['RefreshTokens']] = relationship('RefreshTokens', back_populates='AspNetUsers_')
 
@@ -180,13 +180,13 @@ class AspNetUserTokens(Base):
     AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='AspNetUserTokens')
 
 
-class ConceptMaps(Base):
-    __tablename__ = 'ConceptMaps'
+class KnowledgeGraphs(Base):
+    __tablename__ = 'KnowledgeGraphs'
     __table_args__ = (
-        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_ConceptMaps_AspNetUsers_UserId'),
-        PrimaryKeyConstraint('Id', name='PK_ConceptMaps'),
-        Index('IX_ConceptMaps_CreatedAt', 'CreatedAt'),
-        Index('IX_ConceptMaps_UserId', 'UserId')
+        ForeignKeyConstraint(['UserId'], ['AspNetUsers.Id'], ondelete='CASCADE', name='FK_KnowledgeGraphs_AspNetUsers_UserId'),
+        PrimaryKeyConstraint('Id', name='PK_KnowledgeGraphs'),
+        Index('IX_KnowledgeGraphs_CreatedAt', 'CreatedAt'),
+        Index('IX_KnowledgeGraphs_UserId', 'UserId')
     )
 
     Id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -196,8 +196,8 @@ class ConceptMaps(Base):
     CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
     UpdatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
-    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='ConceptMaps')
-    ConceptMapSubGraph: Mapped[list['ConceptMapSubGraph']] = relationship('ConceptMapSubGraph', back_populates='ConceptMaps_')
+    AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='KnowledgeGraphs')
+    KnowledgeGraphSubGraph: Mapped[list['KnowledgeGraphSubGraph']] = relationship('KnowledgeGraphSubGraph', back_populates='KnowledgeGraphs_')
 
 
 class LLMAuditLogs(Base):
@@ -250,32 +250,32 @@ class RefreshTokens(Base):
     AspNetUsers_: Mapped['AspNetUsers'] = relationship('AspNetUsers', back_populates='RefreshTokens')
 
 
-class ConceptMapSubGraph(Base):
-    __tablename__ = 'ConceptMapSubGraph'
+class KnowledgeGraphSubGraph(Base):
+    __tablename__ = 'KnowledgeGraphSubGraph'
     __table_args__ = (
-        ForeignKeyConstraint(['ConceptMapId'], ['ConceptMaps.Id'], ondelete='CASCADE', name='FK_ConceptMapSubGraph_ConceptMaps_ConceptMapId'),
-        PrimaryKeyConstraint('Id', name='PK_ConceptMapSubGraph'),
-        Index('IX_ConceptMapSubGraph_ConceptMapId', 'ConceptMapId')
+        ForeignKeyConstraint(['KnowledgeGraphId'], ['KnowledgeGraphs.Id'], ondelete='CASCADE', name='FK_KnowledgeGraphSubGraph_KnowledgeGraphs_KnowledgeGraphId'),
+        PrimaryKeyConstraint('Id', name='PK_KnowledgeGraphSubGraph'),
+        Index('IX_KnowledgeGraphSubGraph_KnowledgeGraphId', 'KnowledgeGraphId')
     )
 
     Id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
-    ConceptMapId: Mapped[str] = mapped_column(String(36), nullable=False)
+    KnowledgeGraphId: Mapped[str] = mapped_column(String(36), nullable=False)
     GraphData: Mapped[dict] = mapped_column(JSONB, nullable=False)
     IsFull: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text('false'))
     CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
     UpdatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
-    ConceptMaps_: Mapped['ConceptMaps'] = relationship('ConceptMaps', back_populates='ConceptMapSubGraph')
-    ConceptMapSubGraphEdgeIndex: Mapped[list['ConceptMapSubGraphEdgeIndex']] = relationship('ConceptMapSubGraphEdgeIndex', back_populates='ConceptMapSubGraph_')
-    ConceptMapSubGraphNodeIndex: Mapped[list['ConceptMapSubGraphNodeIndex']] = relationship('ConceptMapSubGraphNodeIndex', back_populates='ConceptMapSubGraph_')
+    KnowledgeGraphs_: Mapped['KnowledgeGraphs'] = relationship('KnowledgeGraphs', back_populates='KnowledgeGraphSubGraph')
+    KnowledgeGraphSubGraphEdgeIndex: Mapped[list['KnowledgeGraphSubGraphEdgeIndex']] = relationship('KnowledgeGraphSubGraphEdgeIndex', back_populates='KnowledgeGraphSubGraph_')
+    KnowledgeGraphSubGraphNodeIndex: Mapped[list['KnowledgeGraphSubGraphNodeIndex']] = relationship('KnowledgeGraphSubGraphNodeIndex', back_populates='KnowledgeGraphSubGraph_')
 
 
-class ConceptMapSubGraphEdgeIndex(Base):
-    __tablename__ = 'ConceptMapSubGraphEdgeIndex'
+class KnowledgeGraphSubGraphEdgeIndex(Base):
+    __tablename__ = 'KnowledgeGraphSubGraphEdgeIndex'
     __table_args__ = (
-        ForeignKeyConstraint(['SubgraphId'], ['ConceptMapSubGraph.Id'], ondelete='CASCADE', name='FK_ConceptMapSubGraphEdgeIndex_ConceptMapSubGraph_SubgraphId'),
-        PrimaryKeyConstraint('EdgeId', 'SubgraphId', name='PK_ConceptMapSubGraphEdgeIndex'),
-        Index('IX_ConceptMapSubGraphEdgeIndex_SubgraphId', 'SubgraphId')
+        ForeignKeyConstraint(['SubgraphId'], ['KnowledgeGraphSubGraph.Id'], ondelete='CASCADE', name='FK_KnowledgeGraphSubGraphEdgeIndex_KnowledgeGraphSubGraph_SubgraphId'),
+        PrimaryKeyConstraint('EdgeId', 'SubgraphId', name='PK_KnowledgeGraphSubGraphEdgeIndex'),
+        Index('IX_KnowledgeGraphSubGraphEdgeIndex_SubgraphId', 'SubgraphId')
     )
 
     EdgeId: Mapped[str] = mapped_column(Text, primary_key=True)
@@ -285,15 +285,15 @@ class ConceptMapSubGraphEdgeIndex(Base):
     CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
     UpdatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
-    ConceptMapSubGraph_: Mapped['ConceptMapSubGraph'] = relationship('ConceptMapSubGraph', back_populates='ConceptMapSubGraphEdgeIndex')
+    KnowledgeGraphSubGraph_: Mapped['KnowledgeGraphSubGraph'] = relationship('KnowledgeGraphSubGraph', back_populates='KnowledgeGraphSubGraphEdgeIndex')
 
 
-class ConceptMapSubGraphNodeIndex(Base):
-    __tablename__ = 'ConceptMapSubGraphNodeIndex'
+class KnowledgeGraphSubGraphNodeIndex(Base):
+    __tablename__ = 'KnowledgeGraphSubGraphNodeIndex'
     __table_args__ = (
-        ForeignKeyConstraint(['SubgraphId'], ['ConceptMapSubGraph.Id'], ondelete='CASCADE', name='FK_ConceptMapSubGraphNodeIndex_ConceptMapSubGraph_SubgraphId'),
-        PrimaryKeyConstraint('NodeId', 'SubgraphId', name='PK_ConceptMapSubGraphNodeIndex'),
-        Index('IX_ConceptMapSubGraphNodeIndex_SubgraphId', 'SubgraphId')
+        ForeignKeyConstraint(['SubgraphId'], ['KnowledgeGraphSubGraph.Id'], ondelete='CASCADE', name='FK_KnowledgeGraphSubGraphNodeIndex_KnowledgeGraphSubGraph_SubgraphId'),
+        PrimaryKeyConstraint('NodeId', 'SubgraphId', name='PK_KnowledgeGraphSubGraphNodeIndex'),
+        Index('IX_KnowledgeGraphSubGraphNodeIndex_SubgraphId', 'SubgraphId')
     )
 
     NodeId: Mapped[str] = mapped_column(Text, primary_key=True)
@@ -302,4 +302,4 @@ class ConceptMapSubGraphNodeIndex(Base):
     CreatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
     UpdatedAt: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
-    ConceptMapSubGraph_: Mapped['ConceptMapSubGraph'] = relationship('ConceptMapSubGraph', back_populates='ConceptMapSubGraphNodeIndex')
+    KnowledgeGraphSubGraph_: Mapped['KnowledgeGraphSubGraph'] = relationship('KnowledgeGraphSubGraph', back_populates='KnowledgeGraphSubGraphNodeIndex')

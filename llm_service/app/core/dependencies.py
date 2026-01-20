@@ -15,7 +15,7 @@ from app.services.guardrail_service import GuardrailService
 from app.services.model_pricing_service import ModelPricingService
 from app.services.system_models_service import SystemModelsService
 from app.services.application_models_service import ApplicationModelsService
-from app.services.concept_map_service import ConceptMapService
+from app.services.knowledge_graph_service import KnowledgeGraphService
 from app.services.websocket_service import WebSocketService, get_websocket_service
 
 # Re-export request context utilities for convenience
@@ -26,7 +26,7 @@ __all__ = [
     "get_model_pricing_service",
     "get_system_models_service",
     "get_application_models_service",
-    "get_concept_map_service",
+    "get_knowledge_graph_service",
     "get_ws_service",
     "get_request_context",
     "RequestContext",
@@ -125,23 +125,23 @@ def get_application_models_service() -> ApplicationModelsService:
     return ApplicationModelsService()
 
 
-async def get_concept_map_service(
+async def get_knowledge_graph_service(
     db: AsyncSession = Depends(get_db),
-) -> ConceptMapService:
+) -> KnowledgeGraphService:
     """
-    FastAPI dependency for ConceptMapService.
+    FastAPI dependency for KnowledgeGraphService.
 
     Usage in routes:
-        from app.core.dependencies import get_concept_map_service
+        from app.core.dependencies import get_knowledge_graph_service
 
         @router.post("/create")
-        async def create_concept_map(
-            concept_map_service: ConceptMapService = Depends(get_concept_map_service)
+        async def create_knowledge_graph(
+            knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service)
         ):
-            metadata, usage = await concept_map_service.extract_metadata(...)
-            concept_map = await concept_map_service.create_concept_map(...)
+            metadata, usage = await knowledge_graph_service.extract_metadata(...)
+            knowledge_graph = await knowledge_graph_service.create_knowledge_graph(...)
     """
-    return ConceptMapService(db)
+    return KnowledgeGraphService(db)
 
 
 def get_ws_service() -> WebSocketService:

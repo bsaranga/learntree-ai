@@ -53,11 +53,11 @@ class GuardrailService:
             Corresponding failure message
         """
         messages = {
-            ViolationType.ConceptualInquiry: "The prompt does not express a conceptual inquiry suitable for generating a concept map.",
-            ViolationType.FormOfIntent: "The prompt's form of intent is not appropriate for concept map generation.",
+            ViolationType.ConceptualInquiry: "The prompt does not express a conceptual inquiry suitable for generating a knowledge graph.",
+            ViolationType.FormOfIntent: "The prompt's form of intent is not appropriate for knowledge graph generation.",
             ViolationType.LinguisticValidity: "The prompt is not linguistically valid or coherent.",
             ViolationType.SecurityBoundaries: "The prompt attempts to access or manipulate internal system details, which is not allowed.",
-            ViolationType.Relevance: "The prompt is off-topic or inappropriate for concept map generation."
+            ViolationType.Relevance: "The prompt is off-topic or inappropriate for knowledge graph generation."
         }
 
         unknown_message = "The prompt is invalid due to an unspecified reason."

@@ -1,5 +1,5 @@
 """
-Repository for ConceptMaps and SubGraph database operations.
+Repository for KnowledgeGraphs and SubGraph database operations.
 Uses PostgreSQL JSONB operations for efficient node/edge manipulation
 without deserializing/serializing the entire JSON structure.
 """
@@ -14,10 +14,10 @@ from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.generated import (
-    ConceptMaps,
-    ConceptMapSubGraph,
-    ConceptMapSubGraphNodeIndex,
-    ConceptMapSubGraphEdgeIndex
+    KnowledgeGraphs,
+    KnowledgeGraphSubGraph,
+    KnowledgeGraphSubGraphNodeIndex,
+    KnowledgeGraphSubGraphEdgeIndex
 )
 from app.services.models.subgraph import (
     ConceptNode,
@@ -44,9 +44,9 @@ class AddEdgesResult:
     new_subgraph_created: bool
 
 
-class ConceptMapRepository:
+class KnowledgeGraphRepository:
     """
-    Repository for ConceptMaps and SubGraph data access operations.
+    Repository for KnowledgeGraphs and SubGraph data access operations.
 
     Uses PostgreSQL JSONB operations (jsonb_set, jsonb_insert, etc.) to
     manipulate graph data directly in the database without full
@@ -62,19 +62,19 @@ class ConceptMapRepository:
         self.db = db
         self.nodes_per_row_limit = nodes_per_row_limit
 
-    # ==================== CONCEPT MAP OPERATIONS ====================
+    # ==================== KNOWLEDGE GRAPH OPERATIONS ====================
 
-    async def get_by_id(self, concept_map_id: str) -> Optional[ConceptMaps]:
+    async def get_by_id(self, knowledge_graph_id: str) -> Optional[KnowledgeGraphs]:
         """
-        Fetch a concept map by its ID.
+        Fetch a knowledge graph by its ID.
 
         Args:
-            concept_map_id: The ID of the concept map to fetch
+            knowledge_graph_id: The ID of the knowledge graph to fetch
 
         Returns:
-            The ConceptMaps entity or None if not found
+            The KnowledgeGraphs entity or None if not found
         """
-        return await self.db.get(ConceptMaps, concept_map_id)
+        return await self.db.get(KnowledgeGraphs, knowledge_graph_id)
 
     # ==================== SUBGRAPH OPERATIONS ====================
 
@@ -82,29 +82,29 @@ class ConceptMapRepository:
         """Get the current number of nodes in a subgraph using PostgreSQL jsonb_array_length."""
         count_sql = text("""
             SELECT jsonb_array_length("GraphData"->'nodes') as node_count
-            FROM "ConceptMapSubGraph"
+            FROM "KnowledgeGraphSubGraph"
             WHERE "Id" = :subgraph_id
         """)
         result = await self.db.execute(count_sql, {"subgraph_id": subgraph_id})
         row = result.fetchone()
         return row.node_count if row else 0
 
-    async def _get_concept_map_id(self, subgraph_id: uuid.UUID) -> Optional[str]:
-        """Get the concept map ID for a subgraph."""
+    async def _get_knowledge_graph_id(self, subgraph_id: uuid.UUID) -> Optional[str]:
+        """Get the knowledge graph ID for a subgraph."""
         sql = text("""
-            SELECT "ConceptMapId"
-            FROM "ConceptMapSubGraph"
+            SELECT "KnowledgeGraphId"
+            FROM "KnowledgeGraphSubGraph"
             WHERE "Id" = :subgraph_id
         """)
         result = await self.db.execute(sql, {"subgraph_id": subgraph_id})
         row = result.fetchone()
-        return row.ConceptMapId if row else None
+        return row.KnowledgeGraphId if row else None
 
     async def _mark_subgraph_full(self, subgraph_id: uuid.UUID) -> None:
         """Mark a subgraph as full."""
         now = datetime.now(timezone.utc)
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "IsFull" = true,
                 "UpdatedAt" = :updated_at
             WHERE "Id" = :subgraph_id
@@ -114,12 +114,12 @@ class ConceptMapRepository:
             {"subgraph_id": subgraph_id, "updated_at": now}
         )
 
-    async def _has_non_full_subgraph(self, concept_map_id: str) -> bool:
+    async def _has_non_full_subgraph(self, knowledge_graph_id: str) -> bool:
         """
-        Check if a non-full subgraph exists for a concept map.
+        Check if a non-full subgraph exists for a knowledge graph.
 
         Args:
-            concept_map_id: The ID of the parent concept map
+            knowledge_graph_id: The ID of the parent knowledge graph
 
         Returns:
             True if a non-full subgraph exists, False otherwise
@@ -127,21 +127,21 @@ class ConceptMapRepository:
         sql = text("""
             SELECT EXISTS(
                 SELECT 1
-                FROM "ConceptMapSubGraph"
-                WHERE "ConceptMapId" = :concept_map_id
+                FROM "KnowledgeGraphSubGraph"
+                WHERE "KnowledgeGraphId" = :knowledge_graph_id
                   AND "IsFull" = false
             ) as exists
         """)
-        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        result = await self.db.execute(sql, {"knowledge_graph_id": knowledge_graph_id})
         row = result.fetchone()
         return row.exists if row else False
 
-    async def has_subgraph(self, concept_map_id: str) -> bool:
+    async def has_subgraph(self, knowledge_graph_id: str) -> bool:
         """
-        Check if any subgraph exists for a concept map (full or non-full).
+        Check if any subgraph exists for a knowledge graph (full or non-full).
 
         Args:
-            concept_map_id: The ID of the parent concept map
+            knowledge_graph_id: The ID of the parent knowledge graph
 
         Returns:
             True if any subgraph exists, False otherwise
@@ -149,37 +149,37 @@ class ConceptMapRepository:
         sql = text("""
             SELECT EXISTS(
                 SELECT 1
-                FROM "ConceptMapSubGraph"
-                WHERE "ConceptMapId" = :concept_map_id
+                FROM "KnowledgeGraphSubGraph"
+                WHERE "KnowledgeGraphId" = :knowledge_graph_id
             ) as exists
         """)
-        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        result = await self.db.execute(sql, {"knowledge_graph_id": knowledge_graph_id})
         row = result.fetchone()
         return row.exists if row else False
 
     async def get_node_index_for_active_subgraph(
         self,
-        concept_map_id: str,
+        knowledge_graph_id: str,
     ) -> Dict[str, ConceptNode]:
         """
-        Load the node index for the active (non-full) subgraph of a concept map.
+        Load the node index for the active (non-full) subgraph of a knowledge graph.
 
         Returns a dictionary mapping node IDs to ConceptNode objects for fast lookup.
 
         Args:
-            concept_map_id: The ID of the concept map
+            knowledge_graph_id: The ID of the knowledge graph
 
         Returns:
             Dictionary of node_id -> ConceptNode for all nodes in the active subgraph
         """
         sql = text("""
             SELECT ni."NodeId", ni."NodeData"
-            FROM "ConceptMapSubGraphNodeIndex" ni
-            JOIN "ConceptMapSubGraph" sg ON ni."SubgraphId" = sg."Id"
-            WHERE sg."ConceptMapId" = :concept_map_id
+            FROM "KnowledgeGraphSubGraphNodeIndex" ni
+            JOIN "KnowledgeGraphSubGraph" sg ON ni."SubgraphId" = sg."Id"
+            WHERE sg."KnowledgeGraphId" = :knowledge_graph_id
               AND sg."IsFull" = false
         """)
-        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        result = await self.db.execute(sql, {"knowledge_graph_id": knowledge_graph_id})
         rows = result.fetchall()
 
         node_index: Dict[str, ConceptNode] = {}
@@ -195,26 +195,26 @@ class ConceptMapRepository:
 
     async def create_subgraph(
         self,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         graph_data: Optional[GraphData] = None
-    ) -> Optional[ConceptMapSubGraph]:
+    ) -> Optional[KnowledgeGraphSubGraph]:
         """
-        Create a new subgraph for a concept map.
+        Create a new subgraph for a knowledge graph.
 
         Only creates a new subgraph if no non-full subgraph exists for this
-        concept map. If a non-full subgraph already exists, returns None.
+        knowledge graph. If a non-full subgraph already exists, returns None.
 
         Args:
-            concept_map_id: The ID of the parent concept map
+            knowledge_graph_id: The ID of the parent knowledge graph
             graph_data: Optional initial graph data with nodes and edges
-            is_full: Whether this represents the complete concept map
+            is_full: Whether this represents the complete knowledge graph
 
         Returns:
-            The created ConceptMapSubGraph entity, or None if a non-full
+            The created KnowledgeGraphSubGraph entity, or None if a non-full
             subgraph already exists
         """
         # Check for existing non-full subgraph
-        if await self._has_non_full_subgraph(concept_map_id):
+        if await self._has_non_full_subgraph(knowledge_graph_id):
             return None
 
         # No non-full subgraph exists, create a new one
@@ -225,9 +225,9 @@ class ConceptMapRepository:
         if graph_data:
             initial_data = graph_data.model_dump()
 
-        subgraph = ConceptMapSubGraph(
+        subgraph = KnowledgeGraphSubGraph(
             Id=subgraph_id,
-            ConceptMapId=concept_map_id,
+            KnowledgeGraphId=knowledge_graph_id,
             GraphData=initial_data,
             IsFull=False,
             CreatedAt=now,
@@ -302,9 +302,9 @@ class ConceptMapRepository:
             if current_subgraph_id not in subgraph_ids_used:
                 subgraph_ids_used.append(current_subgraph_id)
 
-            # Get concept_map_id for creating new subgraphs
-            concept_map_id = await self._get_concept_map_id(current_subgraph_id)
-            if not concept_map_id:
+            # Get knowledge_graph_id for creating new subgraphs
+            knowledge_graph_id = await self._get_knowledge_graph_id(current_subgraph_id)
+            if not knowledge_graph_id:
                 return AddNodesResult(success=False, subgraph_ids=subgraph_ids_used, new_subgraph_created=False)
 
             # Create new subgraphs as needed
@@ -315,7 +315,7 @@ class ConceptMapRepository:
                 # Determine if this new subgraph will be full
                 is_full = len(nodes_for_new) >= self.nodes_per_row_limit
 
-                new_subgraph = await self._create_empty_subgraph(concept_map_id, is_full=is_full)
+                new_subgraph = await self._create_empty_subgraph(knowledge_graph_id, is_full=is_full)
                 new_subgraph_created = True
 
                 success = await self._add_nodes_to_subgraph(new_subgraph.Id, nodes_for_new)
@@ -341,7 +341,7 @@ class ConceptMapRepository:
 
         # Use jsonb concatenation to append all nodes at once
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{nodes}',
@@ -369,16 +369,16 @@ class ConceptMapRepository:
 
     async def _create_empty_subgraph(
         self,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         is_full: bool = False,
-    ) -> ConceptMapSubGraph:
+    ) -> KnowledgeGraphSubGraph:
         """Create an empty subgraph without committing (for use in transactions)."""
         now = datetime.now(timezone.utc)
         subgraph_id = uuid.uuid4()
 
-        subgraph = ConceptMapSubGraph(
+        subgraph = KnowledgeGraphSubGraph(
             Id=subgraph_id,
-            ConceptMapId=concept_map_id,
+            KnowledgeGraphId=knowledge_graph_id,
             GraphData={"nodes": [], "edges": []},
             IsFull=is_full,
             CreatedAt=now,
@@ -419,7 +419,7 @@ class ConceptMapRepository:
         # Use a single SQL statement that rebuilds the nodes array,
         # replacing matching nodes with updated versions
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{nodes}',
@@ -483,7 +483,7 @@ class ConceptMapRepository:
 
         # Use jsonb_agg to rebuild the nodes array excluding the deleted nodes
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{nodes}',
@@ -547,11 +547,11 @@ class ConceptMapRepository:
         if current_count >= self.nodes_per_row_limit:
             await self._mark_subgraph_full(subgraph_id)
 
-            concept_map_id = await self._get_concept_map_id(subgraph_id)
-            if not concept_map_id:
+            knowledge_graph_id = await self._get_knowledge_graph_id(subgraph_id)
+            if not knowledge_graph_id:
                 return AddEdgesResult(success=False, subgraph_ids=[subgraph_id], new_subgraph_created=False)
 
-            new_subgraph = await self._create_empty_subgraph(concept_map_id)
+            new_subgraph = await self._create_empty_subgraph(knowledge_graph_id)
             success = await self._add_edges_to_subgraph(new_subgraph.Id, edges)
             await self.db.commit()
             return AddEdgesResult(
@@ -578,7 +578,7 @@ class ConceptMapRepository:
         edges_json = json.dumps([e.model_dump() for e in edges])
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{edges}',
@@ -634,7 +634,7 @@ class ConceptMapRepository:
         # Use a single SQL statement that rebuilds the edges array,
         # replacing matching edges with updated versions
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{edges}',
@@ -697,7 +697,7 @@ class ConceptMapRepository:
         now = datetime.now(timezone.utc)
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{edges}',
@@ -739,7 +739,7 @@ class ConceptMapRepository:
         """Create a node index entry."""
         now = datetime.now(timezone.utc)
 
-        node_index = ConceptMapSubGraphNodeIndex(
+        node_index = KnowledgeGraphSubGraphNodeIndex(
             NodeId=node.id,
             SubgraphId=subgraph_id,
             NodeData=node.model_dump(),
@@ -757,7 +757,7 @@ class ConceptMapRepository:
         now = datetime.now(timezone.utc)
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraphNodeIndex"
+            UPDATE "KnowledgeGraphSubGraphNodeIndex"
             SET "NodeData" = CAST(:node_data AS jsonb),
                 "UpdatedAt" = :updated_at
             WHERE "SubgraphId" = :subgraph_id
@@ -780,7 +780,7 @@ class ConceptMapRepository:
     ) -> None:
         """Delete a node index entry."""
         delete_sql = text("""
-            DELETE FROM "ConceptMapSubGraphNodeIndex"
+            DELETE FROM "KnowledgeGraphSubGraphNodeIndex"
             WHERE "SubgraphId" = :subgraph_id
               AND "NodeId" = :node_id
         """)
@@ -797,7 +797,7 @@ class ConceptMapRepository:
         """Create an edge index entry."""
         now = datetime.now(timezone.utc)
 
-        edge_index = ConceptMapSubGraphEdgeIndex(
+        edge_index = KnowledgeGraphSubGraphEdgeIndex(
             EdgeId=edge.id,
             SubgraphId=subgraph_id,
             EdgeDescription=f"{edge.source} -> {edge.target}",
@@ -817,7 +817,7 @@ class ConceptMapRepository:
         edge_description = f"{edge.source} -> {edge.target}"
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraphEdgeIndex"
+            UPDATE "KnowledgeGraphSubGraphEdgeIndex"
             SET "EdgeData" = CAST(:edge_data AS jsonb),
                 "EdgeDescription" = :edge_description,
                 "UpdatedAt" = :updated_at
@@ -842,7 +842,7 @@ class ConceptMapRepository:
     ) -> None:
         """Delete an edge index entry."""
         delete_sql = text("""
-            DELETE FROM "ConceptMapSubGraphEdgeIndex"
+            DELETE FROM "KnowledgeGraphSubGraphEdgeIndex"
             WHERE "SubgraphId" = :subgraph_id
               AND "EdgeId" = :edge_id
         """)
@@ -855,7 +855,7 @@ class ConceptMapRepository:
 
     async def apply_commands(
         self,
-        concept_map_id: str,
+        knowledge_graph_id: str,
         commands: SubGraphCommands,
     ) -> bool:
         """
@@ -866,10 +866,10 @@ class ConceptMapRepository:
         2. Updates existing nodes and edges
         3. Adds new nodes and edges
 
-        If no subgraph exists for the concept map, a new one is created.
+        If no subgraph exists for the knowledge graph, a new one is created.
 
         Args:
-            concept_map_id: The ID of the concept map
+            knowledge_graph_id: The ID of the knowledge graph
             commands: SubGraphCommands containing all operations to apply
 
         Returns:
@@ -879,7 +879,7 @@ class ConceptMapRepository:
             return True
 
         # Get or create subgraph
-        subgraph = await self._get_or_create_subgraph(concept_map_id)
+        subgraph = await self._get_or_create_subgraph(knowledge_graph_id)
         if not subgraph:
             return False
 
@@ -923,32 +923,32 @@ class ConceptMapRepository:
 
     async def _get_or_create_subgraph(
         self,
-        concept_map_id: str,
-    ) -> Optional[ConceptMapSubGraph]:
+        knowledge_graph_id: str,
+    ) -> Optional[KnowledgeGraphSubGraph]:
         """
-        Get the current non-full subgraph for a concept map, or create one if none exists.
+        Get the current non-full subgraph for a knowledge graph, or create one if none exists.
 
         Args:
-            concept_map_id: The ID of the concept map
+            knowledge_graph_id: The ID of the knowledge graph
 
         Returns:
             The non-full subgraph, or a newly created one
         """
         # Try to get existing non-full subgraph
         sql = text("""
-            SELECT "Id", "ConceptMapId", "GraphData", "IsFull", "CreatedAt", "UpdatedAt"
-            FROM "ConceptMapSubGraph"
-            WHERE "ConceptMapId" = :concept_map_id
+            SELECT "Id", "KnowledgeGraphId", "GraphData", "IsFull", "CreatedAt", "UpdatedAt"
+            FROM "KnowledgeGraphSubGraph"
+            WHERE "KnowledgeGraphId" = :knowledge_graph_id
               AND "IsFull" = false
             LIMIT 1
         """)
-        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        result = await self.db.execute(sql, {"knowledge_graph_id": knowledge_graph_id})
         row = result.fetchone()
 
         if row:
-            return ConceptMapSubGraph(
+            return KnowledgeGraphSubGraph(
                 Id=row.Id,
-                ConceptMapId=row.ConceptMapId,
+                KnowledgeGraphId=row.KnowledgeGraphId,
                 GraphData=row.GraphData,
                 IsFull=row.IsFull,
                 CreatedAt=row.CreatedAt,
@@ -956,7 +956,7 @@ class ConceptMapRepository:
             )
 
         # No non-full subgraph exists, create a new one
-        return await self._create_empty_subgraph(concept_map_id)
+        return await self._create_empty_subgraph(knowledge_graph_id)
 
     async def _delete_nodes_without_commit(
         self,
@@ -970,7 +970,7 @@ class ConceptMapRepository:
         now = datetime.now(timezone.utc)
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{nodes}',
@@ -1013,7 +1013,7 @@ class ConceptMapRepository:
         now = datetime.now(timezone.utc)
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{edges}',
@@ -1059,7 +1059,7 @@ class ConceptMapRepository:
         node_ids = list(node_updates.keys())
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{nodes}',
@@ -1114,7 +1114,7 @@ class ConceptMapRepository:
         edge_ids = list(edge_updates.keys())
 
         update_sql = text("""
-            UPDATE "ConceptMapSubGraph"
+            UPDATE "KnowledgeGraphSubGraph"
             SET "GraphData" = jsonb_set(
                 "GraphData",
                 '{edges}',
@@ -1156,25 +1156,25 @@ class ConceptMapRepository:
 
     # ==================== GRAPH DATA RETRIEVAL ====================
 
-    async def get_all_graph_data(self, concept_map_id: str) -> GraphData:
+    async def get_all_graph_data(self, knowledge_graph_id: str) -> GraphData:
         """
-        Fetch and merge graph data from all subgraphs for a concept map.
+        Fetch and merge graph data from all subgraphs for a knowledge graph.
 
         Retrieves nodes and edges from all subgraphs (both full and non-full)
         and merges them into a single GraphData object.
 
         Args:
-            concept_map_id: The ID of the concept map
+            knowledge_graph_id: The ID of the knowledge graph
 
         Returns:
             GraphData containing all nodes and edges from all subgraphs
         """
         sql = text("""
             SELECT "GraphData"
-            FROM "ConceptMapSubGraph"
-            WHERE "ConceptMapId" = :concept_map_id
+            FROM "KnowledgeGraphSubGraph"
+            WHERE "KnowledgeGraphId" = :knowledge_graph_id
         """)
-        result = await self.db.execute(sql, {"concept_map_id": concept_map_id})
+        result = await self.db.execute(sql, {"knowledge_graph_id": knowledge_graph_id})
         rows = result.fetchall()
 
         all_nodes: List[ConceptNode] = []
@@ -1199,23 +1199,23 @@ class ConceptMapRepository:
 
         return GraphData(nodes=all_nodes, edges=all_edges)
 
-    async def get_concept_map_id_for_node(self, node_id: str) -> Optional[str]:
+    async def get_knowledge_graph_id_for_node(self, node_id: str) -> Optional[str]:
         """
-        Look up the concept map ID that contains a specific node.
+        Look up the knowledge graph ID that contains a specific node.
 
         Args:
             node_id: The ID of the node to look up
 
         Returns:
-            The concept map ID if found, None otherwise
+            The knowledge graph ID if found, None otherwise
         """
         sql = text("""
-            SELECT sg."ConceptMapId"
-            FROM "ConceptMapSubGraphNodeIndex" ni
-            JOIN "ConceptMapSubGraph" sg ON ni."SubgraphId" = sg."Id"
+            SELECT sg."KnowledgeGraphId"
+            FROM "KnowledgeGraphSubGraphNodeIndex" ni
+            JOIN "KnowledgeGraphSubGraph" sg ON ni."SubgraphId" = sg."Id"
             WHERE ni."NodeId" = :node_id
             LIMIT 1
         """)
         result = await self.db.execute(sql, {"node_id": node_id})
         row = result.fetchone()
-        return row.ConceptMapId if row else None
+        return row.KnowledgeGraphId if row else None
