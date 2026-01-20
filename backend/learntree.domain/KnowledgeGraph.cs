@@ -4,19 +4,19 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace learntree.domain;
 
 /// <summary>
-/// Represents a concept map created by a user.
+/// Represents a knowledge graph created by a user.
 /// </summary>
-public class ConceptMap : IAuditableEntity
+public class KnowledgeGraph : IAuditableEntity
 {
     /// <summary>
-    /// Unique identifier (UUIDv4) for the concept map.
+    /// Unique identifier (UUIDv4) for the knowledge graph.
     /// </summary>
     [Key]
     [MaxLength(36)]
     public string Id { get; set; } = null!;
 
     /// <summary>
-    /// Name of the concept map.
+    /// Name of the knowledge graph.
     /// </summary>
     [Required]
     [MaxLength(256)]
@@ -28,27 +28,27 @@ public class ConceptMap : IAuditableEntity
     /// </summary>
     [Required]
     [Column(TypeName = "jsonb")]
-    public ConceptMapMetadata Metadata { get; set; } = null!;
+    public KnowledgeGraphMetadata Metadata { get; set; } = null!;
 
     /// <summary>
-    /// Foreign key to the user who created this concept map.
+    /// Foreign key to the user who created this knowledge graph.
     /// </summary>
     [Required]
     public string UserId { get; set; } = null!;
 
     /// <summary>
-    /// Navigation property to the user who created this concept map.
+    /// Navigation property to the user who created this knowledge graph.
     /// </summary>
     [ForeignKey(nameof(UserId))]
     public ApplicationUser User { get; set; } = null!;
 
     /// <summary>
-    /// Timestamp when the concept map was created (auto-populated).
+    /// Timestamp when the knowledge graph was created (auto-populated).
     /// </summary>
     public DateTime CreatedAt { get; set; }
 
     /// <summary>
-    /// Timestamp when the concept map was last updated (auto-populated).
+    /// Timestamp when the knowledge graph was last updated (auto-populated).
     /// </summary>
     public DateTime UpdatedAt { get; set; }
 }

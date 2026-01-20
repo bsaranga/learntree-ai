@@ -20,12 +20,12 @@ public class SubGraphController : ControllerBase
     }
 
     /// <summary>
-    /// Gets all subgraph representations for a specific concept map.
+    /// Gets all subgraph representations for a specific knowledge graph.
     /// </summary>
-    [HttpGet("{conceptMapId}")]
+    [HttpGet("{knowledgeGraphId}")]
     [ProducesResponseType(typeof(IEnumerable<string>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> GetSubGraphs(string conceptMapId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetSubGraphs(string knowledgeGraphId, CancellationToken cancellationToken)
     {
         var userId = GetUserId();
         if (userId == null)
@@ -33,7 +33,7 @@ public class SubGraphController : ControllerBase
             return Unauthorized();
         }
 
-        var subGraphs = await _subGraphService.GetSubGraphsRepresentationAsync(conceptMapId, cancellationToken);
+        var subGraphs = await _subGraphService.GetSubGraphsRepresentationAsync(knowledgeGraphId, cancellationToken);
         return Ok(subGraphs);
     }
 
