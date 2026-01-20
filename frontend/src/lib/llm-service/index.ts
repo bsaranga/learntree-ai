@@ -4,14 +4,14 @@ export { llmServiceClient, LLMServiceError } from './client'
 // Export guardrail hooks and types
 export { useValidatePrompt, type GuardrailRequest, type GuardrailResponse } from './guardrail'
 
-// Export concept map hooks and types
+// Export knowledge graph hooks and types
 export {
-  useCreateConceptMap,
-  useConceptMap,
-  conceptMapKeys,
-  type ConceptMapRequest,
-  type ConceptMapResponse,
-} from './conceptmaps'
+  useCreateKnowledgeGraph,
+  useKnowledgeGraph,
+  knowledgeGraphKeys,
+  type KnowledgeGraphRequest,
+  type KnowledgeGraphResponse,
+} from './knowledge-graphs'
 
 // Export WebSocket client and utilities
 export {

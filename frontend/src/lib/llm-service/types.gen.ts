@@ -72,7 +72,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/llm/conceptmaps/create": {
+    "/api/llm/knowledgegraphs/create": {
         parameters: {
             query?: never;
             header?: never;
@@ -82,23 +82,23 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create Concept Map
-         * @description Create a new concept map with AI-generated metadata.
+         * Create Knowledge Graph
+         * @description Create a new knowledge graph with AI-generated metadata.
          *
          *     Extracts:
-         *     - A title for the concept map based on the user prompt
+         *     - A title for the knowledge graph based on the user prompt
          *     - Field/discipline tags for categorization
          *
-         *     Stores the concept map in the database and returns the created record.
+         *     Stores the knowledge graph in the database and returns the created record.
          */
-        post: operations["create_concept_map_api_llm_conceptmaps_create_post"];
+        post: operations["create_concept_map_api_llm_knowledgegraphs_create_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/llm/conceptmaps/initialize/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/initialize/{knowledge_graph_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -106,12 +106,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Initialize Concept Map
-         * @description Initialize a concept map by streaming fully formed strings.
+         * Initialize Knowledge Graph
+         * @description Initialize a knowledge graph by streaming fully formed strings.
          *
-         *     Returns an HTTP stream of strings for the given concept map.
+         *     Returns an HTTP stream of strings for the given knowledge graph.
          */
-        get: operations["initialize_concept_map_api_llm_conceptmaps_initialize__concept_map_id__get"];
+        get: operations["initialize_concept_map_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -120,7 +120,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/llm/conceptmaps/expand/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/expand/{knowledge_graph_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -136,14 +136,14 @@ export interface paths {
          *     Streams new nodes and edges as SubGraphChunks, where each new node
          *     is connected to the original concept via a directed edge.
          */
-        post: operations["expand_concept_api_llm_conceptmaps_expand__concept_map_id__post"];
+        post: operations["expand_concept_api_llm_knowledgegraphs_expand__knowledge_graph_id__post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/llm/conceptmaps/peek/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/peek/{knowledge_graph_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -159,14 +159,14 @@ export interface paths {
          *     Returns a streamed text response with a 1-2 sentence explanation
          *     of the concept's meaning and significance.
          */
-        post: operations["peek_concept_api_llm_conceptmaps_peek__concept_map_id__post"];
+        post: operations["peek_concept_api_llm_knowledgegraphs_peek__knowledge_graph_id__post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/llm/conceptmaps/peek-edge/{concept_map_id}": {
+    "/api/llm/knowledgegraphs/peek-edge/{knowledge_graph_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -182,7 +182,7 @@ export interface paths {
          *     Returns a streamed text response with a 2-3 sentence explanation
          *     of how the source and target concepts are related.
          */
-        post: operations["peek_edge_api_llm_conceptmaps_peek_edge__concept_map_id__post"];
+        post: operations["peek_edge_api_llm_knowledgegraphs_peek_edge__knowledge_graph_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -194,20 +194,20 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * ConceptMapRequest
-         * @description Request schema for creating a concept map
+         * KnowledgeGraphRequest
+         * @description Request schema for creating a knowledge graph
          */
-        ConceptMapRequest: {
-            /** Concept Map Id */
-            concept_map_id: string;
+        KnowledgeGraphRequest: {
+            /** Knowledge Graph Id */
+            knowledge_graph_id: string;
             /** User Prompt */
             user_prompt: string;
         };
         /**
-         * ConceptMapResponse
-         * @description Response schema for concept map creation
+         * KnowledgeGraphResponse
+         * @description Response schema for knowledge graph creation
          */
-        ConceptMapResponse: {
+        KnowledgeGraphResponse: {
             /** Id */
             id: string;
             /** Name */
@@ -379,7 +379,7 @@ export interface operations {
             };
         };
     };
-    create_concept_map_api_llm_conceptmaps_create_post: {
+    create_concept_map_api_llm_knowledgegraphs_create_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -388,7 +388,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ConceptMapRequest"];
+                "application/json": components["schemas"]["KnowledgeGraphRequest"];
             };
         };
         responses: {
@@ -398,7 +398,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ConceptMapResponse"];
+                    "application/json": components["schemas"]["KnowledgeGraphResponse"];
                 };
             };
             /** @description Validation Error */
@@ -412,12 +412,12 @@ export interface operations {
             };
         };
     };
-    initialize_concept_map_api_llm_conceptmaps_initialize__concept_map_id__get: {
+    initialize_concept_map_api_llm_knowledgegraphs_initialize__knowledge_graph_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                concept_map_id: string;
+                knowledge_graph_id: string;
             };
             cookie?: never;
         };
@@ -443,12 +443,12 @@ export interface operations {
             };
         };
     };
-    expand_concept_api_llm_conceptmaps_expand__concept_map_id__post: {
+    expand_concept_api_llm_knowledgegraphs_expand__knowledge_graph_id__post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                concept_map_id: string;
+                knowledge_graph_id: string;
             };
             cookie?: never;
         };
@@ -478,12 +478,12 @@ export interface operations {
             };
         };
     };
-    peek_concept_api_llm_conceptmaps_peek__concept_map_id__post: {
+    peek_concept_api_llm_knowledgegraphs_peek__knowledge_graph_id__post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                concept_map_id: string;
+                knowledge_graph_id: string;
             };
             cookie?: never;
         };
@@ -513,12 +513,12 @@ export interface operations {
             };
         };
     };
-    peek_edge_api_llm_conceptmaps_peek_edge__concept_map_id__post: {
+    peek_edge_api_llm_knowledgegraphs_peek_edge__knowledge_graph_id__post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                concept_map_id: string;
+                knowledge_graph_id: string;
             };
             cookie?: never;
         };

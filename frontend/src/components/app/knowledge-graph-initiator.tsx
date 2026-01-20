@@ -4,17 +4,17 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { generateUniqueId } from '@/lib/utils'
-import { useValidatePrompt, useCreateConceptMap, LLMServiceError } from '@/lib/llm-service'
+import { useValidatePrompt, useCreateKnowledgeGraph, LLMServiceError } from '@/lib/llm-service'
 import { useToast } from '@/hooks/use-toast'
 import { ExamplePrompts } from './example-prompts'
 
-export function ConceptMapInitiator() {
+export function KnowledgeGraphInitiator() {
   const [prompt, setPrompt] = useState('')
   const navigate = useNavigate()
   const { toast } = useToast()
 
   const validateMutation = useValidatePrompt()
-  const createConceptMapMutation = useCreateConceptMap()
+  const createKnowledgeGraphMutation = useCreateKnowledgeGraph()
 
   const handleSubmit = () => {
     if (!prompt.trim()) return
@@ -31,27 +31,27 @@ export function ConceptMapInitiator() {
           return
         }
 
-        // Prompt is valid, create concept map
-        const conceptMapId = generateUniqueId()
+        // Prompt is valid, create knowledge graph
+        const knowledgeGraphId = generateUniqueId()
 
-        createConceptMapMutation.mutate(
+        createKnowledgeGraphMutation.mutate(
           {
-            concept_map_id: conceptMapId,
+            knowledge_graph_id: knowledgeGraphId,
             user_prompt: prompt.trim(),
           },
           {
             onSuccess: () => {
-              // Navigate to concept map view
+              // Navigate to knowledge graph view
               navigate({
-                to: '/cmap',
-                search: { id: conceptMapId },
+                to: '/kg',
+                search: { id: knowledgeGraphId },
               });
             },
             onError: (error) => {
               const errorMessage =
                 error instanceof LLMServiceError
                   ? error.message
-                  : 'Failed to create concept map. Please try again.'
+                  : 'Failed to create knowledge graph. Please try again.'
 
               toast({
                 variant: 'destructive',
@@ -94,18 +94,18 @@ export function ConceptMapInitiator() {
     <div className="w-full max-w-5xl space-y-8">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-bold tracking-tight">
-          Create New Concept Map
+          Create New Knowledge Graph
         </h1>
         <p className="text-muted-foreground">
           Describe what you'd like to learn about. LearnTree AI will generate an
-          interactive concept map to help you explore the topic.
+          interactive knowledge graph to help you explore the topic.
         </p>
       </div>
 
       {/* Example Prompts Section */}
       <ExamplePrompts
         onPromptSelect={handlePromptClick}
-        disabled={validateMutation.isPending || createConceptMapMutation.isPending}
+        disabled={validateMutation.isPending || createKnowledgeGraphMutation.isPending}
       />
 
       {/* Custom Prompt Section */}
@@ -120,25 +120,25 @@ export function ConceptMapInitiator() {
             onKeyDown={handleKeyDown}
             className="min-h-[120px] resize-none"
             rows={5}
-            disabled={validateMutation.isPending || createConceptMapMutation.isPending}
+            disabled={validateMutation.isPending || createKnowledgeGraphMutation.isPending}
           />
           <p className="text-xs text-muted-foreground">
             Tip: Be specific about what you want to learn. The more detailed your
-            prompt, the better the concept map.
+            prompt, the better the knowledge graph.
           </p>
         </div>
 
         <Button
           onClick={handleSubmit}
-          disabled={!prompt.trim() || validateMutation.isPending || createConceptMapMutation.isPending}
+          disabled={!prompt.trim() || validateMutation.isPending || createKnowledgeGraphMutation.isPending}
           className="w-full"
           size="lg"
         >
           {validateMutation.isPending
             ? 'Validating...'
-            : createConceptMapMutation.isPending
+            : createKnowledgeGraphMutation.isPending
               ? 'Creating...'
-              : 'Generate Concept Map'}
+              : 'Generate Knowledge Graph'}
         </Button>
       </div>
     </div>

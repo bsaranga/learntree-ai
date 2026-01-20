@@ -41,7 +41,7 @@ function SeedsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <PageHeader title='Knowledge Pods' description='Upload documents to use as knowledge sources for generating concept maps'/>
+        <PageHeader title='Knowledge Pods' description='Upload documents to use as knowledge sources for generating knowledge graphs'/>
         <Button>
           <Upload className="mr-2 size-4" />
           Upload Document
@@ -80,7 +80,7 @@ function SeedsPage() {
         <CardHeader>
           <CardTitle>Uploaded Documents</CardTitle>
           <CardDescription>
-            {seeds.length} {seeds.length === 1 ? 'document' : 'documents'} available for concept map generation
+            {seeds.length} {seeds.length === 1 ? 'document' : 'documents'} available for knowledge graph generation
           </CardDescription>
         </CardHeader>
         <CardContent>

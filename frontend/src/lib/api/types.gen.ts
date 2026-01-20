@@ -535,7 +535,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ConceptMap": {
+    "/api/KnowledgeGraph": {
         parameters: {
             query?: never;
             header?: never;
@@ -557,9 +557,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ConceptMapResponse"][];
-                        "application/json": components["schemas"]["ConceptMapResponse"][];
-                        "text/json": components["schemas"]["ConceptMapResponse"][];
+                        "text/plain": components["schemas"]["KnowledgeGraphResponse"][];
+                        "application/json": components["schemas"]["KnowledgeGraphResponse"][];
+                        "text/json": components["schemas"]["KnowledgeGraphResponse"][];
                     };
                 };
                 /** @description Unauthorized */
@@ -583,7 +583,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ConceptMap/{id}": {
+    "/api/KnowledgeGraph/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -607,9 +607,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ConceptMapResponse"];
-                        "application/json": components["schemas"]["ConceptMapResponse"];
-                        "text/json": components["schemas"]["ConceptMapResponse"];
+                        "text/plain": components["schemas"]["KnowledgeGraphResponse"];
+                        "application/json": components["schemas"]["KnowledgeGraphResponse"];
+                        "text/json": components["schemas"]["KnowledgeGraphResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -647,9 +647,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["UpdateConceptMapRequest"];
-                    "text/json": components["schemas"]["UpdateConceptMapRequest"];
-                    "application/*+json": components["schemas"]["UpdateConceptMapRequest"];
+                    "application/json": components["schemas"]["UpdateKnowledgeGraphRequest"];
+                    "text/json": components["schemas"]["UpdateKnowledgeGraphRequest"];
+                    "application/*+json": components["schemas"]["UpdateKnowledgeGraphRequest"];
                 };
             };
             responses: {
@@ -659,9 +659,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ConceptMapResponse"];
-                        "application/json": components["schemas"]["ConceptMapResponse"];
-                        "text/json": components["schemas"]["ConceptMapResponse"];
+                        "text/plain": components["schemas"]["KnowledgeGraphResponse"];
+                        "application/json": components["schemas"]["KnowledgeGraphResponse"];
+                        "text/json": components["schemas"]["KnowledgeGraphResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -736,7 +736,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ConceptMap/{id}/initialized": {
+    "/api/KnowledgeGraph/{id}/initialized": {
         parameters: {
             query?: never;
             header?: never;
@@ -797,7 +797,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SubGraph/{conceptMapId}": {
+    "/api/SubGraph/{knowledgeGraphId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -809,7 +809,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    conceptMapId: string;
+                    knowledgeGraphId: string;
                 };
                 cookie?: never;
             };
@@ -851,7 +851,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ConceptMapResponse: {
+        KnowledgeGraphResponse: {
             id: string | null;
             name: string | null;
             user_prompt: string | null;
@@ -907,7 +907,7 @@ export interface components {
             resetCode: string | null;
             newPassword: string | null;
         };
-        UpdateConceptMapRequest: {
+        UpdateKnowledgeGraphRequest: {
             name?: string | null;
             userPrompt?: string | null;
             fieldTags?: string[] | null;

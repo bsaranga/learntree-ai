@@ -1,35 +1,35 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { GraphView } from '@/components/app/graph-view'
 import { z } from 'zod'
-import { useConceptMap } from '@/lib/llm-service'
+import { useKnowledgeGraph } from '@/lib/llm-service'
 import { useEffect } from 'react'
 
 // Define the search params schema
-const cmapSearchSchema = z.object({
+const kgSearchSchema = z.object({
   id: z.string().min(1, 'Map ID is required'),
 })
 
-export const Route = createFileRoute('/_app/cmap')({
-  component: CmapPage,
-  validateSearch: cmapSearchSchema,
+export const Route = createFileRoute('/_app/kg')({
+  component: KnowledgeGraphPage,
+  validateSearch: kgSearchSchema,
 })
 
-function CmapPage() {
+function KnowledgeGraphPage() {
   const { id } = Route.useSearch()
   const navigate = useNavigate()
-  const { data: conceptMap, isError } = useConceptMap(id)
+  const { data: knowledgeGraph, isError } = useKnowledgeGraph(id)
 
-  // Redirect to home if concept map is not in cache
+  // Redirect to home if knowledge graph is not in cache
   useEffect(() => {
     if (isError) {
       navigate({ to: '/' })
     }
   }, [isError, navigate])
 
-  if (!conceptMap) {
+  if (!knowledgeGraph) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p className="text-muted-foreground">Loading concept map...</p>
+        <p className="text-muted-foreground">Loading knowledge graph...</p>
       </div>
     )
   }
@@ -38,9 +38,9 @@ function CmapPage() {
     <div className="flex flex-col flex-1 min-h-0">
       <div className="flex-1 min-h-0">
         <GraphView
-          id={conceptMap.id}
-          title={conceptMap.name}
-          domains={conceptMap.field_tags}
+          id={knowledgeGraph.id}
+          title={knowledgeGraph.name}
+          domains={knowledgeGraph.field_tags}
         />
       </div>
     </div>

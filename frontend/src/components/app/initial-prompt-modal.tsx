@@ -37,10 +37,10 @@ export function InitialPromptModal({ open, onSubmit }: InitialPromptModalProps) 
     <Dialog open={open}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Create New Concept Map</DialogTitle>
+          <DialogTitle>Create New Knowledge Graph</DialogTitle>
           <DialogDescription>
             Describe what you'd like to learn about. LearnTree AI will generate an
-            interactive concept map to help you explore the topic.
+            interactive knowledge graph to help you explore the topic.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -58,13 +58,13 @@ export function InitialPromptModal({ open, onSubmit }: InitialPromptModalProps) 
             />
             <p className="text-xs text-muted-foreground">
               Tip: Be specific about what you want to learn. The more detailed your
-              prompt, the better the concept map.
+              prompt, the better the knowledge graph.
             </p>
           </div>
         </div>
         <DialogFooter>
           <Button onClick={handleSubmit} disabled={!prompt.trim()}>
-            Generate Concept Map
+            Generate Knowledge Graph
           </Button>
         </DialogFooter>
       </DialogContent>
