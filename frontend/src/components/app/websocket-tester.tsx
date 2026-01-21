@@ -12,6 +12,7 @@ import {
   type WSNotification,
   type WSProgress,
 } from '@/lib/llm-service'
+import { useUserInfo } from '@/lib/api'
 
 interface LogEntry {
   id: number
@@ -22,7 +23,20 @@ interface LogEntry {
 }
 
 export function WebSocketTester() {
-  const [clientId] = useState(() => `test-${crypto.randomUUID().slice(0, 8)}`)
+  const {data: userInfo} = useUserInfo();
+
+  // Simple synchronous hash function
+  const hashEmail = (email: string) => {
+    let hash = 0;
+    for (let i = 0; i < email.length; i++) {
+      const char = email.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash).toString(36);
+  };
+
+  const [clientId] = useState(() => hashEmail(userInfo?.email || 'anonymous'));
   const [channel, setChannel] = useState('')
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [nextId, setNextId] = useState(1)

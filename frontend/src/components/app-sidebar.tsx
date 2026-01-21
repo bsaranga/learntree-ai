@@ -79,7 +79,7 @@ export function AppSidebar() {
                 onClick={handleNewMap}
               >
                 <Plus/>
-                <span>New Map</span>
+                <span>New Graph</span>
               </SidebarMenuButton>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Seeds">
