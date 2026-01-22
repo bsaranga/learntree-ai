@@ -172,7 +172,6 @@ class KnowledgeGraphService:
         metadata = knowledge_graph.Metadata
         user_prompt = metadata.get("user_prompt", "")
         field_tags = metadata.get("field_tags", [])
-        interpretation = await b.UserPromptInterpretation(user_prompt, baml_options={"collector": collector})
 
         collector.clear()
 

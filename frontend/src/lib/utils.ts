@@ -85,7 +85,7 @@ export async function textStreamParser(
  * @param reader - The ReadableStreamDefaultReader to read from
  * @param reducer - Callback function that receives each decoded chunk
  */
-export async function directStreamParser(reader: ReadableStreamDefaultReader<Uint8Array>, reducer: (payload: string) => void) {
+export async function directStreamParser(reader: ReadableStreamDefaultReader<Uint8Array>, reducer: (payload: string) => void, finallyCallback?: () => void) {
   const decoder = new TextDecoder()
   const bufferChunks: string[] = []
   let lastProcessed = ''
@@ -138,6 +138,8 @@ export async function directStreamParser(reader: ReadableStreamDefaultReader<Uin
     console.error('Error while parsing stream:', err)
     throw err
   } finally {
-    reader.releaseLock()
+    reader.releaseLock();
+    if (finallyCallback)
+      finallyCallback();
   }
 }
