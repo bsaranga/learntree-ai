@@ -49,6 +49,7 @@ export function Graph({
   const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
   const contextMenuOverlayRef = useRef<GraphContextMenuOverlayHandle>(null);
   const expansionAnchorRef = useRef<INode | null>(null);
+  const firstChunkArrivedRef = useRef(false);
   const theme = useResolvedTheme();
 
   // Reset state when id changes
@@ -66,6 +67,10 @@ export function Graph({
   }
 
   const subGraphStreamReducer = useCallback((chunk: string) => {
+    
+    if (!firstChunkArrivedRef.current)
+      firstChunkArrivedRef.current = true;
+
     const { command, chunk: graphChunk } = JSON.parse(chunk) as SubGraphChunkCommand;
 
     switch (command) {
@@ -117,7 +122,7 @@ export function Graph({
 
   const { data: subGraphs, isLoading: isLoadingSubGraphs, isFetching: isFetchingSubGraphs } = useSubGraphs(id);
 
-  const { mutate: initializeSubGraph, isPending: isInitializingSubGraph } = useInitializeSubGraph(id, subGraphStreamReducer);
+  const { mutate: initializeSubGraph, isPending: isInitializingSubGraph } = useInitializeSubGraph(id, subGraphStreamReducer, () => firstChunkArrivedRef.current = false);
 
   const { mutate: expandConcept, isPending: isExpandingConcept } = useExpandConcept(id, subGraphStreamReducer);
 
@@ -176,7 +181,7 @@ export function Graph({
     }
   }, [isExpandingConcept])
 
-  const isPending =  isInitializingSubGraph || isLoadingSubGraphs;
+  const isPending =  (isInitializingSubGraph || isLoadingSubGraphs) && firstChunkArrivedRef.current === false;
 
   // Memoize graphData to prevent unnecessary ForceGraph2D re-renders
   const graphData = useMemo(() => ({ nodes, links: edges }), [nodes, edges]);

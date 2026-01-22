@@ -4,7 +4,7 @@ Uses BAML client to extract metadata and stores in the database.
 """
 import hashlib
 from datetime import datetime, timezone
-from typing import AsyncGenerator, Tuple
+from typing import AsyncGenerator, Tuple, TypeVar
 
 from fastapi import BackgroundTasks
 from baml_py import Collector, Usage
@@ -17,6 +17,46 @@ from app.models.generated import KnowledgeGraphs
 from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
 from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
 from app.services.websocket_service import WebSocketService
+
+T = TypeVar('T')
+
+
+async def yield_completed_items(stream) -> AsyncGenerator:
+    """
+    Yield completed items from a stream that progressively builds up a list.
+
+    This function handles streams where partial data arrives incrementally,
+    such as comma-separated strings being parsed into lists. It yields items
+    only when they are "complete" (i.e., not the last item in the current chunk),
+    holding back the last item until more data arrives or the stream ends.
+
+    Example stream progression:
+        ['A'] → ['A', 'B'] → ['A', 'B', 'C']
+        Yields: A (when B arrives), B (when C arrives), C (when stream ends)
+
+    Args:
+        stream: An async iterable that yields progressively growing lists (or None)
+
+    Yields:
+        Individual completed items from the lists
+    """
+    yielded_count = 0
+    current_list = None
+
+    async for chunk in stream:
+        if current_list is not None and len(current_list) > yielded_count + 1:
+            # Yield newly completed items (all except the last incomplete one)
+            newly_completed_count = len(current_list) - 1
+            for i in range(yielded_count, newly_completed_count):
+                yield current_list[i]
+            yielded_count = newly_completed_count
+
+        current_list = chunk
+
+    # Yield remaining items from the final complete chunk
+    if current_list is not None and yielded_count < len(current_list):
+        for i in range(yielded_count, len(current_list)):
+            yield current_list[i]
 
 
 class KnowledgeGraphService:
@@ -135,7 +175,7 @@ class KnowledgeGraphService:
 
         collector.clear()
 
-        stream = b.stream.InitializeSubGraph(
+        init_stream = b.stream.InitializeSubGraph(
             SubGraphDefinition(
                 user_prompt=user_prompt,
                 field_tags=field_tags,
@@ -144,9 +184,8 @@ class KnowledgeGraphService:
             baml_options={"collector": collector}
         )
 
-        # Track yielded concepts and collect commands for persistence
-        yielded_count = 0
-        subgraph_content = None
+        # Collect commands for persistence
+        root_nodes: list[ConceptNode] = []
         commands = SubGraphCommands()
         static_root = self._create_node("", "static_root")
 
@@ -157,33 +196,17 @@ class KnowledgeGraphService:
         commands.add_command(static_root_command)
         yield static_root_command.model_dump_json() + "\n"
 
-        async for chunk in stream:
-            if subgraph_content is not None and len(subgraph_content) > 1:
-                # Yield only newly completed concepts (all except the last which may be incomplete)
-                completed_count = len(subgraph_content) - 1
-                for i in range(yielded_count, completed_count):
-                    node = self._create_node(subgraph_content[i], "root")
-                    edge = self._create_edge(static_root, node)
-                    add_command = SubGraphChunkCommand(
-                        command=SubGraphCommand.ADD,
-                        chunk=SubGraphChunk(node=node, edge=edge)
-                    )
-                    commands.add_command(add_command)
-                    yield add_command.model_dump_json() + "\n"
-                yielded_count = completed_count
-            subgraph_content = chunk
-
-        # Yield any remaining concepts from the final chunk
-        if subgraph_content is not None:
-            for i in range(yielded_count, len(subgraph_content)):
-                node = self._create_node(subgraph_content[i], "root")
-                edge = self._create_edge(static_root, node)
-                add_command = SubGraphChunkCommand(
-                    command=SubGraphCommand.ADD,
-                    chunk=SubGraphChunk(node=node, edge=edge)
-                )
-                commands.add_command(add_command)
-                yield add_command.model_dump_json() + "\n"
+        # Yield completed concepts as they stream in
+        async for concept in yield_completed_items(init_stream):
+            node = self._create_node(concept, "root")
+            root_nodes.append(node)
+            edge = self._create_edge(static_root, node)
+            add_command = SubGraphChunkCommand(
+                command=SubGraphCommand.ADD,
+                chunk=SubGraphChunk(node=node, edge=edge)
+            )
+            commands.add_command(add_command)
+            yield add_command.model_dump_json() + "\n"
 
         # Schedule background task to persist commands
         background_tasks.add_task(
@@ -243,30 +266,15 @@ class KnowledgeGraphService:
             baml_options={"collector": collector}
         )
 
-        # Track yielded concepts and collect commands for persistence
-        yielded_count = 0
-        expanded_concepts = None
+        # Collect commands for persistence
         commands = SubGraphCommands()
 
-        async for chunk in stream:
-            if expanded_concepts is not None and len(expanded_concepts) > 1:
-                # Yield only newly completed concepts (all except the last which may be incomplete)
-                completed_count = len(expanded_concepts) - 1
-                for i in range(yielded_count, completed_count):
-                    for cmd in self._process_expanded_concept(
-                        expanded_concepts[i], concept_node, node_index, commands
-                    ):
-                        yield cmd
-                yielded_count = completed_count
-            expanded_concepts = chunk
-
-        # Yield any remaining concepts from the final chunk
-        if expanded_concepts is not None:
-            for i in range(yielded_count, len(expanded_concepts)):
-                for cmd in self._process_expanded_concept(
-                    expanded_concepts[i], concept_node, node_index, commands
-                ):
-                    yield cmd
+        # Yield completed concepts as they stream in
+        async for concept in yield_completed_items(stream):
+            for cmd in self._process_expanded_concept(
+                concept, concept_node, node_index, commands
+            ):
+                yield cmd
 
         # Schedule background task to persist commands
         background_tasks.add_task(

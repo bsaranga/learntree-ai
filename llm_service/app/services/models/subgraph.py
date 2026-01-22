@@ -133,6 +133,15 @@ class SubGraphCommands(BaseModel):
             if chunk.edge:
                 self.edge_ids_to_delete.append(chunk.edge.id)
 
+    def clear(self) -> None:
+        """Clear all stored commands."""
+        self.nodes_to_add.clear()
+        self.nodes_to_update.clear()
+        self.node_ids_to_delete.clear()
+        self.edges_to_add.clear()
+        self.edges_to_update.clear()
+        self.edge_ids_to_delete.clear()
+        
     def is_empty(self) -> bool:
         """Check if there are no commands to process."""
         return (
