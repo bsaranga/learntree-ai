@@ -138,6 +138,7 @@ async function expandConcept(
   knowledgeGraphId: string,
   node: ConceptNode,
   reducer: (payload: string) => void,
+  finallyCallback?: () => void,
   options?: { signal?: AbortSignal }
 ) {
   const url = `${conf.ApiBaseUrl}/api/llm/knowledgegraphs/expand/${knowledgeGraphId}`
@@ -160,7 +161,7 @@ async function expandConcept(
     throw new Error('Response body is null')
   }
 
-  await directStreamParser(response.body.getReader(), reducer)
+  await directStreamParser(response.body.getReader(), reducer, finallyCallback)
 }
 
 /**
@@ -172,11 +173,12 @@ async function expandConcept(
  */
 export function useExpandConcept(
   knowledgeGraphId: string,
-  reducer: (payload: string) => void
+  reducer: (payload: string) => void,
+  finallyCallback?: () => void
 ) {
   return useMutation({
     mutationFn: ({ node, signal }: { node: ConceptNode; signal?: AbortSignal }) =>
-      expandConcept(knowledgeGraphId, node, reducer, { signal }),
+      expandConcept(knowledgeGraphId, node, reducer, finallyCallback, { signal }),
   })
 }
 
