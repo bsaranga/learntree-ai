@@ -97,6 +97,21 @@ class BamlAsyncClient:
                 "concept": concept,
             })
             return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExpandNodeWithContext(self, concept: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExpandNodeWithContext(concept=concept,interpretation=interpretation,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExpandNodeWithContext", args={
+                "concept": concept,"interpretation": interpretation,
+            })
+            return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> types.KnowledgeGraphMetadata:
@@ -172,6 +187,36 @@ class BamlAsyncClient:
                 "user_prompt": user_prompt,
             })
             return typing.cast(types.PromptValidation, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.SelectRootNodesForExpansion(root_concepts=root_concepts,user_prompt=user_prompt,interpretation=interpretation,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="SelectRootNodesForExpansion", args={
+                "root_concepts": root_concepts,"user_prompt": user_prompt,"interpretation": interpretation,
+            })
+            return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def UserPromptInterpretation(self, user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> str:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.UserPromptInterpretation(user_prompt=user_prompt,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="UserPromptInterpretation", args={
+                "user_prompt": user_prompt,
+            })
+            return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
     
 
 
@@ -186,6 +231,18 @@ class BamlStreamClient:
     ) -> baml_py.BamlStream[typing.List[str], typing.List[str]]:
         __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExpandNode", args={
             "concept": concept,
+        })
+        return baml_py.BamlStream[typing.List[str], typing.List[str]](
+          __result__,
+          lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExpandNodeWithContext(self, concept: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[typing.List[str], typing.List[str]]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExpandNodeWithContext", args={
+            "concept": concept,"interpretation": interpretation,
         })
         return baml_py.BamlStream[typing.List[str], typing.List[str]](
           __result__,
@@ -253,6 +310,30 @@ class BamlStreamClient:
           lambda x: typing.cast(types.PromptValidation, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[typing.List[str], typing.List[str]]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="SelectRootNodesForExpansion", args={
+            "root_concepts": root_concepts,"user_prompt": user_prompt,"interpretation": interpretation,
+        })
+        return baml_py.BamlStream[typing.List[str], typing.List[str]](
+          __result__,
+          lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def UserPromptInterpretation(self, user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[str, str]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="UserPromptInterpretation", args={
+            "user_prompt": user_prompt,
+        })
+        return baml_py.BamlStream[str, str](
+          __result__,
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     
 
 class BamlHttpRequestClient:
@@ -266,6 +347,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExpandNode", args={
             "concept": concept,
+        }, mode="request")
+        return __result__
+    async def ExpandNodeWithContext(self, concept: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExpandNodeWithContext", args={
+            "concept": concept,"interpretation": interpretation,
         }, mode="request")
         return __result__
     async def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
@@ -300,6 +388,20 @@ class BamlHttpRequestClient:
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="Prevalidate", args={
+            "user_prompt": user_prompt,
+        }, mode="request")
+        return __result__
+    async def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="SelectRootNodesForExpansion", args={
+            "root_concepts": root_concepts,"user_prompt": user_prompt,"interpretation": interpretation,
+        }, mode="request")
+        return __result__
+    async def UserPromptInterpretation(self, user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="UserPromptInterpretation", args={
             "user_prompt": user_prompt,
         }, mode="request")
         return __result__
@@ -318,6 +420,13 @@ class BamlHttpStreamRequestClient:
             "concept": concept,
         }, mode="stream")
         return __result__
+    async def ExpandNodeWithContext(self, concept: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExpandNodeWithContext", args={
+            "concept": concept,"interpretation": interpretation,
+        }, mode="stream")
+        return __result__
     async def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -350,6 +459,20 @@ class BamlHttpStreamRequestClient:
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="Prevalidate", args={
+            "user_prompt": user_prompt,
+        }, mode="stream")
+        return __result__
+    async def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="SelectRootNodesForExpansion", args={
+            "root_concepts": root_concepts,"user_prompt": user_prompt,"interpretation": interpretation,
+        }, mode="stream")
+        return __result__
+    async def UserPromptInterpretation(self, user_prompt: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="UserPromptInterpretation", args={
             "user_prompt": user_prompt,
         }, mode="stream")
         return __result__

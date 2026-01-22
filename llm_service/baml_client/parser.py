@@ -30,6 +30,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNode", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[str], __result__)
 
+    def ExpandNodeWithContext(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNodeWithContext", llm_response=llm_response, mode="request")
+        return typing.cast(typing.List[str], __result__)
+
     def ExtractKnowledgeGraphMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.KnowledgeGraphMetadata:
@@ -60,6 +66,18 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="request")
         return typing.cast(types.PromptValidation, __result__)
 
+    def SelectRootNodesForExpansion(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="SelectRootNodesForExpansion", llm_response=llm_response, mode="request")
+        return typing.cast(typing.List[str], __result__)
+
+    def UserPromptInterpretation(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="UserPromptInterpretation", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
+
     
 
 class LlmStreamParser:
@@ -72,6 +90,12 @@ class LlmStreamParser:
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNode", llm_response=llm_response, mode="stream")
+        return typing.cast(typing.List[str], __result__)
+
+    def ExpandNodeWithContext(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNodeWithContext", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[str], __result__)
 
     def ExtractKnowledgeGraphMetadata(
@@ -103,5 +127,17 @@ class LlmStreamParser:
     ) -> stream_types.PromptValidation:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PromptValidation, __result__)
+
+    def SelectRootNodesForExpansion(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="SelectRootNodesForExpansion", llm_response=llm_response, mode="stream")
+        return typing.cast(typing.List[str], __result__)
+
+    def UserPromptInterpretation(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="UserPromptInterpretation", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
 
     
