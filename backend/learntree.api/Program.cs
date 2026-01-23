@@ -29,7 +29,6 @@ public class Program
         builder.Services.AddTransient<IEmailSender<ApplicationUser>, ResendEmailSender>();
         builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
         builder.Services.AddScoped<IKnowledgeGraphService, KnowledgeGraphService>();
-        builder.Services.AddScoped<ISubGraphService, SubGraphService>();
         builder.Services.AddScoped<ModelPricingSeeder>();
         builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         builder.Services.AddHttpContextAccessor();

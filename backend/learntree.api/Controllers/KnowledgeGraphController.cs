@@ -110,31 +110,6 @@ public class KnowledgeGraphController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>
-    /// Checks if a knowledge graph has been initialized with subgraph data.
-    /// </summary>
-    [HttpGet("{id}/initialized")]
-    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> IsInitialized(string id, CancellationToken cancellationToken)
-    {
-        var userId = GetUserId();
-        if (userId == null)
-        {
-            return Unauthorized();
-        }
-
-        var knowledgeGraphExists = await _knowledgeGraphService.GetByIdAsync(id, userId, cancellationToken);
-        if (knowledgeGraphExists == null)
-        {
-            return NotFound();
-        }
-
-        var isInitialized = await _knowledgeGraphService.IsInitializedAsync(id, userId, cancellationToken);
-        return Ok(isInitialized);
-    }
-
     private string? GetUserId()
     {
         return User.FindFirstValue(ClaimTypes.NameIdentifier);

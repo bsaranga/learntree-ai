@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.core.database import engine
+from app.core.database import init_db_pool, close_db_pool
 from app.core.exception_handlers import register_exception_handlers
 from app.routes import health, guardrail, knowledge_graphs, websocket
 
@@ -24,17 +24,18 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Configure SQLAlchemy logging (replaces echo=True on engine)
-if settings.DEBUG:
-    logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifespan events for startup and shutdown"""
     # Startup: Initialize resources
+    logger.info("Initializing database connection pool...")
+    await init_db_pool()
+    logger.info("Database connection pool initialized")
     yield
     # Shutdown: Cleanup
-    await engine.dispose()
+    logger.info("Closing database connection pool...")
+    await close_db_pool()
+    logger.info("Database connection pool closed")
 
 
 app = FastAPI(

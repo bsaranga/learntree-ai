@@ -189,10 +189,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/llm/knowledgegraphs/graph/{knowledge_graph_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Full Graph
+         * @description Get the full graph data (all nodes and edges) for a knowledge graph.
+         *
+         *     Returns all vertices and edges in the graph.
+         */
+        get: operations["get_full_graph_api_llm_knowledgegraphs_graph__knowledge_graph_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ConceptEdge
+         * @description Schema for a concept edge in the graph
+         */
+        ConceptEdge: {
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            };
+        };
         /**
          * ConceptNode
          * @description Schema for a concept node in the graph
@@ -203,6 +241,18 @@ export interface components {
             /** Name */
             name: string;
             data: components["schemas"]["NodeData"];
+        };
+        /**
+         * GraphDataResponse
+         * @description Full graph data response.
+         */
+        GraphDataResponse: {
+            /** Knowledge Graph Id */
+            knowledge_graph_id: string;
+            /** Nodes */
+            nodes: components["schemas"]["ConceptNode"][];
+            /** Edges */
+            edges: components["schemas"]["ConceptEdge"][];
         };
         /**
          * GuardrailRequest
@@ -537,6 +587,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_full_graph_api_llm_knowledgegraphs_graph__knowledge_graph_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                knowledge_graph_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphDataResponse"];
                 };
             };
             /** @description Validation Error */

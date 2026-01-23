@@ -47,7 +47,7 @@ export interface INode {
     name: string,
     incoming: number,
     outgoing: number,
-    type: NodeType,
+    type: NodeType | string,  // Allow string for API compatibility
     timestamp: string,
     [key: string]: unknown
   },
@@ -58,7 +58,7 @@ export interface IEdge {
   id: string,
   source: string | INode,
   target: string | INode,
-  data: unknown,
+  data?: unknown,  // Optional for API compatibility
   [others: string]: unknown
 }
 
@@ -216,12 +216,12 @@ const TEXT_OPACITY_MULTIPLIER: Record<NodeType, number> = {
   leaf: 1.5,       // Leaf text fades fastest
 };
 
-export function getTextOpacity(globalScale: number, nodeType?: NodeType): number {
+export function getTextOpacity(globalScale: number, nodeType?: NodeType | string): number {
   const baseOpacity = 1 - (1 / Math.pow(globalScale, 3));
 
   if (!nodeType) return baseOpacity;
 
-  const multiplier = TEXT_OPACITY_MULTIPLIER[nodeType];
+  const multiplier = TEXT_OPACITY_MULTIPLIER[nodeType as NodeType];
   // Apply multiplier to fade rate: higher multiplier = faster fade
   // We use the multiplier to adjust how quickly opacity drops as scale decreases
   const adjustedOpacity = 1 - Math.pow(1 - baseOpacity, 1 / multiplier);
@@ -399,7 +399,7 @@ export function nodeCanvasCustomizer(
 ) {
   if (node.data.type === 'static_root') return;
 
-  const nodeType = node.data.type;
+  const nodeType = node.data.type as NodeType;
   const radius = getNodeRadius(node, globalScale);
   const nodeColors = getNodeColors(theme);
   const nodeHoverColors = getNodeHoverColors(theme);
@@ -454,7 +454,7 @@ export function nodeCanvasCustomizer(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
-  const textOpacity = getTextOpacity(globalScale, nodeType) * dimFactor;
+  const textOpacity = getTextOpacity(globalScale, nodeType as NodeType) * dimFactor;
   ctx.fillStyle = theme === 'dark'
     ? `rgba(255, 255, 255, ${textOpacity})`
     : `rgba(0, 0, 0, ${textOpacity})`;

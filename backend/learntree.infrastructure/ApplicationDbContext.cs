@@ -18,9 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<ModelPricing> ModelPricings { get; set; }
 
-    public DbSet<KnowledgeGraphSubGraph> KnowledgeGraphSubGraphs { get; set; }
-    public DbSet<KnowledgeGraphSubGraphNodeIndex> KnowledgeGraphSubGraphNodeIndices { get; set; }
-    public DbSet<KnowledgeGraphSubGraphEdgeIndex> KnowledgeGraphSubGraphEdgeIndices { get; set; }
+    // Note: SubGraph tables removed - graph data now stored in Apache AGE
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -97,10 +95,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Ignore(e => e.TotalTokens);
         });
 
-        // Configure KnowledgeGraph entity (maps to existing ConceptMaps table)
+        // Configure KnowledgeGraph entity
         builder.Entity<KnowledgeGraph>(entity =>
         {
-            entity.ToTable("KnowledgeGraphs"); // Keep existing table name until migration
+            entity.ToTable("KnowledgeGraphs");
 
             entity.HasKey(e => e.Id);
 
@@ -162,67 +160,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .HasDefaultValue(true);
 
             entity.HasIndex(e => e.Enabled);
-        });
-
-        // Configure KnowledgeGraphSubGraph entity (maps to existing ConceptMapSubGraph table)
-        builder.Entity<KnowledgeGraphSubGraph>(entity =>
-        {
-            entity.ToTable("KnowledgeGraphSubGraph"); // Keep existing table name until migration
-
-            entity.HasKey(e => e.Id);
-
-            entity.HasIndex(e => e.KnowledgeGraphId);
-
-            entity.Property(e => e.KnowledgeGraphId);
-
-            entity.Property(e => e.IsFull)
-                .HasDefaultValue(false);
-
-            entity.HasOne(e => e.KnowledgeGraph)
-                .WithMany()
-                .HasForeignKey(e => e.KnowledgeGraphId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.Property(e => e.GraphData)
-                .IsRequired()
-                .HasColumnType("jsonb");
-        });
-
-        // Configure KnowledgeGraphSubGraphNodeIndex entity (maps to existing table)
-        builder.Entity<KnowledgeGraphSubGraphNodeIndex>(entity =>
-        {
-            entity.ToTable("KnowledgeGraphSubGraphNodeIndex"); // Keep existing table name until migration
-
-            entity.HasKey(e => new { e.NodeId, e.SubgraphId });
-
-            entity.HasIndex(e => e.SubgraphId);
-
-            entity.HasOne(e => e.KnowledgeGraphSubGraph)
-                .WithMany()
-                .HasForeignKey(e => e.SubgraphId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.Property(e => e.NodeData)
-                .IsRequired()
-                .HasColumnType("jsonb");
-        });
-
-        // Configure KnowledgeGraphSubGraphEdgeIndex entity (maps to existing table)
-        builder.Entity<KnowledgeGraphSubGraphEdgeIndex>(entity =>
-        {
-            entity.ToTable("KnowledgeGraphSubGraphEdgeIndex"); // Keep existing table name until migration
-
-            entity.HasKey(e => new { e.EdgeId, e.SubgraphId });
-
-            entity.HasIndex(e => e.SubgraphId);
-
-            entity.HasOne(e => e.KnowledgeGraphSubGraph)
-                .WithMany()
-                .HasForeignKey(e => e.SubgraphId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.Property(e => e.EdgeData)
-                .HasColumnType("jsonb");
         });
     }
 

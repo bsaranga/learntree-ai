@@ -294,5 +294,57 @@ export function usePeekEdge(
   })
 }
 
+// ==================== Graph Data Operations ====================
+
+type GraphDataResponse = components['schemas']['GraphDataResponse']
+
+/**
+ * Fetch the full graph data (nodes and edges) from the LLM service.
+ * This retrieves data from the Apache AGE graph database.
+ *
+ * @param knowledgeGraphId - The ID of the knowledge graph
+ * @returns GraphDataResponse with nodes and edges
+ */
+async function getGraphData(knowledgeGraphId: string): Promise<GraphDataResponse> {
+  const url = `${conf.ApiBaseUrl}/api/llm/knowledgegraphs/graph/${knowledgeGraphId}`
+
+  const response = await fetch(url, {
+    method: 'GET',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch graph data: ${response.status} ${response.statusText}`)
+  }
+
+  return response.json()
+}
+
+/**
+ * React Query hook for fetching full graph data from the LLM service.
+ * Replaces the old useSubGraphs hook that fetched from the main API.
+ *
+ * @param knowledgeGraphId - The ID of the knowledge graph
+ * @param enabled - Whether to enable the query (default: true)
+ */
+export function useGraphData(knowledgeGraphId: string, enabled: boolean = true) {
+  return useQuery({
+    queryKey: ['graphData', knowledgeGraphId],
+    queryFn: () => getGraphData(knowledgeGraphId),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    enabled,
+  })
+}
+
 // Export types
-export type { KnowledgeGraphRequest, KnowledgeGraphResponse, ConceptNode, PeekEdgeRequest }
+export type {
+  KnowledgeGraphRequest,
+  KnowledgeGraphResponse,
+  ConceptNode,
+  PeekEdgeRequest,
+  GraphDataResponse
+}

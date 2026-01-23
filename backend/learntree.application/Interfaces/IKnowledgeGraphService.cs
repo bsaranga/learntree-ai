@@ -23,9 +23,4 @@ public interface IKnowledgeGraphService
     /// Deletes a knowledge graph.
     /// </summary>
     Task<bool> DeleteAsync(string id, string userId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Checks if a knowledge graph has been initialized with subgraph data.
-    /// </summary>
-    Task<bool> IsInitializedAsync(string id, string userId, CancellationToken cancellationToken = default);
 }

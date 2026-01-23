@@ -1,10 +1,15 @@
 """
 Database models package
 
-Models are auto-generated from the EF Core database schema.
-To regenerate models after database changes:
-    python generate_models.py
+Pydantic models for database entities.
+The database schema is managed by EF Core in the .NET backend.
 
-Import generated models from .generated:
-    from app.models.generated import AspNetUsers, AspNetRoles, etc.
+Import models from .entities:
+    from app.models.entities import KnowledgeGraph, ModelPricing, LLMAuditLog
 """
+from app.models.entities import (
+    KnowledgeGraph,
+    KnowledgeGraphMetadata,
+    ModelPricing,
+    LLMAuditLog,
+)

@@ -256,92 +256,6 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("KnowledgeGraphs", (string)null);
                 });
 
-            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraph", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("GraphData")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<bool>("IsFull")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<string>("KnowledgeGraphId")
-                        .IsRequired()
-                        .HasColumnType("character varying(36)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("KnowledgeGraphId");
-
-                    b.ToTable("KnowledgeGraphSubGraph", (string)null);
-                });
-
-            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphEdgeIndex", b =>
-                {
-                    b.Property<string>("EdgeId")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SubgraphId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("EdgeData")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<string>("EdgeDescription")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("EdgeId", "SubgraphId");
-
-                    b.HasIndex("SubgraphId");
-
-                    b.ToTable("KnowledgeGraphSubGraphEdgeIndex", (string)null);
-                });
-
-            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphNodeIndex", b =>
-                {
-                    b.Property<string>("NodeId")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SubgraphId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("NodeData")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("NodeId", "SubgraphId");
-
-                    b.HasIndex("SubgraphId");
-
-                    b.ToTable("KnowledgeGraphSubGraphNodeIndex", (string)null);
-                });
-
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -545,39 +459,6 @@ namespace learntree.infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraph", b =>
-                {
-                    b.HasOne("learntree.domain.KnowledgeGraph", "KnowledgeGraph")
-                        .WithMany()
-                        .HasForeignKey("KnowledgeGraphId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("KnowledgeGraph");
-                });
-
-            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphEdgeIndex", b =>
-                {
-                    b.HasOne("learntree.domain.KnowledgeGraphSubGraph", "KnowledgeGraphSubGraph")
-                        .WithMany()
-                        .HasForeignKey("SubgraphId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("KnowledgeGraphSubGraph");
-                });
-
-            modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphNodeIndex", b =>
-                {
-                    b.HasOne("learntree.domain.KnowledgeGraphSubGraph", "KnowledgeGraphSubGraph")
-                        .WithMany()
-                        .HasForeignKey("SubgraphId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("KnowledgeGraphSubGraph");
                 });
 
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>

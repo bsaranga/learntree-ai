@@ -599,27 +599,12 @@ public class KnowledgeGraphServiceTests : IDisposable
                 entity.Ignore(e => e.User);
             });
 
-            // Configure KnowledgeGraphSubGraph for in-memory testing
-            modelBuilder.Entity<KnowledgeGraphSubGraph>(entity =>
-            {
-                entity.Ignore(e => e.KnowledgeGraph);
-            });
-
             // Ignore entities that require User relationships
             modelBuilder.Entity<RefreshToken>().Ignore(e => e.User);
             modelBuilder.Entity<LLMAuditLog>().Ignore(e => e.User);
             modelBuilder.Entity<LLMAuditLog>().Ignore(e => e.ModelPricing);
 
-            // Configure node and edge index entities for in-memory
-            modelBuilder.Entity<KnowledgeGraphSubGraphNodeIndex>(entity =>
-            {
-                entity.Ignore(e => e.KnowledgeGraphSubGraph);
-            });
-
-            modelBuilder.Entity<KnowledgeGraphSubGraphEdgeIndex>(entity =>
-            {
-                entity.Ignore(e => e.KnowledgeGraphSubGraph);
-            });
+            // Note: SubGraph entities removed - graph data now stored in Apache AGE
         }
     }
 
