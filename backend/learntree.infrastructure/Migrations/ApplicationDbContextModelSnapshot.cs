@@ -253,7 +253,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ConceptMaps", (string)null);
+                    b.ToTable("KnowledgeGraphs", (string)null);
                 });
 
             modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraph", b =>
@@ -276,8 +276,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.Property<string>("KnowledgeGraphId")
                         .IsRequired()
-                        .HasColumnType("character varying(36)")
-                        .HasColumnName("ConceptMapId");
+                        .HasColumnType("character varying(36)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -286,7 +285,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("KnowledgeGraphId");
 
-                    b.ToTable("ConceptMapSubGraph", (string)null);
+                    b.ToTable("KnowledgeGraphSubGraph", (string)null);
                 });
 
             modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphEdgeIndex", b =>
@@ -315,7 +314,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("SubgraphId");
 
-                    b.ToTable("ConceptMapSubGraphEdgeIndex", (string)null);
+                    b.ToTable("KnowledgeGraphSubGraphEdgeIndex", (string)null);
                 });
 
             modelBuilder.Entity("learntree.domain.KnowledgeGraphSubGraphNodeIndex", b =>
@@ -340,7 +339,7 @@ namespace learntree.infrastructure.Migrations
 
                     b.HasIndex("SubgraphId");
 
-                    b.ToTable("ConceptMapSubGraphNodeIndex", (string)null);
+                    b.ToTable("KnowledgeGraphSubGraphNodeIndex", (string)null);
                 });
 
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
