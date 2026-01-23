@@ -1,103 +1,204 @@
 # LearnTree AI
 
-**LearnTree AI** is an open-source generative AI application that creates interactive, user-readable knowledge graphs from text prompts, enabling intuitive knowledge exploration. Users can visually navigate, expand, and refine knowledge graphs, with a backend knowledge graph ensuring structured, high-quality outputs via Graph RAG. Designed for students, educators, researchers, analysts, and anyone curious about knowledge visualization.
+**LearnTree AI** is an open-source personal knowledge operating system that transforms curiosity into structured, queryable knowledge. Users explore topics through AI-generated knowledge graphs, and the act of exploration itself builds their personal knowledge base—a second brain they can converse with.
+
+## Vision
+
+*"Your knowledge, structured as a graph, queryable by AI."*
+
+Unlike flat documents (Notion, Google Docs) that lose relational context, or vector-only RAG that loses structural relationships, LearnTree preserves **how concepts connect**—enabling AI to traverse relationships and answer questions requiring multi-hop reasoning.
+
+## Core Loop
+
+```
+Prompt → Instant seed graph → Curiosity → Click to expand → Graph grows → More to explore → Deeper questions → Better RAG answers → Return
+```
+
+**Key Insight**: Exploration IS knowledge building. Users don't "manage" their knowledge base—they explore, and it grows as a side effect.
 
 ## Features
 
-- **Interactive Knowledge Graphs**: Generate and explore knowledge graphs with a low-latency, visual interface.
-- **Expand and Edit**: Add nodes via a chat interface, expand concepts, and delete nodes/edges.
-- **Search and Filter**: Easily search and filter nodes within maps.
-- **Node Explanations**: Request detailed explanations for concepts, enriched with web search (DeepSearch mode).
-- **Graph RAG**: Leverage structured knowledge graphs for high-quality conversational responses.
-- **Privacy-First**: User data is encrypted unless explicitly made public.
-- **Self-Hosted**: Run locally via Docker for full control.
+### Implemented
 
-**Future Plans**:
-- Real-time collaboration for team-based map editing.
-- Web version with a credit-based system ($1 = 1 credit = N tokens).
-- Desktop version using Electron for cross-platform support.
-- Gamification (badges, challenges) and external API integration (e.g., Wikipedia).
+- **Graph Seeding**: Generate knowledge graphs from text prompts with foundational concepts
+- **Node Expansion**: Click to expand concepts with 3-5 sub-concepts per node
+- **Node/Edge Peek**: Get explanations for concepts and relationships
+- **Graph Visualization**: Interactive force-directed graph visualization
+- **User Authentication**: Cookie-based authentication with Google OAuth support
+- **Credit-Based Billing**: Infrastructure for usage-based billing
+
+### In Progress
+
+- **Deep Seeding**: Multi-pass chain-of-thought seeding for richer initial graphs (20-30 nodes)
+- **Per-Graph RAG**: Query your knowledge graph with natural language
+- **Chat with Graph**: Conversational interface with history and context
+- **Web Grounding**: Peek responses with citations and source URLs
+
+### Roadmap
+
+- Universal Chat (cross-graph queries)
+- Cross-Graph Concept Linking
+- Knowledge Universe meta-visualization
+- Push Notifications & Digests
+- Browser Extension for passive capture
+- Real-time collaboration
 
 ## Architecture
 
-- **Frontend**: React for a modular, responsive UI with Cytoscape.js for graph visualization.
-- **Backend**: Python with a graph database (e.g., Neo4j) for knowledge graph storage and Graph RAG.
-- **Graph Engine**:
-  - **Knowledge Graph Layer**: Client-side, handles visualization and user interactions (add_nodes, add_edge, expand_node, etc.).
-  - **Knowledge Graph Layer**: Server-side, maps knowledge graphs to structured knowledge for robust querying.
-- **Communication**: WebSockets for real-time streaming, RESTful APIs for data operations.
-- **Deployment**: Self-hosted via Docker, with plans for a cloud-based web version.
+### Technology Stack
+
+| Component | Technology |
+|-----------|------------|
+| **Frontend** | React 19, TypeScript, Vite 7, TanStack Router, TanStack Query, Tailwind CSS v4 |
+| **Backend** | ASP.NET Core 9.0, Entity Framework Core |
+| **Database** | PostgreSQL with planned Apache AGE (graph queries) and pgvector (embeddings) |
+| **LLM Service** | Python with BAML for LLM orchestration |
+| **Visualization** | Cytoscape.js for interactive graph rendering |
+
+### Project Structure
+
+```
+learntree-ai/
+├── frontend/                 # React + TypeScript application
+│   ├── src/
+│   │   ├── routes/          # TanStack Router file-based routing
+│   │   ├── components/      # UI components (shadcn/ui + custom)
+│   │   └── lib/             # API client, hooks, utilities
+│   └── package.json
+├── backend/                  # ASP.NET Core API
+│   ├── learntree.api/       # API layer, controllers
+│   ├── learntree.application/   # Application logic, DTOs
+│   ├── learntree.domain/    # Domain entities
+│   ├── learntree.infrastructure/ # Data access, services
+│   └── learntree.tests/     # Unit and integration tests
+├── llm_service/             # Python LLM service with BAML
+└── docs/                    # Project documentation
+```
+
+### Knowledge Graph Evolution
+
+LearnTree is evolving from a visual concept map to a semantic knowledge graph with progressive disclosure:
+
+| Mode | Description | Target User |
+|------|-------------|-------------|
+| **Simple** (default) | All nodes show as "Concept", unlabeled edges | Beginners |
+| **Semantic** | Color-coded by entity type, labeled on hover | Intermediate |
+| **Expert** | Full metadata visible, always labeled | Researchers |
+
+See [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md) for the complete knowledge graph evolution plan.
 
 ## Getting Started
 
 ### Prerequisites
-- Docker and Docker Compose
-- Python 3.8+ (for local development)
-- Node.js 16+ (for frontend development)
-- API keys for LLM services (e.g., Hugging Face, OpenAI)
+
+- Node.js 18+ (for frontend)
+- .NET 9.0 SDK (for backend)
+- PostgreSQL 15+
+- Python 3.11+ (for LLM service)
+- API keys for LLM services (OpenAI, etc.)
 
 ### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/learntree-ai/learntree.git
-   cd learntree
-   ```
-2. Set up environment variables:
-   - Create a `.env` file based on `.env.example`.
-   - Add your LLM API keys and other configurations.
-3. Run with Docker:
-   ```bash
-   docker-compose up -d
-   ```
-4. Access the app at `http://localhost:3000`.
 
-### Local Development
-- **Frontend**:
-  ```bash
-  cd frontend
-  npm install
-  npm start
-  ```
-- **Backend**:
-  ```bash
-  cd backend
-  python -m venv venv
-  source venv/bin/activate  # On Windows: venv\Scripts\activate
-  pip install -r requirements.txt
-  python main.py
-  ```
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/bsaranga/learntree-ai.git
+   cd learntree-ai
+   ```
+
+2. **Set up the backend:**
+   ```bash
+   cd backend
+
+   # Create appsettings.Development.json with your configuration
+   # See CLAUDE.md for required settings
+
+   dotnet build learntree.sln
+   dotnet run --project learntree.api/learntree.api.csproj
+   ```
+   The API will run on `http://localhost:5000`. Database migrations run automatically on startup.
+
+3. **Set up the frontend:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   The frontend will run on `https://localhost:3000`.
+
+4. **Set up the LLM service** (when implemented):
+   ```bash
+   cd llm_service
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   pip install -r requirements.txt
+   python main.py
+   ```
+
+### Configuration
+
+Create `backend/learntree.api/appsettings.Development.json`:
+
+```json
+{
+  "ConnectionStrings": {
+    "LearnTreeDb": "Host=localhost;Database=learntree;Username=<user>;Password=<password>"
+  },
+  "Authentication": {
+    "Google": {
+      "ClientId": "<google-client-id>",
+      "ClientSecret": "<google-client-secret>"
+    }
+  },
+  "Resend": {
+    "ApiKey": "<resend-api-key>"
+  }
+}
+```
 
 ## Usage
-1. **Create a Knowledge Graph**: Enter a prompt in the chat interface to generate a map.
-2. **Expand and Edit**: Use the UI to add nodes, connect concepts, or delete elements.
-3. **Explore**: Search, filter, or request explanations for nodes.
-4. **Sync**: Changes are mapped to a knowledge graph for enhanced conversational responses.
+
+1. **Create a Knowledge Graph**: Enter a topic or question to generate an initial concept map
+2. **Expand Concepts**: Click on any node to expand it with related sub-concepts
+3. **Peek at Concepts**: Hover or click to get detailed explanations
+4. **Explore Connections**: Navigate the graph to discover how concepts relate
+5. **Query Your Knowledge**: (Coming soon) Ask natural language questions about your graphs
+
+## Documentation
+
+- [CLAUDE.md](CLAUDE.md) - Development guide and architecture details
+- [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md) - Knowledge graph evolution plan
+- [docs/planning/LEARNTREE_FEATURE_PLANNING.md](docs/planning/LEARNTREE_FEATURE_PLANNING.md) - Feature specifications and roadmap
+- [docs/planning/PHASE_0_IMPLEMENTATION.md](docs/planning/PHASE_0_IMPLEMENTATION.md) - Technical implementation guide for foundation features
 
 ## Contributing
+
 We welcome contributions! To get started:
-1. Check out our [Contributing Guidelines](CONTRIBUTING.md).
-2. Browse open issues or submit feature requests on the [Issues](https://github.com/learntree-ai/learntree/issues) page.
-3. Submit pull requests with clear descriptions and tests.
+
+1. Check out our [Contributing Guidelines](CONTRIBUTING.md)
+2. Browse open issues or submit feature requests on the [Issues](https://github.com/bsaranga/learntree-ai/issues) page
+3. Submit pull requests with clear descriptions and tests
 
 ## Feedback
-We’d love to hear from you! Share feedback via:
-- In-app feedback form
-- Our [website](https://learntree.ai) (coming soon)
-- Social media: Follow us on [X](https://x.com/learntreeai) (coming soon)
+
+We'd love to hear from you! Share feedback via:
+- GitHub Issues
+- In-app feedback form (coming soon)
 
 ## License
+
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## Roadmap
-- [ ] Real-time collaboration
-- [ ] Desktop app with Electron
-- [ ] Web version with credit system
-- [ ] Gamification and external API integrations
-- [ ] Offline mode for desktop version
+## Success Metrics
 
-## Contact
-For questions or support, open an issue or reach out via our [website](https://learntree.ai) (coming soon).
+We're building LearnTree with these targets in mind:
+
+| Metric | Target |
+|--------|--------|
+| Day 7 retention | 30% |
+| Queries per user per week | 5+ |
+| Nodes added per session | 10+ |
+| Graphs per user | 3+ |
 
 ---
 
-*Built with ❤️ by the LearnTree AI community.*
+*Built with curiosity by the LearnTree AI community.*
