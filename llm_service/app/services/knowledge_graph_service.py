@@ -378,7 +378,7 @@ class KnowledgeGraphService:
 
     # ==================== GRAPH READ OPERATIONS ====================
 
-    async def get_full_graph(self, knowledge_graph_id: str) -> GraphData:
+    async def get_full_graph(self, knowledge_graph_id: str) -> Optional[GraphData]:
         """
         Get the full graph data (all nodes and edges) for a knowledge graph.
 

@@ -262,11 +262,11 @@ async def get_full_graph(
     """
     Get the full graph data (all nodes and edges) for a knowledge graph.
 
-    Returns all vertices and edges in the graph.
+    Returns all vertices and edges in the graph, or an empty graph if not found.
     """
     graph_data = await knowledge_graph_service.get_full_graph(knowledge_graph_id)
     return GraphDataResponse(
         knowledge_graph_id=knowledge_graph_id,
-        nodes=graph_data.nodes,
-        edges=graph_data.edges,
+        nodes=graph_data.nodes if graph_data else [],
+        edges=graph_data.edges if graph_data else [],
     )

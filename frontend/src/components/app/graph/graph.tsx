@@ -150,6 +150,10 @@ export function Graph({
 
   useEffect(() => {
     if (!subGraphs) return;
+
+    if (subGraphs.nodes.length === 0) {
+      return;
+    }
     
     setNodes(subGraphs.nodes);
     setEdges(subGraphs.edges);

@@ -136,7 +136,7 @@ class KnowledgeGraphRepository:
 
     # ==================== GRAPH DATA RETRIEVAL ====================
 
-    async def get_all_graph_data(self, knowledge_graph_id: str) -> GraphData:
+    async def get_all_graph_data(self, knowledge_graph_id: str) -> Optional[GraphData]:
         """
         Get all nodes and edges from the graph.
 
@@ -144,8 +144,10 @@ class KnowledgeGraphRepository:
             knowledge_graph_id: The ID of the knowledge graph
 
         Returns:
-            GraphData containing all nodes and edges
+            GraphData containing all nodes and edges, or None if graph doesn't exist
         """
+        if not await self.age_repo.graph_exists(knowledge_graph_id):
+            return None
         return await self.age_repo.get_all_graph_data(knowledge_graph_id)
 
     async def get_knowledge_graph_id_for_node(self, node_id: str) -> Optional[str]:
