@@ -1,4 +1,4 @@
-import { Graph } from '@/components/app/graph';
+import { Graph } from '@/components/app/graph/graph';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -17,5 +17,28 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-    args: {},
+    args: {
+        id: 'mock-graph-id',
+        title: 'Sample Graph',
+        domains: ['Technology', 'Science'],
+    },
+}
+
+export const Minimap: Story = {
+    args: {
+        id: 'mock-graph-id',
+        title: 'Sample Graph',
+        domains: ['Technology', 'Science'],
+        isMinimap: true,
+    },
+}
+
+export const ChatCollapsed: Story = {
+    args: {
+        id: 'mock-graph-id',
+        title: 'Sample Graph',
+        domains: ['Technology', 'Science'],
+        isChatCollapsed: true,
+        onExpandChat: () => console.log('Expand chat clicked'),
+    },
 }

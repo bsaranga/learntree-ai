@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { Loader2, MessageSquare } from 'lucide-react'
+import { Loader2, Minimize2, MessageSquare } from 'lucide-react'
 import { ConceptGraphTitleCard } from '../cg-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
@@ -31,6 +31,8 @@ interface GraphProps {
   id: string
   title: string
   domains: string[]
+  isMinimap?: boolean
+  onToggleMinimap?: () => void
   isChatCollapsed?: boolean
   onExpandChat?: () => void
 }
@@ -39,6 +41,8 @@ export function Graph({
   id,
   title,
   domains,
+  isMinimap = false,
+  onToggleMinimap,
   isChatCollapsed = false,
   onExpandChat,
 }: GraphProps) {
@@ -46,6 +50,7 @@ export function Graph({
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
   const [nodes, setNodes] = useState<ConceptNode[]>([]);
   const [edges, setEdges] = useState<ConceptEdge[]>([]);
+  const [minimapSelectedNodeId, setMinimapSelectedNodeId] = useState<string | null>(null);
   const currentScaleRef = useRef(1);
   const hoveredNodeRef = useRef<ConceptNode | null>(null);
   const hoveredEdgeRef = useRef<ConceptEdge | null>(null);
@@ -197,12 +202,17 @@ export function Graph({
     globalScale: number
   ) => {
     currentScaleRef.current = globalScale;
-    const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
-    const isSelected = selectedNode?.id === node.id;
+    // In minimap mode, use local state for selection; otherwise use context menu overlay
+    const selectedNode = isMinimap ? null : contextMenuOverlayRef.current?.getSelectedNode();
+    const isSelected = isMinimap
+      ? minimapSelectedNodeId === node.id
+      : selectedNode?.id === node.id;
     const isHovered = hoveredNodeRef.current?.id === node.id;
-    const hasSelection = selectedNode !== null && selectedNode !== undefined;
+    const hasSelection = isMinimap
+      ? minimapSelectedNodeId !== null
+      : (selectedNode !== null && selectedNode !== undefined);
     nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection, theme);
-  }, [theme]);
+  }, [theme, isMinimap, minimapSelectedNodeId]);
 
   const linkCanvasObjectWithSelection = useCallback((
     link: IEdge,
@@ -266,6 +276,16 @@ export function Graph({
   const handleBackgroundClick = useCallback(() => {
     contextMenuOverlayRef.current?.hideContextMenu();
     contextMenuOverlayRef.current?.hideEdgeContextMenu();
+  }, []);
+
+  // Minimap-specific click handler: toggle selection without context menu
+  const handleMinimapNodeClick = useCallback((node: INode) => {
+    if (node.data.type === 'static_root') return;
+    setMinimapSelectedNodeId(prev => prev === node.id ? null : node.id);
+  }, []);
+
+  const handleMinimapBackgroundClick = useCallback(() => {
+    setMinimapSelectedNodeId(null);
   }, []);
 
   const handleLinkClick = useCallback((link: IEdge) => {
@@ -492,76 +512,99 @@ export function Graph({
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">
-      <div className='absolute right-0 bottom-0 z-50'>
-        <Button onClick={() => {
-          console.log(nodes);
-          console.log(edges);
-          console.log(isFetchingSubGraphs);
-          console.log(subGraphs);
-        }}>Debug</Button>
-      </div>
-      {/* Title Card - Absolute Position Top Left */}
-      <ConceptGraphTitleCard title={title} domains={domains} />
+      {/* Debug Button - Hidden in minimap mode */}
+      {!isMinimap && (
+        <div className='absolute right-0 bottom-0 z-50'>
+          <Button onClick={() => {
+            console.log(nodes);
+            console.log(edges);
+            console.log(isFetchingSubGraphs);
+            console.log(subGraphs);
+          }}>Debug</Button>
+        </div>
+      )}
+
+      {/* Title Card - Hidden in minimap mode */}
+      {!isMinimap && <ConceptGraphTitleCard title={title} domains={domains} />}
 
       {/* Placeholder Content */}
       {isPending ? (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-muted-foreground">
-            <Loader2 className="size-8 animate-spin" />
-            <p className="text-sm">Mapping the territory...</p>
+            <Loader2 className={isMinimap ? "size-4 animate-spin" : "size-8 animate-spin"} />
+            {!isMinimap && <p className="text-sm">Mapping the territory...</p>}
           </div>
         </div>
       ) : (
         dimensions.width > 0 && dimensions.height > 0 && (
           <MemoizedForceGraph2D
             ref={graphRef}
-            minZoom={0.15}
-            maxZoom={5}
+            minZoom={isMinimap ? 0.1 : 0.15}
+            maxZoom={isMinimap ? 0.8 : 5}
             graphData={graphData}
             width={dimensions.width}
             height={dimensions.height}
             nodeCanvasObject={nodeCanvasObjectWithScaleCapture}
             linkCanvasObject={linkCanvasObjectWithSelection}
-            nodeLabel={nodeLabel}
-            onNodeClick={handleNodeClick}
-            onNodeHover={handleNodeHover}
-            onLinkClick={handleLinkClick}
-            onLinkHover={handleLinkHover}
-            onBackgroundClick={handleBackgroundClick}
-            onZoom={handleZoom}
-            onEngineStop={handleEngineStop}
-            onEngineTick={handleEngineTick}
+            nodeLabel={isMinimap ? undefined : nodeLabel}
+            onNodeClick={isMinimap ? handleMinimapNodeClick : handleNodeClick}
+            onNodeHover={isMinimap ? undefined : handleNodeHover}
+            onLinkClick={isMinimap ? undefined : handleLinkClick}
+            onLinkHover={isMinimap ? undefined : handleLinkHover}
+            onBackgroundClick={isMinimap ? handleMinimapBackgroundClick : handleBackgroundClick}
+            onZoom={isMinimap ? undefined : handleZoom}
+            onEngineStop={isMinimap ? undefined : handleEngineStop}
+            onEngineTick={isMinimap ? undefined : handleEngineTick}
+            enableNodeDrag={!isMinimap}
+            enablePanInteraction={true}
+            enableZoomInteraction={true}
             autoPauseRedraw={false}
             d3VelocityDecay={0.44}
             nodeRelSize={10}
-            linkHoverPrecision={20}
+            linkHoverPrecision={isMinimap ? 0 : 20}
           />
         )
       )}
 
-      {/* Context Menu Overlay (Node and Edge) */}
-      <GraphContextMenuOverlay
-        ref={contextMenuOverlayRef}
-        onExpand={handleNodeExpand}
-        onExplain={handleNodeExplain}
-        onPeek={handleNodePeek}
-        onDelete={handleNodeDelete}
-        isExpanding={isExpandingConcept}
-        onEdgePeek={handleEdgePeek}
-        onEdgeExplain={handleEdgeExplain}
-        onEdgeDelete={handleEdgeDelete}
-      />
+      {/* Context Menu Overlay - Hidden in minimap mode */}
+      {!isMinimap && (
+        <GraphContextMenuOverlay
+          ref={contextMenuOverlayRef}
+          onExpand={handleNodeExpand}
+          onExplain={handleNodeExplain}
+          onPeek={handleNodePeek}
+          onDelete={handleNodeDelete}
+          isExpanding={isExpandingConcept}
+          onEdgePeek={handleEdgePeek}
+          onEdgeExplain={handleEdgeExplain}
+          onEdgeDelete={handleEdgeDelete}
+        />
+      )}
 
-      {/* Legend Overlay */}
-      <GraphLegendOverlay theme={theme} />
+      {/* Legend Overlay - Hidden in minimap mode */}
+      {!isMinimap && <GraphLegendOverlay theme={theme} />}
 
-      {/* Expand Chat Button - Shows when chat is collapsed */}
-      {isChatCollapsed && onExpandChat && (
+      {/* Toggle Minimap Button - Shows in normal mode when chat is visible */}
+      {!isMinimap && onToggleMinimap && !isChatCollapsed && (
+        <Button
+          variant="outline"
+          size="icon"
+          className="absolute top-4 right-4 z-10"
+          onClick={onToggleMinimap}
+          title="Switch to minimap view"
+        >
+          <Minimize2 className="size-4" />
+        </Button>
+      )}
+
+      {/* Expand Chat Button - Shows when chat is collapsed (not in minimap mode) */}
+      {!isMinimap && isChatCollapsed && onExpandChat && (
         <Button
           variant="outline"
           size="icon"
           className="absolute top-4 right-4 z-10"
           onClick={onExpandChat}
+          title="Open chat panel"
         >
           <MessageSquare className="size-4" />
         </Button>

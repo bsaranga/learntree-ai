@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -6,6 +6,9 @@ import {
 } from '@/components/ui/resizable'
 import { Chat } from './chat'
 import { Graph } from './graph/graph'
+import { GraphMinimap } from './graph/graph-minimap'
+
+type ViewMode = 'normal' | 'minimap'
 
 interface GraphViewProps {
   id: string
@@ -14,8 +17,26 @@ interface GraphViewProps {
 }
 
 export function GraphView({ id, title, domains }: GraphViewProps) {
-  const [isChatCollapsed, setIsChatCollapsed] = useState(true);
+  const [viewMode, setViewMode] = useState<ViewMode>('normal')
+  const [isChatCollapsed, setIsChatCollapsed] = useState(false)
 
+  const toggleViewMode = useCallback(() => {
+    setViewMode(prev => prev === 'normal' ? 'minimap' : 'normal')
+  }, [])
+
+  // Minimap mode - Chat with right padding to make space for minimap
+  if (viewMode === 'minimap') {
+    return (
+      <div className="relative h-full w-full border rounded-lg">
+        <div className="h-full px-[300px]">
+          <Chat onToggleMinimap={toggleViewMode} />
+        </div>
+        <GraphMinimap id={id} title={title} domains={domains} onExpand={toggleViewMode} />
+      </div>
+    )
+  }
+
+  // Normal mode - Resizable panels with collapsible chat
   return (
     <ResizablePanelGroup
       direction="horizontal"
@@ -27,6 +48,7 @@ export function GraphView({ id, title, domains }: GraphViewProps) {
           id={id}
           title={title}
           domains={domains}
+          onToggleMinimap={toggleViewMode}
           isChatCollapsed={isChatCollapsed}
           onExpandChat={() => setIsChatCollapsed(false)}
         />
@@ -35,7 +57,7 @@ export function GraphView({ id, title, domains }: GraphViewProps) {
       {/* Resizable Handle - Only show when chat is not collapsed */}
       {!isChatCollapsed && <ResizableHandle withHandle />}
 
-      {/* Chat Panel - Right Side (1/3) - Only render when not collapsed */}
+      {/* Chat Panel - Right Side - Only render when not collapsed */}
       {!isChatCollapsed && (
         <ResizablePanel defaultSize={33.33} minSize={20}>
           <Chat onCollapse={() => setIsChatCollapsed(true)} />

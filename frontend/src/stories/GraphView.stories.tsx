@@ -5,6 +5,9 @@ const meta = {
     component: GraphView,
     title: 'App/GraphView',
     args: {
+        id: 'mock-graph-id',
+        title: 'Sample Graph View',
+        domains: ['Technology', 'Science'],
     },
     decorators: [
         (Story) => (

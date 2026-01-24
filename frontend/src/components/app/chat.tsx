@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { SendHorizontal, PanelRightClose } from 'lucide-react'
+import { SendHorizontal, PanelRightClose, Maximize2 } from 'lucide-react'
 import { MessageBubble, type Message } from './message'
 
 interface ChatProps {
   onCollapse?: () => void
+  onToggleMinimap?: () => void
 }
 
 // Mock conversation data
@@ -48,7 +49,7 @@ const mockMessages: Message[] = [
   },
 ]
 
-export function Chat({ onCollapse }: ChatProps) {
+export function Chat({ onCollapse, onToggleMinimap }: ChatProps) {
   const [message, setMessage] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -95,16 +96,27 @@ export function Chat({ onCollapse }: ChatProps) {
             When a node is clicked, its title will appear here.
           </p>
         </div>
-        {onCollapse && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onCollapse}
-            className="flex-shrink-0"
-          >
-            <PanelRightClose className="size-4" />
-          </Button>
-        )}
+        <div className="flex items-center gap-1 flex-shrink-0">
+          {onToggleMinimap && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggleMinimap}
+              title="Expand graph view"
+            >
+              <Maximize2 className="size-4" />
+            </Button>
+          )}
+          {onCollapse && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onCollapse}
+            >
+              <PanelRightClose className="size-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Messages Area */}
