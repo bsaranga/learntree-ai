@@ -18,7 +18,7 @@ namespace learntree.infrastructure.Migrations
                 {
                     Id = table.Column<string>(type: "character varying(36)", maxLength: 36, nullable: false),
                     Name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    Metadata = table.Column<KnowledgeGraphMetadata>(type: "jsonb", nullable: false),
+                    Metadata = table.Column<ConceptGraphMetadata>(type: "jsonb", nullable: false),
                     UserId = table.Column<string>(type: "text", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)

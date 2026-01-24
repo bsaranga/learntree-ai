@@ -1,4 +1,4 @@
-"""Schemas for knowledge graph subgraph operations"""
+"""Schemas for concept graph subgraph operations"""
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
@@ -52,14 +52,14 @@ class GraphData(BaseModel):
 
 class CreateSubGraphRequest(BaseModel):
     """Request schema for creating a subgraph"""
-    knowledge_graph_id: str
+    concept_graph_id: str
     graph_data: Optional[GraphData] = None
     is_full: bool = False
 
 class SubGraphResponse(BaseModel):
     """Response schema for subgraph operations"""
     id: uuid.UUID
-    knowledge_graph_id: str
+    concept_graph_id: str
     graph_data: Dict[str, Any]
     is_full: bool
 

@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/button'
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
 import { Loader2, MessageSquare } from 'lucide-react'
-import { KnowledgeGraphTitleCard } from '../kg-title-card'
+import { ConceptGraphTitleCard } from '../cg-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useExpandConcept, useGraphData, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/knowledge-graphs'
+import { useExpandConcept, useGraphData, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/concept-graphs'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
 import { useResolvedTheme } from '@/components/theme-provider'
 import {
@@ -169,7 +169,7 @@ export function Graph({
     if (subGraphs !== undefined && subGraphs.nodes.length === 0) {
       initializeSubGraph({ signal: abortController.signal }, {
         onSuccess: () => {
-          console.log('Knowledge graph initialization stream completed.');
+          console.log('Concept graph initialization stream completed.');
         },
       });
     }
@@ -501,14 +501,14 @@ export function Graph({
         }}>Debug</Button>
       </div>
       {/* Title Card - Absolute Position Top Left */}
-      <KnowledgeGraphTitleCard title={title} domains={domains} />
+      <ConceptGraphTitleCard title={title} domains={domains} />
 
       {/* Placeholder Content */}
       {isPending ? (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-muted-foreground">
             <Loader2 className="size-8 animate-spin" />
-            <p className="text-sm">Generating knowledge graph...</p>
+            <p className="text-sm">Mapping the territory...</p>
           </div>
         </div>
       ) : (

@@ -122,20 +122,20 @@ class BamlSyncClient:
                 "concept": concept,"interpretation": interpretation,
             })
             return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
+    def ExtractConceptGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.KnowledgeGraphMetadata:
+    ) -> types.ConceptGraphMetadata:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
-            __stream__ = self.stream.ExtractKnowledgeGraphMetadata(user_prompt=user_prompt,
+            __stream__ = self.stream.ExtractConceptGraphMetadata(user_prompt=user_prompt,
                 baml_options=baml_options)
             return __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="ExtractKnowledgeGraphMetadata", args={
+            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="ExtractConceptGraphMetadata", args={
                 "user_prompt": user_prompt,
             })
-            return typing.cast(types.KnowledgeGraphMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.ConceptGraphMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
     def InitializeSubGraph(self, input: types.SubGraphDefinition,
         baml_options: BamlCallOptions = {},
     ) -> typing.List[str]:
@@ -253,16 +253,16 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
+    def ExtractConceptGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlSyncStream[stream_types.KnowledgeGraphMetadata, types.KnowledgeGraphMetadata]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="ExtractKnowledgeGraphMetadata", args={
+    ) -> baml_py.BamlSyncStream[stream_types.ConceptGraphMetadata, types.ConceptGraphMetadata]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="ExtractConceptGraphMetadata", args={
             "user_prompt": user_prompt,
         })
-        return baml_py.BamlSyncStream[stream_types.KnowledgeGraphMetadata, types.KnowledgeGraphMetadata](
+        return baml_py.BamlSyncStream[stream_types.ConceptGraphMetadata, types.ConceptGraphMetadata](
           __result__,
-          lambda x: typing.cast(stream_types.KnowledgeGraphMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.KnowledgeGraphMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.ConceptGraphMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ConceptGraphMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def InitializeSubGraph(self, input: types.SubGraphDefinition,
@@ -359,10 +359,10 @@ class BamlHttpRequestClient:
             "concept": concept,"interpretation": interpretation,
         }, mode="request")
         return __result__
-    def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
+    def ExtractConceptGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractKnowledgeGraphMetadata", args={
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractConceptGraphMetadata", args={
             "user_prompt": user_prompt,
         }, mode="request")
         return __result__
@@ -430,10 +430,10 @@ class BamlHttpStreamRequestClient:
             "concept": concept,"interpretation": interpretation,
         }, mode="stream")
         return __result__
-    def ExtractKnowledgeGraphMetadata(self, user_prompt: str,
+    def ExtractConceptGraphMetadata(self, user_prompt: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractKnowledgeGraphMetadata", args={
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractConceptGraphMetadata", args={
             "user_prompt": user_prompt,
         }, mode="stream")
         return __result__

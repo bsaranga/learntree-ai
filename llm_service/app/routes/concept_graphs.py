@@ -1,5 +1,5 @@
 """
-Knowledge graphs router for creating knowledge graphs with AI-generated metadata.
+Concept graphs router for creating concept graphs with AI-generated metadata.
 """
 from typing import AsyncGenerator, Callable, Awaitable, List, Optional
 
@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app.core.dependencies import (
-    get_knowledge_graph_service,
+    get_concept_graph_service,
     get_llm_audit_log_service,
     get_system_models_service,
     get_request_context,
@@ -17,16 +17,16 @@ from app.core.dependencies import (
     RequestContext,
 )
 from app.services.system_models_service import SystemModelsService
-from app.services.models.knowledge_graph import KnowledgeGraphRequest, KnowledgeGraphResponse
+from app.services.models.concept_graph import ConceptGraphRequest, ConceptGraphResponse
 from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, PeekEdgeRequest
-from app.services.knowledge_graph_service import KnowledgeGraphService
+from app.services.concept_graph_service import ConceptGraphService
 from app.services.llm_audit_log_service import LLMAuditLogService
 from app.services.websocket_service import WebSocketService
 
 
 class GraphDataResponse(BaseModel):
     """Full graph data response."""
-    knowledge_graph_id: str
+    concept_graph_id: str
     nodes: List[ConceptNode]
     edges: List[ConceptEdge]
 
@@ -54,64 +54,64 @@ async def stream_with_audit_logging(
         await audit_callback()
 
 
-@router.post("/create", response_model=KnowledgeGraphResponse)
-async def create_knowledge_graph(
-    request: KnowledgeGraphRequest,
+@router.post("/create", response_model=ConceptGraphResponse)
+async def create_concept_graph(
+    request: ConceptGraphRequest,
     background_tasks: BackgroundTasks,
     request_ctx: RequestContext = Depends(get_request_context),
-    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+    concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
-) -> KnowledgeGraphResponse:
+) -> ConceptGraphResponse:
     """
-    Create a new knowledge graph with AI-generated metadata.
+    Create a new concept graph with AI-generated metadata.
 
     Extracts:
-    - A title for the knowledge graph based on the user prompt
+    - A title for the concept graph based on the user prompt
     - Field/discipline tags for categorization
 
-    Stores the knowledge graph in the database and returns the created record.
+    Stores the concept graph in the database and returns the created record.
     """
-    metadata, usage = await knowledge_graph_service.extract_metadata(request.user_prompt)
+    metadata, usage = await concept_graph_service.extract_metadata(request.user_prompt)
 
     input_tokens = usage.input_tokens or 0
     output_tokens = usage.output_tokens or 0
 
     background_tasks.add_task(
         audit_service.llm_audit_log,
-        model_name=system_models.get_knowledge_graph_metadata_model(),
+        model_name=system_models.get_concept_graph_metadata_model(),
         input_tokens=input_tokens,
         output_tokens=output_tokens,
     )
 
-    knowledge_graph = await knowledge_graph_service.create_knowledge_graph(
-        knowledge_graph_id=request.knowledge_graph_id,
+    concept_graph = await concept_graph_service.create_concept_graph(
+        concept_graph_id=request.concept_graph_id,
         user_id=request_ctx.user_id,
         user_prompt=request.user_prompt,
         metadata=metadata,
     )
 
-    return KnowledgeGraphResponse(
-        id=knowledge_graph.Id,
-        name=knowledge_graph.Name,
+    return ConceptGraphResponse(
+        id=concept_graph.Id,
+        name=concept_graph.Name,
         user_prompt=request.user_prompt,
         field_tags=metadata.field_tags,
     )
 
 
-@router.get("/initialize/{knowledge_graph_id}")
-async def initialize_knowledge_graph(
-    knowledge_graph_id: str,
+@router.get("/initialize/{concept_graph_id}")
+async def initialize_concept_graph(
+    concept_graph_id: str,
     background_tasks: BackgroundTasks,
     request_ctx: RequestContext = Depends(get_request_context),
-    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+    concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
 ) -> StreamingResponse:
     """
-    Initialize a knowledge graph by streaming fully formed strings.
+    Initialize a concept graph by streaming fully formed strings.
 
-    Returns an HTTP stream of strings for the given knowledge graph.
+    Returns an HTTP stream of strings for the given concept graph.
     """
     collector = Collector("initialize_subgraph_collector")
 
@@ -120,13 +120,13 @@ async def initialize_knowledge_graph(
         input_tokens = usage.input_tokens or 0
         output_tokens = usage.output_tokens or 0
         await audit_service.llm_audit_log(
-            model_name=system_models.get_knowledge_graph_operations_model(),
+            model_name=system_models.get_concept_graph_operations_model(),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
 
-    generator = knowledge_graph_service.initialize_knowledge_graph(
-        request_ctx.user_id, knowledge_graph_id, background_tasks, collector
+    generator = concept_graph_service.initialize_concept_graph(
+        request_ctx.user_id, concept_graph_id, background_tasks, collector
     )
 
     return StreamingResponse(
@@ -134,13 +134,13 @@ async def initialize_knowledge_graph(
     )
 
 
-@router.post("/expand/{knowledge_graph_id}")
+@router.post("/expand/{concept_graph_id}")
 async def expand_concept(
-    knowledge_graph_id: str,
+    concept_graph_id: str,
     concept_node: ConceptNode,
     background_tasks: BackgroundTasks,
     request_ctx: RequestContext = Depends(get_request_context),
-    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+    concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
     ws_service: WebSocketService = Depends(get_ws_service),
@@ -158,13 +158,13 @@ async def expand_concept(
         input_tokens = usage.input_tokens or 0
         output_tokens = usage.output_tokens or 0
         await audit_service.llm_audit_log(
-            model_name=system_models.get_knowledge_graph_operations_model(),
+            model_name=system_models.get_concept_graph_operations_model(),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
 
-    generator = knowledge_graph_service.expand_concept(
-        request_ctx.user_id, knowledge_graph_id, concept_node, background_tasks, collector, ws_service
+    generator = concept_graph_service.expand_concept(
+        request_ctx.user_id, concept_graph_id, concept_node, background_tasks, collector, ws_service
     )
 
     return StreamingResponse(
@@ -172,12 +172,12 @@ async def expand_concept(
     )
 
 
-@router.post("/peek/{knowledge_graph_id}")
+@router.post("/peek/{concept_graph_id}")
 async def peek_concept(
-    knowledge_graph_id: str,
+    concept_graph_id: str,
     concept_node: ConceptNode,
     request_ctx: RequestContext = Depends(get_request_context),
-    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+    concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
 ) -> StreamingResponse:
@@ -194,13 +194,13 @@ async def peek_concept(
         input_tokens = usage.input_tokens or 0
         output_tokens = usage.output_tokens or 0
         await audit_service.llm_audit_log(
-            model_name=system_models.get_knowledge_graph_operations_model(),
+            model_name=system_models.get_concept_graph_operations_model(),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
 
-    generator = knowledge_graph_service.peek_concept(
-        request_ctx.user_id, knowledge_graph_id, concept_node, collector
+    generator = concept_graph_service.peek_concept(
+        request_ctx.user_id, concept_graph_id, concept_node, collector
     )
 
     return StreamingResponse(
@@ -209,12 +209,12 @@ async def peek_concept(
     )
 
 
-@router.post("/peek-edge/{knowledge_graph_id}")
+@router.post("/peek-edge/{concept_graph_id}")
 async def peek_edge(
-    knowledge_graph_id: str,
+    concept_graph_id: str,
     request: PeekEdgeRequest,
     request_ctx: RequestContext = Depends(get_request_context),
-    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+    concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service),
     audit_service: LLMAuditLogService = Depends(get_llm_audit_log_service),
     system_models: SystemModelsService = Depends(get_system_models_service),
 ) -> StreamingResponse:
@@ -231,14 +231,14 @@ async def peek_edge(
         input_tokens = usage.input_tokens or 0
         output_tokens = usage.output_tokens or 0
         await audit_service.llm_audit_log(
-            model_name=system_models.get_knowledge_graph_operations_model(),
+            model_name=system_models.get_concept_graph_operations_model(),
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
 
-    generator = knowledge_graph_service.peek_edge(
+    generator = concept_graph_service.peek_edge(
         request_ctx.user_id,
-        knowledge_graph_id,
+        concept_graph_id,
         request.source_concept,
         request.target_concept,
         collector,
@@ -253,20 +253,20 @@ async def peek_edge(
 # ==================== GRAPH READ ENDPOINTS ====================
 
 
-@router.get("/graph/{knowledge_graph_id}", response_model=GraphDataResponse)
+@router.get("/graph/{concept_graph_id}", response_model=GraphDataResponse)
 async def get_full_graph(
-    knowledge_graph_id: str,
+    concept_graph_id: str,
     request_ctx: RequestContext = Depends(get_request_context),
-    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+    concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service),
 ) -> GraphDataResponse:
     """
-    Get the full graph data (all nodes and edges) for a knowledge graph.
+    Get the full graph data (all nodes and edges) for a concept graph.
 
     Returns all vertices and edges in the graph, or an empty graph if not found.
     """
-    graph_data = await knowledge_graph_service.get_full_graph(knowledge_graph_id)
+    graph_data = await concept_graph_service.get_full_graph(concept_graph_id)
     return GraphDataResponse(
-        knowledge_graph_id=knowledge_graph_id,
+        concept_graph_id=concept_graph_id,
         nodes=graph_data.nodes if graph_data else [],
         edges=graph_data.edges if graph_data else [],
     )

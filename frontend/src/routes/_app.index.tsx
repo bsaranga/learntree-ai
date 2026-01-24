@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { KnowledgeGraphInitiator } from '@/components/app/knowledge-graph-initiator'
+import { ConceptGraphInitiator } from '@/components/app/concept-graph-initiator'
 
 export const Route = createFileRoute('/_app/')({
   component: HomePage,
@@ -8,7 +8,7 @@ export const Route = createFileRoute('/_app/')({
 function HomePage() {
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
-      <KnowledgeGraphInitiator />
+      <ConceptGraphInitiator />
     </div>
   )
 }

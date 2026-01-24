@@ -13,7 +13,7 @@ from app.services.guardrail_service import GuardrailService
 from app.services.model_pricing_service import ModelPricingService
 from app.services.system_models_service import SystemModelsService
 from app.services.application_models_service import ApplicationModelsService
-from app.services.knowledge_graph_service import KnowledgeGraphService
+from app.services.concept_graph_service import ConceptGraphService
 from app.services.websocket_service import WebSocketService, get_websocket_service
 
 # Re-export request context utilities for convenience
@@ -23,7 +23,7 @@ __all__ = [
     "get_model_pricing_service",
     "get_system_models_service",
     "get_application_models_service",
-    "get_knowledge_graph_service",
+    "get_concept_graph_service",
     "get_ws_service",
     "get_request_context",
     "RequestContext",
@@ -119,21 +119,21 @@ def get_application_models_service() -> ApplicationModelsService:
     return ApplicationModelsService()
 
 
-def get_knowledge_graph_service() -> KnowledgeGraphService:
+def get_concept_graph_service() -> ConceptGraphService:
     """
-    FastAPI dependency for KnowledgeGraphService.
+    FastAPI dependency for ConceptGraphService.
 
     Usage in routes:
-        from app.core.dependencies import get_knowledge_graph_service
+        from app.core.dependencies import get_concept_graph_service
 
         @router.post("/create")
-        async def create_knowledge_graph(
-            knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service)
+        async def create_concept_graph(
+            concept_graph_service: ConceptGraphService = Depends(get_concept_graph_service)
         ):
-            metadata, usage = await knowledge_graph_service.extract_metadata(...)
-            knowledge_graph = await knowledge_graph_service.create_knowledge_graph(...)
+            metadata, usage = await concept_graph_service.extract_metadata(...)
+            concept_graph = await concept_graph_service.create_concept_graph(...)
     """
-    return KnowledgeGraphService()
+    return ConceptGraphService()
 
 
 def get_ws_service() -> WebSocketService:

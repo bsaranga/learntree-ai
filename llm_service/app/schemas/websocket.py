@@ -68,7 +68,7 @@ class WSDataUpdate(WSMessageBase):
     """Real-time data update notification."""
 
     type: WSMessageType = WSMessageType.DATA_UPDATE
-    resource_type: str  # e.g., "knowledge_graph", "node", "edge"
+    resource_type: str  # e.g., "concept_graph", "node", "edge"
     resource_id: str
     action: str  # "created", "updated", "deleted"
     data: Optional[dict[str, Any]] = None
@@ -116,7 +116,7 @@ class WSSubscribe(WSMessageBase):
     """Subscribe to a resource channel."""
 
     type: WSMessageType = WSMessageType.SUBSCRIBE
-    channel: str  # e.g., "knowledge_graph:123", "user:456"
+    channel: str  # e.g., "concept_graph:123", "user:456"
 
 
 class WSUnsubscribe(WSMessageBase):

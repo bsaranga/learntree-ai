@@ -12,8 +12,8 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 
-class KnowledgeGraphMetadata(BaseModel):
-    """Metadata stored in the KnowledgeGraphs.Metadata JSONB column."""
+class ConceptGraphMetadata(BaseModel):
+    """Metadata stored in the ConceptGraphs.Metadata JSONB column."""
     user_prompt: str = Field(alias="user_prompt")
     field_tags: list[str] = Field(default_factory=list, alias="field_tags")
 
@@ -21,23 +21,23 @@ class KnowledgeGraphMetadata(BaseModel):
         populate_by_name = True
 
 
-class KnowledgeGraph(BaseModel):
-    """Represents a KnowledgeGraphs database record."""
+class ConceptGraph(BaseModel):
+    """Represents a ConceptGraphs database record."""
     Id: str
     Name: str
-    Metadata: KnowledgeGraphMetadata
+    Metadata: ConceptGraphMetadata
     UserId: str
     CreatedAt: datetime
     UpdatedAt: datetime
 
     @classmethod
-    def from_db_row(cls, row: dict[str, Any]) -> "KnowledgeGraph":
-        """Create a KnowledgeGraph from a database row dictionary."""
+    def from_db_row(cls, row: dict[str, Any]) -> "ConceptGraph":
+        """Create a ConceptGraph from a database row dictionary."""
         metadata = row.get("Metadata") or {}
         return cls(
             Id=row["Id"],
             Name=row["Name"],
-            Metadata=KnowledgeGraphMetadata(
+            Metadata=ConceptGraphMetadata(
                 user_prompt=metadata.get("user_prompt", ""),
                 field_tags=metadata.get("field_tags", []),
             ),

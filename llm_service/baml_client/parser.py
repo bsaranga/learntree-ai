@@ -36,11 +36,11 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNodeWithContext", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[str], __result__)
 
-    def ExtractKnowledgeGraphMetadata(
+    def ExtractConceptGraphMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.KnowledgeGraphMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKnowledgeGraphMetadata", llm_response=llm_response, mode="request")
-        return typing.cast(types.KnowledgeGraphMetadata, __result__)
+    ) -> types.ConceptGraphMetadata:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractConceptGraphMetadata", llm_response=llm_response, mode="request")
+        return typing.cast(types.ConceptGraphMetadata, __result__)
 
     def InitializeSubGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -98,11 +98,11 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExpandNodeWithContext", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[str], __result__)
 
-    def ExtractKnowledgeGraphMetadata(
+    def ExtractConceptGraphMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.KnowledgeGraphMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKnowledgeGraphMetadata", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.KnowledgeGraphMetadata, __result__)
+    ) -> stream_types.ConceptGraphMetadata:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractConceptGraphMetadata", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ConceptGraphMetadata, __result__)
 
     def InitializeSubGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},

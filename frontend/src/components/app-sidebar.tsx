@@ -24,21 +24,21 @@ import { ProfileMenu } from '@/components/app/profile-menu'
 import { Separator } from './ui/separator'
 import Logo from '@/assets/logo.png'
 import Glyph from './lt_glyph'
-import { useKnowledgeGraphHistory, useDeleteKnowledgeGraph } from '@/lib/api/knowledge-graph'
+import { useConceptGraphHistory, useDeleteConceptGraph } from '@/lib/api/concept-graph'
 import { formatRelativeTime } from '@/lib/utils'
 
 export function AppSidebar() {
   const { open, setOpen } = useSidebar()
   const navigate = useNavigate()
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
-  const { data: knowledgeGraphs, isLoading } = useKnowledgeGraphHistory()
-  const deleteKnowledgeGraph = useDeleteKnowledgeGraph()
+  const { data: conceptGraphs, isLoading } = useConceptGraphHistory()
+  const deleteConceptGraph = useDeleteConceptGraph()
   useEffect(() => (setIsHistoryOpen(open)), [open])
 
   const handleDelete = (e: React.MouseEvent, id: string) => {
     e.preventDefault()
     e.stopPropagation()
-    deleteKnowledgeGraph.mutate(id)
+    deleteConceptGraph.mutate(id)
   }
 
   const handleNewMap = () => {
@@ -104,21 +104,21 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                       <span className="text-xs text-muted-foreground px-2 py-1">Loading...</span>
                     </SidebarMenuItem>
-                  ) : knowledgeGraphs && knowledgeGraphs.length > 0 ? (
-                    knowledgeGraphs.map((kg) => (
-                      <SidebarMenuItem key={kg.id} className="group/item">
-                        <SidebarMenuButton asChild tooltip={kg.name ?? ''} className='py-6'>
-                          <Link to="/kg" search={{ id: kg.id ?? '' }}>
+                  ) : conceptGraphs && conceptGraphs.length > 0 ? (
+                    conceptGraphs.map((cg) => (
+                      <SidebarMenuItem key={cg.id} className="group/item">
+                        <SidebarMenuButton asChild tooltip={cg.name ?? ''} className='py-6'>
+                          <Link to="/kg" search={{ id: cg.id ?? '' }}>
                             <div className="flex flex-col gap-0.5 leading-tight flex-1 min-w-0">
-                              <span className="truncate">{kg.name}</span>
+                              <span className="truncate">{cg.name}</span>
                               <span className="text-xs text-muted-foreground truncate">
-                                {formatRelativeTime(kg.createdAt)}
+                                {formatRelativeTime(cg.createdAt)}
                               </span>
                             </div>
                             <button
-                              onClick={(e) => handleDelete(e, kg.id ?? '')}
+                              onClick={(e) => handleDelete(e, cg.id ?? '')}
                               className="opacity-0 group-hover/item:opacity-100 p-1 hover:bg-destructive/10 rounded transition-opacity"
-                              aria-label="Delete knowledge graph"
+                              aria-label="Delete exploration"
                             >
                               <Trash2 className="size-4 text-destructive" />
                             </button>
@@ -128,7 +128,7 @@ export function AppSidebar() {
                     ))
                   ) : (
                     <SidebarMenuItem>
-                      <span className="text-xs text-muted-foreground px-2 py-1">No knowledge graphs yet</span>
+                      <span className="text-xs text-muted-foreground px-2 py-1">No explorations yet</span>
                     </SidebarMenuItem>
                   )}
                 </SidebarMenu>
