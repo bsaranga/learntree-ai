@@ -1,0 +1,81 @@
+Building and Running Custom PostgreSQL with AGE + pgvector
+==========================================================
+
+This custom PostgreSQL image includes:
+- PostgreSQL 16
+- Apache AGE (graph database extension)
+- pgvector (vector similarity search extension)
+
+
+1. BUILD THE IMAGE
+------------------
+From the project root directory:
+
+    docker-compose build postgres
+
+To rebuild from scratch (no cache):
+
+    docker-compose build --no-cache postgres
+
+
+2. START THE CONTAINER
+----------------------
+    docker-compose up -d postgres
+
+Or start all services:
+
+    docker-compose up -d
+
+
+3. VERIFY EXTENSIONS
+--------------------
+Connect to the database:
+
+    docker exec -it postgres_db psql -U bsaranga -d learntree
+
+Check installed extensions:
+
+    SELECT extname, extversion FROM pg_extension;
+
+Expected output should include 'age' and 'vector'.
+
+
+4. TEST APACHE AGE (Graph)
+--------------------------
+    LOAD 'age';
+    SET search_path = ag_catalog, "$user", public;
+
+    SELECT * FROM ag_catalog.create_graph('test_graph');
+    SELECT * FROM ag_catalog.drop_graph('test_graph', true);
+
+
+5. TEST PGVECTOR
+----------------
+    SELECT '[1,2,3]'::vector;
+
+    -- Test vector operations
+    SELECT '[1,2,3]'::vector <-> '[4,5,6]'::vector AS distance;
+
+
+6. STOP THE CONTAINER
+---------------------
+    docker-compose down
+
+To also remove the data volume (WARNING: deletes all data):
+
+    docker-compose down -v
+
+
+TROUBLESHOOTING
+---------------
+- If vector type is not found, ensure the extension was created in public schema:
+
+      DROP EXTENSION IF EXISTS vector;
+      CREATE EXTENSION vector SCHEMA public;
+
+- If you get "Illegal instruction" errors, rebuild the image with --no-cache
+  (the Dockerfile compiles pgvector without CPU-specific optimizations)
+
+- View container logs:
+
+      docker logs postgres_db
