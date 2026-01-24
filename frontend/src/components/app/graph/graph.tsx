@@ -24,6 +24,8 @@ import {
 type ConceptNode = INode
 type ConceptEdge = IEdge
 
+const DEBUG_GRAPH = false;
+
 // Memoized ForceGraph2D that only re-renders when relevant props change
 const MemoizedForceGraph2D = memo(ForceGraph2D) as typeof ForceGraph2D;
 
@@ -513,7 +515,7 @@ export function Graph({
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-background">
       {/* Debug Button - Hidden in minimap mode */}
-      {!isMinimap && (
+      {!isMinimap && DEBUG_GRAPH && (
         <div className='absolute right-0 bottom-0 z-50'>
           <Button onClick={() => {
             console.log(nodes);
