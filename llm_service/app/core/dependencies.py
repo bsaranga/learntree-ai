@@ -14,6 +14,7 @@ from app.services.model_pricing_service import ModelPricingService
 from app.services.system_models_service import SystemModelsService
 from app.services.application_models_service import ApplicationModelsService
 from app.services.concept_graph_service import ConceptGraphService
+from app.services.conversation_service import ConversationService
 from app.services.websocket_service import WebSocketService, get_websocket_service
 
 # Re-export request context utilities for convenience
@@ -24,6 +25,7 @@ __all__ = [
     "get_system_models_service",
     "get_application_models_service",
     "get_concept_graph_service",
+    "get_conversation_service",
     "get_ws_service",
     "get_request_context",
     "RequestContext",
@@ -150,3 +152,19 @@ def get_ws_service() -> WebSocketService:
             await ws_service.notify_info(client_id, "Message")
     """
     return get_websocket_service()
+
+
+def get_conversation_service() -> ConversationService:
+    """
+    FastAPI dependency for ConversationService.
+
+    Usage in routes:
+        from app.core.dependencies import get_conversation_service
+
+        @router.post("/messages")
+        async def add_message(
+            conversation_service: ConversationService = Depends(get_conversation_service)
+        ):
+            message = await conversation_service.add_message(...)
+    """
+    return ConversationService()
