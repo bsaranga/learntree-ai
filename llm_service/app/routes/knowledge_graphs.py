@@ -1,11 +1,12 @@
 """
 Knowledge graphs router for creating knowledge graphs with AI-generated metadata.
 """
-from typing import AsyncGenerator, Callable, Awaitable
+from typing import AsyncGenerator, Callable, Awaitable, List, Optional
 
 from baml_py import Collector
 from fastapi import APIRouter, BackgroundTasks, Depends
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 
 from app.core.dependencies import (
     get_knowledge_graph_service,
@@ -17,13 +18,19 @@ from app.core.dependencies import (
 )
 from app.services.system_models_service import SystemModelsService
 from app.services.models.knowledge_graph import KnowledgeGraphRequest, KnowledgeGraphResponse
-from app.services.models.subgraph import ConceptNode, PeekEdgeRequest
+from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, PeekEdgeRequest
 from app.services.knowledge_graph_service import KnowledgeGraphService
 from app.services.llm_audit_log_service import LLMAuditLogService
 from app.services.websocket_service import WebSocketService
 
-router = APIRouter()
 
+class GraphDataResponse(BaseModel):
+    """Full graph data response."""
+    knowledge_graph_id: str
+    nodes: List[ConceptNode]
+    edges: List[ConceptEdge]
+
+router = APIRouter()
 
 async def stream_with_audit_logging(
     generator: AsyncGenerator[str, None],
@@ -240,4 +247,26 @@ async def peek_edge(
     return StreamingResponse(
         stream_with_audit_logging(generator, log_usage),
         media_type="text/plain",
+    )
+
+
+# ==================== GRAPH READ ENDPOINTS ====================
+
+
+@router.get("/graph/{knowledge_graph_id}", response_model=GraphDataResponse)
+async def get_full_graph(
+    knowledge_graph_id: str,
+    request_ctx: RequestContext = Depends(get_request_context),
+    knowledge_graph_service: KnowledgeGraphService = Depends(get_knowledge_graph_service),
+) -> GraphDataResponse:
+    """
+    Get the full graph data (all nodes and edges) for a knowledge graph.
+
+    Returns all vertices and edges in the graph, or an empty graph if not found.
+    """
+    graph_data = await knowledge_graph_service.get_full_graph(knowledge_graph_id)
+    return GraphDataResponse(
+        knowledge_graph_id=knowledge_graph_id,
+        nodes=graph_data.nodes if graph_data else [],
+        edges=graph_data.edges if graph_data else [],
     )

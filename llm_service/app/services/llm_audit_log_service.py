@@ -6,10 +6,9 @@ import uuid
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.core.database import execute_write
 from app.core.request_context import RequestContext
-from app.models.generated import LLMAuditLogs
+from app.models.entities import LLMAuditLog
 from app.services.model_pricing_service import ModelPricingService
 
 
@@ -26,11 +25,9 @@ class LLMAuditLogService:
 
     def __init__(
         self,
-        session: AsyncSession,
         pricing_service: ModelPricingService,
         request_ctx: RequestContext,
     ):
-        self.session = session
         self.pricing_service = pricing_service
         self.request_ctx = request_ctx
 
@@ -47,7 +44,7 @@ class LLMAuditLogService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
         correlation_id: Optional[str] = None,
-    ) -> LLMAuditLogs:
+    ) -> LLMAuditLog:
         """
         Create a new LLM audit log entry.
 
@@ -64,10 +61,24 @@ class LLMAuditLogService:
             correlation_id: Request correlation ID for tracing (optional)
 
         Returns:
-            The created LLMAuditLogs entity
+            The created LLMAuditLog entity
         """
-        audit_log = LLMAuditLogs(
-            Id=uuid.uuid4(),
+        log_id = uuid.uuid4()
+
+        await execute_write(
+            '''
+            INSERT INTO "LLMAuditLogs" (
+                "Id", "UserId", "Endpoint", "HttpMethod", "InputTokens",
+                "OutputTokens", "Cost", "Model", "IpAddress", "UserAgent", "CorrelationId"
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ''',
+            (log_id, user_id, endpoint, http_method, input_tokens,
+             output_tokens, cost, model, ip_address, user_agent, correlation_id)
+        )
+
+        return LLMAuditLog(
+            Id=log_id,
             UserId=user_id,
             Endpoint=endpoint,
             HttpMethod=http_method,
@@ -79,12 +90,6 @@ class LLMAuditLogService:
             UserAgent=user_agent,
             CorrelationId=correlation_id,
         )
-
-        self.session.add(audit_log)
-        await self.session.commit()
-        await self.session.refresh(audit_log)
-
-        return audit_log
 
     async def log_request(
         self,
@@ -99,7 +104,7 @@ class LLMAuditLogService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
         correlation_id: Optional[str] = None,
-    ) -> LLMAuditLogs:
+    ) -> LLMAuditLog:
         """
         Convenience method for logging an LLM request.
         """

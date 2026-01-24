@@ -1,12 +1,10 @@
 """
 Health check routes
 """
-from fastapi import APIRouter, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text
+from fastapi import APIRouter
 
-from app.core.database import get_db
 from app.core.config import settings
+from app.core.database import execute_query_one
 
 router = APIRouter()
 
@@ -22,11 +20,10 @@ async def health_check():
 
 
 @router.get("/health/db")
-async def database_health_check(db: AsyncSession = Depends(get_db)):
+async def database_health_check():
     """Database health check endpoint"""
     try:
-        result = await db.execute(text("SELECT 1"))
-        result.scalar()
+        await execute_query_one("SELECT 1 as check")
         return {
             "status": "healthy",
             "database": "connected"

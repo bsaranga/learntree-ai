@@ -323,10 +323,82 @@
           }
         }
       }
+    },
+    "/api/llm/knowledgegraphs/graph/{knowledge_graph_id}": {
+      "get": {
+        "tags": [
+          "knowledgegraphs"
+        ],
+        "summary": "Get Full Graph",
+        "description": "Get the full graph data (all nodes and edges) for a knowledge graph.\n\nReturns all vertices and edges in the graph.",
+        "operationId": "get_full_graph_api_llm_knowledgegraphs_graph__knowledge_graph_id__get",
+        "parameters": [
+          {
+            "name": "knowledge_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Knowledge Graph Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphDataResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ConceptEdge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target"
+        ],
+        "title": "ConceptEdge",
+        "description": "Schema for a concept edge in the graph"
+      },
       "ConceptNode": {
         "properties": {
           "id": {
@@ -349,6 +421,36 @@
         ],
         "title": "ConceptNode",
         "description": "Schema for a concept node in the graph"
+      },
+      "GraphDataResponse": {
+        "properties": {
+          "knowledge_graph_id": {
+            "type": "string",
+            "title": "Knowledge Graph Id"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_graph_id",
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphDataResponse",
+        "description": "Full graph data response."
       },
       "GuardrailRequest": {
         "properties": {

@@ -5,10 +5,8 @@ Fetches pricing from database and calculates costs based on token usage.
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models.generated import ModelPricings
+from app.core.database import execute_query_one
+from app.models.entities import ModelPricing
 
 
 class ModelPricingService:
@@ -16,10 +14,10 @@ class ModelPricingService:
     Service for fetching model pricing and calculating LLM usage costs.
     """
 
-    def __init__(self, session: AsyncSession):
-        self.session = session
+    def __init__(self):
+        pass
 
-    async def get_pricing(self, model_name: str) -> Optional[ModelPricings]:
+    async def get_pricing(self, model_name: str) -> Optional[ModelPricing]:
         """
         Fetch pricing information for a specific model.
 
@@ -27,12 +25,20 @@ class ModelPricingService:
             model_name: The name of the model (e.g., "openai/gpt-oss-20b")
 
         Returns:
-            ModelPricings entity if found, None otherwise
+            ModelPricing entity if found, None otherwise
         """
-        result = await self.session.execute(
-            select(ModelPricings).where(ModelPricings.ModelName == model_name)
+        row = await execute_query_one(
+            '''
+            SELECT "ModelName", "ModelProvider", "InputPricePerMillionTokens",
+                   "OutputPricePerMillionTokens", "Enabled", "CreatedAt", "UpdatedAt",
+                   "InputBatchPricePerMillionTokens", "OutputBatchPricePerMillionTokens"
+            FROM "ModelPricings" WHERE "ModelName" = %s
+            ''',
+            (model_name,)
         )
-        return result.scalar_one_or_none()
+        if row is None:
+            return None
+        return ModelPricing.from_db_row(row)
 
     async def calculate_cost(
         self,

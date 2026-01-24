@@ -3,19 +3,20 @@ Knowledge graph service for creating and storing knowledge graphs.
 Uses BAML client to extract metadata and stores in the database.
 """
 import hashlib
+import json
 from datetime import datetime, timezone
-from typing import AsyncGenerator, Tuple, TypeVar
+from typing import AsyncGenerator, List, Optional, Tuple, TypeVar
 
 from fastapi import BackgroundTasks
 from baml_py import Collector, Usage
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.tools.graph_tools import get_neighboring_nodes, trace_path
+from app.core.database import execute_write
 from baml_client.async_client import b
 from baml_client.types import KnowledgeGraphMetadata, SubGraphDefinition
-from app.models.generated import KnowledgeGraphs
-from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
+from app.models.entities import KnowledgeGraph
+from app.repositories.knowledge_graph_repository import knowledge_graph_repository
+from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
 from app.services.websocket_service import WebSocketService
 
 T = TypeVar('T')
@@ -68,10 +69,9 @@ class KnowledgeGraphService:
     - Field/discipline tags
     """
 
-    def __init__(self, db: AsyncSession):
-        self.db = db
+    def __init__(self):
         self.collector = Collector("knowledge_graph_metadata_collector")
-        self.knowledge_graph_repository = KnowledgeGraphRepository(db)
+        self.knowledge_graph_repository = knowledge_graph_repository
 
     async def extract_metadata(self, user_prompt: str) -> Tuple[KnowledgeGraphMetadata, Usage]:
         """
@@ -100,7 +100,7 @@ class KnowledgeGraphService:
         user_id: str,
         user_prompt: str,
         metadata: KnowledgeGraphMetadata,
-    ) -> KnowledgeGraphs:
+    ) -> KnowledgeGraph:
         """
         Create a new knowledge graph record in the database.
 
@@ -111,27 +111,33 @@ class KnowledgeGraphService:
             metadata: The extracted metadata from the BAML client
 
         Returns:
-            The created KnowledgeGraphs entity
+            The created KnowledgeGraph entity
         """
         now = datetime.now(timezone.utc)
+        name = metadata.knowledge_graph_title or "Untitled Knowledge Graph"
+        metadata_json = {
+            "user_prompt": user_prompt,
+            "field_tags": metadata.field_tags,
+        }
 
-        knowledge_graph = KnowledgeGraphs(
+        await execute_write(
+            '''
+            INSERT INTO "KnowledgeGraphs" ("Id", "Name", "Metadata", "UserId", "CreatedAt", "UpdatedAt")
+            VALUES (%s, %s, %s, %s, %s, %s)
+            ''',
+            (knowledge_graph_id, name, json.dumps(metadata_json), user_id, now, now)
+        )
+
+        # Return the created entity
+        from app.models.entities import KnowledgeGraphMetadata as KGMetadata
+        return KnowledgeGraph(
             Id=knowledge_graph_id,
-            Name=metadata.knowledge_graph_title or "Untitled Knowledge Graph",
-            Metadata={
-                "user_prompt": user_prompt,
-                "field_tags": metadata.field_tags,
-            },
+            Name=name,
+            Metadata=KGMetadata(user_prompt=user_prompt, field_tags=metadata.field_tags),
             UserId=user_id,
             CreatedAt=now,
             UpdatedAt=now,
         )
-
-        self.db.add(knowledge_graph)
-        await self.db.commit()
-        await self.db.refresh(knowledge_graph)
-
-        return knowledge_graph
 
     async def initialize_knowledge_graph(
         self,
@@ -170,8 +176,8 @@ class KnowledgeGraphService:
 
         # Extract metadata fields
         metadata = knowledge_graph.Metadata
-        user_prompt = metadata.get("user_prompt", "")
-        field_tags = metadata.get("field_tags", [])
+        user_prompt = metadata.user_prompt
+        field_tags = metadata.field_tags
 
         collector.clear()
 
@@ -259,7 +265,7 @@ class KnowledgeGraphService:
 
         collector.clear()
 
-        path = await self._build_path_with_neighbors(concept_node.id)
+        path = await self._build_path_with_neighbors(concept_node.id, knowledge_graph_id)
 
         stream = b.stream.ExpandNode(
             concept=concept_node.name,
@@ -369,6 +375,22 @@ class KnowledgeGraphService:
         async for chunk in stream:
             if chunk:
                 yield chunk
+
+    # ==================== GRAPH READ OPERATIONS ====================
+
+    async def get_full_graph(self, knowledge_graph_id: str) -> Optional[GraphData]:
+        """
+        Get the full graph data (all nodes and edges) for a knowledge graph.
+
+        Args:
+            knowledge_graph_id: The ID of the knowledge graph
+
+        Returns:
+            GraphData containing all nodes and edges
+        """
+        return await self.knowledge_graph_repository.get_all_graph_data(knowledge_graph_id)
+
+    # ==================== CONCEPT EXPANSION HELPERS ====================
 
     def _process_expanded_concept(
         self,
@@ -487,20 +509,22 @@ class KnowledgeGraphService:
     async def _build_path_with_neighbors(
         self,
         node_id: str,
+        knowledge_graph_id: str,
     ) -> list[NodeWithNeighbors]:
         """
         Build a path from a node to the root, including neighbors for each node.
 
         Args:
             node_id: The ID of the node to trace from
+            knowledge_graph_id: The ID of the knowledge graph
 
         Returns:
             List of NodeWithNeighbors objects containing node name and neighbor names
         """
-        raw_path = await trace_path(node_id)
+        raw_path = await trace_path(node_id, knowledge_graph_id)
         path = []
         for node in raw_path:
-            neighbors = await get_neighboring_nodes(node["id"], 1, "both")
+            neighbors = await get_neighboring_nodes(node["id"], 1, "both", knowledge_graph_id)
             # Filter out the node being traced and nodes with empty names
             filtered_neighbors = [
                 n["name"] for n in neighbors

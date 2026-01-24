@@ -5,9 +5,8 @@ import { KnowledgeGraphTitleCard } from '../kg-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useExpandConcept, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/knowledge-graphs'
+import { useExpandConcept, useGraphData, useInitializeSubGraph, usePeekConcept, usePeekEdge } from '@/lib/llm-service/knowledge-graphs'
 import { useContainerDimensions } from '@/hooks/use-container-dimensions'
-import { useSubGraphs } from '@/lib/api/knowledge-graph'
 import { useResolvedTheme } from '@/components/theme-provider'
 import {
   getTextOpacity,
@@ -18,8 +17,12 @@ import {
   type INode,
   type IEdge,
   type SubGraphChunkCommand,
-  type ISubGraph,
 } from './graph_utils'
+
+// ConceptNode and ConceptEdge are extensible versions of the API schema types
+// They allow additional properties that may be added at runtime (e.g., by force-graph)
+type ConceptNode = INode
+type ConceptEdge = IEdge
 
 // Memoized ForceGraph2D that only re-renders when relevant props change
 const MemoizedForceGraph2D = memo(ForceGraph2D) as typeof ForceGraph2D;
@@ -41,14 +44,14 @@ export function Graph({
 }: GraphProps) {
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
-  const [nodes, setNodes] = useState<INode[]>([]);
-  const [edges, setEdges] = useState<IEdge[]>([]);
+  const [nodes, setNodes] = useState<ConceptNode[]>([]);
+  const [edges, setEdges] = useState<ConceptEdge[]>([]);
   const currentScaleRef = useRef(1);
-  const hoveredNodeRef = useRef<INode | null>(null);
-  const hoveredEdgeRef = useRef<IEdge | null>(null);
-  const graphRef = useRef<ForceGraphMethods<INode, IEdge> | undefined>(undefined);
+  const hoveredNodeRef = useRef<ConceptNode | null>(null);
+  const hoveredEdgeRef = useRef<ConceptEdge | null>(null);
+  const graphRef = useRef<ForceGraphMethods<ConceptNode, ConceptEdge> | undefined>(undefined);
   const contextMenuOverlayRef = useRef<GraphContextMenuOverlayHandle>(null);
-  const expansionAnchorRef = useRef<INode | null>(null);
+  const expansionAnchorRef = useRef<ConceptNode | null>(null);
   const firstChunkArrivedRef = useRef(false);
   const theme = useResolvedTheme();
 
@@ -120,7 +123,7 @@ export function Graph({
     }
   }, []);
 
-  const { data: subGraphs, isLoading: isLoadingSubGraphs, isFetching: isFetchingSubGraphs } = useSubGraphs(id);
+  const { data: subGraphs, isLoading: isLoadingSubGraphs, isFetching: isFetchingSubGraphs } = useGraphData(id);
 
   const { mutate: initializeSubGraph, isPending: isInitializingSubGraph } = useInitializeSubGraph(id, subGraphStreamReducer, () => firstChunkArrivedRef.current = false);
 
@@ -147,11 +150,13 @@ export function Graph({
 
   useEffect(() => {
     if (!subGraphs) return;
-    const parsedSubGraphs: ISubGraph[] = subGraphs?.map((subGraph) => JSON.parse(subGraph));
-    parsedSubGraphs.forEach((subGraph) => {
-      setNodes(subGraph.nodes);
-      setEdges(subGraph.edges);
-    });
+
+    if (subGraphs.nodes.length === 0) {
+      return;
+    }
+    
+    setNodes(subGraphs.nodes);
+    setEdges(subGraphs.edges);
   }, [subGraphs]);
 
   useEffect(() => {
@@ -161,7 +166,7 @@ export function Graph({
       return;
     }
 
-    if (subGraphs !== undefined && subGraphs.length === 0) {
+    if (subGraphs !== undefined && subGraphs.nodes.length === 0) {
       initializeSubGraph({ signal: abortController.signal }, {
         onSuccess: () => {
           console.log('Knowledge graph initialization stream completed.');

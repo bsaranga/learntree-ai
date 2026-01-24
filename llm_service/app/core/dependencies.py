@@ -1,10 +1,8 @@
 """
 FastAPI dependency injection utilities.
 """
-from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Depends
 
-from app.core.database import get_db
 from app.core.request_context import (
     RequestContext,
     get_request_context,
@@ -20,7 +18,6 @@ from app.services.websocket_service import WebSocketService, get_websocket_servi
 
 # Re-export request context utilities for convenience
 __all__ = [
-    "get_db",
     "get_llm_audit_log_service",
     "get_guardrail_service",
     "get_model_pricing_service",
@@ -34,9 +31,7 @@ __all__ = [
 ]
 
 
-async def get_model_pricing_service(
-    db: AsyncSession = Depends(get_db),
-) -> ModelPricingService:
+def get_model_pricing_service() -> ModelPricingService:
     """
     FastAPI dependency for ModelPricingService.
 
@@ -49,11 +44,10 @@ async def get_model_pricing_service(
         ):
             cost = await pricing_service.calculate_cost("model-name", 100, 50)
     """
-    return ModelPricingService(db)
+    return ModelPricingService()
 
 
 async def get_llm_audit_log_service(
-    db: AsyncSession = Depends(get_db),
     pricing_service: ModelPricingService = Depends(get_model_pricing_service),
     request_ctx: RequestContext = Depends(get_request_context),
 ) -> LLMAuditLogService:
@@ -73,7 +67,7 @@ async def get_llm_audit_log_service(
                 output_tokens=50,
             )
     """
-    return LLMAuditLogService(db, pricing_service, request_ctx)
+    return LLMAuditLogService(pricing_service, request_ctx)
 
 
 async def get_guardrail_service() -> GuardrailService:
@@ -125,9 +119,7 @@ def get_application_models_service() -> ApplicationModelsService:
     return ApplicationModelsService()
 
 
-async def get_knowledge_graph_service(
-    db: AsyncSession = Depends(get_db),
-) -> KnowledgeGraphService:
+def get_knowledge_graph_service() -> KnowledgeGraphService:
     """
     FastAPI dependency for KnowledgeGraphService.
 
@@ -141,7 +133,7 @@ async def get_knowledge_graph_service(
             metadata, usage = await knowledge_graph_service.extract_metadata(...)
             knowledge_graph = await knowledge_graph_service.create_knowledge_graph(...)
     """
-    return KnowledgeGraphService(db)
+    return KnowledgeGraphService()
 
 
 def get_ws_service() -> WebSocketService:

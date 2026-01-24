@@ -8,9 +8,17 @@ export { useValidatePrompt, type GuardrailRequest, type GuardrailResponse } from
 export {
   useCreateKnowledgeGraph,
   useKnowledgeGraph,
+  useGraphData,
+  useInitializeSubGraph,
+  useExpandConcept,
+  usePeekConcept,
+  usePeekEdge,
   knowledgeGraphKeys,
   type KnowledgeGraphRequest,
   type KnowledgeGraphResponse,
+  type GraphDataResponse,
+  type ConceptNode,
+  type PeekEdgeRequest,
 } from './knowledge-graphs'
 
 // Export WebSocket client and utilities

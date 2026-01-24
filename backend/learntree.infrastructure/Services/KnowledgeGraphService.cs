@@ -85,20 +85,6 @@ public class KnowledgeGraphService : IKnowledgeGraphService
         return true;
     }
 
-    public async Task<bool> IsInitializedAsync(string id, string userId, CancellationToken cancellationToken = default)
-    {
-        var knowledgeGraphExists = await _dbContext.KnowledgeGraphs
-            .AnyAsync(k => k.Id == id && k.UserId == userId, cancellationToken);
-
-        if (!knowledgeGraphExists)
-        {
-            return false;
-        }
-
-        return await _dbContext.KnowledgeGraphSubGraphs
-            .AnyAsync(s => s.KnowledgeGraphId == id, cancellationToken);
-    }
-
     private static KnowledgeGraphResponse MapToResponse(KnowledgeGraph knowledgeGraph)
     {
         return new KnowledgeGraphResponse

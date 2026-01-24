@@ -1,86 +1,74 @@
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
-from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
-from app.core.database import AsyncSessionLocal
-from app.agents.tools.graph_tool_services import graph_data_to_networkx, find_neighbors_in_graph, find_path_to_root
+from app.repositories.knowledge_graph_repository import knowledge_graph_repository
 
 
 async def get_neighboring_nodes(
     node_id: str,
     hops: int = 1,
     direction: str = "both",
+    knowledge_graph_id: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
     Retrieve neighboring nodes from a knowledge graph up to a specified number of hops.
 
-    Looks up the knowledge graph containing the node, fetches all graph data,
-    converts to a NetworkX DiGraph, and finds all nodes within the hop radius.
+    Uses Apache AGE Cypher queries for efficient graph traversal.
 
     Args:
         node_id: The ID of the source node to find neighbors for
         hops: The number of hops to traverse (default: 1)
         direction: Direction to traverse - "in" (predecessors), "out" (successors),
                    or "both" (default: "both")
+        knowledge_graph_id: The ID of the knowledge graph (required for AGE queries)
 
     Returns:
         List of dictionaries containing node information:
         - id: The node's ID
         - name: The node's display name
         - data: The node's data attributes
-        - distance: Number of hops from the source node
+        - distance: Number of hops from the source node (1 when using AGE)
 
-        Returns empty list if node not found or hops < 1.
+        Returns empty list if node not found, hops < 1, or knowledge_graph_id not provided.
     """
     if hops < 1:
         return []
 
-    async with AsyncSessionLocal() as db:
-        repo = KnowledgeGraphRepository(db)
-
-        # Find which knowledge graph contains this node
-        knowledge_graph_id = await repo.get_knowledge_graph_id_for_node(node_id)
-        if not knowledge_graph_id:
-            return []
-
-        # Fetch all graph data for the knowledge graph
-        graph_data = await repo.get_all_graph_data(knowledge_graph_id)
-
-    # Convert to NetworkX graph
-    G = graph_data_to_networkx(graph_data)
-
-    if node_id not in G:
+    if not knowledge_graph_id:
         return []
 
-    # Find neighbors
-    neighbors = find_neighbors_in_graph(G, node_id, hops, direction)
+    # Use AGE-native neighbor query
+    neighbors = await knowledge_graph_repository.get_neighbors(
+        knowledge_graph_id, node_id, hops, direction
+    )
 
     # Build result list with node details
     result = []
-    for neighbor_id, distance in neighbors.items():
-        node_attrs = G.nodes[neighbor_id]
+    for neighbor in neighbors:
         result.append({
-            "id": neighbor_id,
-            "name": node_attrs.get("name", ""),
-            "data": node_attrs.get("data", {}),
-            "distance": distance,
+            "id": neighbor.id,
+            "name": neighbor.name,
+            "data": neighbor.data.model_dump() if hasattr(neighbor.data, 'model_dump') else dict(neighbor.data),
+            "distance": 1,  # AGE doesn't return distance, assume 1
         })
 
-    # Sort by distance, then by name
-    result.sort(key=lambda x: (x["distance"], x["name"]))
+    # Sort by name
+    result.sort(key=lambda x: x["name"])
 
     return result
 
+
 async def trace_path(
     node_id: str,
+    knowledge_graph_id: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
     Trace a path from the given node to the root of the knowledge graph.
 
-    Finds the shortest path from the specified node back to the static_root node,
-    traversing backwards along edges.
+    Uses Apache AGE Cypher queries for efficient path finding.
 
     Args:
         node_id: The ID of the node to trace from
+        knowledge_graph_id: The ID of the knowledge graph (required for AGE queries)
 
     Returns:
         List of dictionaries containing node information along the path,
@@ -90,41 +78,23 @@ async def trace_path(
         - data: The node's data attributes
         - position: Index in the path (0 = starting node)
 
-        Returns empty list if node not found or no path to root exists.
+        Returns empty list if node not found, no path exists, or knowledge_graph_id not provided.
     """
-    async with AsyncSessionLocal() as db:
-        repo = KnowledgeGraphRepository(db)
-
-        # Find which knowledge graph contains this node
-        knowledge_graph_id = await repo.get_knowledge_graph_id_for_node(node_id)
-        if not knowledge_graph_id:
-            return []
-
-        # Fetch all graph data for the knowledge graph
-        graph_data = await repo.get_all_graph_data(knowledge_graph_id)
-
-    # Convert to NetworkX graph
-    G = graph_data_to_networkx(graph_data)
-
-    if node_id not in G:
+    if not knowledge_graph_id:
         return []
 
-    # Find path to root
-    path = find_path_to_root(G, node_id)
-
-    if path is None:
-        return []
+    # Use AGE-native path tracing
+    path_nodes = await knowledge_graph_repository.trace_to_root(knowledge_graph_id, node_id)
 
     # Build result list with node details
     result = []
-    for position, path_node_id in enumerate(path):
-        node_attrs = G.nodes[path_node_id]
-        if node_attrs.get("name") == "":
+    for position, node in enumerate(path_nodes):
+        if node.name == "":
             continue
         result.append({
-            "id": path_node_id,
-            "name": node_attrs.get("name", ""),
-            "data": node_attrs.get("data", {}),
+            "id": node.id,
+            "name": node.name,
+            "data": node.data.model_dump() if hasattr(node.data, 'model_dump') else dict(node.data),
             "position": position,
         })
 

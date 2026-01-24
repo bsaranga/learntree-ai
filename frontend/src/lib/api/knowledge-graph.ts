@@ -30,25 +30,5 @@ export const useDeleteKnowledgeGraph = () => {
   })
 }
 
-// Check if knowledge graph is initialized
-export const useKnowledgeGraphInitialized = (id: string) => {
-  return useQuery({
-    queryKey: ['knowledgeGraph', id, 'initialized'],
-    queryFn: () => apiClient.get(`/api/KnowledgeGraph/${id}/initialized` as '/api/KnowledgeGraph/{id}/initialized'),
-    staleTime: 0,
-    refetchOnMount: 'always',
-  })
-}
-
-// Get subgraphs for a knowledge graph
-export const useSubGraphs = (knowledgeGraphId: string) => {
-  return useQuery({
-    queryKey: ['subGraphs', knowledgeGraphId],
-    queryFn: () => apiClient.get(`/api/SubGraph/${knowledgeGraphId}` as '/api/SubGraph/{knowledgeGraphId}'),
-    staleTime: 0,
-    refetchOnMount: 'always',
-  })
-}
-
 // Export types for use in components
 export type { KnowledgeGraphResponse }
