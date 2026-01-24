@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 
-namespace learntree.application.DTOs.KnowledgeGraph;
+namespace learntree.application.DTOs.ConceptGraph;
 
-public record KnowledgeGraphResponse
+public record ConceptGraphResponse
 {
     public required string Id { get; init; }
     public required string Name { get; init; }

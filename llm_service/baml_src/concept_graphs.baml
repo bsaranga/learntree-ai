@@ -1,22 +1,22 @@
-class KnowledgeGraphMetadata {
-    knowledge_graph_title string? @description("A concise title for the knowledge graph.")
-    field_tags string[] @description("A list of 4 fields/disciplines this knowledge graph belongs to based on user input.")
+class ConceptGraphMetadata {
+    concept_graph_title string? @description("A concise title for the concept graph.")
+    field_tags string[] @description("A list of 4 fields/disciplines this concept graph belongs to based on user input.")
 }
 
 class SubGraphDefinition {
-    user_prompt string @description("The user's prompt describing the knowledge graph they want to create.")
-    field_tags string[] @description("A list of 4 fields/disciplines this knowledge graph belongs to based on user input.")
+    user_prompt string @description("The user's prompt describing the concept graph they want to create.")
+    field_tags string[] @description("A list of 4 fields/disciplines this concept graph belongs to based on user input.")
     number_of_root_concepts int? @description("The number of foundational concepts to generate for the sub-graph. Defaults to 5 if not provided.")
 }
 
-function ExtractKnowledgeGraphMetadata(user_prompt: string) -> KnowledgeGraphMetadata {
+function ExtractConceptGraphMetadata(user_prompt: string) -> ConceptGraphMetadata {
   client "GPTOSS20b"
     prompt #"
         {{_.role("system")}}
-        You are a classifier capable of determining metadata for a knowledge graph based on a user prompt.
+        You are a classifier capable of determining metadata for a concept graph based on a user prompt.
     
         {{_.role("user")}}
-        Write a knowledge graph title and identify relevant field tags based on the following user prompt.
+        Write a concept graph title and identify relevant field tags based on the following user prompt.
         
         Prompt: `{{ user_prompt }}`
     
@@ -25,7 +25,7 @@ function ExtractKnowledgeGraphMetadata(user_prompt: string) -> KnowledgeGraphMet
 }
 
 test test_extraction_of_metadata_given_prompt_1 {
-  functions [ExtractKnowledgeGraphMetadata]
+  functions [ExtractConceptGraphMetadata]
   args {
     user_prompt #"
       Introduce quantum mechanics, covering wave-particle duality, quantum entanglement, superposition, and the uncertainty principle.
@@ -34,7 +34,7 @@ test test_extraction_of_metadata_given_prompt_1 {
 }
 
 test test_extraction_of_metadata_given_prompt_2 {
-  functions [ExtractKnowledgeGraphMetadata]
+  functions [ExtractConceptGraphMetadata]
   args {
     user_prompt #"
       Explain human biology, including the circulatory system, respiratory system, nervous system, and how organs work together.
@@ -43,7 +43,7 @@ test test_extraction_of_metadata_given_prompt_2 {
 }
 
 test test_extraction_of_metadata_given_prompt_3 {
-  functions [ExtractKnowledgeGraphMetadata]
+  functions [ExtractConceptGraphMetadata]
   args {
     user_prompt #"
       Teach me music theory, covering scales, chords, rhythm, harmony, and how to read sheet music.

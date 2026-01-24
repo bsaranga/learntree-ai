@@ -26,17 +26,17 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
 # Generated classes (3)
 # #########################################################################
 
-class KnowledgeGraphMetadata(BaseModel):
-    knowledge_graph_title: typing.Optional[str] = Field(default=None, description='A concise title for the knowledge graph.')
-    field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this knowledge graph belongs to based on user input.')
+class ConceptGraphMetadata(BaseModel):
+    concept_graph_title: typing.Optional[str] = Field(default=None, description='A concise title for the concept graph.')
+    field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept graph belongs to based on user input.')
 
 class PromptValidation(BaseModel):
     is_valid: typing.Optional[bool] = None
     violation_type: typing.Optional[types.ViolationType] = None
 
 class SubGraphDefinition(BaseModel):
-    user_prompt: typing.Optional[str] = Field(default=None, description='The user\'s prompt describing the knowledge graph they want to create.')
-    field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this knowledge graph belongs to based on user input.')
+    user_prompt: typing.Optional[str] = Field(default=None, description='The user\'s prompt describing the concept graph they want to create.')
+    field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept graph belongs to based on user input.')
     number_of_root_concepts: typing.Optional[int] = Field(default=None, description='The number of foundational concepts to generate for the sub-graph. Defaults to 5 if not provided.')
 
 # #########################################################################

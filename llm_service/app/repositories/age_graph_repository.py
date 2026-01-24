@@ -2,7 +2,7 @@
 Repository for Apache AGE graph database operations.
 Uses Cypher queries through ag_catalog for native graph storage.
 
-Each KnowledgeGraph is stored as a separate AGE graph with namespace: kg_<id>
+Each ConceptGraph is stored as a separate AGE graph with namespace: cg_<id>
 Vertices use label: Concept
 Edges use label: RELATES_TO
 
@@ -29,12 +29,12 @@ from app.services.models.subgraph import (
 )
 
 
-def _sanitize_graph_name(knowledge_graph_id: str) -> str:
+def _sanitize_graph_name(concept_graph_id: str) -> str:
     """
-    Convert a knowledge graph ID to a valid AGE graph name.
+    Convert a concept graph ID to a valid AGE graph name.
     AGE graph names cannot contain hyphens, so we replace them with underscores.
     """
-    return f"kg_{knowledge_graph_id.replace('-', '_')}"
+    return f"cg_{concept_graph_id.replace('-', '_')}"
 
 
 def _escape_cypher_string(value: str) -> str:
@@ -68,7 +68,7 @@ class AGEGraphRepository:
     """
     Repository for Apache AGE graph operations.
 
-    Each KnowledgeGraph maps to an AGE graph with name: kg_<knowledge_graph_id>
+    Each ConceptGraph maps to an AGE graph with name: cg_<concept_graph_id>
     Nodes are stored as vertices with label 'Concept'
     Edges are stored as edges with label 'RELATES_TO'
 
@@ -90,59 +90,59 @@ class AGEGraphRepository:
 
     # ==================== GRAPH LIFECYCLE ====================
 
-    async def create_graph(self, knowledge_graph_id: str) -> bool:
+    async def create_graph(self, concept_graph_id: str) -> bool:
         """
         Create an AGE graph for a knowledge graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             True if created successfully, False if graph already exists
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
         return await create_graph(graph_name)
 
-    async def drop_graph(self, knowledge_graph_id: str) -> bool:
+    async def drop_graph(self, concept_graph_id: str) -> bool:
         """
         Drop an AGE graph for a knowledge graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             True if dropped successfully, False if graph didn't exist
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
         return await drop_graph(graph_name)
 
-    async def graph_exists(self, knowledge_graph_id: str) -> bool:
+    async def graph_exists(self, concept_graph_id: str) -> bool:
         """
         Check if an AGE graph exists for a knowledge graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             True if graph exists, False otherwise
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
         return await graph_exists(graph_name)
 
     # ==================== NODE OPERATIONS ====================
 
-    async def add_node(self, knowledge_graph_id: str, node: ConceptNode) -> bool:
+    async def add_node(self, concept_graph_id: str, node: ConceptNode) -> bool:
         """
         Add a single node (vertex) to the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             node: The ConceptNode to add
 
         Returns:
             True if successful
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         peek_desc = _escape_cypher_string(node.data.peek_description) if node.data.peek_description else 'null'
 
@@ -163,14 +163,14 @@ class AGEGraphRepository:
 
     async def add_nodes_batch(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         nodes: List[ConceptNode]
     ) -> bool:
         """
         Add multiple nodes (vertices) to the graph in a single transaction.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             nodes: List of ConceptNodes to add
 
         Returns:
@@ -179,7 +179,7 @@ class AGEGraphRepository:
         if not nodes:
             return True
 
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         # Build CREATE statements for all nodes
         create_parts = []
@@ -201,18 +201,18 @@ class AGEGraphRepository:
         await execute_cypher_write(graph_name, cypher)
         return True
 
-    async def update_node(self, knowledge_graph_id: str, node: ConceptNode) -> bool:
+    async def update_node(self, concept_graph_id: str, node: ConceptNode) -> bool:
         """
         Update a node's properties in the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             node: The ConceptNode with updated data
 
         Returns:
             True if successful
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         peek_desc = _escape_cypher_string(node.data.peek_description) if node.data.peek_description else 'null'
 
@@ -229,18 +229,18 @@ class AGEGraphRepository:
         await execute_cypher_write(graph_name, cypher)
         return True
 
-    async def delete_node(self, knowledge_graph_id: str, node_id: str) -> bool:
+    async def delete_node(self, concept_graph_id: str, node_id: str) -> bool:
         """
         Delete a node and all its connected edges from the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             node_id: The SHA256 node ID to delete
 
         Returns:
             True if successful
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = f"""
             MATCH (n:Concept {{node_id: {_escape_cypher_string(node_id)}}})
@@ -252,20 +252,20 @@ class AGEGraphRepository:
 
     async def get_node_by_id(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         node_id: str
     ) -> Optional[ConceptNode]:
         """
         Get a node by its SHA256 ID.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             node_id: The SHA256 node ID
 
         Returns:
             ConceptNode if found, None otherwise
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = f"""
             MATCH (n:Concept {{node_id: {_escape_cypher_string(node_id)}}})
@@ -279,17 +279,17 @@ class AGEGraphRepository:
 
         return self._parse_vertex_to_node(rows[0]["n"])
 
-    async def get_all_nodes(self, knowledge_graph_id: str) -> List[ConceptNode]:
+    async def get_all_nodes(self, concept_graph_id: str) -> List[ConceptNode]:
         """
         Get all nodes from the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             List of all ConceptNodes
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = """
             MATCH (n:Concept)
@@ -307,36 +307,36 @@ class AGEGraphRepository:
 
     async def get_node_index(
         self,
-        knowledge_graph_id: str
+        concept_graph_id: str
     ) -> Dict[str, ConceptNode]:
         """
         Get all nodes as a dictionary keyed by node_id for fast lookup.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             Dictionary mapping node_id -> ConceptNode
         """
-        nodes = await self.get_all_nodes(knowledge_graph_id)
+        nodes = await self.get_all_nodes(concept_graph_id)
         return {node.id: node for node in nodes}
 
     async def search_nodes_by_name(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         query: str
     ) -> List[ConceptNode]:
         """
         Search for nodes by name (case-insensitive contains).
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             query: Search query string
 
         Returns:
             List of matching ConceptNodes
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         # Use toLower for case-insensitive search
         escaped_query = _escape_cypher_string(query.lower())
@@ -356,17 +356,17 @@ class AGEGraphRepository:
                 nodes.append(node)
         return nodes
 
-    async def get_node_count(self, knowledge_graph_id: str) -> int:
+    async def get_node_count(self, concept_graph_id: str) -> int:
         """
         Get the count of nodes in the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             Number of nodes
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = """
             MATCH (n:Concept)
@@ -386,18 +386,18 @@ class AGEGraphRepository:
 
     # ==================== EDGE OPERATIONS ====================
 
-    async def add_edge(self, knowledge_graph_id: str, edge: ConceptEdge) -> bool:
+    async def add_edge(self, concept_graph_id: str, edge: ConceptEdge) -> bool:
         """
         Add an edge between two existing nodes.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             edge: The ConceptEdge to add
 
         Returns:
             True if successful
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
         timestamp = edge.data.get("timestamp", "") if edge.data else ""
 
         cypher = f"""
@@ -414,14 +414,14 @@ class AGEGraphRepository:
 
     async def add_edges_batch(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         edges: List[ConceptEdge]
     ) -> bool:
         """
         Add multiple edges in a single transaction.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             edges: List of ConceptEdges to add
 
         Returns:
@@ -432,21 +432,21 @@ class AGEGraphRepository:
 
         # Add edges one by one in same session (AGE doesn't support batch edge creation well)
         for edge in edges:
-            await self.add_edge(knowledge_graph_id, edge)
+            await self.add_edge(concept_graph_id, edge)
         return True
 
-    async def delete_edge(self, knowledge_graph_id: str, edge_id: str) -> bool:
+    async def delete_edge(self, concept_graph_id: str, edge_id: str) -> bool:
         """
         Delete an edge by its SHA256 ID.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             edge_id: The SHA256 edge ID to delete
 
         Returns:
             True if successful
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = f"""
             MATCH ()-[r:RELATES_TO {{edge_id: {_escape_cypher_string(edge_id)}}}]->()
@@ -456,17 +456,17 @@ class AGEGraphRepository:
         await execute_cypher_write(graph_name, cypher)
         return True
 
-    async def get_all_edges(self, knowledge_graph_id: str) -> List[ConceptEdge]:
+    async def get_all_edges(self, concept_graph_id: str) -> List[ConceptEdge]:
         """
         Get all edges from the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             List of all ConceptEdges
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         # Get edges with source and target node_ids
         cypher = """
@@ -487,17 +487,17 @@ class AGEGraphRepository:
                 edges.append(edge)
         return edges
 
-    async def get_edge_count(self, knowledge_graph_id: str) -> int:
+    async def get_edge_count(self, concept_graph_id: str) -> int:
         """
         Get the count of edges in the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             Number of edges
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = """
             MATCH ()-[r:RELATES_TO]->()
@@ -516,42 +516,42 @@ class AGEGraphRepository:
 
     # ==================== GRAPH DATA OPERATIONS ====================
 
-    async def get_all_graph_data(self, knowledge_graph_id: str) -> GraphData:
+    async def get_all_graph_data(self, concept_graph_id: str) -> GraphData:
         """
         Get all nodes and edges from the graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             GraphData containing all nodes and edges
         """
-        nodes = await self.get_all_nodes(knowledge_graph_id)
-        edges = await self.get_all_edges(knowledge_graph_id)
+        nodes = await self.get_all_nodes(concept_graph_id)
+        edges = await self.get_all_edges(concept_graph_id)
         return GraphData(nodes=nodes, edges=edges)
 
-    async def has_any_data(self, knowledge_graph_id: str) -> bool:
+    async def has_any_data(self, concept_graph_id: str) -> bool:
         """
         Check if the graph has any nodes.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
 
         Returns:
             True if graph has at least one node
         """
         # Check if graph exists first
-        if not await self.graph_exists(knowledge_graph_id):
+        if not await self.graph_exists(concept_graph_id):
             return False
 
-        count = await self.get_node_count(knowledge_graph_id)
+        count = await self.get_node_count(concept_graph_id)
         return count > 0
 
     # ==================== BATCH COMMAND OPERATIONS ====================
 
     async def apply_commands(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         commands: SubGraphCommands
     ) -> bool:
         """
@@ -564,7 +564,7 @@ class AGEGraphRepository:
         4. Adds new edges (must be after nodes exist)
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             commands: SubGraphCommands containing all operations
 
         Returns:
@@ -574,26 +574,26 @@ class AGEGraphRepository:
             return True
 
         # Ensure graph exists
-        if not await self.graph_exists(knowledge_graph_id):
-            await self.create_graph(knowledge_graph_id)
+        if not await self.graph_exists(concept_graph_id):
+            await self.create_graph(concept_graph_id)
 
         # Process deletions first
         for edge_id in commands.edge_ids_to_delete:
-            await self.delete_edge(knowledge_graph_id, edge_id)
+            await self.delete_edge(concept_graph_id, edge_id)
 
         for node_id in commands.node_ids_to_delete:
-            await self.delete_node(knowledge_graph_id, node_id)
+            await self.delete_node(concept_graph_id, node_id)
 
         # Process updates
         for node in commands.nodes_to_update:
-            await self.update_node(knowledge_graph_id, node)
+            await self.update_node(concept_graph_id, node)
 
         # Process additions - nodes first, then edges
         if commands.nodes_to_add:
-            await self.add_nodes_batch(knowledge_graph_id, commands.nodes_to_add)
+            await self.add_nodes_batch(concept_graph_id, commands.nodes_to_add)
 
         if commands.edges_to_add:
-            await self.add_edges_batch(knowledge_graph_id, commands.edges_to_add)
+            await self.add_edges_batch(concept_graph_id, commands.edges_to_add)
 
         return True
 
@@ -601,7 +601,7 @@ class AGEGraphRepository:
 
     async def get_neighbors(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         node_id: str,
         hops: int = 1,
         direction: str = "both"
@@ -610,7 +610,7 @@ class AGEGraphRepository:
         Get neighboring nodes within N hops.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             node_id: The starting node ID
             hops: Number of hops to traverse (default 1)
             direction: "in", "out", or "both"
@@ -618,7 +618,7 @@ class AGEGraphRepository:
         Returns:
             List of neighboring ConceptNodes
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         # Build direction pattern
         if direction == "out":
@@ -646,7 +646,7 @@ class AGEGraphRepository:
 
     async def find_shortest_path(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         source_node_id: str,
         target_node_id: str
     ) -> Optional[List[ConceptNode]]:
@@ -654,14 +654,14 @@ class AGEGraphRepository:
         Find the shortest path between two nodes.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             source_node_id: The starting node ID
             target_node_id: The ending node ID
 
         Returns:
             List of nodes forming the shortest path, or None if no path exists
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         cypher = f"""
             MATCH path = shortestPath(
@@ -688,20 +688,20 @@ class AGEGraphRepository:
 
     async def trace_to_root(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         node_id: str
     ) -> List[ConceptNode]:
         """
         Trace the path from a node back to root nodes (type='root' or 'static_root').
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the knowledge graph
             node_id: The starting node ID
 
         Returns:
             List of nodes forming the path to a root
         """
-        graph_name = _sanitize_graph_name(knowledge_graph_id)
+        graph_name = _sanitize_graph_name(concept_graph_id)
 
         # Find shortest path to any root node
         cypher = f"""
@@ -724,7 +724,7 @@ class AGEGraphRepository:
             return nodes
         except Exception:
             # If no path found, return just the starting node
-            start_node = await self.get_node_by_id(knowledge_graph_id, node_id)
+            start_node = await self.get_node_by_id(concept_graph_id, node_id)
             return [start_node] if start_node else []
 
     # ==================== PARSING HELPERS ====================

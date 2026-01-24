@@ -14,7 +14,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<LLMAuditLog> LLMAuditLogs { get; set; }
 
-    public DbSet<KnowledgeGraph> KnowledgeGraphs { get; set; }
+    public DbSet<ConceptGraph> ConceptGraphs { get; set; }
 
     public DbSet<ModelPricing> ModelPricings { get; set; }
 
@@ -95,10 +95,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Ignore(e => e.TotalTokens);
         });
 
-        // Configure KnowledgeGraph entity
-        builder.Entity<KnowledgeGraph>(entity =>
+        // Configure ConceptGraph entity
+        builder.Entity<ConceptGraph>(entity =>
         {
-            entity.ToTable("KnowledgeGraphs");
+            entity.ToTable("ConceptGraphs");
 
             entity.HasKey(e => e.Id);
 

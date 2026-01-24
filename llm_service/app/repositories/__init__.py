@@ -1,6 +1,6 @@
 """
 Repositories module for data access operations.
 """
-from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
+from app.repositories.concept_graph_repository import ConceptGraphRepository
 
-__all__ = ["KnowledgeGraphRepository"]
+__all__ = ["ConceptGraphRepository"]

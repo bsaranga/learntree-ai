@@ -234,7 +234,7 @@ namespace learntree.infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<KnowledgeGraphMetadata>("Metadata")
+                    b.Property<ConceptGraphMetadata>("Metadata")
                         .IsRequired()
                         .HasColumnType("jsonb");
 

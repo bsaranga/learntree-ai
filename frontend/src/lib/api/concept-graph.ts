@@ -3,13 +3,13 @@ import { apiClient } from './client'
 import type { components } from './types.gen'
 
 // Type aliases for cleaner code
-type KnowledgeGraphResponse = components['schemas']['KnowledgeGraphResponse']
+type ConceptGraphResponse = components['schemas']['ConceptGraphResponse']
 
-// Knowledge graph queries
-export const useKnowledgeGraphHistory = () => {
+// Concept graph queries
+export const useConceptGraphHistory = () => {
   return useQuery({
-    queryKey: ['knowledge-graphs'],
-    queryFn: () => apiClient.get('/api/KnowledgeGraph'),
+    queryKey: ['concept-graphs'],
+    queryFn: () => apiClient.get('/api/ConceptGraph'),
     staleTime: 5 * 60 * 1000, // Consider data stale after 5 minutes
     gcTime: 30 * 60 * 1000, // Keep in cache for 30 minutes after last usage
     refetchOnWindowFocus: false,
@@ -18,17 +18,17 @@ export const useKnowledgeGraphHistory = () => {
   })
 }
 
-// Knowledge graph mutations
-export const useDeleteKnowledgeGraph = () => {
+// Concept graph mutations
+export const useDeleteConceptGraph = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete(`/api/KnowledgeGraph/${id}` as '/api/KnowledgeGraph/{id}'),
+    mutationFn: (id: string) => apiClient.delete(`/api/ConceptGraph/${id}` as '/api/ConceptGraph/{id}'),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['knowledge-graphs'] })
+      queryClient.invalidateQueries({ queryKey: ['concept-graphs'] })
     },
   })
 }
 
 // Export types for use in components
-export type { KnowledgeGraphResponse }
+export type { ConceptGraphResponse }

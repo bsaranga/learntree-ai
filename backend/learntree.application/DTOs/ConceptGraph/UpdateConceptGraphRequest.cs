@@ -1,9 +1,9 @@
-namespace learntree.application.DTOs.KnowledgeGraph;
+namespace learntree.application.DTOs.ConceptGraph;
 
-public record UpdateKnowledgeGraphRequest
+public record UpdateConceptGraphRequest
 {
     /// <summary>
-    /// Updated name of the knowledge graph.
+    /// Updated name of the concept graph.
     /// </summary>
     public string? Name { get; init; }
 

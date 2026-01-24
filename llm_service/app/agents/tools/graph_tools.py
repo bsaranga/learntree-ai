@@ -1,16 +1,16 @@
 from typing import List, Dict, Any, Optional
 
-from app.repositories.knowledge_graph_repository import knowledge_graph_repository
+from app.repositories.concept_graph_repository import concept_graph_repository
 
 
 async def get_neighboring_nodes(
     node_id: str,
     hops: int = 1,
     direction: str = "both",
-    knowledge_graph_id: Optional[str] = None,
+    concept_graph_id: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Retrieve neighboring nodes from a knowledge graph up to a specified number of hops.
+    Retrieve neighboring nodes from a concept graph up to a specified number of hops.
 
     Uses Apache AGE Cypher queries for efficient graph traversal.
 
@@ -19,7 +19,7 @@ async def get_neighboring_nodes(
         hops: The number of hops to traverse (default: 1)
         direction: Direction to traverse - "in" (predecessors), "out" (successors),
                    or "both" (default: "both")
-        knowledge_graph_id: The ID of the knowledge graph (required for AGE queries)
+        concept_graph_id: The ID of the concept graph (required for AGE queries)
 
     Returns:
         List of dictionaries containing node information:
@@ -28,17 +28,17 @@ async def get_neighboring_nodes(
         - data: The node's data attributes
         - distance: Number of hops from the source node (1 when using AGE)
 
-        Returns empty list if node not found, hops < 1, or knowledge_graph_id not provided.
+        Returns empty list if node not found, hops < 1, or concept_graph_id not provided.
     """
     if hops < 1:
         return []
 
-    if not knowledge_graph_id:
+    if not concept_graph_id:
         return []
 
     # Use AGE-native neighbor query
-    neighbors = await knowledge_graph_repository.get_neighbors(
-        knowledge_graph_id, node_id, hops, direction
+    neighbors = await concept_graph_repository.get_neighbors(
+        concept_graph_id, node_id, hops, direction
     )
 
     # Build result list with node details
@@ -59,16 +59,16 @@ async def get_neighboring_nodes(
 
 async def trace_path(
     node_id: str,
-    knowledge_graph_id: Optional[str] = None,
+    concept_graph_id: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Trace a path from the given node to the root of the knowledge graph.
+    Trace a path from the given node to the root of the concept graph.
 
     Uses Apache AGE Cypher queries for efficient path finding.
 
     Args:
         node_id: The ID of the node to trace from
-        knowledge_graph_id: The ID of the knowledge graph (required for AGE queries)
+        concept_graph_id: The ID of the concept graph (required for AGE queries)
 
     Returns:
         List of dictionaries containing node information along the path,
@@ -78,13 +78,13 @@ async def trace_path(
         - data: The node's data attributes
         - position: Index in the path (0 = starting node)
 
-        Returns empty list if node not found, no path exists, or knowledge_graph_id not provided.
+        Returns empty list if node not found, no path exists, or concept_graph_id not provided.
     """
-    if not knowledge_graph_id:
+    if not concept_graph_id:
         return []
 
     # Use AGE-native path tracing
-    path_nodes = await knowledge_graph_repository.trace_to_root(knowledge_graph_id, node_id)
+    path_nodes = await concept_graph_repository.trace_to_root(concept_graph_id, node_id)
 
     # Build result list with node details
     result = []

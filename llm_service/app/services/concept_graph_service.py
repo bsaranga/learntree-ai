@@ -1,5 +1,5 @@
 """
-Knowledge graph service for creating and storing knowledge graphs.
+Concept graph service for creating and storing concept graphs.
 Uses BAML client to extract metadata and stores in the database.
 """
 import hashlib
@@ -13,9 +13,9 @@ from baml_py import Collector, Usage
 from app.agents.tools.graph_tools import get_neighboring_nodes, trace_path
 from app.core.database import execute_write
 from baml_client.async_client import b
-from baml_client.types import KnowledgeGraphMetadata, SubGraphDefinition
-from app.models.entities import KnowledgeGraph
-from app.repositories.knowledge_graph_repository import knowledge_graph_repository
+from baml_client.types import ConceptGraphMetadata, SubGraphDefinition
+from app.models.entities import ConceptGraph
+from app.repositories.concept_graph_repository import concept_graph_repository
 from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
 from app.services.websocket_service import WebSocketService
 
@@ -60,61 +60,61 @@ async def yield_completed_items(stream) -> AsyncGenerator:
             yield current_list[i]
 
 
-class KnowledgeGraphService:
+class ConceptGraphService:
     """
-    Service for creating knowledge graphs with AI-generated metadata.
+    Service for creating concept graphs with AI-generated metadata.
 
-    Uses the BAML ExtractKnowledgeGraphMetadata function to generate:
-    - A title for the knowledge graph
+    Uses the BAML ExtractConceptGraphMetadata function to generate:
+    - A title for the concept graph
     - Field/discipline tags
     """
 
     def __init__(self):
-        self.collector = Collector("knowledge_graph_metadata_collector")
-        self.knowledge_graph_repository = knowledge_graph_repository
+        self.collector = Collector("concept_graph_metadata_collector")
+        self.concept_graph_repository = concept_graph_repository
 
-    async def extract_metadata(self, user_prompt: str) -> Tuple[KnowledgeGraphMetadata, Usage]:
+    async def extract_metadata(self, user_prompt: str) -> Tuple[ConceptGraphMetadata, Usage]:
         """
-        Extract knowledge graph metadata from a user prompt using the BAML client.
+        Extract concept graph metadata from a user prompt using the BAML client.
 
         Args:
-            user_prompt: The user's prompt describing what knowledge graph they want
+            user_prompt: The user's prompt describing what concept graph they want
 
         Returns:
-            Tuple of (KnowledgeGraphMetadata, Usage) where:
-            - KnowledgeGraphMetadata has knowledge_graph_title and field_tags
+            Tuple of (ConceptGraphMetadata, Usage) where:
+            - ConceptGraphMetadata has concept_graph_title and field_tags
             - Usage contains input_tokens and output_tokens from the LLM call
         """
         self.collector.clear()
 
-        metadata = await b.ExtractKnowledgeGraphMetadata(
+        metadata = await b.ExtractConceptGraphMetadata(
             user_prompt=user_prompt,
             baml_options={"collector": self.collector}
         )
 
         return metadata, self.collector.usage
 
-    async def create_knowledge_graph(
+    async def create_concept_graph(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         user_id: str,
         user_prompt: str,
-        metadata: KnowledgeGraphMetadata,
-    ) -> KnowledgeGraph:
+        metadata: ConceptGraphMetadata,
+    ) -> ConceptGraph:
         """
-        Create a new knowledge graph record in the database.
+        Create a new concept graph record in the database.
 
         Args:
-            knowledge_graph_id: The client-generated ID for the knowledge graph
-            user_id: The ID of the user creating the knowledge graph
+            concept_graph_id: The client-generated ID for the concept graph
+            user_id: The ID of the user creating the concept graph
             user_prompt: The original user prompt
             metadata: The extracted metadata from the BAML client
 
         Returns:
-            The created KnowledgeGraph entity
+            The created ConceptGraph entity
         """
         now = datetime.now(timezone.utc)
-        name = metadata.knowledge_graph_title or "Untitled Knowledge Graph"
+        name = metadata.concept_graph_title or "Untitled Concept Graph"
         metadata_json = {
             "user_prompt": user_prompt,
             "field_tags": metadata.field_tags,
@@ -122,32 +122,32 @@ class KnowledgeGraphService:
 
         await execute_write(
             '''
-            INSERT INTO "KnowledgeGraphs" ("Id", "Name", "Metadata", "UserId", "CreatedAt", "UpdatedAt")
+            INSERT INTO "ConceptGraphs" ("Id", "Name", "Metadata", "UserId", "CreatedAt", "UpdatedAt")
             VALUES (%s, %s, %s, %s, %s, %s)
             ''',
-            (knowledge_graph_id, name, json.dumps(metadata_json), user_id, now, now)
+            (concept_graph_id, name, json.dumps(metadata_json), user_id, now, now)
         )
 
         # Return the created entity
-        from app.models.entities import KnowledgeGraphMetadata as KGMetadata
-        return KnowledgeGraph(
-            Id=knowledge_graph_id,
+        from app.models.entities import ConceptGraphMetadata as CGMetadata
+        return ConceptGraph(
+            Id=concept_graph_id,
             Name=name,
-            Metadata=KGMetadata(user_prompt=user_prompt, field_tags=metadata.field_tags),
+            Metadata=CGMetadata(user_prompt=user_prompt, field_tags=metadata.field_tags),
             UserId=user_id,
             CreatedAt=now,
             UpdatedAt=now,
         )
 
-    async def initialize_knowledge_graph(
+    async def initialize_concept_graph(
         self,
         user_id: str,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         background_tasks: BackgroundTasks,
         collector: Collector,
     ) -> AsyncGenerator[str, None]:
         """
-        Initialize a knowledge graph by streaming foundational concepts.
+        Initialize a concept graph by streaming foundational concepts.
 
         This method:
         1. Streams foundational concepts to the frontend in real-time
@@ -155,27 +155,27 @@ class KnowledgeGraphService:
 
         Args:
             user_id: The ID of the user requesting initialization
-            knowledge_graph_id: The ID of the knowledge graph to initialize
+            concept_graph_id: The ID of the concept graph to initialize
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
             collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed JSON strings representing foundational concepts
         """
-        # Fetch the knowledge graph from the database
-        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
-        if not knowledge_graph:
-            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
+        # Fetch the concept graph from the database
+        concept_graph = await self.concept_graph_repository.get_by_id(concept_graph_id)
+        if not concept_graph:
+            raise ValueError(f"Concept graph with ID {concept_graph_id} not found")
 
-        if knowledge_graph.UserId != user_id:
-            raise PermissionError("User does not have access to this knowledge graph")
+        if concept_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this concept graph")
 
         # Check if subgraph has already been initialized
-        if await self.knowledge_graph_repository.has_subgraph(knowledge_graph_id):
-            raise ValueError(f"Knowledge graph {knowledge_graph_id} has already been initialized")
+        if await self.concept_graph_repository.has_subgraph(concept_graph_id):
+            raise ValueError(f"Concept graph {concept_graph_id} has already been initialized")
 
         # Extract metadata fields
-        metadata = knowledge_graph.Metadata
+        metadata = concept_graph.Metadata
         user_prompt = metadata.user_prompt
         field_tags = metadata.field_tags
 
@@ -217,14 +217,14 @@ class KnowledgeGraphService:
         # Schedule background task to persist commands
         background_tasks.add_task(
             self._persist_subgraph_task,
-            knowledge_graph_id,
+            concept_graph_id,
             commands,
         )
 
     async def expand_concept(
         self,
         user_id: str,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         concept_node: ConceptNode,
         background_tasks: BackgroundTasks,
         collector: Collector,
@@ -243,7 +243,7 @@ class KnowledgeGraphService:
 
         Args:
             user_id: The ID of the user requesting expansion
-            knowledge_graph_id: The ID of the knowledge graph containing the concept
+            concept_graph_id: The ID of the concept graph containing the concept
             concept_node: The ConceptNode object to expand
             background_tasks: FastAPI BackgroundTasks for scheduling persistence
             collector: BAML Collector for tracking token usage
@@ -252,20 +252,20 @@ class KnowledgeGraphService:
         Yields:
             Streamed JSON strings representing SubGraphChunks (node + edge pairs)
         """
-        # Fetch the knowledge graph from the database
-        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
-        if not knowledge_graph:
-            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
+        # Fetch the concept graph from the database
+        concept_graph = await self.concept_graph_repository.get_by_id(concept_graph_id)
+        if not concept_graph:
+            raise ValueError(f"Concept graph with ID {concept_graph_id} not found")
 
-        if knowledge_graph.UserId != user_id:
-            raise PermissionError("User does not have access to this knowledge graph")
+        if concept_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this concept graph")
 
         # Load the current node index for duplicate detection
-        node_index = await self.knowledge_graph_repository.get_node_index_for_active_subgraph(knowledge_graph_id)
+        node_index = await self.concept_graph_repository.get_node_index_for_active_subgraph(concept_graph_id)
 
         collector.clear()
 
-        path = await self._build_path_with_neighbors(concept_node.id, knowledge_graph_id)
+        path = await self._build_path_with_neighbors(concept_node.id, concept_graph_id)
 
         stream = b.stream.ExpandNode(
             concept=concept_node.name,
@@ -285,14 +285,14 @@ class KnowledgeGraphService:
         # Schedule background task to persist commands
         background_tasks.add_task(
             self._persist_subgraph_task,
-            knowledge_graph_id,
+            concept_graph_id,
             commands,
         )
 
     async def peek_concept(
         self,
         user_id: str,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         concept_node: ConceptNode,
         collector: Collector,
     ) -> AsyncGenerator[str, None]:
@@ -300,25 +300,25 @@ class KnowledgeGraphService:
         Peek at a concept node by streaming a brief explanation.
 
         This method:
-        1. Verifies the user has access to the knowledge graph
+        1. Verifies the user has access to the concept graph
         2. Streams the explanation from the BAML PeekNode function
 
         Args:
             user_id: The ID of the user requesting the peek
-            knowledge_graph_id: The ID of the knowledge graph containing the concept
+            concept_graph_id: The ID of the concept graph containing the concept
             concept_node: The ConceptNode object to peek at
             collector: BAML Collector for tracking token usage
 
         Yields:
             Streamed strings representing the explanation content
         """
-        # Fetch the knowledge graph from the database
-        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
-        if not knowledge_graph:
-            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
+        # Fetch the concept graph from the database
+        concept_graph = await self.concept_graph_repository.get_by_id(concept_graph_id)
+        if not concept_graph:
+            raise ValueError(f"Concept graph with ID {concept_graph_id} not found")
 
-        if knowledge_graph.UserId != user_id:
-            raise PermissionError("User does not have access to this knowledge graph")
+        if concept_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this concept graph")
         
         collector.clear()
 
@@ -334,7 +334,7 @@ class KnowledgeGraphService:
     async def peek_edge(
         self,
         user_id: str,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         source_concept: str,
         target_concept: str,
         collector: Collector,
@@ -343,12 +343,12 @@ class KnowledgeGraphService:
         Peek at an edge by streaming a brief explanation of the relationship.
 
         This method:
-        1. Verifies the user has access to the knowledge graph
+        1. Verifies the user has access to the concept graph
         2. Streams the explanation from the BAML PeekEdge function
 
         Args:
             user_id: The ID of the user requesting the peek
-            knowledge_graph_id: The ID of the knowledge graph containing the edge
+            concept_graph_id: The ID of the concept graph containing the edge
             source_concept: The name of the source concept
             target_concept: The name of the target concept
             collector: BAML Collector for tracking token usage
@@ -356,13 +356,13 @@ class KnowledgeGraphService:
         Yields:
             Streamed strings representing the relationship explanation
         """
-        # Fetch the knowledge graph from the database
-        knowledge_graph = await self.knowledge_graph_repository.get_by_id(knowledge_graph_id)
-        if not knowledge_graph:
-            raise ValueError(f"Knowledge graph with ID {knowledge_graph_id} not found")
+        # Fetch the concept graph from the database
+        concept_graph = await self.concept_graph_repository.get_by_id(concept_graph_id)
+        if not concept_graph:
+            raise ValueError(f"Concept graph with ID {concept_graph_id} not found")
 
-        if knowledge_graph.UserId != user_id:
-            raise PermissionError("User does not have access to this knowledge graph")
+        if concept_graph.UserId != user_id:
+            raise PermissionError("User does not have access to this concept graph")
         
         collector.clear()
 
@@ -378,17 +378,17 @@ class KnowledgeGraphService:
 
     # ==================== GRAPH READ OPERATIONS ====================
 
-    async def get_full_graph(self, knowledge_graph_id: str) -> Optional[GraphData]:
+    async def get_full_graph(self, concept_graph_id: str) -> Optional[GraphData]:
         """
-        Get the full graph data (all nodes and edges) for a knowledge graph.
+        Get the full graph data (all nodes and edges) for a concept graph.
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the concept graph
 
         Returns:
             GraphData containing all nodes and edges
         """
-        return await self.knowledge_graph_repository.get_all_graph_data(knowledge_graph_id)
+        return await self.concept_graph_repository.get_all_graph_data(concept_graph_id)
 
     # ==================== CONCEPT EXPANSION HELPERS ====================
 
@@ -509,22 +509,22 @@ class KnowledgeGraphService:
     async def _build_path_with_neighbors(
         self,
         node_id: str,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
     ) -> list[NodeWithNeighbors]:
         """
         Build a path from a node to the root, including neighbors for each node.
 
         Args:
             node_id: The ID of the node to trace from
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the concept graph
 
         Returns:
             List of NodeWithNeighbors objects containing node name and neighbor names
         """
-        raw_path = await trace_path(node_id, knowledge_graph_id)
+        raw_path = await trace_path(node_id, concept_graph_id)
         path = []
         for node in raw_path:
-            neighbors = await get_neighboring_nodes(node["id"], 1, "both", knowledge_graph_id)
+            neighbors = await get_neighboring_nodes(node["id"], 1, "both", concept_graph_id)
             # Filter out the node being traced and nodes with empty names
             filtered_neighbors = [
                 n["name"] for n in neighbors
@@ -538,14 +538,14 @@ class KnowledgeGraphService:
 
     async def _persist_subgraph_task(
         self,
-        knowledge_graph_id: str,
+        concept_graph_id: str,
         commands: SubGraphCommands,
     ) -> None:
         """
         Background task to persist subgraph commands (add, update, delete).
 
         Args:
-            knowledge_graph_id: The ID of the knowledge graph
+            concept_graph_id: The ID of the concept graph
             commands: SubGraphCommands containing all operations to apply
         """
-        await self.knowledge_graph_repository.apply_commands(knowledge_graph_id, commands)
+        await self.concept_graph_repository.apply_commands(concept_graph_id, commands)

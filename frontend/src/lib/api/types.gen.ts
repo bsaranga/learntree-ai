@@ -589,7 +589,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/KnowledgeGraph": {
+    "/api/ConceptGraph": {
         parameters: {
             query?: never;
             header?: never;
@@ -611,9 +611,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["KnowledgeGraphResponse"][];
-                        "application/json": components["schemas"]["KnowledgeGraphResponse"][];
-                        "text/json": components["schemas"]["KnowledgeGraphResponse"][];
+                        "text/plain": components["schemas"]["ConceptGraphResponse"][];
+                        "application/json": components["schemas"]["ConceptGraphResponse"][];
+                        "text/json": components["schemas"]["ConceptGraphResponse"][];
                     };
                 };
                 /** @description Unauthorized */
@@ -637,7 +637,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/KnowledgeGraph/{id}": {
+    "/api/ConceptGraph/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -661,9 +661,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["KnowledgeGraphResponse"];
-                        "application/json": components["schemas"]["KnowledgeGraphResponse"];
-                        "text/json": components["schemas"]["KnowledgeGraphResponse"];
+                        "text/plain": components["schemas"]["ConceptGraphResponse"];
+                        "application/json": components["schemas"]["ConceptGraphResponse"];
+                        "text/json": components["schemas"]["ConceptGraphResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -701,9 +701,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["UpdateKnowledgeGraphRequest"];
-                    "text/json": components["schemas"]["UpdateKnowledgeGraphRequest"];
-                    "application/*+json": components["schemas"]["UpdateKnowledgeGraphRequest"];
+                    "application/json": components["schemas"]["UpdateConceptGraphRequest"];
+                    "text/json": components["schemas"]["UpdateConceptGraphRequest"];
+                    "application/*+json": components["schemas"]["UpdateConceptGraphRequest"];
                 };
             };
             responses: {
@@ -713,9 +713,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["KnowledgeGraphResponse"];
-                        "application/json": components["schemas"]["KnowledgeGraphResponse"];
-                        "text/json": components["schemas"]["KnowledgeGraphResponse"];
+                        "text/plain": components["schemas"]["ConceptGraphResponse"];
+                        "application/json": components["schemas"]["ConceptGraphResponse"];
+                        "text/json": components["schemas"]["ConceptGraphResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -794,15 +794,7 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ConfirmEmailRequest: {
-            userId: string | null;
-            code: string | null;
-            changedEmail?: string | null;
-        };
-        ForgotPasswordRequest: {
-            email: string | null;
-        };
-        KnowledgeGraphResponse: {
+        ConceptGraphResponse: {
             id: string | null;
             name: string | null;
             user_prompt: string | null;
@@ -811,6 +803,14 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        ConfirmEmailRequest: {
+            userId: string | null;
+            code: string | null;
+            changedEmail?: string | null;
+        };
+        ForgotPasswordRequest: {
+            email: string | null;
         };
         LoginRequest: {
             email: string | null;
@@ -853,7 +853,7 @@ export interface components {
             resetCode: string | null;
             newPassword: string | null;
         };
-        UpdateKnowledgeGraphRequest: {
+        UpdateConceptGraphRequest: {
             name?: string | null;
             userPrompt?: string | null;
             fieldTags?: string[] | null;
