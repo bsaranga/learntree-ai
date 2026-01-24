@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Pgvector;
 using learntree.domain;
 using learntree.infrastructure;
 
@@ -256,6 +257,128 @@ namespace learntree.infrastructure.Migrations
                     b.ToTable("ConceptGraphs", (string)null);
                 });
 
+            modelBuilder.Entity("learntree.domain.Conversation", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<string>("CgNodeId")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<string>("ConceptGraphId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastMessageAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MessageCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("Summary")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("root");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CgNodeId")
+                        .HasFilter("\"CgNodeId\" IS NOT NULL");
+
+                    b.HasIndex("ConceptGraphId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Conversations_ConceptGraphId_Root_Unique")
+                        .HasFilter("\"CgNodeId\" IS NULL");
+
+                    b.HasIndex("Type");
+
+                    b.HasIndex("ConceptGraphId", "CgNodeId")
+                        .IsUnique()
+                        .HasFilter("\"CgNodeId\" IS NOT NULL");
+
+                    b.ToTable("Conversations", (string)null);
+                });
+
+            modelBuilder.Entity("learntree.domain.ConversationMessage", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<string>("CitedNodeIds")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Confidence")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConversationId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Feedback")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TokenCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("Role");
+
+                    b.HasIndex("ConversationId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.ToTable("ConversationMessages", (string)null);
+                });
+
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -312,6 +435,68 @@ namespace learntree.infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("LLMAuditLogs");
+                });
+
+            modelBuilder.Entity("learntree.domain.MessageEmbeddingChunk", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<string>("CgNodeId")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<int>("ChunkIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ChunkTimestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConceptGraphId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConversationId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Vector>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("vector(1536)")
+                        .HasColumnName("embedding");
+
+                    b.Property<string>("MessageIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CgNodeId")
+                        .HasFilter("\"CgNodeId\" IS NOT NULL");
+
+                    b.HasIndex("ChunkTimestamp")
+                        .IsDescending();
+
+                    b.HasIndex("ConceptGraphId");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("ConversationId", "ChunkIndex")
+                        .IsUnique();
+
+                    b.ToTable("MessageEmbeddingChunks", (string)null);
                 });
 
             modelBuilder.Entity("learntree.domain.ModelPricing", b =>
@@ -461,6 +646,28 @@ namespace learntree.infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("learntree.domain.Conversation", b =>
+                {
+                    b.HasOne("learntree.domain.ConceptGraph", "ConceptGraph")
+                        .WithMany()
+                        .HasForeignKey("ConceptGraphId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ConceptGraph");
+                });
+
+            modelBuilder.Entity("learntree.domain.ConversationMessage", b =>
+                {
+                    b.HasOne("learntree.domain.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("learntree.domain.LLMAuditLog", b =>
                 {
                     b.HasOne("learntree.domain.ModelPricing", "ModelPricing")
@@ -479,6 +686,17 @@ namespace learntree.infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("learntree.domain.MessageEmbeddingChunk", b =>
+                {
+                    b.HasOne("learntree.domain.Conversation", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("learntree.domain.RefreshToken", b =>
                 {
                     b.HasOne("learntree.domain.ApplicationUser", "User")
@@ -488,6 +706,11 @@ namespace learntree.infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("learntree.domain.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }
