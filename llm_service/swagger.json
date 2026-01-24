@@ -426,7 +426,7 @@
           "conversations"
         ],
         "summary": "Add message to node conversation",
-        "description": "Add a message to a node-specific conversation.\n\nCreates the node conversation if it doesn't exist.\n\nArgs:\n    concept_graph_id: The concept graph ID\n    cg_node_id: The node ID within the concept graph\n    request: The message to add\n    node_title: Optional title for the conversation (used when creating)",
+        "description": "Add a message to a node-specific conversation.\n\nCreates the node conversation if it doesn't exist. The conversation title\nis automatically set to the node name from the concept graph.\n\nArgs:\n    concept_graph_id: The concept graph ID\n    cg_node_id: The node ID within the concept graph\n    request: The message to add",
         "operationId": "add_message_to_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__messages_post",
         "parameters": [
           {
@@ -445,22 +445,6 @@
             "schema": {
               "type": "string",
               "title": "Cg Node Id"
-            }
-          },
-          {
-            "name": "node_title",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Node Title"
             }
           }
         ],
@@ -510,36 +494,6 @@
           "content": {
             "type": "string",
             "title": "Content"
-          },
-          "token_count": {
-            "type": "integer",
-            "title": "Token Count",
-            "default": 0
-          },
-          "cited_node_ids": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cited Node Ids"
-          },
-          "confidence": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Confidence"
           },
           "metadata": {
             "anyOf": [
@@ -780,46 +734,6 @@
             "type": "integer",
             "title": "Sequence Number"
           },
-          "token_count": {
-            "type": "integer",
-            "title": "Token Count"
-          },
-          "cited_node_ids": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cited Node Ids"
-          },
-          "confidence": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Confidence"
-          },
-          "feedback": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback"
-          },
           "created_at": {
             "type": "string",
             "title": "Created At"
@@ -832,7 +746,6 @@
           "role",
           "content",
           "sequence_number",
-          "token_count",
           "created_at"
         ],
         "title": "MessageResponse",

@@ -7,6 +7,7 @@ from typing import Optional
 
 from app.models.entities import Conversation, ConversationMessage
 from app.repositories.conversation_repository import conversation_repository
+from app.repositories.concept_graph_repository import concept_graph_repository
 
 
 class ConversationService:
@@ -18,6 +19,7 @@ class ConversationService:
 
     def __init__(self):
         self.repository = conversation_repository
+        self.concept_graph_repository = concept_graph_repository
 
     async def get_or_create_root_conversation(
         self, concept_graph_id: str
@@ -43,15 +45,16 @@ class ConversationService:
         self,
         concept_graph_id: str,
         cg_node_id: str,
-        title: Optional[str] = None,
     ) -> Conversation:
         """
         Get or create a conversation for a specific node.
 
+        The conversation title is automatically set to the node name
+        from the concept graph when creating a new conversation.
+
         Args:
             concept_graph_id: The ID of the concept graph
             cg_node_id: The ID of the CG node
-            title: Optional title (used only when creating)
 
         Returns:
             The node Conversation (existing or newly created)
@@ -60,6 +63,12 @@ class ConversationService:
             concept_graph_id, cg_node_id
         )
         if conversation is None:
+            # Look up the node name from the concept graph
+            node = await self.concept_graph_repository.get_node_by_id(
+                concept_graph_id, cg_node_id
+            )
+            title = node.name if node else None
+
             conversation = await self.repository.create_conversation(
                 concept_graph_id=concept_graph_id,
                 cg_node_id=cg_node_id,
@@ -72,9 +81,6 @@ class ConversationService:
         conversation_id: str,
         role: str,
         content: str,
-        token_count: int = 0,
-        cited_node_ids: Optional[list[str]] = None,
-        confidence: Optional[str] = None,
         metadata: Optional[dict] = None,
     ) -> ConversationMessage:
         """
@@ -89,9 +95,6 @@ class ConversationService:
             conversation_id: The ID of the conversation
             role: Message role ("user", "assistant", "system")
             content: Message content
-            token_count: Number of tokens in the message
-            cited_node_ids: List of cited CG node IDs (for assistant messages)
-            confidence: Confidence level (for assistant messages)
             metadata: Additional metadata
 
         Returns:
@@ -106,9 +109,6 @@ class ConversationService:
             role=role,
             content=content,
             sequence_number=sequence_number,
-            token_count=token_count,
-            cited_node_ids=cited_node_ids,
-            confidence=confidence,
             metadata=metadata,
         )
 

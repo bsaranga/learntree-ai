@@ -21,6 +21,15 @@ export {
   type PeekEdgeRequest,
 } from './concept-graphs'
 
+// Export conversation hooks and types
+export {
+  useAddMessageToRootConversation,
+  useAddMessageToNodeConversation,
+  conversationKeys,
+  type AddMessageRequest,
+  type MessageResponse,
+} from './conversations'
+
 // Export WebSocket client and utilities
 export {
   WebSocketClient,

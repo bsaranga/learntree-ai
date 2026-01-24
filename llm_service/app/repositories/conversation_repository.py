@@ -188,9 +188,6 @@ class ConversationRepository:
         role: str,
         content: str,
         sequence_number: int,
-        token_count: int = 0,
-        cited_node_ids: Optional[list[str]] = None,
-        confidence: Optional[str] = None,
         metadata: Optional[dict] = None,
     ) -> ConversationMessage:
         """
@@ -201,9 +198,6 @@ class ConversationRepository:
             role: Message role ("user", "assistant", "system")
             content: Message content
             sequence_number: Order within conversation
-            token_count: Number of tokens in the message
-            cited_node_ids: List of cited CG node IDs (for assistant messages)
-            confidence: Confidence level (for assistant messages)
             metadata: Additional metadata
 
         Returns:
@@ -213,19 +207,17 @@ class ConversationRepository:
         now = datetime.now(timezone.utc)
 
         # Serialize JSON fields
-        cited_json = json.dumps(cited_node_ids) if cited_node_ids else None
         metadata_json = json.dumps(metadata) if metadata else None
 
         await execute_write(
             '''
             INSERT INTO "ConversationMessages"
                 ("Id", "ConversationId", "Role", "Content", "SequenceNumber",
-                 "TokenCount", "CitedNodeIds", "Confidence", "Metadata",
-                 "CreatedAt", "UpdatedAt")
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                 "Metadata", "CreatedAt", "UpdatedAt")
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             ''',
             (message_id, conversation_id, role, content, sequence_number,
-             token_count, cited_json, confidence, metadata_json, now, now)
+             metadata_json, now, now)
         )
 
         return ConversationMessage(
@@ -234,10 +226,6 @@ class ConversationRepository:
             Role=role,
             Content=content,
             SequenceNumber=sequence_number,
-            TokenCount=token_count,
-            CitedNodeIds=cited_node_ids,
-            Confidence=confidence,
-            Feedback=None,
             Metadata=metadata,
             CreatedAt=now,
             UpdatedAt=now,

@@ -21,9 +21,6 @@ class AddMessageRequest(BaseModel):
     """Request body for adding a message to a conversation."""
     role: str  # "user" | "assistant" | "system"
     content: str
-    token_count: int = 0
-    cited_node_ids: Optional[list[str]] = None
-    confidence: Optional[str] = None  # "high" | "medium" | "low"
     metadata: Optional[dict] = None
 
 
@@ -34,10 +31,6 @@ class MessageResponse(BaseModel):
     role: str
     content: str
     sequence_number: int
-    token_count: int
-    cited_node_ids: Optional[list[str]] = None
-    confidence: Optional[str] = None
-    feedback: Optional[str] = None
     created_at: str
 
 
@@ -83,9 +76,6 @@ async def add_message_to_root_conversation(
         conversation_id=conversation.Id,
         role=request.role,
         content=request.content,
-        token_count=request.token_count,
-        cited_node_ids=request.cited_node_ids,
-        confidence=request.confidence,
         metadata=request.metadata,
     )
 
@@ -95,10 +85,6 @@ async def add_message_to_root_conversation(
         role=message.Role,
         content=message.Content,
         sequence_number=message.SequenceNumber,
-        token_count=message.TokenCount,
-        cited_node_ids=message.CitedNodeIds,
-        confidence=message.Confidence,
-        feedback=message.Feedback,
         created_at=message.CreatedAt.isoformat(),
     )
 
@@ -112,26 +98,24 @@ async def add_message_to_node_conversation(
     concept_graph_id: str,
     cg_node_id: str,
     request: AddMessageRequest,
-    node_title: Optional[str] = None,
     request_ctx: RequestContext = Depends(get_request_context),
     conversation_service: ConversationService = Depends(get_conversation_service),
 ) -> MessageResponse:
     """
     Add a message to a node-specific conversation.
 
-    Creates the node conversation if it doesn't exist.
+    Creates the node conversation if it doesn't exist. The conversation title
+    is automatically set to the node name from the concept graph.
 
     Args:
         concept_graph_id: The concept graph ID
         cg_node_id: The node ID within the concept graph
         request: The message to add
-        node_title: Optional title for the conversation (used when creating)
     """
     # Get or create node conversation
     conversation = await conversation_service.get_or_create_node_conversation(
         concept_graph_id=concept_graph_id,
         cg_node_id=cg_node_id,
-        title=node_title,
     )
 
     # Add the message
@@ -139,9 +123,6 @@ async def add_message_to_node_conversation(
         conversation_id=conversation.Id,
         role=request.role,
         content=request.content,
-        token_count=request.token_count,
-        cited_node_ids=request.cited_node_ids,
-        confidence=request.confidence,
         metadata=request.metadata,
     )
 
@@ -151,9 +132,5 @@ async def add_message_to_node_conversation(
         role=message.Role,
         content=message.Content,
         sequence_number=message.SequenceNumber,
-        token_count=message.TokenCount,
-        cited_node_ids=message.CitedNodeIds,
-        confidence=message.Confidence,
-        feedback=message.Feedback,
         created_at=message.CreatedAt.isoformat(),
     )

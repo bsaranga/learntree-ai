@@ -248,18 +248,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Content)
                 .IsRequired();
 
-            entity.Property(e => e.TokenCount)
-                .HasDefaultValue(0);
-
-            entity.Property(e => e.CitedNodeIds)
-                .HasColumnType("jsonb");
-
-            entity.Property(e => e.Confidence)
-                .HasMaxLength(20);
-
-            entity.Property(e => e.Feedback)
-                .HasMaxLength(20);
-
             entity.Property(e => e.Metadata)
                 .HasColumnType("jsonb");
         });

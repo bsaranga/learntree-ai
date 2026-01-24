@@ -325,13 +325,6 @@ namespace learntree.infrastructure.Migrations
                         .HasMaxLength(36)
                         .HasColumnType("character varying(36)");
 
-                    b.Property<string>("CitedNodeIds")
-                        .HasColumnType("jsonb");
-
-                    b.Property<string>("Confidence")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("text");
@@ -344,10 +337,6 @@ namespace learntree.infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Feedback")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
                     b.Property<string>("Metadata")
                         .HasColumnType("jsonb");
 
@@ -358,11 +347,6 @@ namespace learntree.infrastructure.Migrations
 
                     b.Property<int>("SequenceNumber")
                         .HasColumnType("integer");
-
-                    b.Property<int>("TokenCount")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

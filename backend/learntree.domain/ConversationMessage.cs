@@ -47,30 +47,6 @@ public class ConversationMessage : IAuditableEntity
     public int SequenceNumber { get; set; }
 
     /// <summary>
-    /// Token count of this message (for context budgeting).
-    /// </summary>
-    public int TokenCount { get; set; }
-
-    /// <summary>
-    /// For assistant messages: IDs of CG nodes cited in the response.
-    /// Stored as JSON array: ["node-id-1", "node-id-2"]
-    /// </summary>
-    [Column(TypeName = "jsonb")]
-    public string? CitedNodeIds { get; set; }
-
-    /// <summary>
-    /// For assistant messages: confidence level of the response ("high", "medium", "low").
-    /// </summary>
-    [MaxLength(20)]
-    public string? Confidence { get; set; }
-
-    /// <summary>
-    /// User feedback on assistant messages: "positive", "negative", or null.
-    /// </summary>
-    [MaxLength(20)]
-    public string? Feedback { get; set; }
-
-    /// <summary>
     /// Metadata (retrieval stats, timing, etc.) stored as JSON.
     /// </summary>
     [Column(TypeName = "jsonb")]

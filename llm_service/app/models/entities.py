@@ -154,10 +154,6 @@ class ConversationMessage(BaseModel):
     Role: str  # "user" | "assistant" | "system"
     Content: str
     SequenceNumber: int
-    TokenCount: int = 0
-    CitedNodeIds: Optional[list[str]] = None  # JSON array of CG node IDs
-    Confidence: Optional[str] = None  # "high" | "medium" | "low"
-    Feedback: Optional[str] = None  # "positive" | "negative"
     Metadata: Optional[dict[str, Any]] = None  # JSON object
     CreatedAt: datetime
     UpdatedAt: datetime
@@ -166,11 +162,6 @@ class ConversationMessage(BaseModel):
     def from_db_row(cls, row: dict[str, Any]) -> "ConversationMessage":
         """Create a ConversationMessage from a database row dictionary."""
         # Handle JSONB fields - they may come as strings or dicts
-        cited_node_ids = row.get("CitedNodeIds")
-        if isinstance(cited_node_ids, str):
-            import json
-            cited_node_ids = json.loads(cited_node_ids) if cited_node_ids else None
-
         metadata = row.get("Metadata")
         if isinstance(metadata, str):
             import json
@@ -182,10 +173,6 @@ class ConversationMessage(BaseModel):
             Role=row["Role"],
             Content=row["Content"],
             SequenceNumber=row["SequenceNumber"],
-            TokenCount=row.get("TokenCount", 0),
-            CitedNodeIds=cited_node_ids,
-            Confidence=row.get("Confidence"),
-            Feedback=row.get("Feedback"),
             Metadata=metadata,
             CreatedAt=row["CreatedAt"],
             UpdatedAt=row["UpdatedAt"],
