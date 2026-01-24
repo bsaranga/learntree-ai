@@ -1195,21 +1195,24 @@ Projection is **automatic and continuous** — as users interact with the Concep
 
 When a CG mutation occurs:
 
-1. **Detect Change**: Identify added/updated/removed CG nodes and edges
-2. **Analyze Content**: Examine the CG node's data to determine expansion strategy:
-   - **Keep as-is**: Simple concepts map 1:1 to KG
-   - **Expand**: Complex concepts decompose into multiple KG concepts
-3. **Type Inference**: Determine SKOS entity/relationship types based on:
-   - CG node content and context
-   - Edge semantics (infer `broader`/`narrower` from hierarchical patterns, `related` from associative)
-   - LLM-assisted classification for domain-specific typing
-4. **Create KG Structure**:
+1. **Queue Mutation**: Add to background processing queue
+2. **LLM Generation**: Call LLM with:
+   - CG node content (name, data, context)
+   - Available ontology schema (entity types, relationship types)
+   - Existing KG context (nearby concepts for coherence)
+3. **LLM Output**: Receives typed KG content:
+   - Typed concept(s) with `entity_type_id`
+   - Typed relationships with `relationship_type_id`
+   - Properties (`prefLabel`, `definition`, etc.)
+4. **Validation**: Verify LLM output against ontology
+   - Unknown entity type → fallback to `skos:Concept`
+   - Unknown relationship type → fallback to `skos:related`
+5. **Create KG Structure**:
    - Create typed KG concept(s) in AGE graph
    - Create typed relationships between KG concepts
-5. **Record Mappings**: Create `ConceptNodeMapping` entries linking CG nodes to KG concepts
+6. **Record Mappings**: Create `ConceptNodeMapping` entries
    - Mark one as `IsPrimary = true` for direct navigation
    - Set `MappingType` ("direct", "expansion", or "inference")
-6. **Ontology Evolution**: If new types are needed, extend the KG's ontology
 7. **Log Sync Event**: Record the operation in `KnowledgeGraphSyncEvent`
 
 ### Referential Integrity
@@ -1267,45 +1270,231 @@ SKOS (system, immutable)
 ## Implementation Phases
 
 ### Phase 1: Domain Entities & Schema
-- [ ] Create domain entities in `learntree.domain`
+- [ ] Create domain entities in `learntree.domain`:
+  - `Ontology`, `EntityType`, `RelationshipType`, `PropertyType`
+  - `KnowledgeGraph`, `KnowledgeGraphSyncEvent`, `ConceptNodeMapping`
 - [ ] Add DbContext configurations in `learntree.infrastructure`
 - [ ] Generate and apply EF migration
-- [ ] Seed SKOS ontology data
-- [ ] Add KnowledgeGraph creation when ConceptGraph is created (1:1 relationship)
-
-### Phase 2: Ontology Management
-- [ ] CRUD endpoints for EntityType, RelationshipType, PropertyType
-- [ ] Validation to prevent modification of system ontologies
-- [ ] Type inheritance resolution
+- [ ] Seed SKOS ontology data (immutable system ontology)
+- [ ] Auto-create KnowledgeGraph when ConceptGraph is created (1:1)
 - [ ] Auto-create KG-specific ontology extending SKOS
 
+### Phase 2: Ontology Management API
+- [ ] Add-only endpoints for EntityType, RelationshipType, PropertyType
+- [ ] Duplicate detection (prevent same `LocalName` in same ontology)
+- [ ] Validation to block modifications to system ontologies
+- [ ] Type inheritance resolution
+- [ ] API to retrieve ontology schema (for LLM prompts)
+
 ### Phase 3: Continuous Sync Infrastructure
-- [ ] Event hooks on CG mutations (node/edge CRUD)
-- [ ] Background sync service
-- [ ] CG → KG mapping logic with type inference
-- [ ] AGE graph operations for sync
-- [ ] Sync event logging
+- [ ] Mutation queue (in-memory, processed sequentially)
+- [ ] Background sync worker service
+- [ ] LLM integration for typed KG generation (ontology-aware prompts)
+- [ ] Validation layer (verify LLM output against ontology, fallback to defaults)
+- [ ] AGE graph operations for sync (create/update concepts and relationships)
+- [ ] `ConceptNodeMapping` record creation
+- [ ] `KnowledgeGraphSyncEvent` logging
 
-### Phase 4: Feedback System
+### Phase 4: Feedback System (Low Priority)
 - [ ] KG analysis for detecting issues (duplicates, orphans, cycles)
-- [ ] Feedback event generation
+- [ ] Feedback event generation and storage
 - [ ] API for CG to consume feedback events
-- [ ] UI integration for showing feedback suggestions
+- [ ] Notification center UI in CG view
+- [ ] User actions: merge duplicates, accept suggestions, dismiss
 
-### Phase 5: Ontology Evolution
-- [ ] Type inference improvements (LLM-assisted)
-- [ ] Dynamic ontology extension during sync
-- [ ] Type suggestion UI for ambiguous cases
+### Future Considerations (Post-MVP)
+- [ ] Multi-language label support (`langString` with language tags)
+- [ ] Ontology deprecation flags (`IsDeprecated`)
+- [ ] Cross-KG concept matching (if multi-user features added)
 
 ---
 
-## Open Questions
+## Design Decisions (Resolved)
 
-1. **Type Inference Strategy**: How much should be LLM-assisted vs rule-based? Start with rules, add LLM for edge cases?
-2. **Sync Granularity**: Should sync be per-mutation or batched? (Recommendation: per-mutation for responsiveness, with debouncing)
-3. **Multi-language Labels**: Should we support `langString` with language tags from the start?
-4. **Ontology Versioning**: How to handle ontology changes after KG content exists? (Recommendation: additive only, deprecation flags)
-5. **Feedback UX**: How to present KG feedback in the CG UI without being intrusive?
+### 1. Type Assignment Strategy
+
+**Decision: LLM assigns types directly during KG generation**
+
+Since the LLM already generates KG content during the sync/expansion process, it assigns entity and relationship types directly based on the available ontology. No separate "type inference" system is needed.
+
+```
+CG Node Mutation
+       │
+       ▼
+┌─────────────────────────────────────────┐
+│ LLM KG Generation                       │
+│                                         │
+│ Prompt includes:                        │
+│  • CG node content (name, data)         │
+│  • Available ontology schema            │
+│  • Existing KG context (nearby nodes)   │
+│                                         │
+│ LLM outputs:                            │
+│  • Typed KG concept(s) with entity_type │
+│  • Typed relationships (broader, etc.)  │
+│  • Properties (prefLabel, definition)   │
+└─────────────────────────────────────────┘
+       │
+       ▼
+┌─────────────────────────────────────────┐
+│ Validation Layer                        │
+│  • Verify entity_type exists in ontology│
+│  • Verify relationship_type is valid    │
+│  • Fallback to skos:Concept if invalid  │
+└─────────────────────────────────────────┘
+       │
+       ▼
+┌─────────────────────────────────────────┐
+│ Store in KG + Create Mappings           │
+└─────────────────────────────────────────┘
+```
+
+**LLM Prompt Structure (Conceptual):**
+```
+You are expanding a concept graph node into a knowledge graph.
+
+Available Entity Types:
+- skos:Concept (general concept)
+- skos:Collection (group of concepts)
+- [any KG-specific extensions...]
+
+Available Relationship Types:
+- skos:broader (parent/generalization)
+- skos:narrower (child/specialization)
+- skos:related (associative link)
+- [any KG-specific extensions...]
+
+CG Node to expand:
+- Name: "Machine Learning"
+- Context: Child of "Artificial Intelligence"
+
+Generate typed KG content...
+```
+
+**Validation Fallbacks:**
+- If LLM returns unknown entity type → default to `skos:Concept`
+- If LLM returns unknown relationship type → default to `skos:related`
+- Log validation failures for ontology improvement
+
+### 2. Sync Granularity
+
+**Decision: Per-mutation with background queue**
+
+```
+CG Mutation Event
+       │
+       ▼
+┌─────────────────┐
+│  Mutation Queue │ ← Mutations added here immediately
+│  (In-Memory)    │
+└─────────────────┘
+       │
+       ▼ (background worker)
+┌─────────────────┐
+│  Process One    │ → Type inference
+│  At a Time      │ → KG update
+│                 │ → Mapping record
+└─────────────────┘
+       │
+       ▼
+┌─────────────────┐
+│  Log Sync Event │
+└─────────────────┘
+```
+
+- Mutations are queued immediately when they occur in the CG
+- Background worker processes queue sequentially (FIFO)
+- Each mutation is processed independently
+- Ensures consistency and allows for retry on failure
+
+### 3. Multi-language Support
+
+**Decision: Single language only (for now)**
+
+- All labels (`prefLabel`, `altLabel`, etc.) use plain `string` type
+- No language tags or `langString` support initially
+- Multi-language support will be added once the application shows success and user demand
+
+**Future Migration Path:**
+```csharp
+// Current (Phase 1)
+public string PrefLabel { get; set; }
+
+// Future (when needed)
+public Dictionary<string, string> PrefLabels { get; set; } // { "en": "...", "es": "..." }
+```
+
+### 4. Ontology Versioning
+
+**Decision: Append-only (no updates, no deletes)**
+
+| Operation | Allowed | Notes |
+|-----------|---------|-------|
+| Add EntityType | ✅ Yes | Must not duplicate existing `LocalName` in same ontology |
+| Add RelationshipType | ✅ Yes | Must not duplicate existing `LocalName` in same ontology |
+| Add PropertyType | ✅ Yes | Must not duplicate existing `LocalName` in same ontology |
+| Update any type | ❌ No | Prevents breaking existing KG content |
+| Delete any type | ❌ No | Prevents orphaning existing KG content |
+| Modify system ontology (SKOS) | ❌ No | System ontologies are immutable |
+
+**Enforcement:**
+```csharp
+// In service layer
+public async Task<EntityType> AddEntityType(EntityType type)
+{
+    // Check for duplicates
+    var exists = await _context.EntityTypes
+        .AnyAsync(e => e.OntologyId == type.OntologyId
+                    && e.LocalName == type.LocalName);
+
+    if (exists)
+        throw new DuplicateTypeException($"EntityType '{type.LocalName}' already exists");
+
+    // Check ontology is not system
+    var ontology = await _context.Ontologies.FindAsync(type.OntologyId);
+    if (ontology.IsSystem)
+        throw new ImmutableOntologyException("Cannot modify system ontology");
+
+    return await _context.EntityTypes.AddAsync(type);
+}
+```
+
+**Deprecation (Future)**: If a type needs to be "removed", add an `IsDeprecated` flag rather than deleting.
+
+### 5. Feedback UX (KG → CG Notifications)
+
+**Decision: Small notification center in CG view (low priority)**
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Graph Canvas                              🔔 (2)       │
+│                                            ▲            │
+│  [Graph visualization...]                  │            │
+│                                      Notification       │
+│                                      indicator          │
+└─────────────────────────────────────────────────────────┘
+
+Clicking 🔔 opens:
+┌─────────────────────────────┐
+│ KG Insights                 │
+├─────────────────────────────┤
+│ ⚠️ Possible duplicate:      │
+│   "ML" ≈ "Machine Learning" │
+│   [Merge] [Ignore]          │
+├─────────────────────────────┤
+│ 💡 Type suggestion:         │
+│   "Python" → SoftwareType?  │
+│   [Accept] [Dismiss]        │
+└─────────────────────────────┘
+```
+
+**Event Types for Notification:**
+- `deduplication` — Potential duplicate concepts detected
+- `type_suggestion` — KG inferred a more specific type
+- `orphan_warning` — Disconnected concept detected
+- `hierarchy_cycle` — Circular relationship detected
+
+**Priority: Low** — Implement after core sync is stable. Users can work without this initially.
 
 ---
 
