@@ -118,7 +118,7 @@ export function AppSidebar() {
                             <button
                               onClick={(e) => handleDelete(e, cg.id ?? '')}
                               className="opacity-0 group-hover/item:opacity-100 p-1 hover:bg-destructive/10 rounded transition-opacity"
-                              aria-label="Delete concept graph"
+                              aria-label="Delete exploration"
                             >
                               <Trash2 className="size-4 text-destructive" />
                             </button>
@@ -128,7 +128,7 @@ export function AppSidebar() {
                     ))
                   ) : (
                     <SidebarMenuItem>
-                      <span className="text-xs text-muted-foreground px-2 py-1">No concept graphs yet</span>
+                      <span className="text-xs text-muted-foreground px-2 py-1">No explorations yet</span>
                     </SidebarMenuItem>
                   )}
                 </SidebarMenu>

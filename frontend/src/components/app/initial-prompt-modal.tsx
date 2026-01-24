@@ -37,10 +37,10 @@ export function InitialPromptModal({ open, onSubmit }: InitialPromptModalProps) 
     <Dialog open={open}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Create New Concept Graph</DialogTitle>
+          <DialogTitle>What would you like to explore?</DialogTitle>
           <DialogDescription>
-            Describe what you'd like to learn about. LearnTree AI will generate an
-            interactive concept graph to help you explore the topic.
+            Share your curiosity and we'll map out the territory together.
+            Every great journey starts with a single question.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -57,14 +57,13 @@ export function InitialPromptModal({ open, onSubmit }: InitialPromptModalProps) 
               autoFocus
             />
             <p className="text-xs text-muted-foreground">
-              Tip: Be specific about what you want to learn. The more detailed your
-              prompt, the better the concept graph.
+              Tip: The more you share about what fascinates you, the richer your exploration will be.
             </p>
           </div>
         </div>
         <DialogFooter>
           <Button onClick={handleSubmit} disabled={!prompt.trim()}>
-            Generate Concept Graph
+            Begin Exploring
           </Button>
         </DialogFooter>
       </DialogContent>

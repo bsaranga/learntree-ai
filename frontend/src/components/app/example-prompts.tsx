@@ -212,7 +212,7 @@ export function ExamplePrompts({ onPromptSelect, disabled = false }: ExampleProm
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium text-muted-foreground">
-        Try these examples:
+        Popular starting points:
       </p>
       <div className="relative group/carousel">
         {/* Left Control */}

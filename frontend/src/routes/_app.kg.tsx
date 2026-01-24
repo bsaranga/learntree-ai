@@ -29,7 +29,7 @@ function ConceptGraphPage() {
   if (!conceptGraph) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p className="text-muted-foreground">Loading concept graph...</p>
+        <p className="text-muted-foreground">Preparing your journey...</p>
       </div>
     )
   }

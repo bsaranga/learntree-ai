@@ -508,7 +508,7 @@ export function Graph({
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-muted-foreground">
             <Loader2 className="size-8 animate-spin" />
-            <p className="text-sm">Generating concept graph...</p>
+            <p className="text-sm">Mapping the territory...</p>
           </div>
         </div>
       ) : (

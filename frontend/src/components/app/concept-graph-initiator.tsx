@@ -51,7 +51,7 @@ export function ConceptGraphInitiator() {
               const errorMessage =
                 error instanceof LLMServiceError
                   ? error.message
-                  : 'Failed to create concept graph. Please try again.'
+                  : 'Something went wrong. Please try again.'
 
               toast({
                 variant: 'destructive',
@@ -94,11 +94,11 @@ export function ConceptGraphInitiator() {
     <div className="w-full max-w-5xl space-y-8">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-bold tracking-tight">
-          Create New Concept Graph
+          What would you like to explore?
         </h1>
         <p className="text-muted-foreground">
-          Describe what you'd like to learn about. LearnTree AI will generate an
-          interactive concept graph to help you explore the topic.
+          Share your curiosity and we'll map out the territory together.
+          Every great journey starts with a single question.
         </p>
       </div>
 
@@ -111,10 +111,10 @@ export function ConceptGraphInitiator() {
       {/* Custom Prompt Section */}
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="prompt">Or write your own prompt:</Label>
+          <Label htmlFor="prompt">Or chart your own path:</Label>
           <Textarea
             id="prompt"
-            placeholder="e.g., Explain the fundamentals of machine learning, including supervised learning, unsupervised learning, and neural networks..."
+            placeholder="e.g., I want to understand how the human brain learns new skills, from neurons to muscle memory..."
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -123,8 +123,7 @@ export function ConceptGraphInitiator() {
             disabled={validateMutation.isPending || createConceptGraphMutation.isPending}
           />
           <p className="text-xs text-muted-foreground">
-            Tip: Be specific about what you want to learn. The more detailed your
-            prompt, the better the concept graph.
+            Tip: The more you share about what fascinates you, the richer your exploration will be.
           </p>
         </div>
 
@@ -135,10 +134,10 @@ export function ConceptGraphInitiator() {
           size="lg"
         >
           {validateMutation.isPending
-            ? 'Validating...'
+            ? 'Preparing...'
             : createConceptGraphMutation.isPending
-              ? 'Creating...'
-              : 'Generate Concept Graph'}
+              ? 'Charting your path...'
+              : 'Begin Exploring'}
         </Button>
       </div>
     </div>
