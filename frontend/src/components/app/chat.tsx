@@ -120,7 +120,7 @@ export function Chat({ onCollapse, onToggleMinimap }: ChatProps) {
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 min-h-0">
+      <div className="flex-1 overflow-y-auto p-4 min-h-0 scrollbar-sleek">
         <div className="flex flex-col">
           {mockMessages.map((msg) => (
             <MessageBubble key={msg.id} message={msg} />

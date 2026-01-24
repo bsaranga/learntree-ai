@@ -132,3 +132,60 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom sleek scrollbar */
+.scrollbar-sleek {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.scrollbar-sleek::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-sleek::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 3px;
+}
+
+.scrollbar-sleek::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+.scrollbar-sleek::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* Show scrollbar only on hover for cleaner look */
+.scrollbar-sleek-auto {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.scrollbar-sleek-auto:hover {
+  scrollbar-color: var(--border) transparent;
+}
+
+.scrollbar-sleek-auto::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-sleek-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-sleek-auto::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+.scrollbar-sleek-auto:hover::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+
+.scrollbar-sleek-auto:hover::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
