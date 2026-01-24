@@ -2,7 +2,10 @@ version: '3.8'
 
 services:
   postgres:
-    image: apache/age:release_PG16_1.6.0
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.postgres
+    image: learntree-postgres:pg16-age-pgvector
     container_name: postgres_db
     restart: unless-stopped
     environment:
