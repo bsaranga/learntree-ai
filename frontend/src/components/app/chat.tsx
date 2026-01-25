@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { Badge } from '@/components/ui/badge'
 import { ArrowUp, PanelRightClose, Maximize2 } from 'lucide-react'
 import { MessageBubble, type Message } from './message'
 import {
@@ -22,6 +23,8 @@ interface ChatProps {
   selectedNode?: SelectedNode | null
   onCollapse?: () => void
   onToggleMinimap?: () => void
+  graphTitle?: string
+  domains?: string[]
 }
 
 /**
@@ -39,7 +42,7 @@ function toMessage(response: MessageResponse): Message {
   }
 }
 
-export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollapse, onToggleMinimap }: ChatProps) {
+export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollapse, onToggleMinimap, graphTitle, domains }: ChatProps) {
   const [inputValue, setInputValue] = useState('')
 
   // Separate state for root and node conversations
@@ -237,28 +240,44 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
         </div>
       )}
 
-      {/* Header buttons when no node selected (root mode) */}
-      {!isNodeMode && (onToggleMinimap || onCollapse) && (
-        <div className="px-4 py-2 flex-shrink-0 flex items-center justify-end gap-1">
-          {onToggleMinimap && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onToggleMinimap}
-              title="Expand graph view"
-            >
-              <Maximize2 className="size-4" />
-            </Button>
+      {/* Header when no node selected (root mode) */}
+      {!isNodeMode && (graphTitle || onToggleMinimap || onCollapse) && (
+        <div className="border-b px-4 py-3 flex-shrink-0 flex items-start justify-between gap-2">
+          {graphTitle && (
+            <div className="flex-1">
+              <h3 className="font-semibold text-base">{graphTitle}</h3>
+              {domains && domains.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {domains.map((domain) => (
+                    <Badge key={domain} variant="secondary" className="text-xs">
+                      {domain}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
-          {onCollapse && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onCollapse}
-            >
-              <PanelRightClose className="size-4" />
-            </Button>
-          )}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {onToggleMinimap && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onToggleMinimap}
+                title="Expand graph view"
+              >
+                <Maximize2 className="size-4" />
+              </Button>
+            )}
+            {onCollapse && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onCollapse}
+              >
+                <PanelRightClose className="size-4" />
+              </Button>
+            )}
+          </div>
         </div>
       )}
 

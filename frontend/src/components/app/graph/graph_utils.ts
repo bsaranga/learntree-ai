@@ -395,7 +395,8 @@ export function nodeCanvasCustomizer(
   isSelected: boolean = false,
   isHovered: boolean = false,
   hasSelection: boolean = false,
-  theme: ThemeMode = 'dark'
+  theme: ThemeMode = 'dark',
+  isMiniMap: boolean = false
 ) {
   if (node.data.type === 'static_root') return;
 
@@ -435,8 +436,8 @@ export function nodeCanvasCustomizer(
 
   switch (nodeType) {
     case 'root':
-      fontSize = (graph_font_size + 4) / globalScale;  // Larger
-      fontWeight = 'bold';
+      fontSize = isMiniMap ? (graph_font_size - 1) / globalScale : (graph_font_size + 4) / globalScale;  // Larger
+      fontWeight = isMiniMap ? 'normal' : 'bold';
       break;
     case 'hub':
       fontSize = (graph_font_size + 1) / globalScale;  // Slightly smaller than root

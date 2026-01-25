@@ -40,9 +40,11 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
             initialUserPrompt={initialUserPrompt}
             selectedNode={selectedNode}
             onToggleMinimap={toggleViewMode}
+            graphTitle={title}
+            domains={domains}
           />
         </div>
-        <GraphMinimap id={id} title={title} domains={domains} onExpand={toggleViewMode} />
+        <GraphMinimap id={id} title={title} domains={domains} onExpand={toggleViewMode} onNodeSelect={handleNodeSelect} />
       </div>
     )
   }
