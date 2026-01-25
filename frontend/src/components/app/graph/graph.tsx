@@ -42,7 +42,10 @@ interface GraphProps {
   onToggleMinimap?: () => void
   isChatCollapsed?: boolean
   onExpandChat?: () => void
+  /** Called when user clicks "Explain" in context menu (for minimap node selection) */
   onNodeSelect?: (node: SelectedGraphNode | null) => void
+  /** Called when user clicks "Explain" in context menu to start node conversation */
+  onExplainNode?: (node: SelectedGraphNode) => void
 }
 
 export function Graph({
@@ -54,6 +57,7 @@ export function Graph({
   isChatCollapsed = false,
   onExpandChat,
   onNodeSelect,
+  onExplainNode,
 }: GraphProps) {
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
@@ -263,7 +267,6 @@ export function Graph({
     // If clicking the same node, deselect it
     if (selectedNode?.id === node.id) {
       contextMenuOverlayRef.current?.hideContextMenu();
-      onNodeSelect?.(null);
       return;
     }
 
@@ -279,16 +282,12 @@ export function Graph({
         y: screenCoords.y
       });
     }
-
-    // Notify parent about node selection
-    onNodeSelect?.({ id: node.id, name: node.name });
-  }, [onNodeSelect]);
+  }, []);
 
   const handleBackgroundClick = useCallback(() => {
     contextMenuOverlayRef.current?.hideContextMenu();
     contextMenuOverlayRef.current?.hideEdgeContextMenu();
-    onNodeSelect?.(null);
-  }, [onNodeSelect]);
+  }, []);
 
   // Minimap-specific click handler: toggle selection without context menu
   const handleMinimapNodeClick = useCallback((node: INode) => {
@@ -441,8 +440,11 @@ export function Graph({
   }, [expandConcept]);
 
   const handleNodeExplain = useCallback((node: INode) => {
-    console.log('Link:', node.name);
-  }, []);
+    // Hide context menu when explain is clicked
+    contextMenuOverlayRef.current?.hideContextMenu();
+    // Trigger node conversation in chat panel
+    onExplainNode?.({ id: node.id, name: node.name });
+  }, [onExplainNode]);
 
   const handleNodePeek = useCallback((node: INode) => {
     // Reset peek content ref before starting new peek

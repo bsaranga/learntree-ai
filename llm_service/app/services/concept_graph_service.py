@@ -15,6 +15,7 @@ from app.core.database import execute_write
 from baml_client.async_client import b
 from baml_client.types import ConceptGraphMetadata, SubGraphDefinition
 from app.models.entities import ConceptGraph
+from app.core.operation_registry import get_operation_registry
 from app.repositories.concept_graph_repository import concept_graph_repository
 from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
 from app.services.websocket_service import WebSocketService
@@ -179,6 +180,10 @@ class ConceptGraphService:
         user_prompt = metadata.user_prompt
         field_tags = metadata.field_tags
 
+        # Register operation for chat init coordination
+        operation_registry = get_operation_registry()
+        await operation_registry.register_operation(f"graph_init:{concept_graph_id}")
+
         collector.clear()
 
         init_stream = b.stream.InitializeSubGraph(
@@ -214,11 +219,15 @@ class ConceptGraphService:
             commands.add_command(add_command)
             yield add_command.model_dump_json() + "\n"
 
-        # Schedule background task to persist commands
+        # Collect root node names for chat init coordination
+        root_node_names = [node.name for node in root_nodes]
+
+        # Schedule background task to persist commands and signal completion
         background_tasks.add_task(
             self._persist_subgraph_task,
             concept_graph_id,
             commands,
+            root_node_names,
         )
 
     async def expand_concept(
@@ -540,12 +549,35 @@ class ConceptGraphService:
         self,
         concept_graph_id: str,
         commands: SubGraphCommands,
+        root_node_names: Optional[List[str]] = None,
     ) -> None:
         """
         Background task to persist subgraph commands (add, update, delete).
 
+        If root_node_names is provided, signals operation completion after
+        persistence for chat init coordination.
+
         Args:
             concept_graph_id: The ID of the concept graph
             commands: SubGraphCommands containing all operations to apply
+            root_node_names: Optional list of root node names for operation signaling
         """
-        await self.concept_graph_repository.apply_commands(concept_graph_id, commands)
+        try:
+            await self.concept_graph_repository.apply_commands(concept_graph_id, commands)
+
+            # Signal graph init completion for chat coordination
+            if root_node_names is not None:
+                operation_registry = get_operation_registry()
+                await operation_registry.complete_operation(
+                    f"graph_init:{concept_graph_id}",
+                    result=root_node_names,
+                )
+        except Exception as e:
+            # Signal failure if root node names were provided
+            if root_node_names is not None:
+                operation_registry = get_operation_registry()
+                await operation_registry.fail_operation(
+                    f"graph_init:{concept_graph_id}",
+                    error=str(e),
+                )
+            raise

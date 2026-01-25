@@ -2,13 +2,15 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { ArrowUp, PanelRightClose, Maximize2 } from 'lucide-react'
+import { ArrowUp, PanelRightClose, Maximize2, Loader2, ArrowLeft } from 'lucide-react'
 import { MessageBubble, type Message } from './message'
 import {
   useInitializeRootConversation,
   useInitializeNodeConversation,
-  useAddMessageToRootConversation,
-  useAddMessageToNodeConversation,
+  useSendRootChat,
+  useSendNodeChat,
+  useChatStreaming,
+  useWebSocketContext,
   type MessageResponse,
 } from '@/lib/llm-service'
 
@@ -23,6 +25,7 @@ interface ChatProps {
   selectedNode?: SelectedNode | null
   onCollapse?: () => void
   onToggleMinimap?: () => void
+  onBackToRoot?: () => void
   graphTitle?: string
   domains?: string[]
 }
@@ -42,7 +45,7 @@ function toMessage(response: MessageResponse): Message {
   }
 }
 
-export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollapse, onToggleMinimap, graphTitle, domains }: ChatProps) {
+export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollapse, onToggleMinimap, onBackToRoot, graphTitle, domains }: ChatProps) {
   const [inputValue, setInputValue] = useState('')
 
   // Separate state for root and node conversations
@@ -56,14 +59,24 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
 
   // Hooks for root conversation
   const { mutate: initializeRootConversation, isPending: isInitializingRoot } = useInitializeRootConversation(conceptGraphId)
-  const { mutate: addRootMessage, isPending: isAddingRootMessage } = useAddMessageToRootConversation(conceptGraphId)
+  const { mutate: sendRootChat, isPending: isSendingRootChat } = useSendRootChat(conceptGraphId)
 
   // Hooks for node conversation
   const { mutate: initializeNodeConversation } = useInitializeNodeConversation(conceptGraphId)
-  const { mutate: addNodeMessage, isPending: isAddingNodeMessage } = useAddMessageToNodeConversation(
+  const { mutate: sendNodeChat, isPending: isSendingNodeChat } = useSendNodeChat(
     conceptGraphId,
     selectedNode?.id ?? ''
   )
+
+  // WebSocket connection state
+  const { isConnected: isWsConnected, clientId: wsClientId } = useWebSocketContext()
+
+  // Chat streaming state
+  const { streamingMessage, isStreaming, error: streamingError, reset: resetStreaming } = useChatStreaming()
+
+  useEffect(() => {
+    console.log(streamingMessage);
+  }, [streamingMessage])
 
   // Determine current mode and messages
   const isNodeMode = selectedNode !== null && selectedNode !== undefined;
@@ -73,15 +86,33 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
 
   const isLoading = isNodeMode
     ? loadingNodeIds.has(selectedNode.id)
-    : isInitializingRoot
+    : (isInitializingRoot || !isWsConnected)
 
-  const isAddingMessage = isNodeMode ? isAddingNodeMessage : isAddingRootMessage
+  const isSendingMessage = isNodeMode ? isSendingNodeChat : isSendingRootChat
 
-  // Initialize root conversation on mount
+  // Build display messages including any streaming message
+  const displayMessages = useMemo(() => {
+    const messages = [...currentMessages]
+
+    // Add streaming message as an assistant message at the end
+    if (streamingMessage && streamingMessage.content) {
+      messages.push({
+        id: streamingMessage.id,
+        role: 'assistant' as const,
+        content: streamingMessage.content,
+        timestamp: streamingMessage.timestamp,
+      })
+    }
+
+    return messages
+  }, [currentMessages, streamingMessage])
+
+  // Initialize root conversation on mount (wait for WebSocket to be connected)
   useEffect(() => {
     const abortController = new AbortController()
 
-    if (hasInitializedRoot) return;
+    // Wait for WebSocket to be connected before initializing
+    if (hasInitializedRoot || !isWsConnected) return;
 
     initializeRootConversation(
       { initialPrompt: initialUserPrompt, signal: abortController.signal },
@@ -89,6 +120,19 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
         onSuccess: (response) => {
           setRootMessages(response.messages.map(toMessage))
           setHasInitializedRoot(true)
+
+          // If this is a new conversation, trigger the auto-intro response
+          // The server will generate an introduction based on the concept graph context
+          if (response.is_new && wsClientId) {
+            sendRootChat(
+              { wsClientId, content: null, waitForGraph: true },
+              {
+                onError: (error) => {
+                  console.error('Failed to trigger auto-intro:', error)
+                },
+              }
+            )
+          }
         },
         onError: (error) => {
           // Don't log abort errors
@@ -102,7 +146,7 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
     return () => {
       abortController.abort()
     }
-  }, [hasInitializedRoot, initializeRootConversation, initialUserPrompt])
+  }, [hasInitializedRoot, isWsConnected, wsClientId, initializeRootConversation, sendRootChat, initialUserPrompt])
 
   // When a node is selected, fetch its conversation from the server if not already loaded
   useEffect(() => {
@@ -140,10 +184,10 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
     }
   }, [selectedNode, nodeConversations, initializeNodeConversation])
 
-  // Auto-scroll to bottom when messages change
+  // Auto-scroll to bottom when messages change or during streaming
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [currentMessages])
+  }, [displayMessages, streamingMessage])
 
   // Update messages based on mode
   const updateCurrentMessages = useCallback((updater: (prev: Message[]) => Message[]) => {
@@ -157,11 +201,34 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
     }
   }, [isNodeMode, selectedNode])
 
+  // When streaming ends, add the final message to the conversation
+  useEffect(() => {
+    if (streamingMessage && !streamingMessage.isStreaming && streamingMessage.content) {
+      // Streaming completed, add the final message to the conversation state
+      updateCurrentMessages((prev) => [
+        ...prev,
+        {
+          id: streamingMessage.id,
+          role: 'assistant' as const,
+          content: streamingMessage.content,
+          timestamp: streamingMessage.timestamp,
+        },
+      ])
+      resetStreaming()
+    }
+  }, [streamingMessage, updateCurrentMessages, resetStreaming])
+
   const handleSend = () => {
-    if (inputValue.trim() && !isAddingMessage && !isLoading) {
+    if (inputValue.trim() && !isSendingMessage && !isLoading && !isStreaming) {
       const content = inputValue.trim()
 
-      // Optimistically add the message to the UI
+      // Check WebSocket connection
+      if (!isWsConnected || !wsClientId) {
+        console.error('WebSocket not connected')
+        return
+      }
+
+      // Optimistically add the user message to the UI
       const tempId = `temp-${Date.now()}`
       const now = new Date()
       const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -172,12 +239,16 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
       ])
       setInputValue('')
 
-      const onSuccess = (response: MessageResponse) => {
-        updateCurrentMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === tempId ? toMessage(response) : msg
+      const onSuccess = (response: { user_message_id?: string | null }) => {
+        // Update the temp message with the real ID if provided
+        if (response.user_message_id) {
+          updateCurrentMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === tempId ? { ...msg, id: response.user_message_id! } : msg
+            )
           )
-        )
+        }
+        // The assistant response will come via WebSocket streaming
       }
 
       const onError = (error: Error) => {
@@ -185,15 +256,15 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
         updateCurrentMessages((prev) => prev.filter((msg) => msg.id !== tempId))
       }
 
-      // Send to the appropriate backend endpoint
+      // Send to the appropriate backend endpoint with streaming
       if (isNodeMode && selectedNode) {
-        addNodeMessage(
-          { request: { role: 'user', content } },
+        sendNodeChat(
+          { wsClientId, content },
           { onSuccess, onError }
         )
       } else {
-        addRootMessage(
-          { role: 'user', content },
+        sendRootChat(
+          { wsClientId, content },
           { onSuccess, onError }
         )
       }
@@ -213,7 +284,18 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
       {/* Chat Header - Only show when a node is selected */}
       {isNodeMode && selectedNode && (
         <div className="border-b px-4 py-3 flex-shrink-0 flex items-start justify-between gap-2">
-          <div className="flex-1">
+          <div className="flex items-center gap-2 flex-1">
+            {onBackToRoot && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onBackToRoot}
+                title="Back to root conversation"
+                className="size-8"
+              >
+                <ArrowLeft className="size-4" />
+              </Button>
+            )}
             <h3 className="font-semibold">{selectedNode.name}</h3>
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
@@ -284,9 +366,27 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-4 min-h-0 scrollbar-sleek">
         <div className="flex flex-col">
-          {currentMessages.map((msg) => (
+          {displayMessages.map((msg) => (
             <MessageBubble key={msg.id} message={msg} />
           ))}
+          {/* Typing indicator when streaming is starting (no content yet) */}
+          {streamingMessage && streamingMessage.isStreaming && !streamingMessage.content && (
+            <div className="flex items-center gap-2 text-muted-foreground text-sm py-2">
+              <Loader2 className="size-4 animate-spin" />
+              <span>Thinking...</span>
+            </div>
+          )}
+          {/* Streaming error */}
+          {streamingError && (
+            <div className="text-destructive text-sm py-2">
+              Error: {streamingError.message}
+              {streamingError.recoverable && (
+                <Button variant="link" size="sm" onClick={resetStreaming} className="ml-2">
+                  Dismiss
+                </Button>
+              )}
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
       </div>
@@ -306,7 +406,7 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
             onClick={handleSend}
             variant="ghost"
             size="icon"
-            disabled={!inputValue.trim() || isAddingMessage || isLoading}
+            disabled={!inputValue.trim() || isSendingMessage || isLoading || isStreaming}
             className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <ArrowUp className="size-4" />

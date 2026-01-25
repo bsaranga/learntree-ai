@@ -14,9 +14,10 @@ logger = logging.getLogger(__name__)
 class ConnectionInfo:
     """Metadata about a WebSocket connection."""
 
-    def __init__(self, websocket: WebSocket, client_id: str):
+    def __init__(self, websocket: WebSocket, client_id: str, user_id: str):
         self.websocket = websocket
         self.client_id = client_id
+        self.user_id = user_id
         self.connected_at = datetime.utcnow()
         self.last_activity = datetime.utcnow()
         self.subscriptions: set[str] = set()
@@ -54,12 +55,17 @@ class WebSocketManager:
 
         logger.info("WebSocketManager initialized")
 
-    async def connect(self, websocket: WebSocket, client_id: str) -> bool:
+    async def connect(self, websocket: WebSocket, client_id: str, user_id: str) -> bool:
         """
         Register a new WebSocket connection.
 
         If a connection already exists for this client_id, the old connection
         is closed and replaced with the new one (single connection per client).
+
+        Args:
+            websocket: The WebSocket connection
+            client_id: Unique identifier for the client session
+            user_id: Authenticated user ID from the X-User-Id header
 
         Returns True if connection was successful.
         """
@@ -67,7 +73,7 @@ class WebSocketManager:
             # Close existing connection if present (enforce single connection)
             if client_id in self._connections:
                 old_conn = self._connections[client_id]
-                logger.info(f"Replacing existing connection for client {client_id}")
+                logger.info(f"Replacing existing connection for client {client_id} (user: {user_id})")
                 try:
                     await old_conn.websocket.close(
                         code=1000, reason="New connection established"
@@ -78,9 +84,9 @@ class WebSocketManager:
             # Accept and register new connection
             try:
                 await websocket.accept()
-                self._connections[client_id] = ConnectionInfo(websocket, client_id)
+                self._connections[client_id] = ConnectionInfo(websocket, client_id, user_id)
                 logger.info(
-                    f"Client {client_id} connected. Total connections: {len(self._connections)}"
+                    f"Client {client_id} (user: {user_id}) connected. Total connections: {len(self._connections)}"
                 )
                 return True
             except Exception as e:
@@ -105,19 +111,50 @@ class WebSocketManager:
                     f"Client {client_id} disconnected. Total connections: {len(self._connections)}"
                 )
 
+    def _is_channel_authorized(self, conn: ConnectionInfo, channel: str) -> bool:
+        """
+        Check if a connection is authorized to subscribe to a channel.
+
+        Authorization rules:
+        - user:{id} channels: Only the matching authenticated user can subscribe
+        - Other channels: Allowed (resource ownership should be validated at message send time)
+
+        Returns True if authorized, False otherwise.
+        """
+        if channel.startswith("user:"):
+            # Extract user ID from channel name (e.g., "user:abc123" -> "abc123")
+            channel_user_id = channel.split(":", 1)[1] if ":" in channel else None
+            if channel_user_id != conn.user_id:
+                logger.warning(
+                    f"Unauthorized channel subscription attempt: client={conn.client_id}, "
+                    f"user={conn.user_id}, channel={channel}"
+                )
+                return False
+        return True
+
     async def subscribe(self, client_id: str, channel: str) -> bool:
-        """Subscribe a client to a channel for targeted messages."""
+        """
+        Subscribe a client to a channel for targeted messages.
+
+        Returns False if client is not connected or not authorized for the channel.
+        """
         async with self._connection_lock:
             if client_id not in self._connections:
                 return False
 
-            self._connections[client_id].subscriptions.add(channel)
+            conn = self._connections[client_id]
+
+            # Check authorization for user-specific channels
+            if not self._is_channel_authorized(conn, channel):
+                return False
+
+            conn.subscriptions.add(channel)
 
             if channel not in self._channel_subscribers:
                 self._channel_subscribers[channel] = set()
             self._channel_subscribers[channel].add(client_id)
 
-            logger.debug(f"Client {client_id} subscribed to channel {channel}")
+            logger.debug(f"Client {client_id} (user: {conn.user_id}) subscribed to channel {channel}")
             return True
 
     async def unsubscribe(self, client_id: str, channel: str) -> bool:
@@ -211,6 +248,17 @@ class WebSocketManager:
         if not conn:
             return []
         return list(conn.subscriptions)
+
+    def get_user_id(self, client_id: str) -> Optional[str]:
+        """Get the authenticated user ID for a client connection."""
+        conn = self._connections.get(client_id)
+        if not conn:
+            return None
+        return conn.user_id
+
+    def get_connection_info(self, client_id: str) -> Optional[ConnectionInfo]:
+        """Get the full connection info for a client."""
+        return self._connections.get(client_id)
 
 
 # Global instance accessor

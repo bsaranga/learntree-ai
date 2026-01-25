@@ -18,6 +18,10 @@ import type {
   WSProgress,
   WSDataUpdate,
   WSError,
+  WSChatStreamStart,
+  WSChatStreamChunk,
+  WSChatStreamEnd,
+  WSChatStreamError,
 } from './websocket-types'
 import { getWebSocketToken, type WebSocketTokenData } from '@/lib/api/auth'
 
@@ -394,4 +398,190 @@ export function useNotificationQueue(maxNotifications = 5, autoDismissMs = 5000)
   }, [])
 
   return { notifications, dismiss, clearAll }
+}
+
+// ==================== CHAT STREAMING HOOKS ====================
+
+/**
+ * Hook to listen for chat stream start messages.
+ * Optionally filter by operation ID.
+ */
+export function useChatStreamStart(
+  handler: (message: WSChatStreamStart) => void,
+  operationId?: string
+) {
+  const handlerRef = useRef(handler)
+  handlerRef.current = handler
+
+  useEffect(() => {
+    try {
+      const client = getWebSocketClient()
+      return client.on('chat_stream_start', (msg) => {
+        if (!operationId || msg.operation_id === operationId) {
+          handlerRef.current(msg)
+        }
+      })
+    } catch {
+      return undefined
+    }
+  }, [operationId])
+}
+
+/**
+ * Hook to listen for chat stream chunk messages.
+ * Optionally filter by operation ID.
+ */
+export function useChatStreamChunk(
+  handler: (message: WSChatStreamChunk) => void,
+  operationId?: string
+) {
+  const handlerRef = useRef(handler)
+  handlerRef.current = handler
+
+  useEffect(() => {
+    try {
+      const client = getWebSocketClient()
+      return client.on('chat_stream_chunk', (msg) => {
+        if (!operationId || msg.operation_id === operationId) {
+          handlerRef.current(msg)
+        }
+      })
+    } catch {
+      return undefined
+    }
+  }, [operationId])
+}
+
+/**
+ * Hook to listen for chat stream end messages.
+ * Optionally filter by operation ID.
+ */
+export function useChatStreamEnd(
+  handler: (message: WSChatStreamEnd) => void,
+  operationId?: string
+) {
+  const handlerRef = useRef(handler)
+  handlerRef.current = handler
+
+  useEffect(() => {
+    try {
+      const client = getWebSocketClient()
+      return client.on('chat_stream_end', (msg) => {
+        if (!operationId || msg.operation_id === operationId) {
+          handlerRef.current(msg)
+        }
+      })
+    } catch {
+      return undefined
+    }
+  }, [operationId])
+}
+
+/**
+ * Hook to listen for chat stream error messages.
+ * Optionally filter by operation ID.
+ */
+export function useChatStreamError(
+  handler: (message: WSChatStreamError) => void,
+  operationId?: string
+) {
+  const handlerRef = useRef(handler)
+  handlerRef.current = handler
+
+  useEffect(() => {
+    try {
+      const client = getWebSocketClient()
+      return client.on('chat_stream_error', (msg) => {
+        if (!operationId || msg.operation_id === operationId) {
+          handlerRef.current(msg)
+        }
+      })
+    } catch {
+      return undefined
+    }
+  }, [operationId])
+}
+
+/**
+ * State for a streaming chat message.
+ */
+export interface StreamingMessage {
+  id: string
+  content: string
+  isStreaming: boolean
+  timestamp: string
+}
+
+/**
+ * Hook to track chat streaming state for a specific operation.
+ * Provides the accumulated content and streaming status.
+ */
+export function useChatStreaming() {
+  const [streamingMessage, setStreamingMessage] = useState<StreamingMessage | null>(null)
+  const [error, setError] = useState<{ code: string; message: string; recoverable: boolean } | null>(null)
+  const contentRef = useRef<string>('')
+
+  const handleStreamStart = useCallback((msg: WSChatStreamStart) => {
+    const now = new Date()
+    const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    contentRef.current = ''
+    setStreamingMessage({
+      id: msg.message_id,
+      content: '',
+      isStreaming: true,
+      timestamp,
+    })
+    setError(null)
+  }, [])
+
+  const handleStreamChunk = useCallback((msg: WSChatStreamChunk) => {
+    contentRef.current += msg.content
+    setStreamingMessage((prev) => {
+      if (!prev) return null
+      return {
+        ...prev,
+        content: contentRef.current,
+      }
+    })
+  }, [])
+
+  const handleStreamEnd = useCallback((msg: WSChatStreamEnd) => {
+    setStreamingMessage((prev) => {
+      if (!prev) return null
+      return {
+        ...prev,
+        id: msg.message_id,
+        content: msg.final_content,
+        isStreaming: false,
+      }
+    })
+  }, [])
+
+  const handleStreamError = useCallback((msg: WSChatStreamError) => {
+    setError({
+      code: msg.code,
+      message: msg.message,
+      recoverable: msg.recoverable,
+    })
+    setStreamingMessage(null)
+  }, [])
+
+  // Subscribe to all chat stream events
+  useChatStreamStart(handleStreamStart)
+  useChatStreamChunk(handleStreamChunk)
+  useChatStreamEnd(handleStreamEnd)
+  useChatStreamError(handleStreamError)
+
+  const reset = useCallback(() => {
+    setStreamingMessage(null)
+    setError(null)
+    contentRef.current = ''
+  }, [])
+
+  return {
+    streamingMessage,
+    isStreaming: streamingMessage?.isStreaming ?? false,
+    error,
+    reset,
+  }
 }

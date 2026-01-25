@@ -189,6 +189,7 @@ class ConversationRepository:
         content: str,
         sequence_number: int,
         metadata: Optional[dict] = None,
+        message_id: Optional[str] = None,
     ) -> ConversationMessage:
         """
         Create a new message in a conversation.
@@ -199,11 +200,12 @@ class ConversationRepository:
             content: Message content
             sequence_number: Order within conversation
             metadata: Additional metadata
+            message_id: Optional pre-allocated message ID
 
         Returns:
             The created ConversationMessage entity
         """
-        message_id = str(uuid4())
+        message_id = message_id or str(uuid4())
         now = datetime.now(timezone.utc)
 
         # Serialize JSON fields

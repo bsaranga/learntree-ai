@@ -23,16 +23,42 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (3)
+# Generated classes (8)
 # #########################################################################
 
 class ConceptGraphMetadata(BaseModel):
     concept_graph_title: typing.Optional[str] = Field(default=None, description='A concise title for the concept graph.')
     field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept graph belongs to based on user input.')
 
+class Message(BaseModel):
+    role: typing.Optional[str] = Field(default=None, description='The role of the message sender: \'user\' or \'assistant\'')
+    content: typing.Optional[str] = Field(default=None, description='The content of the message')
+
+class NodeContext(BaseModel):
+    peek_description: typing.Optional[str] = Field(default=None, description='A brief description of the concept from the peek function')
+    parent_nodes: typing.List[str] = Field(description='Names of parent concepts (broader topics)')
+    child_nodes: typing.List[str] = Field(description='Names of child concepts (sub-topics)')
+    neighbors: typing.List[str] = Field(description='Names of related concepts (siblings)')
+
+class NodeConversationInput(BaseModel):
+    node_name: typing.Optional[str] = Field(default=None, description='The name of the concept node')
+    node_context: typing.Optional["NodeContext"] = Field(default=None, description='Context about the node and its relationships')
+    user_message: typing.Optional[str] = Field(default=None, description='The user\'s message about this concept')
+    conversation_history: typing.List["Message"] = Field(description='Previous messages in this node\'s conversation')
+
 class PromptValidation(BaseModel):
     is_valid: typing.Optional[bool] = None
     violation_type: typing.Optional[types.ViolationType] = None
+
+class RootConversationInput(BaseModel):
+    user_prompt: typing.Optional[str] = Field(default=None, description='The original user prompt that created the concept graph')
+    subgraph_context: typing.Optional["SubGraphContext"] = Field(default=None, description='Relevant subset of the knowledge graph for context')
+    conversation_history: typing.List["Message"] = Field(description='Previous messages in the conversation')
+    current_message: typing.Optional[str] = Field(default=None, description='The current user message to respond to (if any)')
+
+class SubGraphContext(BaseModel):
+    relevant_concepts: typing.List[str] = Field(description='Concepts from the knowledge graph relevant to the current context')
+    field_tags: typing.List[str] = Field(description='Fields/disciplines the knowledge graph belongs to')
 
 class SubGraphDefinition(BaseModel):
     user_prompt: typing.Optional[str] = Field(default=None, description='The user\'s prompt describing the concept graph they want to create.')

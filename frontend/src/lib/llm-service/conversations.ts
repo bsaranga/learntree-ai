@@ -9,6 +9,9 @@ type InitializeRootConversationRequest = components['schemas']['InitializeRootCo
 type InitializeRootConversationResponse = components['schemas']['InitializeRootConversationResponse']
 type InitializeNodeConversationResponse = components['schemas']['InitializeNodeConversationResponse']
 type ConversationResponse = components['schemas']['ConversationResponse']
+type RootChatRequest = components['schemas']['RootChatRequest']
+type NodeChatRequest = components['schemas']['NodeChatRequest']
+type ChatOperationResponse = components['schemas']['ChatOperationResponse']
 
 // Query key factory
 export const conversationKeys = {
@@ -194,6 +197,106 @@ export function useAddMessageToNodeConversation(
   })
 }
 
+// ==================== CHAT STREAMING ====================
+
+/**
+ * Send a chat message to the root conversation with streaming response via WebSocket.
+ * The response streams via WebSocket, this function returns operation tracking info.
+ *
+ * @param conceptGraphId - The concept graph ID
+ * @param wsClientId - The WebSocket client ID for streaming
+ * @param content - User message content (null for auto-intro)
+ * @param waitForGraph - Whether to wait for graph initialization
+ * @returns Promise<ChatOperationResponse> - Operation tracking info
+ */
+async function sendRootChatMessage(
+  conceptGraphId: string,
+  wsClientId: string,
+  content: string | null = null,
+  waitForGraph: boolean = true
+): Promise<ChatOperationResponse> {
+  return llmServiceClient.post(
+    `/api/llm/conversations/${conceptGraphId}/root/chat` as '/api/llm/conversations/{concept_graph_id}/root/chat',
+    { content, wait_for_graph: waitForGraph } as RootChatRequest,
+    undefined,
+    { headers: { 'X-WS-Client-Id': wsClientId } }
+  )
+}
+
+/**
+ * React Query hook for sending a chat message to the root conversation.
+ * The response streams via WebSocket - listen for chat_stream_* messages.
+ *
+ * @param conceptGraphId - The concept graph ID
+ */
+export function useSendRootChat(conceptGraphId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      wsClientId,
+      content = null,
+      waitForGraph = true,
+    }: {
+      wsClientId: string
+      content?: string | null
+      waitForGraph?: boolean
+    }) => sendRootChatMessage(conceptGraphId, wsClientId, content, waitForGraph),
+    onSuccess: () => {
+      // Invalidate messages cache since new messages will be added
+      queryClient.invalidateQueries({
+        queryKey: conversationKeys.rootMessages(conceptGraphId),
+      })
+    },
+  })
+}
+
+/**
+ * Send a chat message to a node conversation with streaming response via WebSocket.
+ * The response streams via WebSocket, this function returns operation tracking info.
+ *
+ * @param conceptGraphId - The concept graph ID
+ * @param cgNodeId - The node ID within the concept graph
+ * @param wsClientId - The WebSocket client ID for streaming
+ * @param content - User message content
+ * @returns Promise<ChatOperationResponse> - Operation tracking info
+ */
+async function sendNodeChatMessage(
+  conceptGraphId: string,
+  cgNodeId: string,
+  wsClientId: string,
+  content: string
+): Promise<ChatOperationResponse> {
+  return llmServiceClient.post(
+    `/api/llm/conversations/${conceptGraphId}/nodes/${cgNodeId}/chat` as '/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/chat',
+    { content } as NodeChatRequest,
+    undefined,
+    { headers: { 'X-WS-Client-Id': wsClientId } }
+  )
+}
+
+/**
+ * React Query hook for sending a chat message to a node conversation.
+ * The response streams via WebSocket - listen for chat_stream_* messages.
+ *
+ * @param conceptGraphId - The concept graph ID
+ * @param cgNodeId - The node ID within the concept graph
+ */
+export function useSendNodeChat(conceptGraphId: string, cgNodeId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ wsClientId, content }: { wsClientId: string; content: string }) =>
+      sendNodeChatMessage(conceptGraphId, cgNodeId, wsClientId, content),
+    onSuccess: () => {
+      // Invalidate messages cache since new messages will be added
+      queryClient.invalidateQueries({
+        queryKey: conversationKeys.nodeMessages(conceptGraphId, cgNodeId),
+      })
+    },
+  })
+}
+
 // Export types
 export type {
   AddMessageRequest,
@@ -201,4 +304,7 @@ export type {
   InitializeRootConversationResponse,
   InitializeNodeConversationResponse,
   ConversationResponse,
+  RootChatRequest,
+  NodeChatRequest,
+  ChatOperationResponse,
 }

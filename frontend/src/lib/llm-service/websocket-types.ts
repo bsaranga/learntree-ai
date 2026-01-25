@@ -19,6 +19,11 @@ export type WSMessageType =
   | 'pong'
   | 'subscribed'
   | 'unsubscribed'
+  // Server → Client (chat streaming)
+  | 'chat_stream_start'
+  | 'chat_stream_chunk'
+  | 'chat_stream_end'
+  | 'chat_stream_error'
 
 // Notification severity levels
 export type NotificationLevel = 'info' | 'success' | 'warning' | 'error'
@@ -35,6 +40,7 @@ export interface WSMessageBase {
 export interface WSConnected extends WSMessageBase {
   type: 'connected'
   client_id: string
+  user_id: string // Authenticated user ID
   server_time?: string
 }
 
@@ -83,6 +89,37 @@ export interface WSUnsubscribed extends WSMessageBase {
   channel: string
 }
 
+// Chat Streaming Messages (Server → Client)
+
+export interface WSChatStreamStart extends WSMessageBase {
+  type: 'chat_stream_start'
+  operation_id: string
+  conversation_id: string
+  message_id: string // Pre-allocated ID for the assistant message
+}
+
+export interface WSChatStreamChunk extends WSMessageBase {
+  type: 'chat_stream_chunk'
+  operation_id: string
+  content: string // Token or partial content
+  sequence: number // Chunk sequence number for ordering/deduplication
+}
+
+export interface WSChatStreamEnd extends WSMessageBase {
+  type: 'chat_stream_end'
+  operation_id: string
+  message_id: string
+  final_content: string // Complete message content
+}
+
+export interface WSChatStreamError extends WSMessageBase {
+  type: 'chat_stream_error'
+  operation_id: string
+  code: string // "timeout", "llm_error", "internal_error"
+  message: string
+  recoverable: boolean
+}
+
 // Client → Server messages
 
 export interface WSPing extends WSMessageBase {
@@ -109,6 +146,10 @@ export type WSServerMessage =
   | WSPong
   | WSSubscribed
   | WSUnsubscribed
+  | WSChatStreamStart
+  | WSChatStreamChunk
+  | WSChatStreamEnd
+  | WSChatStreamError
 
 export type WSClientMessage = WSPing | WSSubscribe | WSUnsubscribe
 

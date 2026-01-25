@@ -586,6 +586,143 @@
           }
         }
       }
+    },
+    "/api/llm/conversations/{concept_graph_id}/root/chat": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Send chat message to root conversation with streaming response",
+        "description": "Send a chat message to the root conversation and receive a streaming response via WebSocket.\n\nThis endpoint:\n1. Creates user message if content provided\n2. Pre-allocates assistant message ID\n3. Returns immediately with operation tracking info\n4. Streams LLM response via WebSocket using the provided client_id\n\nIf wait_for_graph is True and graph initialization is in progress,\nthe streaming will wait for init to complete before calling the LLM.\n\nIf content is None, generates an auto-introduction based on the graph context.\n\nWebSocket messages sent:\n- chat_stream_start: When LLM response begins\n- chat_stream_chunk: For each token\n- chat_stream_end: When response is complete (includes final_content)\n- chat_stream_error: If an error occurs",
+        "operationId": "send_root_chat_message_api_llm_conversations__concept_graph_id__root_chat_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "x-ws-client-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "WebSocket client ID for streaming",
+              "title": "X-Ws-Client-Id"
+            },
+            "description": "WebSocket client ID for streaming"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RootChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/chat": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Send chat message to node conversation with streaming response",
+        "description": "Send a chat message to a node conversation and receive a streaming response via WebSocket.\n\nThis endpoint:\n1. Creates the user message\n2. Pre-allocates assistant message ID\n3. Returns immediately with operation tracking info\n4. Streams LLM response via WebSocket using the provided client_id\n\nThe response is contextualized with the node's information and its neighbors\nin the concept graph.\n\nWebSocket messages sent:\n- chat_stream_start: When LLM response begins\n- chat_stream_chunk: For each token\n- chat_stream_end: When response is complete (includes final_content)\n- chat_stream_error: If an error occurs",
+        "operationId": "send_node_chat_message_api_llm_conversations__concept_graph_id__nodes__cg_node_id__chat_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "cg_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cg Node Id"
+            }
+          },
+          {
+            "name": "x-ws-client-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "WebSocket client ID for streaming",
+              "title": "X-Ws-Client-Id"
+            },
+            "description": "WebSocket client ID for streaming"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -620,6 +757,46 @@
         ],
         "title": "AddMessageRequest",
         "description": "Request body for adding a message to a conversation."
+      },
+      "ChatOperationResponse": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "title": "Operation Id"
+          },
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id"
+          },
+          "user_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Message Id"
+          },
+          "assistant_message_id": {
+            "type": "string",
+            "title": "Assistant Message Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "processing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "conversation_id",
+          "assistant_message_id"
+        ],
+        "title": "ChatOperationResponse",
+        "description": "Response model for chat operations that stream via WebSocket."
       },
       "ConceptEdge": {
         "properties": {
@@ -978,6 +1155,20 @@
         "title": "MessageResponse",
         "description": "Response model for a conversation message."
       },
+      "NodeChatRequest": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "NodeChatRequest",
+        "description": "Request body for sending a chat message to a node conversation with streaming response."
+      },
       "NodeData": {
         "properties": {
           "name": {
@@ -1041,6 +1232,29 @@
         ],
         "title": "PeekEdgeRequest",
         "description": "Request for peeking at an edge relationship"
+      },
+      "RootChatRequest": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "wait_for_graph": {
+            "type": "boolean",
+            "title": "Wait For Graph",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "RootChatRequest",
+        "description": "Request body for sending a chat message to root conversation with streaming response."
       },
       "ValidationError": {
         "properties": {

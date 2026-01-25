@@ -154,7 +154,7 @@ export const llmServiceClient = {
     path: Path,
     data?: ApiRequest<Path, 'post'>,
     params?: ApiQueryParams<Path, 'post'>,
-    options?: { signal?: AbortSignal }
+    options?: { signal?: AbortSignal; headers?: Record<string, string> }
   ): Promise<ApiResponse<Path, 'post'>> => {
     const queryString = params
       ? '?' + new URLSearchParams(params as Record<string, string>).toString()
@@ -163,6 +163,7 @@ export const llmServiceClient = {
       method: 'POST',
       body: data ? JSON.stringify(data) : undefined,
       signal: options?.signal,
+      headers: options?.headers,
     })
   },
 

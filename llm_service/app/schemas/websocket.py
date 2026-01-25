@@ -26,6 +26,12 @@ class WSMessageType(str, Enum):
     SUBSCRIBED = "subscribed"
     UNSUBSCRIBED = "unsubscribed"
 
+    # Server → Client (chat streaming)
+    CHAT_STREAM_START = "chat_stream_start"
+    CHAT_STREAM_CHUNK = "chat_stream_chunk"
+    CHAT_STREAM_END = "chat_stream_end"
+    CHAT_STREAM_ERROR = "chat_stream_error"
+
 
 class NotificationLevel(str, Enum):
     """Notification severity levels."""
@@ -88,6 +94,7 @@ class WSConnected(WSMessageBase):
 
     type: WSMessageType = WSMessageType.CONNECTED
     client_id: str
+    user_id: str  # Authenticated user ID
     server_time: datetime = Field(default_factory=datetime.utcnow)
 
 
@@ -130,3 +137,41 @@ class WSPing(WSMessageBase):
     """Client ping for keep-alive."""
 
     type: WSMessageType = WSMessageType.PING
+
+
+# Chat Streaming Messages (Server → Client)
+class WSChatStreamStart(WSMessageBase):
+    """Signals the start of a streaming chat response."""
+
+    type: WSMessageType = WSMessageType.CHAT_STREAM_START
+    operation_id: str
+    conversation_id: str
+    message_id: str  # Pre-allocated ID for the assistant message
+
+
+class WSChatStreamChunk(WSMessageBase):
+    """A chunk/token of the streaming chat response."""
+
+    type: WSMessageType = WSMessageType.CHAT_STREAM_CHUNK
+    operation_id: str
+    content: str  # Token or partial content
+    sequence: int  # Chunk sequence number for ordering/deduplication
+
+
+class WSChatStreamEnd(WSMessageBase):
+    """Signals completion of a streaming chat response."""
+
+    type: WSMessageType = WSMessageType.CHAT_STREAM_END
+    operation_id: str
+    message_id: str
+    final_content: str  # Complete message content
+
+
+class WSChatStreamError(WSMessageBase):
+    """Error during chat streaming."""
+
+    type: WSMessageType = WSMessageType.CHAT_STREAM_ERROR
+    operation_id: str
+    code: str  # "timeout", "llm_error", "internal_error"
+    message: str
+    recoverable: bool = False  # Can the operation be retried?

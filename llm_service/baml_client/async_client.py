@@ -142,6 +142,21 @@ class BamlAsyncClient:
                 "input": input,
             })
             return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def NodeConversationResponse(self, input: types.NodeConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> str:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.NodeConversationResponse(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="NodeConversationResponse", args={
+                "input": input,
+            })
+            return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def PeekEdge(self, source_concept: str,target_concept: str,
         baml_options: BamlCallOptions = {},
     ) -> str:
@@ -187,6 +202,21 @@ class BamlAsyncClient:
                 "user_prompt": user_prompt,
             })
             return typing.cast(types.PromptValidation, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def RootConversationResponse(self, input: types.RootConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> str:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.RootConversationResponse(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="RootConversationResponse", args={
+                "input": input,
+            })
+            return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List[str]:
@@ -274,6 +304,18 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def NodeConversationResponse(self, input: types.NodeConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[str, str]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="NodeConversationResponse", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[str, str](
+          __result__,
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def PeekEdge(self, source_concept: str,target_concept: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[str, str]:
@@ -308,6 +350,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.PromptValidation, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.PromptValidation, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def RootConversationResponse(self, input: types.RootConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[str, str]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="RootConversationResponse", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[str, str](
+          __result__,
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
@@ -370,6 +424,13 @@ class BamlHttpRequestClient:
             "input": input,
         }, mode="request")
         return __result__
+    async def NodeConversationResponse(self, input: types.NodeConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="NodeConversationResponse", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def PeekEdge(self, source_concept: str,target_concept: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -389,6 +450,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="Prevalidate", args={
             "user_prompt": user_prompt,
+        }, mode="request")
+        return __result__
+    async def RootConversationResponse(self, input: types.RootConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="RootConversationResponse", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,
@@ -441,6 +509,13 @@ class BamlHttpStreamRequestClient:
             "input": input,
         }, mode="stream")
         return __result__
+    async def NodeConversationResponse(self, input: types.NodeConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="NodeConversationResponse", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def PeekEdge(self, source_concept: str,target_concept: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -460,6 +535,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="Prevalidate", args={
             "user_prompt": user_prompt,
+        }, mode="stream")
+        return __result__
+    async def RootConversationResponse(self, input: types.RootConversationInput,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="RootConversationResponse", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def SelectRootNodesForExpansion(self, root_concepts: typing.List[str],user_prompt: str,interpretation: str,

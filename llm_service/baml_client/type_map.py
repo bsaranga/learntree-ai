@@ -19,8 +19,23 @@ type_map = {
     "types.ConceptGraphMetadata": types.ConceptGraphMetadata,
     "stream_types.ConceptGraphMetadata": stream_types.ConceptGraphMetadata,
 
+    "types.Message": types.Message,
+    "stream_types.Message": stream_types.Message,
+
+    "types.NodeContext": types.NodeContext,
+    "stream_types.NodeContext": stream_types.NodeContext,
+
+    "types.NodeConversationInput": types.NodeConversationInput,
+    "stream_types.NodeConversationInput": stream_types.NodeConversationInput,
+
     "types.PromptValidation": types.PromptValidation,
     "stream_types.PromptValidation": stream_types.PromptValidation,
+
+    "types.RootConversationInput": types.RootConversationInput,
+    "stream_types.RootConversationInput": stream_types.RootConversationInput,
+
+    "types.SubGraphContext": types.SubGraphContext,
+    "stream_types.SubGraphContext": stream_types.SubGraphContext,
 
     "types.SubGraphDefinition": types.SubGraphDefinition,
     "stream_types.SubGraphDefinition": stream_types.SubGraphDefinition,
