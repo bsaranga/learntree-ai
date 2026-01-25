@@ -420,6 +420,58 @@
         }
       }
     },
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/initialize": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Initialize node conversation",
+        "description": "Initialize or retrieve a conversation for a specific node.\n\nThis is an idempotent operation:\n- If no node conversation exists: creates it (empty, no initial message)\n- If node conversation exists: returns it with all existing messages\n\nThe conversation title is automatically set to the node name from the concept graph.",
+        "operationId": "initialize_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__initialize_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "cg_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cg Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitializeNodeConversationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/llm/conversations/{concept_graph_id}/messages": {
       "post": {
         "tags": [
@@ -820,6 +872,32 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InitializeNodeConversationResponse": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationResponse"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation",
+          "messages",
+          "is_new"
+        ],
+        "title": "InitializeNodeConversationResponse",
+        "description": "Response model for node conversation initialization."
       },
       "InitializeRootConversationRequest": {
         "properties": {

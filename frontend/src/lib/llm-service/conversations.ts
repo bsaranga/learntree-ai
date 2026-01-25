@@ -7,6 +7,7 @@ type AddMessageRequest = components['schemas']['AddMessageRequest']
 type MessageResponse = components['schemas']['MessageResponse']
 type InitializeRootConversationRequest = components['schemas']['InitializeRootConversationRequest']
 type InitializeRootConversationResponse = components['schemas']['InitializeRootConversationResponse']
+type InitializeNodeConversationResponse = components['schemas']['InitializeNodeConversationResponse']
 type ConversationResponse = components['schemas']['ConversationResponse']
 
 // Query key factory
@@ -18,6 +19,8 @@ export const conversationKeys = {
     [...conversationKeys.byConceptGraph(conceptGraphId), 'root'] as const,
   rootMessages: (conceptGraphId: string) =>
     [...conversationKeys.byConceptGraph(conceptGraphId), 'root', 'messages'] as const,
+  node: (conceptGraphId: string, nodeId: string) =>
+    [...conversationKeys.byConceptGraph(conceptGraphId), 'node', nodeId] as const,
   nodeMessages: (conceptGraphId: string, nodeId: string) =>
     [...conversationKeys.byConceptGraph(conceptGraphId), 'node', nodeId, 'messages'] as const,
 }
@@ -30,15 +33,19 @@ export const conversationKeys = {
  *
  * @param conceptGraphId - The concept graph ID
  * @param initialPrompt - The initial user prompt (only used when creating)
+ * @param options - Optional configuration including abort signal
  * @returns Promise<InitializeRootConversationResponse>
  */
 async function initializeRootConversation(
   conceptGraphId: string,
-  initialPrompt: string
+  initialPrompt: string,
+  options?: { signal?: AbortSignal }
 ): Promise<InitializeRootConversationResponse> {
   return llmServiceClient.post(
     `/api/llm/conversations/${conceptGraphId}/root/initialize` as '/api/llm/conversations/{concept_graph_id}/root/initialize',
-    { initial_prompt: initialPrompt } as InitializeRootConversationRequest
+    { initial_prompt: initialPrompt } as InitializeRootConversationRequest,
+    undefined,
+    { signal: options?.signal }
   )
 }
 
@@ -52,11 +59,50 @@ export function useInitializeRootConversation(conceptGraphId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (initialPrompt: string) =>
-      initializeRootConversation(conceptGraphId, initialPrompt),
+    mutationFn: ({ initialPrompt, signal }: { initialPrompt: string; signal?: AbortSignal }) =>
+      initializeRootConversation(conceptGraphId, initialPrompt, { signal }),
     onSuccess: (data) => {
       // Cache the conversation data
       queryClient.setQueryData(conversationKeys.root(conceptGraphId), data)
+    },
+  })
+}
+
+/**
+ * Initialize or retrieve a node conversation for a concept graph.
+ * This is an idempotent operation:
+ * - If no conversation exists: creates it (empty)
+ * - If conversation exists: returns it with all existing messages
+ *
+ * @param conceptGraphId - The concept graph ID
+ * @param nodeId - The node ID within the concept graph
+ * @returns Promise<InitializeNodeConversationResponse>
+ */
+async function initializeNodeConversation(
+  conceptGraphId: string,
+  nodeId: string
+): Promise<InitializeNodeConversationResponse> {
+  return llmServiceClient.post(
+    `/api/llm/conversations/${conceptGraphId}/nodes/${nodeId}/initialize` as '/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/initialize',
+    {}
+  )
+}
+
+/**
+ * React Query hook for initializing a node conversation.
+ * Returns the conversation and all messages (creates if needed).
+ *
+ * @param conceptGraphId - The concept graph ID
+ */
+export function useInitializeNodeConversation(conceptGraphId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (nodeId: string) =>
+      initializeNodeConversation(conceptGraphId, nodeId),
+    onSuccess: (data, nodeId) => {
+      // Cache the conversation data
+      queryClient.setQueryData(conversationKeys.node(conceptGraphId, nodeId), data)
     },
   })
 }
@@ -153,5 +199,6 @@ export type {
   AddMessageRequest,
   MessageResponse,
   InitializeRootConversationResponse,
+  InitializeNodeConversationResponse,
   ConversationResponse,
 }

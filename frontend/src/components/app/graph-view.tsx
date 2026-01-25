@@ -4,8 +4,8 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from '@/components/ui/resizable'
-import { Chat } from './chat'
-import { Graph } from './graph/graph'
+import { Chat, type SelectedNode } from './chat'
+import { Graph, type SelectedGraphNode } from './graph/graph'
 import { GraphMinimap } from './graph/graph-minimap'
 
 type ViewMode = 'normal' | 'minimap'
@@ -20,9 +20,14 @@ interface GraphViewProps {
 export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('normal')
   const [isChatCollapsed, setIsChatCollapsed] = useState(false)
+  const [selectedNode, setSelectedNode] = useState<SelectedNode | null>(null)
 
   const toggleViewMode = useCallback(() => {
     setViewMode(prev => prev === 'normal' ? 'minimap' : 'normal')
+  }, [])
+
+  const handleNodeSelect = useCallback((node: SelectedGraphNode | null) => {
+    setSelectedNode(node)
   }, [])
 
   // Minimap mode - Chat with right padding to make space for minimap
@@ -33,6 +38,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
           <Chat
             conceptGraphId={id}
             initialUserPrompt={initialUserPrompt}
+            selectedNode={selectedNode}
             onToggleMinimap={toggleViewMode}
           />
         </div>
@@ -56,6 +62,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
           onToggleMinimap={toggleViewMode}
           isChatCollapsed={isChatCollapsed}
           onExpandChat={() => setIsChatCollapsed(false)}
+          onNodeSelect={handleNodeSelect}
         />
       </ResizablePanel>
 
@@ -68,6 +75,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
           <Chat
             conceptGraphId={id}
             initialUserPrompt={initialUserPrompt}
+            selectedNode={selectedNode}
             onCollapse={() => setIsChatCollapsed(true)}
           />
         </ResizablePanel>

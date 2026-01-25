@@ -1,17 +1,25 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { SendHorizontal, PanelRightClose, Maximize2 } from 'lucide-react'
+import { ArrowUp, PanelRightClose, Maximize2 } from 'lucide-react'
 import { MessageBubble, type Message } from './message'
 import {
   useInitializeRootConversation,
+  useInitializeNodeConversation,
   useAddMessageToRootConversation,
+  useAddMessageToNodeConversation,
   type MessageResponse,
 } from '@/lib/llm-service'
+
+export interface SelectedNode {
+  id: string
+  name: string
+}
 
 interface ChatProps {
   conceptGraphId: string
   initialUserPrompt: string
+  selectedNode?: SelectedNode | null
   onCollapse?: () => void
   onToggleMinimap?: () => void
 }
@@ -31,50 +39,123 @@ function toMessage(response: MessageResponse): Message {
   }
 }
 
-export function Chat({ conceptGraphId, initialUserPrompt, onCollapse, onToggleMinimap }: ChatProps) {
+export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollapse, onToggleMinimap }: ChatProps) {
   const [inputValue, setInputValue] = useState('')
-  const [messages, setMessages] = useState<Message[]>([])
-  const [isInitializing, setIsInitializing] = useState(true)
 
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  // Separate state for root and node conversations
+  const [rootMessages, setRootMessages] = useState<Message[]>([])
+  const [nodeConversations, setNodeConversations] = useState<Record<string, Message[]>>({})
+
+  const [loadingNodeIds, setLoadingNodeIds] = useState<Set<string>>(new Set())
+  const [hasInitializedRoot, setHasInitializedRoot] = useState(false)
+
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const { mutate: initializeConversation } = useInitializeRootConversation(conceptGraphId)
-  const { mutate: addMessage, isPending: isAddingMessage } = useAddMessageToRootConversation(conceptGraphId)
+  // Hooks for root conversation
+  const { mutate: initializeRootConversation, isPending: isInitializingRoot } = useInitializeRootConversation(conceptGraphId)
+  const { mutate: addRootMessage, isPending: isAddingRootMessage } = useAddMessageToRootConversation(conceptGraphId)
 
-  // On mount, initialize the conversation (idempotent - creates if new, fetches if exists)
-  useEffect(() => {
-    initializeConversation(initialUserPrompt, {
-      onSuccess: (response) => {
-        // Populate messages from the server response
-        setMessages(response.messages.map(toMessage))
-        setIsInitializing(false)
-      },
-      onError: (error) => {
-        console.error('Failed to initialize conversation:', error)
-        setIsInitializing(false)
-      },
-    })
-  }, [initializeConversation, initialUserPrompt])
+  // Hooks for node conversation
+  const { mutate: initializeNodeConversation } = useInitializeNodeConversation(conceptGraphId)
+  const { mutate: addNodeMessage, isPending: isAddingNodeMessage } = useAddMessageToNodeConversation(
+    conceptGraphId,
+    selectedNode?.id ?? ''
+  )
 
-  // Auto-resize textarea based on content
+  // Determine current mode and messages
+  const isNodeMode = selectedNode !== null && selectedNode !== undefined;
+  const currentMessages = useMemo(() => isNodeMode ? (nodeConversations[selectedNode.id] ?? []) : rootMessages, [
+    isNodeMode, selectedNode, nodeConversations, rootMessages
+  ]);
+
+  const isLoading = isNodeMode
+    ? loadingNodeIds.has(selectedNode.id)
+    : isInitializingRoot
+
+  const isAddingMessage = isNodeMode ? isAddingNodeMessage : isAddingRootMessage
+
+  // Initialize root conversation on mount
   useEffect(() => {
-    const textarea = textareaRef.current
-    if (textarea) {
-      // Reset height to auto to get the correct scrollHeight
-      textarea.style.height = 'auto'
-      // Set height to scrollHeight to fit content
-      textarea.style.height = `${textarea.scrollHeight}px`
+    const abortController = new AbortController()
+
+    if (hasInitializedRoot) return;
+
+    initializeRootConversation(
+      { initialPrompt: initialUserPrompt, signal: abortController.signal },
+      {
+        onSuccess: (response) => {
+          setRootMessages(response.messages.map(toMessage))
+          setHasInitializedRoot(true)
+        },
+        onError: (error) => {
+          // Don't log abort errors
+          if (error.name !== 'AbortError') {
+            console.error('Failed to initialize conversation:', error)
+          }
+        },
+      }
+    )
+
+    return () => {
+      abortController.abort()
     }
-  }, [inputValue])
+  }, [hasInitializedRoot, initializeRootConversation, initialUserPrompt])
+
+  // When a node is selected, fetch its conversation from the server if not already loaded
+  useEffect(() => {
+    if (selectedNode && !(selectedNode.id in nodeConversations)) {
+      // Mark this node as loading
+      setLoadingNodeIds(prev => new Set(prev).add(selectedNode.id))
+
+      // Fetch conversation from server
+      initializeNodeConversation(selectedNode.id, {
+        onSuccess: (response) => {
+          setNodeConversations(prev => ({
+            ...prev,
+            [selectedNode.id]: response.messages.map(toMessage)
+          }))
+          setLoadingNodeIds(prev => {
+            const next = new Set(prev)
+            next.delete(selectedNode.id)
+            return next
+          })
+        },
+        onError: (error) => {
+          console.error('Failed to initialize node conversation:', error)
+          // Still initialize with empty array on error
+          setNodeConversations(prev => ({
+            ...prev,
+            [selectedNode.id]: []
+          }))
+          setLoadingNodeIds(prev => {
+            const next = new Set(prev)
+            next.delete(selectedNode.id)
+            return next
+          })
+        },
+      })
+    }
+  }, [selectedNode, nodeConversations, initializeNodeConversation])
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  }, [currentMessages])
+
+  // Update messages based on mode
+  const updateCurrentMessages = useCallback((updater: (prev: Message[]) => Message[]) => {
+    if (isNodeMode && selectedNode) {
+      setNodeConversations(prev => ({
+        ...prev,
+        [selectedNode.id]: updater(prev[selectedNode.id] ?? [])
+      }))
+    } else {
+      setRootMessages(updater)
+    }
+  }, [isNodeMode, selectedNode])
 
   const handleSend = () => {
-    if (inputValue.trim() && !isAddingMessage && !isInitializing) {
+    if (inputValue.trim() && !isAddingMessage && !isLoading) {
       const content = inputValue.trim()
 
       // Optimistically add the message to the UI
@@ -82,31 +163,37 @@ export function Chat({ conceptGraphId, initialUserPrompt, onCollapse, onToggleMi
       const now = new Date()
       const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-      setMessages((prev) => [
+      updateCurrentMessages((prev) => [
         ...prev,
         { id: tempId, role: 'user', content, timestamp },
       ])
       setInputValue('')
 
-      // Send to the backend
-      addMessage(
-        { role: 'user', content },
-        {
-          onSuccess: (response) => {
-            // Update the temp message with the real ID
-            setMessages((prev) =>
-              prev.map((msg) =>
-                msg.id === tempId ? toMessage(response) : msg
-              )
-            )
-          },
-          onError: (error) => {
-            console.error('Failed to send message:', error)
-            // Remove the failed message from the UI
-            setMessages((prev) => prev.filter((msg) => msg.id !== tempId))
-          },
-        }
-      )
+      const onSuccess = (response: MessageResponse) => {
+        updateCurrentMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === tempId ? toMessage(response) : msg
+          )
+        )
+      }
+
+      const onError = (error: Error) => {
+        console.error('Failed to send message:', error)
+        updateCurrentMessages((prev) => prev.filter((msg) => msg.id !== tempId))
+      }
+
+      // Send to the appropriate backend endpoint
+      if (isNodeMode && selectedNode) {
+        addNodeMessage(
+          { request: { role: 'user', content } },
+          { onSuccess, onError }
+        )
+      } else {
+        addRootMessage(
+          { role: 'user', content },
+          { onSuccess, onError }
+        )
+      }
     }
   }
 
@@ -120,15 +207,39 @@ export function Chat({ conceptGraphId, initialUserPrompt, onCollapse, onToggleMi
 
   return (
     <div className="flex flex-col h-full">
-      {/* Chat Header */}
-      <div className="border-b px-4 py-3 flex-shrink-0 flex items-start justify-between gap-2">
-        <div className="flex-1">
-          <h3 className="font-semibold">Title Card Of The Active Node</h3>
-          <p className="text-xs text-muted-foreground">
-            When a node is clicked, its title will appear here.
-          </p>
+      {/* Chat Header - Only show when a node is selected */}
+      {isNodeMode && selectedNode && (
+        <div className="border-b px-4 py-3 flex-shrink-0 flex items-start justify-between gap-2">
+          <div className="flex-1">
+            <h3 className="font-semibold">{selectedNode.name}</h3>
+          </div>
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {onToggleMinimap && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onToggleMinimap}
+                title="Expand graph view"
+              >
+                <Maximize2 className="size-4" />
+              </Button>
+            )}
+            {onCollapse && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onCollapse}
+              >
+                <PanelRightClose className="size-4" />
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
+      )}
+
+      {/* Header buttons when no node selected (root mode) */}
+      {!isNodeMode && (onToggleMinimap || onCollapse) && (
+        <div className="px-4 py-2 flex-shrink-0 flex items-center justify-end gap-1">
           {onToggleMinimap && (
             <Button
               variant="ghost"
@@ -149,12 +260,12 @@ export function Chat({ conceptGraphId, initialUserPrompt, onCollapse, onToggleMi
             </Button>
           )}
         </div>
-      </div>
+      )}
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-4 min-h-0 scrollbar-sleek">
         <div className="flex flex-col">
-          {messages.map((msg) => (
+          {currentMessages.map((msg) => (
             <MessageBubble key={msg.id} message={msg} />
           ))}
           <div ref={messagesEndRef} />
@@ -162,19 +273,24 @@ export function Chat({ conceptGraphId, initialUserPrompt, onCollapse, onToggleMi
       </div>
 
       {/* Input Area */}
-      <div className="border-t p-4 flex-shrink-0">
-        <div className="flex gap-2 items-end">
+      <div className="border-t p-3 flex-shrink-0">
+        <div className="relative">
           <Textarea
-            ref={textareaRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message... (Ctrl+Enter to send)"
-            className="flex-1 max-h-[200px] resize-none overflow-y-auto"
+            placeholder="Ask a follow-up question... (Ctrl+Enter to send)"
+            className="h-14 min-h-14 max-h-14 resize-none overflow-y-auto py-4 px-4 pr-14 scrollbar-hide"
             rows={1}
           />
-          <Button onClick={handleSend} size="icon" disabled={!inputValue.trim() || isAddingMessage || isInitializing}>
-            <SendHorizontal className="size-4" />
+          <Button
+            onClick={handleSend}
+            variant="ghost"
+            size="icon"
+            disabled={!inputValue.trim() || isAddingMessage || isLoading}
+            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground"
+          >
+            <ArrowUp className="size-4" />
           </Button>
         </div>
       </div>

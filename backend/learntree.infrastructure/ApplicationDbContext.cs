@@ -118,11 +118,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.Property(e => e.Id)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.Name)
                 .IsRequired()
-                .HasMaxLength(256);
+                .HasMaxLength(386);
 
             entity.Property(e => e.UserId)
                 .IsRequired();
@@ -195,18 +195,18 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.Property(e => e.Id)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.ConceptGraphId)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.CgNodeId)
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.Type)
                 .IsRequired()
-                .HasMaxLength(20)
+                .HasMaxLength(36)
                 .HasDefaultValue("root");
 
             entity.Property(e => e.Title)
@@ -235,15 +235,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.Property(e => e.Id)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.ConversationId)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.Role)
                 .IsRequired()
-                .HasMaxLength(20);
+                .HasMaxLength(36);
 
             entity.Property(e => e.Content)
                 .IsRequired();
@@ -275,18 +275,18 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
             entity.Property(e => e.Id)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.ConversationId)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.CgNodeId)
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.ConceptGraphId)
                 .IsRequired()
-                .HasMaxLength(36);
+                .HasMaxLength(255);
 
             entity.Property(e => e.MessageIds)
                 .IsRequired()

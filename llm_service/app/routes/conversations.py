@@ -57,6 +57,13 @@ class InitializeRootConversationResponse(BaseModel):
     is_new: bool
 
 
+class InitializeNodeConversationResponse(BaseModel):
+    """Response model for node conversation initialization."""
+    conversation: ConversationResponse
+    messages: list[MessageResponse]
+    is_new: bool
+
+
 # ==================== ROUTER ====================
 
 router = APIRouter()
@@ -88,6 +95,56 @@ async def initialize_root_conversation(
     )
 
     return InitializeRootConversationResponse(
+        conversation=ConversationResponse(
+            id=result.conversation.Id,
+            concept_graph_id=result.conversation.ConceptGraphId,
+            cg_node_id=result.conversation.CgNodeId,
+            type=result.conversation.Type,
+            title=result.conversation.Title,
+            message_count=result.conversation.MessageCount,
+            created_at=result.conversation.CreatedAt.isoformat(),
+        ),
+        messages=[
+            MessageResponse(
+                id=msg.Id,
+                conversation_id=msg.ConversationId,
+                role=msg.Role,
+                content=msg.Content,
+                sequence_number=msg.SequenceNumber,
+                created_at=msg.CreatedAt.isoformat(),
+            )
+            for msg in result.messages
+        ],
+        is_new=result.is_new,
+    )
+
+
+@router.post(
+    "/{concept_graph_id}/nodes/{cg_node_id}/initialize",
+    response_model=InitializeNodeConversationResponse,
+    summary="Initialize node conversation",
+)
+async def initialize_node_conversation(
+    concept_graph_id: str,
+    cg_node_id: str,
+    request_ctx: RequestContext = Depends(get_request_context),
+    conversation_service: ConversationService = Depends(get_conversation_service),
+) -> InitializeNodeConversationResponse:
+    """
+    Initialize or retrieve a conversation for a specific node.
+
+    This is an idempotent operation:
+    - If no node conversation exists: creates it (empty, no initial message)
+    - If node conversation exists: returns it with all existing messages
+
+    The conversation title is automatically set to the node name from the concept graph.
+    """
+    result = await conversation_service.initialize_node_conversation(
+        concept_graph_id=concept_graph_id,
+        cg_node_id=cg_node_id,
+    )
+
+    return InitializeNodeConversationResponse(
         conversation=ConversationResponse(
             id=result.conversation.Id,
             concept_graph_id=result.conversation.ConceptGraphId,

@@ -108,6 +108,60 @@ class ConversationService:
             )
         return conversation
 
+    async def initialize_node_conversation(
+        self,
+        concept_graph_id: str,
+        cg_node_id: str,
+    ) -> ConversationWithMessages:
+        """
+        Initialize or retrieve a conversation for a specific node.
+
+        This is an idempotent operation:
+        - If no node conversation exists: creates it (empty, no initial message)
+        - If node conversation exists: returns it with all messages
+
+        The conversation title is automatically set to the node name
+        from the concept graph when creating a new conversation.
+
+        Args:
+            concept_graph_id: The ID of the concept graph
+            cg_node_id: The ID of the CG node
+
+        Returns:
+            ConversationWithMessages containing the conversation, messages, and creation flag
+        """
+        conversation = await self.repository.get_node_conversation(
+            concept_graph_id, cg_node_id
+        )
+
+        if conversation is None:
+            # Look up the node name from the concept graph
+            node = await self.concept_graph_repository.get_node_by_id(
+                concept_graph_id, cg_node_id
+            )
+            title = node.name if node else None
+
+            conversation = await self.repository.create_conversation(
+                concept_graph_id=concept_graph_id,
+                cg_node_id=cg_node_id,
+                title=title,
+            )
+
+            return ConversationWithMessages(
+                conversation=conversation,
+                messages=[],
+                is_new=True,
+            )
+
+        # Conversation exists - fetch all messages
+        messages = await self.repository.get_conversation_messages(conversation.Id)
+
+        return ConversationWithMessages(
+            conversation=conversation,
+            messages=messages,
+            is_new=False,
+        )
+
     async def get_or_create_node_conversation(
         self,
         concept_graph_id: str,

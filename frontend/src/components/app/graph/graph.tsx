@@ -29,6 +29,11 @@ const DEBUG_GRAPH = false;
 // Memoized ForceGraph2D that only re-renders when relevant props change
 const MemoizedForceGraph2D = memo(ForceGraph2D) as typeof ForceGraph2D;
 
+export interface SelectedGraphNode {
+  id: string
+  name: string
+}
+
 interface GraphProps {
   id: string
   title: string
@@ -37,6 +42,7 @@ interface GraphProps {
   onToggleMinimap?: () => void
   isChatCollapsed?: boolean
   onExpandChat?: () => void
+  onNodeSelect?: (node: SelectedGraphNode | null) => void
 }
 
 export function Graph({
@@ -47,6 +53,7 @@ export function Graph({
   onToggleMinimap,
   isChatCollapsed = false,
   onExpandChat,
+  onNodeSelect,
 }: GraphProps) {
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
@@ -258,6 +265,7 @@ export function Graph({
     // If clicking the same node, deselect it
     if (selectedNode?.id === node.id) {
       contextMenuOverlayRef.current?.hideContextMenu();
+      onNodeSelect?.(null);
       return;
     }
 
@@ -273,12 +281,16 @@ export function Graph({
         y: screenCoords.y
       });
     }
-  }, []);
+
+    // Notify parent about node selection
+    onNodeSelect?.({ id: node.id, name: node.name });
+  }, [onNodeSelect]);
 
   const handleBackgroundClick = useCallback(() => {
     contextMenuOverlayRef.current?.hideContextMenu();
     contextMenuOverlayRef.current?.hideEdgeContextMenu();
-  }, []);
+    onNodeSelect?.(null);
+  }, [onNodeSelect]);
 
   // Minimap-specific click handler: toggle selection without context menu
   const handleMinimapNodeClick = useCallback((node: INode) => {

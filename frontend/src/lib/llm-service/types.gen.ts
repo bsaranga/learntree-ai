@@ -237,6 +237,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/initialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Initialize node conversation
+         * @description Initialize or retrieve a conversation for a specific node.
+         *
+         *     This is an idempotent operation:
+         *     - If no node conversation exists: creates it (empty, no initial message)
+         *     - If node conversation exists: returns it with all existing messages
+         *
+         *     The conversation title is automatically set to the node name from the concept graph.
+         */
+        post: operations["initialize_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__initialize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/llm/conversations/{concept_graph_id}/messages": {
         parameters: {
             query?: never;
@@ -412,6 +438,17 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * InitializeNodeConversationResponse
+         * @description Response model for node conversation initialization.
+         */
+        InitializeNodeConversationResponse: {
+            conversation: components["schemas"]["ConversationResponse"];
+            /** Messages */
+            messages: components["schemas"]["MessageResponse"][];
+            /** Is New */
+            is_new: boolean;
         };
         /**
          * InitializeRootConversationRequest
@@ -800,6 +837,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InitializeRootConversationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    initialize_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__initialize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_graph_id: string;
+                cg_node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InitializeNodeConversationResponse"];
                 };
             };
             /** @description Validation Error */

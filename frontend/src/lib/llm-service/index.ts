@@ -24,12 +24,14 @@ export {
 // Export conversation hooks and types
 export {
   useInitializeRootConversation,
+  useInitializeNodeConversation,
   useAddMessageToRootConversation,
   useAddMessageToNodeConversation,
   conversationKeys,
   type AddMessageRequest,
   type MessageResponse,
   type InitializeRootConversationResponse,
+  type InitializeNodeConversationResponse,
   type ConversationResponse,
 } from './conversations'
 
