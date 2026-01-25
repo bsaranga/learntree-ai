@@ -2,19 +2,63 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { llmServiceClient } from './client'
 import type { components } from './types.gen'
 
-// Type aliases
+// Type aliases from generated types
 type AddMessageRequest = components['schemas']['AddMessageRequest']
 type MessageResponse = components['schemas']['MessageResponse']
+type InitializeRootConversationRequest = components['schemas']['InitializeRootConversationRequest']
+type InitializeRootConversationResponse = components['schemas']['InitializeRootConversationResponse']
+type ConversationResponse = components['schemas']['ConversationResponse']
 
 // Query key factory
 export const conversationKeys = {
   all: ['conversations'] as const,
   byConceptGraph: (conceptGraphId: string) =>
     [...conversationKeys.all, 'conceptGraph', conceptGraphId] as const,
+  root: (conceptGraphId: string) =>
+    [...conversationKeys.byConceptGraph(conceptGraphId), 'root'] as const,
   rootMessages: (conceptGraphId: string) =>
     [...conversationKeys.byConceptGraph(conceptGraphId), 'root', 'messages'] as const,
   nodeMessages: (conceptGraphId: string, nodeId: string) =>
     [...conversationKeys.byConceptGraph(conceptGraphId), 'node', nodeId, 'messages'] as const,
+}
+
+/**
+ * Initialize or retrieve the root conversation for a concept graph.
+ * This is an idempotent operation:
+ * - If no conversation exists: creates it with the initial prompt as message seq=0
+ * - If conversation exists: returns it with all existing messages
+ *
+ * @param conceptGraphId - The concept graph ID
+ * @param initialPrompt - The initial user prompt (only used when creating)
+ * @returns Promise<InitializeRootConversationResponse>
+ */
+async function initializeRootConversation(
+  conceptGraphId: string,
+  initialPrompt: string
+): Promise<InitializeRootConversationResponse> {
+  return llmServiceClient.post(
+    `/api/llm/conversations/${conceptGraphId}/root/initialize` as '/api/llm/conversations/{concept_graph_id}/root/initialize',
+    { initial_prompt: initialPrompt } as InitializeRootConversationRequest
+  )
+}
+
+/**
+ * React Query hook for initializing the root conversation.
+ * Returns the conversation and all messages (creates if needed).
+ *
+ * @param conceptGraphId - The concept graph ID
+ */
+export function useInitializeRootConversation(conceptGraphId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (initialPrompt: string) =>
+      initializeRootConversation(conceptGraphId, initialPrompt),
+    onSuccess: (data) => {
+      // Cache the conversation data
+      queryClient.setQueryData(conversationKeys.root(conceptGraphId), data)
+    },
+  })
 }
 
 /**
@@ -105,4 +149,9 @@ export function useAddMessageToNodeConversation(
 }
 
 // Export types
-export type { AddMessageRequest, MessageResponse }
+export type {
+  AddMessageRequest,
+  MessageResponse,
+  InitializeRootConversationResponse,
+  ConversationResponse,
+}

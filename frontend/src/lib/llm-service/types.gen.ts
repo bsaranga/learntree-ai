@@ -211,6 +211,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/llm/conversations/{concept_graph_id}/root/initialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Initialize root conversation
+         * @description Initialize or retrieve the root conversation for a concept graph.
+         *
+         *     This is an idempotent operation:
+         *     - If no root conversation exists: creates it and adds the initial prompt as message seq=0
+         *     - If root conversation exists: returns it with all existing messages
+         *
+         *     The initial_prompt is only used when creating a new conversation.
+         */
+        post: operations["initialize_root_conversation_api_llm_conversations__concept_graph_id__root_initialize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/llm/conversations/{concept_graph_id}/messages": {
         parameters: {
             query?: never;
@@ -331,6 +357,26 @@ export interface components {
             data: components["schemas"]["NodeData"];
         };
         /**
+         * ConversationResponse
+         * @description Response model for a conversation.
+         */
+        ConversationResponse: {
+            /** Id */
+            id: string;
+            /** Concept Graph Id */
+            concept_graph_id: string;
+            /** Cg Node Id */
+            cg_node_id?: string | null;
+            /** Type */
+            type: string;
+            /** Title */
+            title?: string | null;
+            /** Message Count */
+            message_count: number;
+            /** Created At */
+            created_at: string;
+        };
+        /**
          * GraphDataResponse
          * @description Full graph data response.
          */
@@ -366,6 +412,25 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * InitializeRootConversationRequest
+         * @description Request body for initializing a root conversation.
+         */
+        InitializeRootConversationRequest: {
+            /** Initial Prompt */
+            initial_prompt: string;
+        };
+        /**
+         * InitializeRootConversationResponse
+         * @description Response model for root conversation initialization.
+         */
+        InitializeRootConversationResponse: {
+            conversation: components["schemas"]["ConversationResponse"];
+            /** Messages */
+            messages: components["schemas"]["MessageResponse"][];
+            /** Is New */
+            is_new: boolean;
         };
         /**
          * MessageResponse
@@ -700,6 +765,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphDataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    initialize_root_conversation_api_llm_conversations__concept_graph_id__root_initialize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_graph_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitializeRootConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InitializeRootConversationResponse"];
                 };
             };
             /** @description Validation Error */

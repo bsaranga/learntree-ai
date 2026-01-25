@@ -41,6 +41,7 @@ function ConceptGraphPage() {
           id={conceptGraph.id}
           title={conceptGraph.name}
           domains={conceptGraph.field_tags}
+          initialUserPrompt={conceptGraph.user_prompt}
         />
       </div>
     </div>

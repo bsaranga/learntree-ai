@@ -367,6 +367,59 @@
         }
       }
     },
+    "/api/llm/conversations/{concept_graph_id}/root/initialize": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Initialize root conversation",
+        "description": "Initialize or retrieve the root conversation for a concept graph.\n\nThis is an idempotent operation:\n- If no root conversation exists: creates it and adds the initial prompt as message seq=0\n- If root conversation exists: returns it with all existing messages\n\nThe initial_prompt is only used when creating a new conversation.",
+        "operationId": "initialize_root_conversation_api_llm_conversations__concept_graph_id__root_initialize_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitializeRootConversationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitializeRootConversationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/llm/conversations/{concept_graph_id}/messages": {
       "post": {
         "tags": [
@@ -619,6 +672,62 @@
         "title": "ConceptNode",
         "description": "Schema for a concept node in the graph"
       },
+      "ConversationResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "concept_graph_id": {
+            "type": "string",
+            "title": "Concept Graph Id"
+          },
+          "cg_node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cg Node Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message_count": {
+            "type": "integer",
+            "title": "Message Count"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "concept_graph_id",
+          "type",
+          "message_count",
+          "created_at"
+        ],
+        "title": "ConversationResponse",
+        "description": "Response model for a conversation."
+      },
       "GraphDataResponse": {
         "properties": {
           "concept_graph_id": {
@@ -711,6 +820,46 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InitializeRootConversationRequest": {
+        "properties": {
+          "initial_prompt": {
+            "type": "string",
+            "title": "Initial Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "initial_prompt"
+        ],
+        "title": "InitializeRootConversationRequest",
+        "description": "Request body for initializing a root conversation."
+      },
+      "InitializeRootConversationResponse": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationResponse"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation",
+          "messages",
+          "is_new"
+        ],
+        "title": "InitializeRootConversationResponse",
+        "description": "Response model for root conversation initialization."
       },
       "MessageResponse": {
         "properties": {

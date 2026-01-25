@@ -8,6 +8,7 @@ const meta = {
         id: 'mock-graph-id',
         title: 'Sample Graph View',
         domains: ['Technology', 'Science'],
+        initialUserPrompt: 'Explain the fundamentals of machine learning',
     },
     decorators: [
         (Story) => (

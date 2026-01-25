@@ -23,11 +23,14 @@ export {
 
 // Export conversation hooks and types
 export {
+  useInitializeRootConversation,
   useAddMessageToRootConversation,
   useAddMessageToNodeConversation,
   conversationKeys,
   type AddMessageRequest,
   type MessageResponse,
+  type InitializeRootConversationResponse,
+  type ConversationResponse,
 } from './conversations'
 
 // Export WebSocket client and utilities

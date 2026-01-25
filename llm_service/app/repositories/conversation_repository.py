@@ -244,7 +244,6 @@ class ConversationRepository:
         row = await execute_query_one(
             '''
             SELECT "Id", "ConversationId", "Role", "Content", "SequenceNumber",
-                   "TokenCount", "CitedNodeIds", "Confidence", "Feedback",
                    "Metadata", "CreatedAt", "UpdatedAt"
             FROM "ConversationMessages"
             WHERE "Id" = %s
@@ -254,6 +253,30 @@ class ConversationRepository:
         if row is None:
             return None
         return ConversationMessage.from_db_row(row)
+
+    async def get_conversation_messages(
+        self, conversation_id: str
+    ) -> list[ConversationMessage]:
+        """
+        Fetch all messages for a conversation, ordered by sequence number.
+
+        Args:
+            conversation_id: The ID of the conversation
+
+        Returns:
+            List of ConversationMessage entities ordered by sequence number
+        """
+        rows = await execute_query(
+            '''
+            SELECT "Id", "ConversationId", "Role", "Content", "SequenceNumber",
+                   "Metadata", "CreatedAt", "UpdatedAt"
+            FROM "ConversationMessages"
+            WHERE "ConversationId" = %s
+            ORDER BY "SequenceNumber" ASC
+            ''',
+            (conversation_id,)
+        )
+        return [ConversationMessage.from_db_row(row) for row in rows]
 
 
 # Singleton instance

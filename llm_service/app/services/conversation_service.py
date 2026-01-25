@@ -3,11 +3,20 @@ Conversation service for managing conversations and messages.
 
 Handles business logic for the conversation subsystem.
 """
+from dataclasses import dataclass
 from typing import Optional
 
 from app.models.entities import Conversation, ConversationMessage
 from app.repositories.conversation_repository import conversation_repository
 from app.repositories.concept_graph_repository import concept_graph_repository
+
+
+@dataclass
+class ConversationWithMessages:
+    """Result of conversation initialization containing conversation and its messages."""
+    conversation: Conversation
+    messages: list[ConversationMessage]
+    is_new: bool
 
 
 class ConversationService:
@@ -20,6 +29,64 @@ class ConversationService:
     def __init__(self):
         self.repository = conversation_repository
         self.concept_graph_repository = concept_graph_repository
+
+    async def initialize_root_conversation(
+        self,
+        concept_graph_id: str,
+        initial_prompt: str,
+    ) -> ConversationWithMessages:
+        """
+        Initialize or retrieve the root conversation for a concept graph.
+
+        This is an idempotent operation:
+        - If no root conversation exists: creates it and adds the initial prompt as seq=0
+        - If root conversation exists: returns it with all messages (ignores initial_prompt)
+
+        Args:
+            concept_graph_id: The ID of the concept graph
+            initial_prompt: The initial user prompt (only used if creating new conversation)
+
+        Returns:
+            ConversationWithMessages containing the conversation, messages, and creation flag
+        """
+        conversation = await self.repository.get_root_conversation(concept_graph_id)
+
+        if conversation is None:
+            # Create new root conversation
+            conversation = await self.repository.create_conversation(
+                concept_graph_id=concept_graph_id,
+                cg_node_id=None,
+            )
+
+            # Add initial message with sequence number 0
+            message = await self.repository.create_message(
+                conversation_id=conversation.Id,
+                role="user",
+                content=initial_prompt,
+                sequence_number=0,
+            )
+
+            # Update conversation stats
+            await self.repository.update_conversation_stats(
+                conversation_id=conversation.Id,
+                message_count=1,
+                last_message_at=message.CreatedAt,
+            )
+
+            return ConversationWithMessages(
+                conversation=conversation,
+                messages=[message],
+                is_new=True,
+            )
+
+        # Conversation exists - fetch all messages
+        messages = await self.repository.get_conversation_messages(conversation.Id)
+
+        return ConversationWithMessages(
+            conversation=conversation,
+            messages=messages,
+            is_new=False,
+        )
 
     async def get_or_create_root_conversation(
         self, concept_graph_id: str

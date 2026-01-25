@@ -14,9 +14,10 @@ interface GraphViewProps {
   id: string
   title: string
   domains: string[]
+  initialUserPrompt: string
 }
 
-export function GraphView({ id, title, domains }: GraphViewProps) {
+export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('normal')
   const [isChatCollapsed, setIsChatCollapsed] = useState(false)
 
@@ -29,7 +30,11 @@ export function GraphView({ id, title, domains }: GraphViewProps) {
     return (
       <div className="relative h-full w-full border rounded-lg">
         <div className="h-full px-[300px]">
-          <Chat onToggleMinimap={toggleViewMode} />
+          <Chat
+            conceptGraphId={id}
+            initialUserPrompt={initialUserPrompt}
+            onToggleMinimap={toggleViewMode}
+          />
         </div>
         <GraphMinimap id={id} title={title} domains={domains} onExpand={toggleViewMode} />
       </div>
@@ -60,7 +65,11 @@ export function GraphView({ id, title, domains }: GraphViewProps) {
       {/* Chat Panel - Right Side - Only render when not collapsed */}
       {!isChatCollapsed && (
         <ResizablePanel defaultSize={33.33} minSize={20}>
-          <Chat onCollapse={() => setIsChatCollapsed(true)} />
+          <Chat
+            conceptGraphId={id}
+            initialUserPrompt={initialUserPrompt}
+            onCollapse={() => setIsChatCollapsed(true)}
+          />
         </ResizablePanel>
       )}
     </ResizablePanelGroup>
