@@ -55,7 +55,7 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
   const [loadingNodeIds, setLoadingNodeIds] = useState<Set<string>>(new Set())
   const [hasInitializedRoot, setHasInitializedRoot] = useState(false)
 
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
 
   // Hooks for root conversation
   const { mutate: initializeRootConversation, isPending: isInitializingRoot } = useInitializeRootConversation(conceptGraphId)
@@ -73,10 +73,6 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
 
   // Chat streaming state
   const { streamingMessage, isStreaming, error: streamingError, reset: resetStreaming } = useChatStreaming()
-
-  useEffect(() => {
-    console.log(streamingMessage);
-  }, [streamingMessage])
 
   // Determine current mode and messages
   const isNodeMode = selectedNode !== null && selectedNode !== undefined;
@@ -185,8 +181,15 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
   }, [selectedNode, nodeConversations, initializeNodeConversation])
 
   // Auto-scroll to bottom when messages change or during streaming
+  // Use scrollTo on the container instead of scrollIntoView to prevent parent containers from scrolling
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const container = messagesContainerRef.current
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: 'smooth'
+      })
+    }
   }, [displayMessages, streamingMessage])
 
   // Update messages based on mode
@@ -364,7 +367,10 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
       )}
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 min-h-0 scrollbar-sleek">
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto p-4 min-h-0 scrollbar-sleek chat-messages-container"
+      >
         <div className="flex flex-col">
           {displayMessages.map((msg) => (
             <MessageBubble key={msg.id} message={msg} />
@@ -387,7 +393,6 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onCollap
               )}
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
       </div>
 
