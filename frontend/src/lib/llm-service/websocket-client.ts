@@ -18,6 +18,10 @@ import type {
   WSConnected,
   WSSubscribed,
   WSUnsubscribed,
+  WSChatStreamStart,
+  WSChatStreamChunk,
+  WSChatStreamEnd,
+  WSChatStreamError,
 } from './websocket-types'
 
 export interface WebSocketClientOptions {
@@ -43,6 +47,10 @@ type MessageTypeHandler = {
   connected: WSMessageHandler<WSConnected>
   subscribed: WSMessageHandler<WSSubscribed>
   unsubscribed: WSMessageHandler<WSUnsubscribed>
+  chat_stream_start: WSMessageHandler<WSChatStreamStart>
+  chat_stream_chunk: WSMessageHandler<WSChatStreamChunk>
+  chat_stream_end: WSMessageHandler<WSChatStreamEnd>
+  chat_stream_error: WSMessageHandler<WSChatStreamError>
 }
 
 export class WebSocketClient {
@@ -78,6 +86,11 @@ export class WebSocketClient {
   /** Check if connected */
   get isConnected(): boolean {
     return this.connectionState === 'connected'
+  }
+
+  /** Get client ID */
+  get clientId(): string {
+    return this.options.clientId
   }
 
   /** Get current subscriptions */
@@ -180,6 +193,10 @@ export class WebSocketClient {
       'pong',
       'subscribed',
       'unsubscribed',
+      'chat_stream_start',
+      'chat_stream_chunk',
+      'chat_stream_end',
+      'chat_stream_error',
     ]
 
     const unsubscribes = types.map((type) => {

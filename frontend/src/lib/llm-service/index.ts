@@ -21,6 +21,25 @@ export {
   type PeekEdgeRequest,
 } from './concept-graphs'
 
+// Export conversation hooks and types
+export {
+  useInitializeRootConversation,
+  useInitializeNodeConversation,
+  useAddMessageToRootConversation,
+  useAddMessageToNodeConversation,
+  useSendRootChat,
+  useSendNodeChat,
+  conversationKeys,
+  type AddMessageRequest,
+  type MessageResponse,
+  type InitializeRootConversationResponse,
+  type InitializeNodeConversationResponse,
+  type ConversationResponse,
+  type RootChatRequest,
+  type NodeChatRequest,
+  type ChatOperationResponse,
+} from './conversations'
+
 // Export WebSocket client and utilities
 export {
   WebSocketClient,
@@ -43,7 +62,20 @@ export {
   useOperationProgress,
   useWebSocketChannel,
   useNotificationQueue,
+  useChatStreamStart,
+  useChatStreamChunk,
+  useChatStreamEnd,
+  useChatStreamError,
+  useChatStreaming,
+  type StreamingMessage,
 } from './websocket-hooks'
+
+// Export WebSocket context
+export {
+  WebSocketProvider,
+  useWebSocketContext,
+  useWebSocketReady,
+} from './websocket-context'
 
 // Export WebSocket types
 export type {
@@ -67,6 +99,10 @@ export type {
   WSMessageHandler,
   WSConnectionHandler,
   WSErrorHandler,
+  WSChatStreamStart,
+  WSChatStreamChunk,
+  WSChatStreamEnd,
+  WSChatStreamError,
 } from './websocket-types'
 
 // Export types

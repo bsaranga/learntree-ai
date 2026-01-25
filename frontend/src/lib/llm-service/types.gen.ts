@@ -211,10 +211,217 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/llm/conversations/{concept_graph_id}/root/initialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Initialize root conversation
+         * @description Initialize or retrieve the root conversation for a concept graph.
+         *
+         *     This is an idempotent operation:
+         *     - If no root conversation exists: creates it and adds the initial prompt as message seq=0
+         *     - If root conversation exists: returns it with all existing messages
+         *
+         *     The initial_prompt is only used when creating a new conversation.
+         */
+        post: operations["initialize_root_conversation_api_llm_conversations__concept_graph_id__root_initialize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/initialize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Initialize node conversation
+         * @description Initialize or retrieve a conversation for a specific node.
+         *
+         *     This is an idempotent operation:
+         *     - If no node conversation exists: creates it (empty, no initial message)
+         *     - If node conversation exists: returns it with all existing messages
+         *
+         *     The conversation title is automatically set to the node name from the concept graph.
+         */
+        post: operations["initialize_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__initialize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm/conversations/{concept_graph_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add message to root conversation
+         * @description Add a message to the root conversation of a concept graph.
+         *
+         *     Creates the root conversation if it doesn't exist.
+         */
+        post: operations["add_message_to_root_conversation_api_llm_conversations__concept_graph_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add message to node conversation
+         * @description Add a message to a node-specific conversation.
+         *
+         *     Creates the node conversation if it doesn't exist. The conversation title
+         *     is automatically set to the node name from the concept graph.
+         *
+         *     Args:
+         *         concept_graph_id: The concept graph ID
+         *         cg_node_id: The node ID within the concept graph
+         *         request: The message to add
+         */
+        post: operations["add_message_to_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm/conversations/{concept_graph_id}/root/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send chat message to root conversation with streaming response
+         * @description Send a chat message to the root conversation and receive a streaming response via WebSocket.
+         *
+         *     This endpoint:
+         *     1. Creates user message if content provided
+         *     2. Pre-allocates assistant message ID
+         *     3. Returns immediately with operation tracking info
+         *     4. Streams LLM response via WebSocket using the provided client_id
+         *
+         *     If wait_for_graph is True and graph initialization is in progress,
+         *     the streaming will wait for init to complete before calling the LLM.
+         *
+         *     If content is None, generates an auto-introduction based on the graph context.
+         *
+         *     WebSocket messages sent:
+         *     - chat_stream_start: When LLM response begins
+         *     - chat_stream_chunk: For each token
+         *     - chat_stream_end: When response is complete (includes final_content)
+         *     - chat_stream_error: If an error occurs
+         */
+        post: operations["send_root_chat_message_api_llm_conversations__concept_graph_id__root_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send chat message to node conversation with streaming response
+         * @description Send a chat message to a node conversation and receive a streaming response via WebSocket.
+         *
+         *     This endpoint:
+         *     1. Creates the user message
+         *     2. Pre-allocates assistant message ID
+         *     3. Returns immediately with operation tracking info
+         *     4. Streams LLM response via WebSocket using the provided client_id
+         *
+         *     The response is contextualized with the node's information and its neighbors
+         *     in the concept graph.
+         *
+         *     WebSocket messages sent:
+         *     - chat_stream_start: When LLM response begins
+         *     - chat_stream_chunk: For each token
+         *     - chat_stream_end: When response is complete (includes final_content)
+         *     - chat_stream_error: If an error occurs
+         */
+        post: operations["send_node_chat_message_api_llm_conversations__concept_graph_id__nodes__cg_node_id__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AddMessageRequest
+         * @description Request body for adding a message to a conversation.
+         */
+        AddMessageRequest: {
+            /** Role */
+            role: string;
+            /** Content */
+            content: string;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * ChatOperationResponse
+         * @description Response model for chat operations that stream via WebSocket.
+         */
+        ChatOperationResponse: {
+            /** Operation Id */
+            operation_id: string;
+            /** Conversation Id */
+            conversation_id: string;
+            /** User Message Id */
+            user_message_id?: string | null;
+            /** Assistant Message Id */
+            assistant_message_id: string;
+            /**
+             * Status
+             * @default processing
+             */
+            status: string;
+        };
         /**
          * ConceptEdge
          * @description Schema for a concept edge in the graph
@@ -267,6 +474,26 @@ export interface components {
             data: components["schemas"]["NodeData"];
         };
         /**
+         * ConversationResponse
+         * @description Response model for a conversation.
+         */
+        ConversationResponse: {
+            /** Id */
+            id: string;
+            /** Concept Graph Id */
+            concept_graph_id: string;
+            /** Cg Node Id */
+            cg_node_id?: string | null;
+            /** Type */
+            type: string;
+            /** Title */
+            title?: string | null;
+            /** Message Count */
+            message_count: number;
+            /** Created At */
+            created_at: string;
+        };
+        /**
          * GraphDataResponse
          * @description Full graph data response.
          */
@@ -304,6 +531,62 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * InitializeNodeConversationResponse
+         * @description Response model for node conversation initialization.
+         */
+        InitializeNodeConversationResponse: {
+            conversation: components["schemas"]["ConversationResponse"];
+            /** Messages */
+            messages: components["schemas"]["MessageResponse"][];
+            /** Is New */
+            is_new: boolean;
+        };
+        /**
+         * InitializeRootConversationRequest
+         * @description Request body for initializing a root conversation.
+         */
+        InitializeRootConversationRequest: {
+            /** Initial Prompt */
+            initial_prompt: string;
+        };
+        /**
+         * InitializeRootConversationResponse
+         * @description Response model for root conversation initialization.
+         */
+        InitializeRootConversationResponse: {
+            conversation: components["schemas"]["ConversationResponse"];
+            /** Messages */
+            messages: components["schemas"]["MessageResponse"][];
+            /** Is New */
+            is_new: boolean;
+        };
+        /**
+         * MessageResponse
+         * @description Response model for a conversation message.
+         */
+        MessageResponse: {
+            /** Id */
+            id: string;
+            /** Conversation Id */
+            conversation_id: string;
+            /** Role */
+            role: string;
+            /** Content */
+            content: string;
+            /** Sequence Number */
+            sequence_number: number;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * NodeChatRequest
+         * @description Request body for sending a chat message to a node conversation with streaming response.
+         */
+        NodeChatRequest: {
+            /** Content */
+            content: string;
+        };
+        /**
          * NodeData
          * @description Schema for data payload within a ConceptNode
          */
@@ -339,6 +622,19 @@ export interface components {
             source_concept: string;
             /** Target Concept */
             target_concept: string;
+        };
+        /**
+         * RootChatRequest
+         * @description Request body for sending a chat message to root conversation with streaming response.
+         */
+        RootChatRequest: {
+            /** Content */
+            content?: string | null;
+            /**
+             * Wait For Graph
+             * @default true
+             */
+            wait_for_graph: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -618,6 +914,221 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphDataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    initialize_root_conversation_api_llm_conversations__concept_graph_id__root_initialize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_graph_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitializeRootConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InitializeRootConversationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    initialize_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__initialize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_graph_id: string;
+                cg_node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InitializeNodeConversationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_message_to_root_conversation_api_llm_conversations__concept_graph_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_graph_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_message_to_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_graph_id: string;
+                cg_node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_root_chat_message_api_llm_conversations__concept_graph_id__root_chat_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description WebSocket client ID for streaming */
+                "x-ws-client-id": string;
+            };
+            path: {
+                concept_graph_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RootChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOperationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_node_chat_message_api_llm_conversations__concept_graph_id__nodes__cg_node_id__chat_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description WebSocket client ID for streaming */
+                "x-ws-client-id": string;
+            };
+            path: {
+                concept_graph_id: string;
+                cg_node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOperationResponse"];
                 };
             };
             /** @description Validation Error */

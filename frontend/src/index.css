@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@plugin "@tailwindcss/typography";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -188,4 +190,54 @@
 
 .scrollbar-sleek-auto:hover::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
+}
+
+/* KaTeX math styling for chat messages */
+.katex {
+  font-size: 1em;
+}
+
+.katex-display {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex-display > .katex {
+  text-align: left;
+}
+
+/* KaTeX dark mode adjustments */
+.dark .katex {
+  color: inherit;
+}
+
+/* Ensure math expressions don't break message bubbles */
+.katex-html {
+  white-space: nowrap;
+}
+
+/* Prevent KaTeX from causing layout shifts */
+.katex-display,
+.katex {
+  contain: layout style;
+}
+
+/* Code block styling in message bubbles */
+.message-code-block {
+  margin: 0.5rem 0;
+}
+
+.message-code-block:first-child {
+  margin-top: 0;
+}
+
+.message-code-block:last-child {
+  margin-bottom: 0;
+}
+
+/* Prevent scroll anchoring from affecting parent containers */
+.chat-messages-container {
+  overflow-anchor: auto;
+  overscroll-behavior: contain;
 }

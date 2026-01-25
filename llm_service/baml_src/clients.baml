@@ -36,6 +36,15 @@ client<llm> GPTOSS20b {
   }
 }
 
+client<llm> GPTOSS120b {
+  provider "openai-generic"
+  options {
+    base_url "https://api.together.ai/v1"
+    api_key env.TOGETHER_API_KEY
+    model "openai/gpt-oss-120b"
+  }
+}
+
 // https://docs.boundaryml.com/docs/snippets/clients/fallback
 client<llm> OpenaiFallback {
   provider fallback

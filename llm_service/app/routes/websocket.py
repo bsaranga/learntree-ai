@@ -18,38 +18,62 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def get_header_value(websocket: WebSocket, header_name: str) -> Optional[str]:
+    """Extract header value from WebSocket connection (case-insensitive)."""
+    headers = dict(websocket.headers)
+    # Try exact match first, then case-insensitive
+    if header_name in headers:
+        return headers[header_name]
+    header_lower = header_name.lower()
+    for key, value in headers.items():
+        if key.lower() == header_lower:
+            return value
+    return None
+
+
 @router.websocket("/ws/{client_id}")
 async def websocket_endpoint(
     websocket: WebSocket,
     client_id: str,
-    token: Optional[str] = Query(None, description="Optional auth token"),
+    token: Optional[str] = Query(None, description="Auth token (validated by proxy)"),
 ):
     """
     WebSocket endpoint for bi-directional communication.
 
-    The client_id should be a unique identifier for the client session.
-    For authenticated users, this could be the user_id or a session token.
-    For anonymous users, it could be a client-generated UUID.
+    Security: This endpoint expects connections to come through the YARP proxy
+    which validates the WebSocket token and adds X-User-Id/X-User-Email headers.
+    Connections without these headers are rejected as unauthorized.
 
+    The client_id should be a unique identifier for the client session.
     Only one connection is maintained per client_id. If a client connects
     with an existing client_id, the old connection is closed.
-
-    Optional token parameter can be used for authentication.
     """
     manager = get_websocket_manager()
 
-    # TODO: Add authentication logic if needed
-    # if token:
-    #     if not await verify_token(token, client_id):
-    #         await websocket.close(code=4001, reason="Unauthorized")
-    #         return
+    # Extract user identity headers set by the backend proxy
+    user_id = get_header_value(websocket, "X-User-Id")
+    user_email = get_header_value(websocket, "X-User-Email")
 
-    # Register connection
-    if not await manager.connect(websocket, client_id):
+    # Require authenticated user (proxy must have validated the token)
+    if not user_id:
+        logger.warning(
+            f"WebSocket connection rejected: Missing X-User-Id header for client {client_id}"
+        )
+        await websocket.close(code=4001, reason="Unauthorized: Missing user identity")
         return
 
-    # Send connection acknowledgment
-    await manager.send_to_client(client_id, WSConnected(client_id=client_id))
+    logger.info(
+        f"WebSocket connection attempt: client_id={client_id}, user_id={user_id}, email={user_email}"
+    )
+
+    # Register connection with verified user identity
+    if not await manager.connect(websocket, client_id, user_id):
+        return
+
+    # Send connection acknowledgment with user identity
+    await manager.send_to_client(
+        client_id, WSConnected(client_id=client_id, user_id=user_id)
+    )
 
     try:
         while True:
@@ -87,6 +111,15 @@ async def handle_client_message(client_id: str, data: dict):
             success = await manager.subscribe(client_id, channel)
             if success:
                 await manager.send_to_client(client_id, WSSubscribed(channel=channel))
+            else:
+                # Subscription failed - either not connected or not authorized
+                await manager.send_to_client(
+                    client_id,
+                    WSError(
+                        code="subscription_denied",
+                        message=f"Cannot subscribe to channel: {channel}",
+                    ),
+                )
         else:
             await manager.send_to_client(
                 client_id,

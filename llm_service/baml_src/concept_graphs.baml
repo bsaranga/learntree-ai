@@ -10,7 +10,7 @@ class SubGraphDefinition {
 }
 
 function ExtractConceptGraphMetadata(user_prompt: string) -> ConceptGraphMetadata {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are a classifier capable of determining metadata for a concept graph based on a user prompt.
@@ -52,7 +52,7 @@ test test_extraction_of_metadata_given_prompt_3 {
 }
 
 function InitializeSubGraph(input: SubGraphDefinition) -> string[] {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You're an expert of {{ input.field_tags | join(", ") }}.
@@ -97,7 +97,7 @@ test test_initialization_of_subgraph_concepts_2 {
 }
 
 function UserPromptInterpretation(user_prompt: string) -> string {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are an expert in understanding user intents and reading inbetween the lines.
@@ -138,7 +138,7 @@ test test_user_prompt_interpretation_complex_multi_part {
 }
 
 function SelectRootNodesForExpansion(root_concepts: string[], user_prompt: string, interpretation: string) -> string[] {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are an expert in knowledge graphing and knowledge representation.
@@ -258,7 +258,7 @@ test test_select_root_nodes_technical_depth {
 }
 
 function ExpandNodeWithContext(concept: string, interpretation: string) -> string[] {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are an expert in knowledge graphing and knowledge representation.
@@ -303,7 +303,7 @@ test test_expand_node_with_context_photosynthesis {
 }
 
 function ExpandNode(concept: string) -> string[] {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are an expert in knowledge graphing and knowledge representation.
@@ -330,7 +330,7 @@ test test_expand_node {
 }
 
 function PeekNode(concept: string) -> string {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are an expert in knowledge graphping and knowledge representation.
@@ -351,7 +351,7 @@ test test_peek_node {
 }
 
 function PeekEdge(source_concept: string, target_concept: string) -> string {
-  client "GPTOSS20b"
+  client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
         You are an expert in knowledge graphping and knowledge representation.

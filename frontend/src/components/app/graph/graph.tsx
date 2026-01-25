@@ -29,6 +29,11 @@ const DEBUG_GRAPH = false;
 // Memoized ForceGraph2D that only re-renders when relevant props change
 const MemoizedForceGraph2D = memo(ForceGraph2D) as typeof ForceGraph2D;
 
+export interface SelectedGraphNode {
+  id: string
+  name: string
+}
+
 interface GraphProps {
   id: string
   title: string
@@ -37,6 +42,10 @@ interface GraphProps {
   onToggleMinimap?: () => void
   isChatCollapsed?: boolean
   onExpandChat?: () => void
+  /** Called when user clicks "Explain" in context menu (for minimap node selection) */
+  onNodeSelect?: (node: SelectedGraphNode | null) => void
+  /** Called when user clicks "Explain" in context menu to start node conversation */
+  onExplainNode?: (node: SelectedGraphNode) => void
 }
 
 export function Graph({
@@ -47,6 +56,8 @@ export function Graph({
   onToggleMinimap,
   isChatCollapsed = false,
   onExpandChat,
+  onNodeSelect,
+  onExplainNode,
 }: GraphProps) {
 
   const { containerRef, dimensions } = useContainerDimensions<HTMLDivElement>()
@@ -206,14 +217,12 @@ export function Graph({
     currentScaleRef.current = globalScale;
     // In minimap mode, use local state for selection; otherwise use context menu overlay
     const selectedNode = isMinimap ? null : contextMenuOverlayRef.current?.getSelectedNode();
-    const isSelected = isMinimap
-      ? minimapSelectedNodeId === node.id
-      : selectedNode?.id === node.id;
+    const isSelected = isMinimap ? minimapSelectedNodeId === node.id : selectedNode?.id === node.id;
+    
     const isHovered = hoveredNodeRef.current?.id === node.id;
-    const hasSelection = isMinimap
-      ? minimapSelectedNodeId !== null
-      : (selectedNode !== null && selectedNode !== undefined);
-    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection, theme);
+    const hasSelection = isMinimap ? minimapSelectedNodeId !== null : (selectedNode !== null && selectedNode !== undefined);
+    
+    nodeCanvasCustomizer(node, ctx, globalScale, isSelected, isHovered, hasSelection, theme, isMinimap);
   }, [theme, isMinimap, minimapSelectedNodeId]);
 
   const linkCanvasObjectWithSelection = useCallback((
@@ -283,12 +292,19 @@ export function Graph({
   // Minimap-specific click handler: toggle selection without context menu
   const handleMinimapNodeClick = useCallback((node: INode) => {
     if (node.data.type === 'static_root') return;
-    setMinimapSelectedNodeId(prev => prev === node.id ? null : node.id);
-  }, []);
+
+    // Toggle selection
+    const isDeselecting = minimapSelectedNodeId === node.id;
+    setMinimapSelectedNodeId(isDeselecting ? null : node.id);
+
+    // Notify parent about selection change
+    onNodeSelect?.(isDeselecting ? null : { id: node.id, name: node.name });
+  }, [minimapSelectedNodeId, onNodeSelect]);
 
   const handleMinimapBackgroundClick = useCallback(() => {
     setMinimapSelectedNodeId(null);
-  }, []);
+    onNodeSelect?.(null);
+  }, [onNodeSelect]);
 
   const handleLinkClick = useCallback((link: IEdge) => {
     const source = link.source as INode;
@@ -424,8 +440,11 @@ export function Graph({
   }, [expandConcept]);
 
   const handleNodeExplain = useCallback((node: INode) => {
-    console.log('Link:', node.name);
-  }, []);
+    // Hide context menu when explain is clicked
+    contextMenuOverlayRef.current?.hideContextMenu();
+    // Trigger node conversation in chat panel
+    onExplainNode?.({ id: node.id, name: node.name });
+  }, [onExplainNode]);
 
   const handleNodePeek = useCallback((node: INode) => {
     // Reset peek content ref before starting new peek
@@ -542,7 +561,7 @@ export function Graph({
           <MemoizedForceGraph2D
             ref={graphRef}
             minZoom={isMinimap ? 0.1 : 0.15}
-            maxZoom={isMinimap ? 0.8 : 5}
+            maxZoom={isMinimap ? 1.5 : 5}
             graphData={graphData}
             width={dimensions.width}
             height={dimensions.height}

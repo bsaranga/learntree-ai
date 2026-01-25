@@ -53,10 +53,11 @@ public class Program
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
-        // Configure Database with Npgsql JSON support
+        // Configure Database with Npgsql JSON and pgvector support
         var connectionString = builder.Configuration.GetConnectionString("LearnTreeDb");
         var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
         dataSourceBuilder.EnableDynamicJson();
+        dataSourceBuilder.UseVector();
         var dataSource = dataSourceBuilder.Build();
 
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -64,6 +65,7 @@ public class Program
             options.UseNpgsql(dataSource, b =>
             {
                 b.MigrationsAssembly("learntree.infrastructure");
+                b.UseVector();
             });
         });
 

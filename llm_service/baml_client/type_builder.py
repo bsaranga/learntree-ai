@@ -20,7 +20,7 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ConceptGraphMetadata","PromptValidation","SubGraphDefinition",]
+          ["ConceptGraphMetadata","Message","NodeContext","NodeConversationInput","PromptValidation","RootConversationInput","SubGraphContext","SubGraphDefinition",]
         ), enums=set(
           ["ViolationType",]
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
@@ -35,7 +35,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
     # #########################################################################
-    # Generated classes 3
+    # Generated classes 8
     # #########################################################################
 
     @property
@@ -43,8 +43,28 @@ class TypeBuilder(type_builder.TypeBuilder):
         return ConceptGraphMetadataViewer(self)
 
     @property
+    def Message(self) -> "MessageViewer":
+        return MessageViewer(self)
+
+    @property
+    def NodeContext(self) -> "NodeContextViewer":
+        return NodeContextViewer(self)
+
+    @property
+    def NodeConversationInput(self) -> "NodeConversationInputViewer":
+        return NodeConversationInputViewer(self)
+
+    @property
     def PromptValidation(self) -> "PromptValidationViewer":
         return PromptValidationViewer(self)
+
+    @property
+    def RootConversationInput(self) -> "RootConversationInputViewer":
+        return RootConversationInputViewer(self)
+
+    @property
+    def SubGraphContext(self) -> "SubGraphContextViewer":
+        return SubGraphContextViewer(self)
 
     @property
     def SubGraphDefinition(self) -> "SubGraphDefinitionViewer":
@@ -112,7 +132,7 @@ class ViolationTypeValues:
 
 
 # #########################################################################
-# Generated classes 3
+# Generated classes 8
 # #########################################################################
 
 class ConceptGraphMetadataAst:
@@ -158,6 +178,151 @@ class ConceptGraphMetadataProperties:
     
 
 
+class MessageAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("Message")
+        self._properties: typing.Set[str] = set([  "role",  "content",  ])
+        self._props = MessageProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "MessageProperties":
+        return self._props
+
+
+class MessageViewer(MessageAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class MessageProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def role(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("role"))
+    
+    @property
+    def content(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("content"))
+    
+    
+
+
+class NodeContextAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("NodeContext")
+        self._properties: typing.Set[str] = set([  "peek_description",  "parent_nodes",  "child_nodes",  "neighbors",  ])
+        self._props = NodeContextProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "NodeContextProperties":
+        return self._props
+
+
+class NodeContextViewer(NodeContextAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class NodeContextProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def peek_description(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("peek_description"))
+    
+    @property
+    def parent_nodes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("parent_nodes"))
+    
+    @property
+    def child_nodes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("child_nodes"))
+    
+    @property
+    def neighbors(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("neighbors"))
+    
+    
+
+
+class NodeConversationInputAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("NodeConversationInput")
+        self._properties: typing.Set[str] = set([  "node_name",  "node_context",  "user_message",  "conversation_history",  ])
+        self._props = NodeConversationInputProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "NodeConversationInputProperties":
+        return self._props
+
+
+class NodeConversationInputViewer(NodeConversationInputAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class NodeConversationInputProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def node_name(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("node_name"))
+    
+    @property
+    def node_context(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("node_context"))
+    
+    @property
+    def user_message(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("user_message"))
+    
+    @property
+    def conversation_history(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("conversation_history"))
+    
+    
+
+
 class PromptValidationAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -197,6 +362,100 @@ class PromptValidationProperties:
     @property
     def violation_type(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("violation_type"))
+    
+    
+
+
+class RootConversationInputAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("RootConversationInput")
+        self._properties: typing.Set[str] = set([  "user_prompt",  "subgraph_context",  "conversation_history",  "current_message",  ])
+        self._props = RootConversationInputProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "RootConversationInputProperties":
+        return self._props
+
+
+class RootConversationInputViewer(RootConversationInputAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class RootConversationInputProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def user_prompt(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("user_prompt"))
+    
+    @property
+    def subgraph_context(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("subgraph_context"))
+    
+    @property
+    def conversation_history(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("conversation_history"))
+    
+    @property
+    def current_message(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("current_message"))
+    
+    
+
+
+class SubGraphContextAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("SubGraphContext")
+        self._properties: typing.Set[str] = set([  "relevant_concepts",  "field_tags",  ])
+        self._props = SubGraphContextProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "SubGraphContextProperties":
+        return self._props
+
+
+class SubGraphContextViewer(SubGraphContextAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class SubGraphContextProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def relevant_concepts(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("relevant_concepts"))
+    
+    @property
+    def field_tags(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("field_tags"))
     
     
 

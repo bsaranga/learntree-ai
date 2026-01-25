@@ -48,6 +48,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="InitializeSubGraph", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[str], __result__)
 
+    def NodeConversationResponse(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="NodeConversationResponse", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
+
     def PeekEdge(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> str:
@@ -65,6 +71,12 @@ class LlmResponseParser:
     ) -> types.PromptValidation:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="request")
         return typing.cast(types.PromptValidation, __result__)
+
+    def RootConversationResponse(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="RootConversationResponse", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
 
     def SelectRootNodesForExpansion(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -110,6 +122,12 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="InitializeSubGraph", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[str], __result__)
 
+    def NodeConversationResponse(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="NodeConversationResponse", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
+
     def PeekEdge(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> str:
@@ -127,6 +145,12 @@ class LlmStreamParser:
     ) -> stream_types.PromptValidation:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="Prevalidate", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PromptValidation, __result__)
+
+    def RootConversationResponse(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="RootConversationResponse", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
 
     def SelectRootNodesForExpansion(
         self, llm_response: str, baml_options: BamlCallOptions = {},

@@ -366,10 +366,438 @@
           }
         }
       }
+    },
+    "/api/llm/conversations/{concept_graph_id}/root/initialize": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Initialize root conversation",
+        "description": "Initialize or retrieve the root conversation for a concept graph.\n\nThis is an idempotent operation:\n- If no root conversation exists: creates it and adds the initial prompt as message seq=0\n- If root conversation exists: returns it with all existing messages\n\nThe initial_prompt is only used when creating a new conversation.",
+        "operationId": "initialize_root_conversation_api_llm_conversations__concept_graph_id__root_initialize_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitializeRootConversationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitializeRootConversationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/initialize": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Initialize node conversation",
+        "description": "Initialize or retrieve a conversation for a specific node.\n\nThis is an idempotent operation:\n- If no node conversation exists: creates it (empty, no initial message)\n- If node conversation exists: returns it with all existing messages\n\nThe conversation title is automatically set to the node name from the concept graph.",
+        "operationId": "initialize_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__initialize_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "cg_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cg Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitializeNodeConversationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm/conversations/{concept_graph_id}/messages": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Add message to root conversation",
+        "description": "Add a message to the root conversation of a concept graph.\n\nCreates the root conversation if it doesn't exist.",
+        "operationId": "add_message_to_root_conversation_api_llm_conversations__concept_graph_id__messages_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/messages": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Add message to node conversation",
+        "description": "Add a message to a node-specific conversation.\n\nCreates the node conversation if it doesn't exist. The conversation title\nis automatically set to the node name from the concept graph.\n\nArgs:\n    concept_graph_id: The concept graph ID\n    cg_node_id: The node ID within the concept graph\n    request: The message to add",
+        "operationId": "add_message_to_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__messages_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "cg_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cg Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm/conversations/{concept_graph_id}/root/chat": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Send chat message to root conversation with streaming response",
+        "description": "Send a chat message to the root conversation and receive a streaming response via WebSocket.\n\nThis endpoint:\n1. Creates user message if content provided\n2. Pre-allocates assistant message ID\n3. Returns immediately with operation tracking info\n4. Streams LLM response via WebSocket using the provided client_id\n\nIf wait_for_graph is True and graph initialization is in progress,\nthe streaming will wait for init to complete before calling the LLM.\n\nIf content is None, generates an auto-introduction based on the graph context.\n\nWebSocket messages sent:\n- chat_stream_start: When LLM response begins\n- chat_stream_chunk: For each token\n- chat_stream_end: When response is complete (includes final_content)\n- chat_stream_error: If an error occurs",
+        "operationId": "send_root_chat_message_api_llm_conversations__concept_graph_id__root_chat_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "x-ws-client-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "WebSocket client ID for streaming",
+              "title": "X-Ws-Client-Id"
+            },
+            "description": "WebSocket client ID for streaming"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RootChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/chat": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Send chat message to node conversation with streaming response",
+        "description": "Send a chat message to a node conversation and receive a streaming response via WebSocket.\n\nThis endpoint:\n1. Creates the user message\n2. Pre-allocates assistant message ID\n3. Returns immediately with operation tracking info\n4. Streams LLM response via WebSocket using the provided client_id\n\nThe response is contextualized with the node's information and its neighbors\nin the concept graph.\n\nWebSocket messages sent:\n- chat_stream_start: When LLM response begins\n- chat_stream_chunk: For each token\n- chat_stream_end: When response is complete (includes final_content)\n- chat_stream_error: If an error occurs",
+        "operationId": "send_node_chat_message_api_llm_conversations__concept_graph_id__nodes__cg_node_id__chat_post",
+        "parameters": [
+          {
+            "name": "concept_graph_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Concept Graph Id"
+            }
+          },
+          {
+            "name": "cg_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cg Node Id"
+            }
+          },
+          {
+            "name": "x-ws-client-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "WebSocket client ID for streaming",
+              "title": "X-Ws-Client-Id"
+            },
+            "description": "WebSocket client ID for streaming"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AddMessageRequest": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "AddMessageRequest",
+        "description": "Request body for adding a message to a conversation."
+      },
+      "ChatOperationResponse": {
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "title": "Operation Id"
+          },
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id"
+          },
+          "user_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Message Id"
+          },
+          "assistant_message_id": {
+            "type": "string",
+            "title": "Assistant Message Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "processing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation_id",
+          "conversation_id",
+          "assistant_message_id"
+        ],
+        "title": "ChatOperationResponse",
+        "description": "Response model for chat operations that stream via WebSocket."
+      },
       "ConceptEdge": {
         "properties": {
           "id": {
@@ -473,6 +901,62 @@
         "title": "ConceptNode",
         "description": "Schema for a concept node in the graph"
       },
+      "ConversationResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "concept_graph_id": {
+            "type": "string",
+            "title": "Concept Graph Id"
+          },
+          "cg_node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cg Node Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message_count": {
+            "type": "integer",
+            "title": "Message Count"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "concept_graph_id",
+          "type",
+          "message_count",
+          "created_at"
+        ],
+        "title": "ConversationResponse",
+        "description": "Response model for a conversation."
+      },
       "GraphDataResponse": {
         "properties": {
           "concept_graph_id": {
@@ -566,6 +1050,125 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "InitializeNodeConversationResponse": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationResponse"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation",
+          "messages",
+          "is_new"
+        ],
+        "title": "InitializeNodeConversationResponse",
+        "description": "Response model for node conversation initialization."
+      },
+      "InitializeRootConversationRequest": {
+        "properties": {
+          "initial_prompt": {
+            "type": "string",
+            "title": "Initial Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "initial_prompt"
+        ],
+        "title": "InitializeRootConversationRequest",
+        "description": "Request body for initializing a root conversation."
+      },
+      "InitializeRootConversationResponse": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationResponse"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conversation",
+          "messages",
+          "is_new"
+        ],
+        "title": "InitializeRootConversationResponse",
+        "description": "Response model for root conversation initialization."
+      },
+      "MessageResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "sequence_number": {
+            "type": "integer",
+            "title": "Sequence Number"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "conversation_id",
+          "role",
+          "content",
+          "sequence_number",
+          "created_at"
+        ],
+        "title": "MessageResponse",
+        "description": "Response model for a conversation message."
+      },
+      "NodeChatRequest": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "NodeChatRequest",
+        "description": "Request body for sending a chat message to a node conversation with streaming response."
+      },
       "NodeData": {
         "properties": {
           "name": {
@@ -629,6 +1232,29 @@
         ],
         "title": "PeekEdgeRequest",
         "description": "Request for peeking at an edge relationship"
+      },
+      "RootChatRequest": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "wait_for_graph": {
+            "type": "boolean",
+            "title": "Wait For Graph",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "RootChatRequest",
+        "description": "Request body for sending a chat message to root conversation with streaming response."
       },
       "ValidationError": {
         "properties": {

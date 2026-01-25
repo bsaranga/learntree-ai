@@ -3,13 +3,14 @@ import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { useAuth } from '@/lib/auth-context'
 import { useEffect } from 'react'
+import { WebSocketProvider } from '@/lib/llm-service'
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
 })
 
 function AppLayout() {
-  const { isAuthenticated, isLoading, isError } = useAuth()
+  const { user, isAuthenticated, isLoading, isError } = useAuth()
   const navigate = useNavigate()
 
   // Redirect to login if not authenticated (after loading completes)
@@ -45,14 +46,25 @@ function AppLayout() {
     )
   }
 
+  // Don't render until we have user info (needed for WebSocket client ID)
+  if (!user?.email) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
   return (
-    <SidebarProvider className="h-screen overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="flex flex-col h-screen overflow-hidden">
-        <div className="flex flex-1 flex-col gap-4 p-4 min-h-0 overflow-hidden">
-          <Outlet />
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+    <WebSocketProvider userEmail={user.email}>
+      <SidebarProvider className="h-screen overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="flex flex-col h-screen overflow-hidden">
+          <div className="flex flex-1 flex-col gap-4 p-4 min-h-0 overflow-hidden">
+            <Outlet />
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+    </WebSocketProvider>
   )
 }
