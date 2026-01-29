@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { Loader2, Minimize2, MessageSquare } from 'lucide-react'
+import { Loader2, Minimize2, MessageSquare, ArrowRightToLine } from 'lucide-react'
 import { ConceptGraphTitleCard } from '../cg-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
@@ -42,9 +42,10 @@ interface GraphProps {
   onToggleMinimap?: () => void
   isChatCollapsed?: boolean
   onExpandChat?: () => void
-  /** Called when user clicks "Explain" in context menu (for minimap node selection) */
+  onCollapseChat?: () => void
+  /** Called when a node is clicked to load its chat (no explanation generated) */
   onNodeSelect?: (node: SelectedGraphNode | null) => void
-  /** Called when user clicks "Explain" in context menu to start node conversation */
+  /** Called when user clicks "Explain" button in context menu (generates explanation) */
   onExplainNode?: (node: SelectedGraphNode) => void
 }
 
@@ -56,6 +57,7 @@ export function Graph({
   onToggleMinimap,
   isChatCollapsed = false,
   onExpandChat,
+  onCollapseChat,
   onNodeSelect,
   onExplainNode,
 }: GraphProps) {
@@ -264,7 +266,7 @@ export function Graph({
 
     const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
 
-    // If clicking the same node, deselect it
+    // If clicking the same node, deselect it and return to root chat
     if (selectedNode?.id === node.id) {
       contextMenuOverlayRef.current?.hideContextMenu();
       return;
@@ -282,7 +284,10 @@ export function Graph({
         y: screenCoords.y
       });
     }
-  }, []);
+
+    // Also load the node's chat view (without generating explanation)
+    onNodeSelect?.({ id: node.id, name: node.name });
+  }, [onNodeSelect]);
 
   const handleBackgroundClick = useCallback(() => {
     contextMenuOverlayRef.current?.hideContextMenu();
@@ -605,23 +610,36 @@ export function Graph({
       {/* Legend Overlay - Hidden in minimap mode */}
       {!isMinimap && <GraphLegendOverlay theme={theme} />}
 
-      {/* Toggle Minimap Button - Shows in normal mode when chat is visible */}
-      {!isMinimap && onToggleMinimap && !isChatCollapsed && (
-        <Button
-          variant="outline"
-          size="icon"
-          className="absolute top-4 right-4 z-10"
-          onClick={onToggleMinimap}
-          title="Switch to minimap view"
-        >
-          <Minimize2 className="size-4" />
-        </Button>
+      {/* Control Buttons - Shows in normal mode when chat is visible */}
+      {!isMinimap && !isChatCollapsed && (onToggleMinimap || onCollapseChat) && (
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-1">
+          {onToggleMinimap && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggleMinimap}
+              title="Switch to minimap view"
+            >
+              <Minimize2 className="size-4" />
+            </Button>
+          )}
+          {onCollapseChat && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onCollapseChat}
+              title="Collapse chat panel"
+            >
+              <ArrowRightToLine className="size-4" />
+            </Button>
+          )}
+        </div>
       )}
 
       {/* Expand Chat Button - Shows when chat is collapsed (not in minimap mode) */}
       {!isMinimap && isChatCollapsed && onExpandChat && (
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           className="absolute top-4 right-4 z-10"
           onClick={onExpandChat}
