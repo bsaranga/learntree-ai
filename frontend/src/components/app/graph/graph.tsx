@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import ForceGraph2D, { type ForceGraphMethods } from "react-force-graph-2d";
-import { Loader2, Minimize2, MessageSquare, PanelRightClose } from 'lucide-react'
+import { Loader2, Minimize2, MessageSquare, ArrowRightToLine } from 'lucide-react'
 import { ConceptGraphTitleCard } from '../cg-title-card'
 import { GraphContextMenuOverlay, type GraphContextMenuOverlayHandle } from './graph-context-menu-overlay'
 import { GraphLegendOverlay } from './graph-legend-overlay'
@@ -627,7 +627,7 @@ export function Graph({
               onClick={onCollapseChat}
               title="Collapse chat panel"
             >
-              <PanelRightClose className="size-4" />
+              <ArrowRightToLine className="size-4" />
             </Button>
           )}
         </div>
