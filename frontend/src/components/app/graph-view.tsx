@@ -21,6 +21,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
   const [viewMode, setViewMode] = useState<ViewMode>('normal')
   const [isChatCollapsed, setIsChatCollapsed] = useState(false)
   const [selectedNode, setSelectedNode] = useState<SelectedNode | null>(null)
+  const [shouldAutoExplain, setShouldAutoExplain] = useState(false)
 
   const toggleViewMode = useCallback(() => {
     setViewMode(prev => prev === 'normal' ? 'minimap' : 'normal')
@@ -31,14 +32,27 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
     setSelectedNode(node)
   }, [])
 
-  // For normal mode: triggered only when "Explain" is clicked in context menu
-  const handleExplainNode = useCallback((node: SelectedGraphNode) => {
+  // For normal mode: triggered when a node is clicked (just loads chat, no explanation)
+  const handleNodeSelect = useCallback((node: SelectedGraphNode) => {
     setSelectedNode(node)
+  }, [])
+
+  // For normal mode: triggered when "Explain" button is clicked in context menu
+  // Sets flag to auto-generate explanation
+  const handleExplainButtonClick = useCallback((node: SelectedGraphNode) => {
+    setSelectedNode(node)
+    setShouldAutoExplain(true)
+  }, [])
+
+  // Clear auto-explain flag after it's been consumed
+  const handleAutoExplainConsumed = useCallback(() => {
+    setShouldAutoExplain(false)
   }, [])
 
   // Clear node selection and return to root conversation
   const handleBackToRoot = useCallback(() => {
     setSelectedNode(null)
+    setShouldAutoExplain(false)
   }, [])
 
   // Minimap mode - Chat with right padding to make space for minimap
@@ -75,7 +89,8 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
           isChatCollapsed={isChatCollapsed}
           onExpandChat={() => setIsChatCollapsed(false)}
           onCollapseChat={() => setIsChatCollapsed(true)}
-          onExplainNode={handleExplainNode}
+          onNodeSelect={handleNodeSelect}
+          onExplainNode={handleExplainButtonClick}
         />
       </ResizablePanel>
 
@@ -90,6 +105,8 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
             initialUserPrompt={initialUserPrompt}
             selectedNode={selectedNode}
             onBackToRoot={handleBackToRoot}
+            autoExplain={shouldAutoExplain}
+            onAutoExplainConsumed={handleAutoExplainConsumed}
           />
         </ResizablePanel>
       )}

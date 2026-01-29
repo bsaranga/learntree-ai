@@ -43,9 +43,9 @@ interface GraphProps {
   isChatCollapsed?: boolean
   onExpandChat?: () => void
   onCollapseChat?: () => void
-  /** Called when user clicks "Explain" in context menu (for minimap node selection) */
+  /** Called when a node is clicked to load its chat (no explanation generated) */
   onNodeSelect?: (node: SelectedGraphNode | null) => void
-  /** Called when user clicks "Explain" in context menu to start node conversation */
+  /** Called when user clicks "Explain" button in context menu (generates explanation) */
   onExplainNode?: (node: SelectedGraphNode) => void
 }
 
@@ -266,7 +266,7 @@ export function Graph({
 
     const selectedNode = contextMenuOverlayRef.current?.getSelectedNode();
 
-    // If clicking the same node, deselect it
+    // If clicking the same node, deselect it and return to root chat
     if (selectedNode?.id === node.id) {
       contextMenuOverlayRef.current?.hideContextMenu();
       return;
@@ -284,7 +284,10 @@ export function Graph({
         y: screenCoords.y
       });
     }
-  }, []);
+
+    // Also load the node's chat view (without generating explanation)
+    onNodeSelect?.({ id: node.id, name: node.name });
+  }, [onNodeSelect]);
 
   const handleBackgroundClick = useCallback(() => {
     contextMenuOverlayRef.current?.hideContextMenu();

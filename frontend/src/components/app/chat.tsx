@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ArrowUp, Maximize2, Loader2, ArrowLeft } from 'lucide-react'
+import { ArrowUp, Maximize2, Loader2, ArrowLeft, MessageCircleQuestion } from 'lucide-react'
 import { MessageBubble, type Message } from './message'
 import {
   useInitializeRootConversation,
@@ -24,6 +24,8 @@ interface ChatProps {
   selectedNode?: SelectedNode | null
   onToggleMinimap?: () => void
   onBackToRoot?: () => void
+  autoExplain?: boolean
+  onAutoExplainConsumed?: () => void
 }
 
 /**
@@ -41,7 +43,7 @@ function toMessage(response: MessageResponse): Message {
   }
 }
 
-export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onToggleMinimap, onBackToRoot }: ChatProps) {
+export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onToggleMinimap, onBackToRoot, autoExplain, onAutoExplainConsumed }: ChatProps) {
   const [inputValue, setInputValue] = useState('')
 
   // Separate state for root and node conversations
@@ -278,6 +280,49 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onToggle
     }
   }
 
+  const handleQuickExplain = useCallback(() => {
+    if (!isNodeMode || !selectedNode || !isWsConnected || !wsClientId || isSendingMessage || isLoading || isStreaming) {
+      return
+    }
+
+    const content = `Explain "${selectedNode.name}" to me.`
+    const tempId = `temp-${Date.now()}`
+    const now = new Date()
+    const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+    updateCurrentMessages((prev) => [
+      ...prev,
+      { id: tempId, role: 'user', content, timestamp },
+    ])
+
+    sendNodeChat(
+      { wsClientId, content },
+      {
+        onSuccess: (response) => {
+          if (response.user_message_id) {
+            updateCurrentMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === tempId ? { ...msg, id: response.user_message_id! } : msg
+              )
+            )
+          }
+        },
+        onError: (error) => {
+          console.error('Failed to send quick explain:', error)
+          updateCurrentMessages((prev) => prev.filter((msg) => msg.id !== tempId))
+        },
+      }
+    )
+  }, [isNodeMode, selectedNode, isWsConnected, wsClientId, isSendingMessage, isLoading, isStreaming, updateCurrentMessages, sendNodeChat])
+
+  // Auto-trigger explanation when autoExplain is set (from Explain button in context menu)
+  useEffect(() => {
+    if (autoExplain && isNodeMode && selectedNode && !isLoading && currentMessages.length === 0) {
+      handleQuickExplain()
+      onAutoExplainConsumed?.()
+    }
+  }, [autoExplain, isNodeMode, selectedNode, isLoading, currentMessages.length, handleQuickExplain, onAutoExplainConsumed])
+
   return (
     <div className="flex flex-col h-full">
       {/* Chat Header - Only show when a node is selected */}
@@ -315,29 +360,47 @@ export function Chat({ conceptGraphId, initialUserPrompt, selectedNode, onToggle
         ref={messagesContainerRef}
         className="flex-1 overflow-y-auto p-4 min-h-0 scrollbar-sleek chat-messages-container"
       >
-        <div className="flex flex-col">
-          {displayMessages.map((msg) => (
-            <MessageBubble key={msg.id} message={msg} />
-          ))}
-          {/* Typing indicator when streaming is starting (no content yet) */}
-          {streamingMessage && streamingMessage.isStreaming && !streamingMessage.content && (
-            <div className="flex items-center gap-2 text-muted-foreground text-sm py-2">
-              <Loader2 className="size-4 animate-spin" />
-              <span>Thinking...</span>
-            </div>
-          )}
-          {/* Streaming error */}
-          {streamingError && (
-            <div className="text-destructive text-sm py-2">
-              Error: {streamingError.message}
-              {streamingError.recoverable && (
-                <Button variant="link" size="sm" onClick={resetStreaming} className="ml-2">
-                  Dismiss
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
+        {/* Empty state for node conversations */}
+        {isNodeMode && selectedNode && displayMessages.length === 0 && !isLoading ? (
+          <div className="h-full flex items-center justify-center">
+            <p className="text-muted-foreground text-sm text-center">
+              Start chatting to learn more about <span className="font-medium text-foreground">{selectedNode.name}</span>
+              <br />
+              or generate a{' '}
+              <button
+                onClick={handleQuickExplain}
+                className="inline-flex items-center gap-1 text-primary hover:underline font-medium"
+              >
+                <MessageCircleQuestion className="size-3.5" />
+                quick explanation
+              </button>
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col">
+            {displayMessages.map((msg) => (
+              <MessageBubble key={msg.id} message={msg} />
+            ))}
+            {/* Typing indicator when streaming is starting (no content yet) */}
+            {streamingMessage && streamingMessage.isStreaming && !streamingMessage.content && (
+              <div className="flex items-center gap-2 text-muted-foreground text-sm py-2">
+                <Loader2 className="size-4 animate-spin" />
+                <span>Thinking...</span>
+              </div>
+            )}
+            {/* Streaming error */}
+            {streamingError && (
+              <div className="text-destructive text-sm py-2">
+                Error: {streamingError.message}
+                {streamingError.recoverable && (
+                  <Button variant="link" size="sm" onClick={resetStreaming} className="ml-2">
+                    Dismiss
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Input Area */}
