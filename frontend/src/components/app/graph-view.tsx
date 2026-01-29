@@ -52,8 +52,6 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
             selectedNode={selectedNode}
             onToggleMinimap={toggleViewMode}
             onBackToRoot={handleBackToRoot}
-            graphTitle={title}
-            domains={domains}
           />
         </div>
         <GraphMinimap id={id} title={title} domains={domains} onExpand={toggleViewMode} onNodeSelect={handleMinimapNodeSelect} />
@@ -76,6 +74,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
           onToggleMinimap={toggleViewMode}
           isChatCollapsed={isChatCollapsed}
           onExpandChat={() => setIsChatCollapsed(false)}
+          onCollapseChat={() => setIsChatCollapsed(true)}
           onExplainNode={handleExplainNode}
         />
       </ResizablePanel>
@@ -90,7 +89,6 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
             conceptGraphId={id}
             initialUserPrompt={initialUserPrompt}
             selectedNode={selectedNode}
-            onCollapse={() => setIsChatCollapsed(true)}
             onBackToRoot={handleBackToRoot}
           />
         </ResizablePanel>
