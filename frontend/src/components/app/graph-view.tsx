@@ -33,7 +33,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
   }, [])
 
   // For normal mode: triggered when a node is clicked (just loads chat, no explanation)
-  const handleNodeSelect = useCallback((node: SelectedGraphNode) => {
+  const handleNodeSelect = useCallback((node: SelectedGraphNode | null) => {
     setSelectedNode(node)
   }, [])
 
@@ -73,6 +73,10 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
     )
   }
 
+  const sizeRatio = 0.57;
+  const graphSize = 100 * sizeRatio;
+  const chatSize = (1 - sizeRatio) * 100;
+
   // Normal mode - Resizable panels with collapsible chat
   return (
     <ResizablePanelGroup
@@ -80,7 +84,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
       className="h-full w-full border rounded-lg"
     >
       {/* Graph View Panel - Left Side */}
-      <ResizablePanel defaultSize={isChatCollapsed ? 100 : 66.67} minSize={30}>
+      <ResizablePanel defaultSize={isChatCollapsed ? 100 : graphSize} minSize={30}>
         <Graph
           id={id}
           title={title}
@@ -99,7 +103,7 @@ export function GraphView({ id, title, domains, initialUserPrompt }: GraphViewPr
 
       {/* Chat Panel - Right Side - Only render when not collapsed */}
       {!isChatCollapsed && (
-        <ResizablePanel defaultSize={33.33} minSize={20}>
+        <ResizablePanel defaultSize={chatSize} minSize={20}>
           <Chat
             conceptGraphId={id}
             initialUserPrompt={initialUserPrompt}
