@@ -1,13 +1,11 @@
 """Brave Search API wrapper using httpx."""
 
 import time
-from dataclasses import dataclass, field
-from typing import Any, overload
-
 import httpx
-
+import asyncio
+from typing import Any, overload
+from dataclasses import dataclass, field
 from models import BraveSearchResponse, Query, WebSearchRequest
-
 
 @dataclass
 class RateLimitConfig:
@@ -52,7 +50,7 @@ class RateLimitState:
 
 @dataclass
 class BraveSearchClient:
-    """Client for the Brave Search API."""
+    """Async client for the Brave Search API."""
 
     api_key: str
     rate_limit_config: RateLimitConfig = field(default_factory=RateLimitConfig)
@@ -60,12 +58,12 @@ class BraveSearchClient:
     max_retries: int = 3
     retry_base_delay: float = 1.0
 
-    _client: httpx.Client = field(init=False, repr=False)
+    _client: httpx.AsyncClient = field(init=False, repr=False)
     _last_request_time: float = field(init=False, default=0.0, repr=False)
     _rate_limit_state: RateLimitState = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self._client = httpx.Client(
+        self._client = httpx.AsyncClient(
             base_url=self.base_url,
             headers={
                 "X-Subscription-Token": self.api_key,
@@ -75,13 +73,13 @@ class BraveSearchClient:
         )
         self._rate_limit_state = RateLimitState()
 
-    def _wait_for_rate_limit(self) -> None:
+    async def _wait_for_rate_limit(self) -> None:
         """Enforce rate limiting by waiting if necessary."""
         min_interval = 1.0 / self.rate_limit_config.requests_per_second
         elapsed = time.monotonic() - self._last_request_time
 
         if elapsed < min_interval:
-            time.sleep(min_interval - elapsed)
+            await asyncio.sleep(min_interval - elapsed)
 
     def _update_rate_limit_state(self, response: httpx.Response) -> None:
         """Update rate limit state from response headers."""
@@ -89,12 +87,12 @@ class BraveSearchClient:
         self._last_request_time = time.monotonic()
 
     @overload
-    def web_search(self, query: str, **kwargs: Any) -> BraveSearchResponse: ...
+    async def web_search(self, query: str, **kwargs: Any) -> BraveSearchResponse: ...
 
     @overload
-    def web_search(self, query: WebSearchRequest) -> BraveSearchResponse: ...
+    async def web_search(self, query: WebSearchRequest) -> BraveSearchResponse: ...
 
-    def web_search(
+    async def web_search(
         self, query: str | WebSearchRequest, **kwargs: Any
     ) -> BraveSearchResponse:
         """
@@ -123,7 +121,7 @@ class BraveSearchClient:
 
         Example:
             # Simple query
-            response = client.web_search("python tutorial", count=10)
+            response = await client.web_search("python tutorial", count=10)
 
             # Using typed request
             request = WebSearchRequest(
@@ -132,7 +130,7 @@ class BraveSearchClient:
                 safesearch=SafeSearch.MODERATE,
                 freshness=Freshness.PAST_MONTH,
             )
-            response = client.web_search(request)
+            response = await client.web_search(request)
         """
         if isinstance(query, WebSearchRequest):
             params = query.to_params()
@@ -142,9 +140,9 @@ class BraveSearchClient:
             query_str = query
 
         for attempt in range(self.max_retries):
-            self._wait_for_rate_limit()
+            await self._wait_for_rate_limit()
 
-            response = self._client.get("/web/search", params=params)
+            response = await self._client.get("/web/search", params=params)
             self._update_rate_limit_state(response)
 
             if response.status_code == 429:
@@ -152,7 +150,7 @@ class BraveSearchClient:
                     delay = self.retry_base_delay * (2**attempt)
                     if self._rate_limit_state.reset_second:
                         delay = max(delay, self._rate_limit_state.reset_second)
-                    time.sleep(delay)
+                    await asyncio.sleep(delay)
                     continue
 
             response.raise_for_status()
@@ -166,12 +164,12 @@ class BraveSearchClient:
         """Get the current rate limit state."""
         return self._rate_limit_state
 
-    def close(self) -> None:
+    async def close(self) -> None:
         """Close the HTTP client."""
-        self._client.close()
+        await self._client.aclose()
 
-    def __enter__(self) -> "BraveSearchClient":
+    async def __aenter__(self) -> "BraveSearchClient":
         return self
 
-    def __exit__(self, *args: Any) -> None:
-        self.close()
+    async def __aexit__(self, *args: Any) -> None:
+        await self.close()
