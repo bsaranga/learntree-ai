@@ -263,56 +263,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/llm/conversations/{concept_graph_id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add message to root conversation
-         * @description Add a message to the root conversation of a concept graph.
-         *
-         *     Creates the root conversation if it doesn't exist.
-         */
-        post: operations["add_message_to_root_conversation_api_llm_conversations__concept_graph_id__messages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/llm/conversations/{concept_graph_id}/nodes/{cg_node_id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add message to node conversation
-         * @description Add a message to a node-specific conversation.
-         *
-         *     Creates the node conversation if it doesn't exist. The conversation title
-         *     is automatically set to the node name from the concept graph.
-         *
-         *     Args:
-         *         concept_graph_id: The concept graph ID
-         *         cg_node_id: The node ID within the concept graph
-         *         request: The message to add
-         */
-        post: operations["add_message_to_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__messages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/llm/conversations/{concept_graph_id}/root/chat": {
         parameters: {
             query?: never;
@@ -389,20 +339,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * AddMessageRequest
-         * @description Request body for adding a message to a conversation.
-         */
-        AddMessageRequest: {
-            /** Role */
-            role: string;
-            /** Content */
-            content: string;
-            /** Metadata */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-        };
         /**
          * ChatOperationResponse
          * @description Response model for chat operations that stream via WebSocket.
@@ -981,77 +917,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InitializeNodeConversationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_message_to_root_conversation_api_llm_conversations__concept_graph_id__messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                concept_graph_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddMessageRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_message_to_node_conversation_api_llm_conversations__concept_graph_id__nodes__cg_node_id__messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                concept_graph_id: string;
-                cg_node_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddMessageRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */

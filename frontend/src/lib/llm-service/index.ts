@@ -25,12 +25,9 @@ export {
 export {
   useInitializeRootConversation,
   useInitializeNodeConversation,
-  useAddMessageToRootConversation,
-  useAddMessageToNodeConversation,
   useSendRootChat,
   useSendNodeChat,
   conversationKeys,
-  type AddMessageRequest,
   type MessageResponse,
   type InitializeRootConversationResponse,
   type InitializeNodeConversationResponse,
