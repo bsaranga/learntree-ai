@@ -1,12 +1,11 @@
 """
 Concept graphs router for creating concept graphs with AI-generated metadata.
 """
-from typing import AsyncGenerator, Callable, Awaitable, List, Optional
+from typing import AsyncGenerator, Callable, Awaitable
 
 from baml_py import Collector
 from fastapi import APIRouter, BackgroundTasks, Depends
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
 
 from app.core.dependencies import (
     get_concept_graph_service,
@@ -17,18 +16,11 @@ from app.core.dependencies import (
     RequestContext,
 )
 from app.services.system_models_service import SystemModelsService
-from app.services.models.concept_graph import ConceptGraphRequest, ConceptGraphResponse
-from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, PeekEdgeRequest
+from app.services.schemas.subgraph import ConceptNode
 from app.services.concept_graph_service import ConceptGraphService
 from app.services.llm_audit_log_service import LLMAuditLogService
 from app.services.websocket_service import WebSocketService
-
-
-class GraphDataResponse(BaseModel):
-    """Full graph data response."""
-    concept_graph_id: str
-    nodes: List[ConceptNode]
-    edges: List[ConceptEdge]
+from app.DTOs.concept_graph import ConceptGraphRequest, ConceptGraphResponse, GraphDataResponse, PeekEdgeRequest
 
 router = APIRouter()
 

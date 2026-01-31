@@ -1,9 +1,7 @@
 """Schemas for concept graph subgraph operations"""
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
-import uuid
-
 
 class SubGraphCommand(str, Enum):
     """Operation type for subgraph commands"""
@@ -38,64 +36,20 @@ class SubGraphChunk(BaseModel):
     node: Optional[ConceptNode] = None
     edge: Optional[ConceptEdge] = None
 
-
 class SubGraphChunkCommand(BaseModel):
     """Wrapper for SubGraphChunk with command type for client/database operations"""
     command: SubGraphCommand
     chunk: SubGraphChunk
-
 
 class GraphData(BaseModel):
     """Schema for the GraphData JSONB structure"""
     nodes: List[ConceptNode] = Field(default_factory=list)
     edges: List[ConceptEdge] = Field(default_factory=list)
 
-class CreateSubGraphRequest(BaseModel):
-    """Request schema for creating a subgraph"""
-    concept_graph_id: str
-    graph_data: Optional[GraphData] = None
-    is_full: bool = False
-
-class SubGraphResponse(BaseModel):
-    """Response schema for subgraph operations"""
-    id: uuid.UUID
-    concept_graph_id: str
-    graph_data: Dict[str, Any]
-    is_full: bool
-
-class AddNodeRequest(BaseModel):
-    """Request for adding a node to GraphData"""
-    node: ConceptNode
-
-class UpdateNodeRequest(BaseModel):
-    """Request for updating a node in GraphData"""
-    node_id: str
-    name: Optional[str] = None
-    data: Optional[NodeData] = None
-
-class AddEdgeRequest(BaseModel):
-    """Request for adding an edge to GraphData"""
-    edge: ConceptEdge
-
-class UpdateEdgeRequest(BaseModel):
-    """Request for updating an edge in GraphData"""
-    edge_id: str
-    source: Optional[str] = None
-    target: Optional[str] = None
-    data: Optional[Dict[str, Any]] = None
-
-
-class PeekEdgeRequest(BaseModel):
-    """Request for peeking at an edge relationship"""
-    source_concept: str
-    target_concept: str
-
-
 class NodeWithNeighbors(BaseModel):
     """Schema for a node in a path with its neighbors"""
     name: str
     neighbors: List[str]
-
 
 class SubGraphCommands(BaseModel):
     """

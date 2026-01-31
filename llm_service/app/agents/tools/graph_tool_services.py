@@ -1,7 +1,7 @@
 from typing import Dict, List, Optional
 import networkx as nx
 
-from app.services.models.subgraph import GraphData
+from app.services.schemas.subgraph import GraphData
 
 
 def graph_data_to_networkx(graph_data: GraphData) -> nx.DiGraph:

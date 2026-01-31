@@ -31,7 +31,7 @@ from app.repositories.concept_graph_repository import concept_graph_repository, 
 from app.repositories.conversation_repository import conversation_repository, ConversationRepository
 from app.services.websocket_service import get_websocket_service, WebSocketService
 from app.services.web_search import WebSearchService
-from app.schemas.websocket import (
+from app.services.schemas.websocket import (
     WSChatStreamStart,
     WSChatStreamChunk,
     WSChatStreamEnd,

@@ -5,7 +5,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 from typing import Optional
 
 from app.core.websocket_manager import get_websocket_manager
-from app.schemas.websocket import (
+from app.services.schemas.websocket import (
     WSMessageType,
     WSConnected,
     WSPong,

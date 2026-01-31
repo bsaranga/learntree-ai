@@ -4,7 +4,7 @@ import logging
 from typing import Any, Optional
 
 from app.core.websocket_manager import get_websocket_manager, WebSocketManager
-from app.schemas.websocket import (
+from app.services.schemas.websocket import (
     WSNotification,
     WSProgress,
     WSDataUpdate,
