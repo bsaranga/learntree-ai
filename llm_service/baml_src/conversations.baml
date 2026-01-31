@@ -18,6 +18,7 @@ class NodeContext {
 }
 
 class RootConversationInput {
+    llm_context string @description("Relevant context extracted from web search results to aid the conversation")
     user_prompt string @description("The original user prompt that created the concept graph")
     subgraph_context SubGraphContext @description("Relevant subset of the knowledge graph for context")
     conversation_history Message[] @description("Previous messages in the conversation")
@@ -35,23 +36,19 @@ function RootConversationResponse(input: RootConversationInput) -> string {
   client "GPTOSS120b"
     prompt #"
         {{_.role("system")}}
-        You are a knowledgeable assistant helping a user explore a knowledge graph.
+        You are a highly knowledgeable assistant in the following fields:
+        {{ input.subgraph_context.field_tags | join(", ") }}
 
-        The user asked: "{{ input.user_prompt }}"
+        Here's the user's initial ask, consider this the north star of this conversation: "{{ input.user_prompt }}"
 
-        Here's a subset of the knowledge graph relevant for the user's message:
+        Here's a set of foundational concept nodes that was generated for the knowledge graph relevant to this conversation (feel free to mention these concepts in the response):
         {% for concept in input.subgraph_context.relevant_concepts %}
         - {{ concept }}
         {% endfor %}
 
-        Field/discipline tags: {{ input.subgraph_context.field_tags | join(", ") }}
-
         Guidelines:
-        - Provide helpful, accurate information based on the knowledge domain
-        - Reference specific concepts from the graph when relevant using their names
-        - If the user asks about something not covered, suggest related concepts they could explore
-        - Keep responses conversational and engaging
-        - For the initial introduction, mention 2-3 specific concepts and explain how they relate
+        - When referring to the foundational concepts, format them with <<>> (e.g., <<Concept Name>>)
+        - Keep the responses concise but informative, do not be overly verbose
 
         {% if input.conversation_history %}
         {{_.role("user")}}
@@ -61,13 +58,17 @@ function RootConversationResponse(input: RootConversationInput) -> string {
         {% endfor %}
         {% endif %}
 
+        {% if input.llm_context %}
         {{_.role("user")}}
+        Here is some additional context from web search results to help with your response:
+        {{ input.llm_context }}
+        {% endif %}
+
         {% if input.current_message %}
+        {{_.role("user")}}
         {{ input.current_message }}
         {% else %}
-        Provide a helpful introduction to this knowledge domain based on the concepts above.
-        Mention 2-3 specific concepts from the list and explain how they relate.
-        Keep your response conversational and engaging.
+        Write an introductory response to the user's initial prompt. Use the context and foundational concepts in your response.
         {% endif %}
     "#
 }

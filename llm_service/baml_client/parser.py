@@ -42,6 +42,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractConceptGraphMetadata", llm_response=llm_response, mode="request")
         return typing.cast(types.ConceptGraphMetadata, __result__)
 
+    def GenerateSearchQueries(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateSearchQueries", llm_response=llm_response, mode="request")
+        return typing.cast(typing.List[str], __result__)
+
     def InitializeSubGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List[str]:
@@ -115,6 +121,12 @@ class LlmStreamParser:
     ) -> stream_types.ConceptGraphMetadata:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractConceptGraphMetadata", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ConceptGraphMetadata, __result__)
+
+    def GenerateSearchQueries(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List[str]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateSearchQueries", llm_response=llm_response, mode="stream")
+        return typing.cast(typing.List[str], __result__)
 
     def InitializeSubGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},

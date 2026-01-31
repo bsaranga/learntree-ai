@@ -19,6 +19,9 @@ type_map = {
     "types.ConceptGraphMetadata": types.ConceptGraphMetadata,
     "stream_types.ConceptGraphMetadata": stream_types.ConceptGraphMetadata,
 
+    "types.InitialWebSearch": types.InitialWebSearch,
+    "stream_types.InitialWebSearch": stream_types.InitialWebSearch,
+
     "types.Message": types.Message,
     "stream_types.Message": stream_types.Message,
 

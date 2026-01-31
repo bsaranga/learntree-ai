@@ -520,7 +520,7 @@ class InfoboxData(BaseModel):
     """Data for QA-style infobox."""
 
     question: str | None = None
-    answer: str | None = None
+    answer: str | Any | None = None
 
 
 class InfoboxResult(BaseModel):
