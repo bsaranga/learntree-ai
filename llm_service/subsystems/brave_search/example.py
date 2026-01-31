@@ -15,7 +15,6 @@ load_dotenv()
 # Pro: higher limits (check your dashboard)
 rate_limits = RateLimitConfig(
     requests_per_second=50,
-    requests_per_month=15000,
 )
 
 api_key = os.environ.get("BRAVE_API_KEY", "your-api-key-here")

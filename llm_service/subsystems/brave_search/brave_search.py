@@ -14,7 +14,6 @@ class RateLimitConfig:
     """Rate limit configuration for different subscription tiers."""
 
     requests_per_second: int = 1
-    requests_per_month: int = 15000
 
 
 @dataclass
