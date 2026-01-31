@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     TOGETHER_API_KEY: str = ""
 
     # Web Search settings
-    BRAVE_SEARCH_API_KEY: str = ""
+    BRAVE_API_KEY: str = ""
 
     @property
     def DATABASE_URL(self) -> str:

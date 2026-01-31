@@ -1,3 +1,3 @@
-from .websearch import Snippet, WebSearchService
+from .websearch import Citation, SearchResult, Snippet, WebSearchService
 
-__all__ = ["Snippet", "WebSearchService"]
+__all__ = ["Citation", "SearchResult", "Snippet", "WebSearchService"]

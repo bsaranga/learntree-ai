@@ -5,7 +5,7 @@ import httpx
 import asyncio
 from typing import Any, overload
 from dataclasses import dataclass, field
-from models import BraveSearchResponse, Query, WebSearchRequest
+from .models import BraveSearchResponse, Query, WebSearchRequest
 
 @dataclass
 class RateLimitConfig:
