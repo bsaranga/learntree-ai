@@ -1,0 +1,79 @@
+{
+  "properties": {
+    "type": {
+      "type": "string",
+      "title": "Type",
+      "default": "ErrorResponse"
+    },
+    "error": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Id",
+          "description": "A unique identifier for this particular occurrence of the problem."
+        },
+        "status": {
+          "type": "integer",
+          "title": "Status",
+          "description": "The HTTP status code applicable to this problem, expressed as a string value."
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail",
+          "description": "Explanation specific to this occurrence of the problem. Like title, this field’s value can be localized."
+        },
+        "meta": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Meta",
+          "description": "A meta object containing non-standard meta-information about the error."
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "INTERNAL",
+            "QUOTA_LIMITED",
+            "RATE_LIMITED",
+            "SUBSCRIPTION_TOKEN_INVALID",
+            "SUBSCRIPTION_NOT_FOUND",
+            "RESOURCE_NOT_ALLOWED",
+            "OPTION_NOT_IN_PLAN",
+            "USAGE_LIMIT_EXCEEDED",
+            "INVALID_URL"
+          ],
+          "title": "APIErrorCode"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "status",
+        "code"
+      ],
+      "title": "APIErrorModel"
+    },
+    "time": {
+      "type": "integer",
+      "title": "Time",
+      "default": 0
+    }
+  },
+  "type": "object",
+  "required": [
+    "error"
+  ],
+  "title": "APIErrorResponse"
+}

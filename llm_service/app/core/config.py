@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     TOGETHER_API_KEY: str = ""
 
+    # Web Search settings
+    BRAVE_SEARCH_API_KEY: str = ""
+
     @property
     def DATABASE_URL(self) -> str:
         
