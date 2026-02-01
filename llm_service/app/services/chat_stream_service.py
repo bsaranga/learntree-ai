@@ -16,6 +16,7 @@ from typing import List, Optional
 
 from baml_client.async_client import b
 from baml_client.types import (
+    InitialWebSearch,
     Message as BAMLMessage,
     RootConversationInput,
     SubGraphContext,
@@ -28,7 +29,9 @@ from app.core.websocket_manager import get_websocket_manager, WebSocketManager
 from app.models.entities import ConversationMessage
 from app.repositories.concept_graph_repository import concept_graph_repository, ConceptGraphRepository
 from app.repositories.conversation_repository import conversation_repository, ConversationRepository
-from app.schemas.websocket import (
+from app.services.websocket_service import get_websocket_service, WebSocketService
+from app.services.web_search import WebSearchService
+from app.services.schemas.websocket import (
     WSChatStreamStart,
     WSChatStreamChunk,
     WSChatStreamEnd,
@@ -62,11 +65,15 @@ class ChatStreamService:
         self,
         operation_registry: Optional[OperationRegistry] = None,
         ws_manager: Optional[WebSocketManager] = None,
+        ws_service: Optional[WebSocketService] = None,
+        web_search_service: Optional[WebSearchService] = None,
         cg_repository: Optional[ConceptGraphRepository] = None,
         conv_repository: Optional[ConversationRepository] = None,
     ):
         self._operation_registry = operation_registry or get_operation_registry()
         self._ws_manager = ws_manager or get_websocket_manager()
+        self._ws_service = ws_service or get_websocket_service()
+        self._web_search_service = web_search_service or WebSearchService()
         self._cg_repository = cg_repository or concept_graph_repository
         self._conv_repository = conv_repository or conversation_repository
 
@@ -245,9 +252,24 @@ class ChatStreamService:
             messages = await self._conv_repository.get_conversation_messages(conversation_id)
             history = self._build_baml_history(messages)
 
+            # Generate web-search prompts
+            web_search_queries = await b.GenerateSearchQueries(InitialWebSearch(
+                root_concepts=relevant_concepts,
+                field_tags=concept_graph.Metadata.field_tags,
+                user_prompt=concept_graph.Metadata.user_prompt
+            ))
+
+            # Execute web searches concurrently
+            snippets = await asyncio.gather(
+                *[self._web_search_service.extract_ai_snippets(query, 5) for query in web_search_queries]
+            )
+
+            llm_context = "\n\n".join([snippet.get_llm_context() for snippet in snippets])
+
             # Build BAML input
             baml_input = RootConversationInput(
                 user_prompt=concept_graph.Metadata.user_prompt,
+                llm_context=llm_context,
                 subgraph_context=SubGraphContext(
                     relevant_concepts=relevant_concepts,
                     field_tags=concept_graph.Metadata.field_tags or [],

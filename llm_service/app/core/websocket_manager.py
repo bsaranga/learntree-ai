@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import WebSocket
 from datetime import datetime
 
-from app.schemas.websocket import WSMessageBase
+from app.services.schemas.websocket import WSMessageBase
 
 logger = logging.getLogger(__name__)
 

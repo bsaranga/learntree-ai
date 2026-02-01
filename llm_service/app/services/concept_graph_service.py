@@ -17,7 +17,7 @@ from baml_client.types import ConceptGraphMetadata, SubGraphDefinition
 from app.models.entities import ConceptGraph
 from app.core.operation_registry import get_operation_registry
 from app.repositories.concept_graph_repository import concept_graph_repository
-from app.services.models.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
+from app.services.schemas.subgraph import ConceptNode, ConceptEdge, GraphData, NodeData, SubGraphChunk, SubGraphChunkCommand, SubGraphCommand, SubGraphCommands, NodeWithNeighbors
 from app.services.websocket_service import WebSocketService
 
 T = TypeVar('T')

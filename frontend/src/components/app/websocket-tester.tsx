@@ -218,7 +218,7 @@ export function WebSocketTester() {
                   </span>{' '}
                   <span className="font-semibold">{log.type.toUpperCase()}</span>:{' '}
                   {log.message}
-                  {log.data && (
+                  {(log.data as object) && (
                     <pre className="mt-1 text-[10px] overflow-x-auto whitespace-pre-wrap break-all opacity-75">
                       {JSON.stringify(log.data, null, 2)}
                     </pre>

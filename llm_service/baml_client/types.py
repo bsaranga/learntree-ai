@@ -48,12 +48,17 @@ class ViolationType(str, Enum):
     Relevance = "Relevance"
 
 # #########################################################################
-# Generated classes (8)
+# Generated classes (9)
 # #########################################################################
 
 class ConceptGraphMetadata(BaseModel):
     concept_graph_title: typing.Optional[str] = Field(default=None, description='A concise title for the concept graph.')
     field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept graph belongs to based on user input.')
+
+class InitialWebSearch(BaseModel):
+    root_concepts: typing.List[str] = Field(description='The main concepts related to the user\'s prompt')
+    field_tags: typing.List[str] = Field(description='The relevant fields or disciplines for the search')
+    user_prompt: str = Field(description='The prompt provided by the user to initiate the search')
 
 class Message(BaseModel):
     role: str = Field(description='The role of the message sender: \'user\' or \'assistant\'')
@@ -76,6 +81,7 @@ class PromptValidation(BaseModel):
     violation_type: typing.Optional[ViolationType] = None
 
 class RootConversationInput(BaseModel):
+    llm_context: str = Field(description='Relevant context extracted from web search results to aid the conversation')
     user_prompt: str = Field(description='The original user prompt that created the concept graph')
     subgraph_context: "SubGraphContext" = Field(description='Relevant subset of the knowledge graph for context')
     conversation_history: typing.List["Message"] = Field(description='Previous messages in the conversation')

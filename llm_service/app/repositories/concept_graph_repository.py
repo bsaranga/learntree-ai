@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 from app.core.database import execute_query_one
 from app.models.entities import ConceptGraph
 from app.repositories.age_graph_repository import age_graph_repository
-from app.services.models.subgraph import (
+from app.services.schemas.subgraph import (
     ConceptNode,
     GraphData,
     SubGraphCommands,

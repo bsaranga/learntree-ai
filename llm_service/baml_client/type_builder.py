@@ -20,7 +20,7 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ConceptGraphMetadata","Message","NodeContext","NodeConversationInput","PromptValidation","RootConversationInput","SubGraphContext","SubGraphDefinition",]
+          ["ConceptGraphMetadata","InitialWebSearch","Message","NodeContext","NodeConversationInput","PromptValidation","RootConversationInput","SubGraphContext","SubGraphDefinition",]
         ), enums=set(
           ["ViolationType",]
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
@@ -35,12 +35,16 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
     # #########################################################################
-    # Generated classes 8
+    # Generated classes 9
     # #########################################################################
 
     @property
     def ConceptGraphMetadata(self) -> "ConceptGraphMetadataViewer":
         return ConceptGraphMetadataViewer(self)
+
+    @property
+    def InitialWebSearch(self) -> "InitialWebSearchViewer":
+        return InitialWebSearchViewer(self)
 
     @property
     def Message(self) -> "MessageViewer":
@@ -132,7 +136,7 @@ class ViolationTypeValues:
 
 
 # #########################################################################
-# Generated classes 8
+# Generated classes 9
 # #########################################################################
 
 class ConceptGraphMetadataAst:
@@ -174,6 +178,53 @@ class ConceptGraphMetadataProperties:
     @property
     def field_tags(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("field_tags"))
+    
+    
+
+
+class InitialWebSearchAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("InitialWebSearch")
+        self._properties: typing.Set[str] = set([  "root_concepts",  "field_tags",  "user_prompt",  ])
+        self._props = InitialWebSearchProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "InitialWebSearchProperties":
+        return self._props
+
+
+class InitialWebSearchViewer(InitialWebSearchAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class InitialWebSearchProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def root_concepts(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("root_concepts"))
+    
+    @property
+    def field_tags(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("field_tags"))
+    
+    @property
+    def user_prompt(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("user_prompt"))
     
     
 
@@ -370,7 +421,7 @@ class RootConversationInputAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
         self._bldr = _tb.class_("RootConversationInput")
-        self._properties: typing.Set[str] = set([  "user_prompt",  "subgraph_context",  "conversation_history",  "current_message",  ])
+        self._properties: typing.Set[str] = set([  "llm_context",  "user_prompt",  "subgraph_context",  "conversation_history",  "current_message",  ])
         self._props = RootConversationInputProperties(self._bldr, self._properties)
 
     def type(self) -> baml_py.FieldType:
@@ -397,6 +448,10 @@ class RootConversationInputProperties:
         self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
 
     
+    
+    @property
+    def llm_context(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("llm_context"))
     
     @property
     def user_prompt(self) -> type_builder.ClassPropertyViewer:

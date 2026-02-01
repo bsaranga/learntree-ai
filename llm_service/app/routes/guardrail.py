@@ -4,13 +4,13 @@ Validates prompts for nonsensical, obscene, command-like, or jailbreaking text.
 """
 from fastapi import APIRouter, BackgroundTasks, Depends
 
+from app.DTOs.guardrails import GuardrailRequest, GuardrailResponse
 from app.core.dependencies import (
     get_guardrail_service,
     get_llm_audit_log_service,
     get_system_models_service,
 )
 from app.services.system_models_service import SystemModelsService
-from app.services.models.guardrail import GuardrailRequest, GuardrailResponse
 from app.services.guardrail_service import GuardrailService
 from app.services.llm_audit_log_service import LLMAuditLogService
 

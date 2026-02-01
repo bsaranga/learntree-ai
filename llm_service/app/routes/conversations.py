@@ -1,10 +1,7 @@
 """
 Conversations router for managing conversation messages.
 """
-from typing import Optional
-
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends
 
 from app.core.dependencies import (
     get_conversation_service,
@@ -14,79 +11,16 @@ from app.core.dependencies import (
 )
 from app.services.conversation_service import ConversationService
 from app.services.chat_stream_service import get_chat_stream_service, ChatStreamService
-
-
-# ==================== REQUEST/RESPONSE MODELS ====================
-
-
-class InitializeRootConversationRequest(BaseModel):
-    """Request body for initializing a root conversation."""
-    initial_prompt: str
-
-
-class AddMessageRequest(BaseModel):
-    """Request body for adding a message to a conversation."""
-    role: str  # "user" | "assistant" | "system"
-    content: str
-    metadata: Optional[dict] = None
-
-
-class MessageResponse(BaseModel):
-    """Response model for a conversation message."""
-    id: str
-    conversation_id: str
-    role: str
-    content: str
-    sequence_number: int
-    created_at: str
-
-
-class ConversationResponse(BaseModel):
-    """Response model for a conversation."""
-    id: str
-    concept_graph_id: str
-    cg_node_id: Optional[str] = None
-    type: str
-    title: Optional[str] = None
-    message_count: int
-    created_at: str
-
-
-class InitializeRootConversationResponse(BaseModel):
-    """Response model for root conversation initialization."""
-    conversation: ConversationResponse
-    messages: list[MessageResponse]
-    is_new: bool
-
-
-class InitializeNodeConversationResponse(BaseModel):
-    """Response model for node conversation initialization."""
-    conversation: ConversationResponse
-    messages: list[MessageResponse]
-    is_new: bool
-
-
-class RootChatRequest(BaseModel):
-    """Request body for sending a chat message to root conversation with streaming response."""
-    content: Optional[str] = None  # User message (None for auto-intro)
-    wait_for_graph: bool = True  # Wait for graph init to complete
-
-
-class NodeChatRequest(BaseModel):
-    """Request body for sending a chat message to a node conversation with streaming response."""
-    content: str  # User message (required for node chats)
-
-
-class ChatOperationResponse(BaseModel):
-    """Response model for chat operations that stream via WebSocket."""
-    operation_id: str  # Track streaming via WebSocket
-    conversation_id: str
-    user_message_id: Optional[str] = None  # ID of saved user message (if content provided)
-    assistant_message_id: str  # Pre-allocated ID for assistant response
-    status: str = "processing"  # processing → streaming → complete
-
-
-# ==================== ROUTER ====================
+from app.DTOs.conversation import (
+    InitializeRootConversationRequest,
+    MessageResponse,
+    ConversationResponse,
+    InitializeRootConversationResponse,
+    InitializeNodeConversationResponse,
+    RootChatRequest,
+    NodeChatRequest,
+    ChatOperationResponse,
+)
 
 router = APIRouter()
 
@@ -188,92 +122,6 @@ async def initialize_node_conversation(
             for msg in result.messages
         ],
         is_new=result.is_new,
-    )
-
-
-@router.post(
-    "/{concept_graph_id}/messages",
-    response_model=MessageResponse,
-    summary="Add message to root conversation",
-)
-async def add_message_to_root_conversation(
-    concept_graph_id: str,
-    request: AddMessageRequest,
-    request_ctx: RequestContext = Depends(get_request_context),
-    conversation_service: ConversationService = Depends(get_conversation_service),
-) -> MessageResponse:
-    """
-    Add a message to the root conversation of a concept graph.
-
-    Creates the root conversation if it doesn't exist.
-    """
-    # Get or create root conversation
-    conversation = await conversation_service.get_or_create_root_conversation(
-        concept_graph_id
-    )
-
-    # Add the message
-    message = await conversation_service.add_message(
-        conversation_id=conversation.Id,
-        role=request.role,
-        content=request.content,
-        metadata=request.metadata,
-    )
-
-    return MessageResponse(
-        id=message.Id,
-        conversation_id=message.ConversationId,
-        role=message.Role,
-        content=message.Content,
-        sequence_number=message.SequenceNumber,
-        created_at=message.CreatedAt.isoformat(),
-    )
-
-
-@router.post(
-    "/{concept_graph_id}/nodes/{cg_node_id}/messages",
-    response_model=MessageResponse,
-    summary="Add message to node conversation",
-)
-async def add_message_to_node_conversation(
-    concept_graph_id: str,
-    cg_node_id: str,
-    request: AddMessageRequest,
-    request_ctx: RequestContext = Depends(get_request_context),
-    conversation_service: ConversationService = Depends(get_conversation_service),
-) -> MessageResponse:
-    """
-    Add a message to a node-specific conversation.
-
-    Creates the node conversation if it doesn't exist. The conversation title
-    is automatically set to the node name from the concept graph.
-
-    Args:
-        concept_graph_id: The concept graph ID
-        cg_node_id: The node ID within the concept graph
-        request: The message to add
-    """
-    # Get or create node conversation
-    conversation = await conversation_service.get_or_create_node_conversation(
-        concept_graph_id=concept_graph_id,
-        cg_node_id=cg_node_id,
-    )
-
-    # Add the message
-    message = await conversation_service.add_message(
-        conversation_id=conversation.Id,
-        role=request.role,
-        content=request.content,
-        metadata=request.metadata,
-    )
-
-    return MessageResponse(
-        id=message.Id,
-        conversation_id=message.ConversationId,
-        role=message.Role,
-        content=message.Content,
-        sequence_number=message.SequenceNumber,
-        created_at=message.CreatedAt.isoformat(),
     )
 
 

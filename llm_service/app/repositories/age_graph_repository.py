@@ -20,7 +20,7 @@ from app.core.database import (
     create_graph,
     drop_graph,
 )
-from app.services.models.subgraph import (
+from app.services.schemas.subgraph import (
     ConceptNode,
     ConceptEdge,
     GraphData,

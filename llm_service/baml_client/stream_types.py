@@ -23,12 +23,17 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (8)
+# Generated classes (9)
 # #########################################################################
 
 class ConceptGraphMetadata(BaseModel):
     concept_graph_title: typing.Optional[str] = Field(default=None, description='A concise title for the concept graph.')
     field_tags: typing.List[str] = Field(description='A list of 4 fields/disciplines this concept graph belongs to based on user input.')
+
+class InitialWebSearch(BaseModel):
+    root_concepts: typing.List[str] = Field(description='The main concepts related to the user\'s prompt')
+    field_tags: typing.List[str] = Field(description='The relevant fields or disciplines for the search')
+    user_prompt: typing.Optional[str] = Field(default=None, description='The prompt provided by the user to initiate the search')
 
 class Message(BaseModel):
     role: typing.Optional[str] = Field(default=None, description='The role of the message sender: \'user\' or \'assistant\'')
@@ -51,6 +56,7 @@ class PromptValidation(BaseModel):
     violation_type: typing.Optional[types.ViolationType] = None
 
 class RootConversationInput(BaseModel):
+    llm_context: typing.Optional[str] = Field(default=None, description='Relevant context extracted from web search results to aid the conversation')
     user_prompt: typing.Optional[str] = Field(default=None, description='The original user prompt that created the concept graph')
     subgraph_context: typing.Optional["SubGraphContext"] = Field(default=None, description='Relevant subset of the knowledge graph for context')
     conversation_history: typing.List["Message"] = Field(description='Previous messages in the conversation')
