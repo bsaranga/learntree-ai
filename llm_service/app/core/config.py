@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     HOST: str = "0.0.0.0"
     PORT: int = 8000
+    INSTANCE_ID: str = "unknown"
 
     # Database settings - Uses the same database as ASP.NET Core backend
     POSTGRES_HOST: str = ""

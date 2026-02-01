@@ -19,7 +19,7 @@ namespace learntree.api;
 
 public class Program
 {
-    public static async Task Main(string[] args)
+    public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -179,6 +179,8 @@ public class Program
             .AddTransforms<LlmRequestTransformer>();
 
         var app = builder.Build();
+
+        app.Logger.LogInformation($"Application starting in {app.Environment.EnvironmentName} environment.");
 
         if (withMigrate)
         {

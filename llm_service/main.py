@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
@@ -56,6 +56,15 @@ app.add_middleware(
 
 # Register global exception handlers
 register_exception_handlers(app)
+
+
+# Instance ID middleware for debugging which instance handled each request
+@app.middleware("http")
+async def add_instance_header(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Instance-ID"] = settings.INSTANCE_ID
+    return response
+
 
 # Include routers
 global_prefix = "/api/llm"
