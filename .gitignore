@@ -1,15 +1,30 @@
+# macOS
 **/.DS_Store
 ._.DS_Store
-reference_books/
-age_docs/
-cms/.env
-cms/deploy/.env
-cms/keycloak_data/
-cms/outline_data/
-cms/jupyterlite/.venv/
-cms/jupyterlite/dist/
 
-# Never commit real secrets
+# .NET / C#
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.log
+
+# Rust
+target/
+
+# Editors / IDE
+.idea/
+*.sw?
+
+# Secrets and keys
 .env
 .env.*
 !.env.example
@@ -18,3 +33,13 @@ cms/jupyterlite/dist/
 *.pem
 *.key
 id_rsa*
+
+# Local-only project material
+reference_books/
+age_docs/
+cms/.env
+cms/deploy/.env
+cms/keycloak_data/
+cms/outline_data/
+cms/jupyterlite/.venv/
+cms/jupyterlite/dist/
