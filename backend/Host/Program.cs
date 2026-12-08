@@ -1,6 +1,8 @@
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using LearnTree.Application;
 using LearnTree.Host.Protocol;
+using LearnTree.Host.Settings;
 
 var welcome = new WelcomeService();
 
@@ -40,17 +42,36 @@ ProtocolResponse Dispatch(ProtocolRequest request)
 
     return request.Method switch
     {
-        "system.welcome" => Ok(request, new WelcomeResult(welcome.GetMessage())),
-        "system.ping" => Ok(request, new WelcomeResult("pong")),
+        "system.welcome" => Ok(request, new WelcomeResult(welcome.GetMessage()), ProtocolJsonContext.Default.WelcomeResult),
+        "system.ping" => Ok(request, new WelcomeResult("pong"), ProtocolJsonContext.Default.WelcomeResult),
+        "vaults.list" => VaultsList(request),
         _ => Fail(request.Id, request.Version, "unknown_method", $"Unknown method '{request.Method}'"),
     };
 }
 
-static ProtocolResponse Ok(ProtocolRequest request, WelcomeResult result) =>
+ProtocolResponse VaultsList(ProtocolRequest request)
+{
+    try
+    {
+        var settings = SettingsFile.Load();
+        var result = new VaultListResult(SettingsFile.GetVaults(settings));
+        return Ok(request, result, SettingsJsonContext.Default.VaultListResult);
+    }
+    catch (SettingsValidationException ex)
+    {
+        return Fail(request.Id, request.Version, "bad_request", ex.Message);
+    }
+    catch (Exception ex)
+    {
+        return Fail(request.Id, request.Version, "io_error", ex.Message);
+    }
+}
+
+static ProtocolResponse Ok<T>(ProtocolRequest request, T result, JsonTypeInfo<T> typeInfo) =>
     new(
         request.Id,
         request.Version,
-        JsonSerializer.SerializeToElement(result, ProtocolJsonContext.Default.WelcomeResult),
+        JsonSerializer.SerializeToElement(result, typeInfo),
         null);
 
 static ProtocolResponse Fail(string id, int version, string code, string message) =>

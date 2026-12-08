@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "identifier": "com.bsaranga.learntree-ai",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "pnpm backend:publish && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "pnpm backend:publish && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {

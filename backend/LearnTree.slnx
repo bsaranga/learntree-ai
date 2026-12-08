@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../tests/LearnTree.Settings.Tests/LearnTree.Settings.Tests.csproj" />
+  <Project Path="Application/Application.csproj" />
+  <Project Path="Host/Host.csproj" />
+</Solution>

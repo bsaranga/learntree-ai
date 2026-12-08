@@ -23,6 +23,15 @@ async fn system_welcome(backend: State<'_, SharedBackend>) -> Result<String, Str
         .ok_or_else(|| "Backend welcome payload missing 'message'".to_string())
 }
 
+#[tauri::command]
+async fn vaults_list(backend: State<'_, SharedBackend>) -> Result<serde_json::Value, String> {
+    let mut guard = backend.lock().await;
+    let backend = guard
+        .as_mut()
+        .map_err(|e| format!("backend unavailable: {e}"))?;
+    backend.call("vaults.list", serde_json::json!({})).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -35,7 +44,7 @@ pub fn run() {
             app.manage(Arc::new(Mutex::new(spawned)) as SharedBackend);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![system_welcome])
+        .invoke_handler(tauri::generate_handler![system_welcome, vaults_list])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

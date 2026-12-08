@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   Sidebar,
@@ -10,8 +9,11 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { FileBrowser } from "@/components/FileBrowser";
+import { VaultList } from "@/components/VaultList";
 import { LearnTreeLogo } from "@/components/LearnTreeLogo";
 import { Button } from "@/components/ui/button";
+import { systemWelcome, vaultsList } from "@/lib/api";
+import type { VaultInfo } from "@/lib/settings";
 import "./App.css";
 
 type FileNode = {
@@ -23,12 +25,20 @@ type FileNode = {
 function App() {
   const [welcome, setWelcome] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [vaults, setVaults] = useState<VaultInfo[]>([]);
+  const [vaultsError, setVaultsError] = useState<string | null>(null);
   const [selected, setSelected] = useState<FileNode | null>(null);
 
   useEffect(() => {
-    invoke<string>("system_welcome")
+    systemWelcome()
       .then(setWelcome)
       .catch((err) => setError(String(err)));
+    vaultsList()
+      .then((r) => {
+        setVaults(r.vaults);
+        setVaultsError(null);
+      })
+      .catch((err) => setVaultsError(String(err)));
   }, []);
 
   useEffect(() => {
@@ -51,6 +61,7 @@ function App() {
             </div>
           </SidebarHeader>
           <SidebarContent>
+            <VaultList vaults={vaults} error={vaultsError} />
             <FileBrowser selectedPath={selected?.path ?? null} onSelect={setSelected} />
           </SidebarContent>
         </Sidebar>
