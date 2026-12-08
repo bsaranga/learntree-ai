@@ -34,6 +34,9 @@ target/
 *.key
 id_rsa*
 
+# Local agent / tooling
+.mimocode/mimocode.jsonc
+
 # Local-only project material
 reference_books/
 age_docs/
